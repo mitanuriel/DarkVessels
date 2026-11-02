@@ -31,6 +31,20 @@ public sealed class InvestigationTests
     }
 
     [Fact]
+    public void MarkNoData_WhenAcquiring_TransitionsToNoDataAndRecordsTerminalTimestamp()
+    {
+        var acquiringTimestamp = new DateTimeOffset(2026, 11, 2, 12, 0, 0, TimeSpan.Zero);
+        var terminalTimestamp = acquiringTimestamp.AddMinutes(2);
+        var investigation = Investigation.CreateQueued();
+
+        investigation.StartAcquiring(new FixedTimeProvider(acquiringTimestamp));
+        investigation.MarkNoData(new FixedTimeProvider(terminalTimestamp));
+
+        Assert.Equal(InvestigationState.NoData, investigation.State);
+        Assert.Equal(terminalTimestamp, investigation.TerminalAtUtc);
+    }
+
+    [Fact]
     public void StartAcquiring_WhenTerminal_RejectsTheTransition()
     {
         var clock = new FixedTimeProvider(new DateTimeOffset(2026, 11, 2, 12, 0, 0, TimeSpan.Zero));

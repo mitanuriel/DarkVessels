@@ -43,6 +43,20 @@ public sealed class Investigation
         TerminalAtUtc = timeProvider.GetUtcNow();
     }
 
+    public void MarkNoData(TimeProvider timeProvider)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        EnsureNotTerminal();
+
+        if (State != InvestigationState.Acquiring)
+        {
+            throw new InvalidOperationException("Only acquiring investigations can complete with no data.");
+        }
+
+        State = InvestigationState.NoData;
+        TerminalAtUtc = timeProvider.GetUtcNow();
+    }
+
     private void EnsureNotTerminal()
     {
         if (State is InvestigationState.Succeeded or InvestigationState.NoData or InvestigationState.Failed)
