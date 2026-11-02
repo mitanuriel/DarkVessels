@@ -1,3 +1,4 @@
+using DarkVessels.Domain.Investigations;
 using Microsoft.EntityFrameworkCore;
 using NetTopologySuite.Geometries;
 
@@ -6,6 +7,8 @@ namespace DarkVessels.Infrastructure.Persistence;
 public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbContext> options) : DbContext(options)
 {
     public DbSet<PersistedDataSelection> DataSelections => Set<PersistedDataSelection>();
+
+    public DbSet<Investigation> Investigations => Set<Investigation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -20,6 +23,13 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
         dataSelection.Property(selection => selection.AreaOfInterest)
             .HasColumnType("geometry(Polygon,4326)")
             .IsRequired();
+
+        var investigation = modelBuilder.Entity<Investigation>();
+        investigation.ToTable("investigations");
+        investigation.HasKey(item => item.Id);
+        investigation.Property(item => item.SourceMode).HasMaxLength(32).IsRequired();
+        investigation.Property(item => item.FixtureOutcome).HasMaxLength(64);
+        investigation.Property(item => item.SafeMessageCode).HasMaxLength(128);
     }
 }
 

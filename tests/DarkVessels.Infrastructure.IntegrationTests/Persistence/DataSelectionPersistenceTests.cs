@@ -1,10 +1,11 @@
+using DarkVessels.Infrastructure.IntegrationTests;
 using DarkVessels.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using NetTopologySuite.Geometries;
-using Npgsql;
 
 namespace DarkVessels.Infrastructure.IntegrationTests.Persistence;
 
+[Collection("PostGIS")]
 public sealed class DataSelectionPersistenceTests
 {
     private static readonly Guid KnownFixtureSelectionId = Guid.Parse("644bbf73-446f-4eb2-b2c5-f5cb1b4a9bfc");
@@ -13,7 +14,7 @@ public sealed class DataSelectionPersistenceTests
     [Trait("Category", "PostGIS")]
     public async Task SaveAsync_WhenKnownFixtureAoiIsPersisted_ReloadsSpatialAndOwnershipData()
     {
-        var connectionString = PostGisTestDatabase.GetRequiredConnectionString();
+        var connectionString = PostGisTestProfile.GetRequiredConnectionString();
         var options = DataSelectionDbContextOptions.CreateForPostgres(connectionString);
         var expected = new PersistedDataSelection
         {
@@ -65,47 +66,5 @@ public sealed class DataSelectionPersistenceTests
             new Coordinate(10.0000, 56.0100),
             new Coordinate(10.0000, 56.0000)
         ]);
-    }
-
-    private static class PostGisTestDatabase
-    {
-        private const string ConnectionStringEnvironmentVariable = "DARKVESSELS_POSTGIS_CONNECTION";
-        private const string ExpectedDatabaseName = "darkvessels_test";
-
-        public static string GetRequiredConnectionString()
-        {
-            var configuredConnectionString = Environment.GetEnvironmentVariable(ConnectionStringEnvironmentVariable);
-            if (string.IsNullOrWhiteSpace(configuredConnectionString))
-            {
-                throw new InvalidOperationException(
-                    $"Set {ConnectionStringEnvironmentVariable} after starting the explicit PostGIS test profile.");
-            }
-
-            var connectionString = new NpgsqlConnectionStringBuilder(configuredConnectionString);
-            if (!string.Equals(connectionString.Database, ExpectedDatabaseName, StringComparison.Ordinal))
-            {
-                throw new InvalidOperationException(
-                    $"PostGIS integration tests may only use the '{ExpectedDatabaseName}' database.");
-            }
-
-            if (!string.Equals(connectionString.Host, "127.0.0.1", StringComparison.Ordinal) &&
-                !string.Equals(connectionString.Host, "localhost", StringComparison.OrdinalIgnoreCase))
-            {
-                throw new InvalidOperationException("PostGIS integration tests may only use a loopback database host.");
-            }
-
-            return connectionString.ConnectionString;
-        }
-    }
-}
-
-public sealed class PostGisFactAttribute : FactAttribute
-{
-    public PostGisFactAttribute()
-    {
-        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DARKVESSELS_POSTGIS_CONNECTION")))
-        {
-            Skip = "Set DARKVESSELS_POSTGIS_CONNECTION after starting the explicit PostGIS test profile.";
-        }
     }
 }

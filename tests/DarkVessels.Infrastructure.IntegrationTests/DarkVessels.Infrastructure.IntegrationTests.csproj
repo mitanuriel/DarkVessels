@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\DarkVessels.Domain\DarkVessels.Domain.csproj" />
     <ProjectReference Include="..\..\src\DarkVessels.Infrastructure\DarkVessels.Infrastructure.csproj" />
   </ItemGroup>
 

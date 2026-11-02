@@ -7,6 +7,22 @@ public sealed class Investigation
         State = InvestigationState.Queued;
     }
 
+    private Investigation(Guid id, string sourceMode, string? fixtureOutcome)
+        : this()
+    {
+        Id = id;
+        SourceMode = sourceMode;
+        FixtureOutcome = fixtureOutcome;
+    }
+
+    public Guid Id { get; private set; }
+
+    public string SourceMode { get; private set; } = string.Empty;
+
+    public string? FixtureOutcome { get; private set; }
+
+    public string? SafeMessageCode { get; private set; }
+
     public InvestigationState State { get; private set; }
 
     public DateTimeOffset? AcquiringAtUtc { get; private set; }
@@ -14,6 +30,14 @@ public sealed class Investigation
     public DateTimeOffset? TerminalAtUtc { get; private set; }
 
     public static Investigation CreateQueued() => new();
+
+    public static Investigation CreateQueued(Guid id, string sourceMode, string? fixtureOutcome = null)
+    {
+        ArgumentOutOfRangeException.ThrowIfEqual(id, Guid.Empty);
+        ArgumentException.ThrowIfNullOrWhiteSpace(sourceMode);
+
+        return new Investigation(id, sourceMode, fixtureOutcome);
+    }
 
     public void StartAcquiring(TimeProvider timeProvider)
     {
@@ -43,7 +67,7 @@ public sealed class Investigation
         TerminalAtUtc = timeProvider.GetUtcNow();
     }
 
-    public void MarkNoData(TimeProvider timeProvider)
+    public void MarkNoData(TimeProvider timeProvider, string? safeMessageCode = null)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
         EnsureNotTerminal();
@@ -55,6 +79,7 @@ public sealed class Investigation
 
         State = InvestigationState.NoData;
         TerminalAtUtc = timeProvider.GetUtcNow();
+        SafeMessageCode = safeMessageCode;
     }
 
     private void EnsureNotTerminal()
