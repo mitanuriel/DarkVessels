@@ -183,3 +183,34 @@ The result provides a test-first implementation contract and prevents default te
 ### Impact and next action
 
 `TDD-01` and `TDD-02` are complete. The next test-design task is `TDD-03`, which must define versioned fixtures and initial configured request bounds before C# test code is created.
+
+## LOG-2026-11-02-05 — Fixture contract and offline test policy drafted
+
+**Phase/task:** `TDD-03`, `TDD-04`
+**Specification trace:** `US-00` to `US-05`, `US-07`, `US-09`, `US-11`, `US-12`, `US-14`; `QR-02` to `QR-10`
+**Thesis theme:** Testability, reproducibility, configuration, and performance-evidence discipline
+**Environment:** Project fixture/design artefacts only; no application runtime, database, live provider, or credentials configured
+**Question or hypothesis:** Can a safe, deterministic fixture set and offline-first test policy support the P0 workflow without inventing runtime evidence?
+
+### Method or change
+
+Created a versioned `fixtures/v1` manifest with safe organisations, role identities, GeoJSON AOIs, deterministic offers/outcomes, simulated marker data, safe error messages, and a clearly simulated preview asset. Defined provisional configurable request bounds and a test strategy that separates default offline, PostGIS, browser, live-provider, and deployment verification paths.
+
+### Evidence
+
+- Fixture contract: [fixture-contract.md](../testing/fixture-contract.md)
+- Test strategy: [test-strategy.md](../testing/test-strategy.md)
+- Versioned fixture manifest: [manifest.json](../../fixtures/v1/manifest.json)
+- AI assistance and independent verification: AI assisted the initial fixture shape and policy. JSON syntax, declared fixture references, and source-mode separation were checked locally; no application outcome or performance measurement is claimed.
+
+### Observed result
+
+The repository contains a fixture contract and a versioned safe fixture set. The documents define provisional bounds, fixture/default source mode, and explicit live-test safeguards. No C# test, provider call, PostGIS run, browser run, or live Copernicus check has run.
+
+### Interpretation and limitation
+
+The fixture data makes the planned test paths concrete and reproducible, but its values and the Compose-based PostGIS approach remain recommendations pending Gate A validation. Fixture data cannot demonstrate live-provider performance or production-scale behaviour.
+
+### Impact and next action
+
+`TDD-03` and `TDD-04` are in review. Draft the minimal domain, lifecycle, security, UI-flow, and operational designs next; then request Gate A validation before creating .NET test projects.

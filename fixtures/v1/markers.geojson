@@ -1,0 +1,33 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "marker-demo-001",
+      "properties": {
+        "markerSetId": "markers-fixture-s1-success",
+        "resultId": "fixture-result-s1-success",
+        "label": "Simulated demo marker",
+        "isSimulated": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [10.0030, 56.0040]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "marker-demo-002",
+      "properties": {
+        "markerSetId": "markers-fixture-s1-success",
+        "resultId": "fixture-result-s1-success",
+        "label": "Simulated demo marker",
+        "isSimulated": true
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [10.0070, 56.0060]
+      }
+    }
+  ]
+}

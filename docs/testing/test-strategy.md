@@ -1,0 +1,103 @@
+# DarkVessels — Test Strategy and Source Policy
+
+**Status:** Draft for Gate A review\
+**Tasks:** `TDD-04`\
+**Purpose:** Define how the acceptance catalogue becomes a small, reliable .NET test suite without making ordinary development or CI dependent on Copernicus.
+
+**Related documents:** [acceptance-test catalogue](acceptance-catalogue.md) · [fixture contract](fixture-contract.md) · [technical plan](../requirements/plan.md)
+
+## Non-negotiable test rules
+
+1. Default tests are offline and fixture-driven. Missing live configuration fails closed rather than falling back to a network request.
+2. Each implementation behaviour begins with the relevant failing automated test linked to an `AT-*` scenario.
+3. Real PostgreSQL/PostGIS behaviour is tested in a separate explicit integration profile; SQLite or EF Core's in-memory provider must not stand in for spatial persistence.
+4. Browser tests cover only a few critical fixture-mode journeys. Map assertions use stable coordinates/labels or DOM data, not fragile pixel comparisons.
+5. Live Copernicus checks are opt-in, bounded, credentialed only on the server/test host, and never part of normal `dotnet test` or push CI.
+6. Tests report facts. Fixture data may prove deterministic behaviour but never fabricate performance measurements.
+
+## Intended test layers
+
+| Layer | What it proves | Data / runtime | Default command? | Initial scope |
+| --- | --- | --- | --- | --- |
+| Acceptance catalogue | Required user-visible behaviour and negative paths. | Markdown `AT-*` scenarios. | N/A | Already specified. |
+| Domain unit | Date, bounds, ownership rules, lifecycle, checkout idempotency. | In-memory objects; deterministic clock/IDs. | Yes | First executable tests. |
+| Fixture component | Offer/outcome lookup and no-network guard. | `fixtures/v1`; fake provider. | Yes | Foundation gate. |
+| PostGIS integration | GeoJSON mapping, persistence, resource authorisation, worker claim/state update. | Isolated PostgreSQL/PostGIS. | Separate profile | Foundation gate after domain tests. |
+| Web integration | Razor Pages, Identity, server-side policies, safe responses. | Fixture provider plus test host. | Separate profile | After security/domain boundaries exist. |
+| Browser | Map selection, mock checkout, result/marker presentation. | Fixture-mode local stack only. | Separate profile | Small P0 smoke suite. |
+| Live integration | Actual bounded Copernicus adapter contract. | Explicit credentials and live policy. | Never default | Phase 4 only. |
+| Deployment verification | Start/health/stop/restart on Hetzner. | Compose and redacted environment. | Manual/controlled CI | Phase 3. |
+
+## Project and execution sequence
+
+The solution remains intentionally empty until Gate A. After approval, create only this first small scaffold:
+
+```text
+src/DarkVessels.Domain/
+tests/DarkVessels.Domain.Tests/
+```
+
+Use .NET 10 and xUnit for the first fast offline test layer. Do not create placeholder test classes, a web project, browser tests, database projects, or a provider implementation until the first small test-driven slice needs them.
+
+The intended expansion sequence is:
+
+1. `DarkVessels.Domain` and `DarkVessels.Domain.Tests` for validation/lifecycle rules.
+2. A fixture-provider boundary and deterministic fixture component tests.
+3. `DarkVessels.Infrastructure` plus an explicit PostGIS integration profile.
+4. Razor Pages and Worker Service with web/worker integration tests.
+5. A few fixture-mode browser checks.
+6. The separate Copernicus live-check project/profile only after the fixture MVP is stable.
+
+## First red-to-green sequence
+
+| Order | First failing test intent | Catalogue trace | Why first |
+| --- | --- | --- | --- |
+| 1 | Reject a `DateRange` whose end precedes its start. | `AT-SEL-02` | Small pure rule; establishes the feedback loop. |
+| 2 | Transition a queued investigation to acquiring and record a deterministic timestamp. | `AT-LIFE-01` | Establishes the core state model. |
+| 3 | Reject a transition from a terminal investigation state. | `AT-LIFE-02` | Prevents misleading lifecycle recovery. |
+| 4 | Repeated checkout confirmation creates one order and one queued investigation. | `AT-CHK-02` | Establishes the important idempotency boundary. |
+| 5 | Same fixture selection returns known offers without network use. | `AT-OFFER-01`, `AT-FIX-01` | Proves fixture-first provider behaviour. |
+| 6 | Persist and reload a known valid AOI with real PostGIS. | `AT-SEL-01` | Proves the first infrastructure-dependent boundary. |
+
+## Source policy
+
+| Mode | May run by default? | Provider | Required controls |
+| --- | --- | --- | --- |
+| `Fixture` | Yes | `FixtureDataProvider` | No network; no credentials; deterministic manifest version. |
+| `LiveDisabled` | Yes, for guard tests | No live provider is constructed. | Any live request fails safely before provider contact. |
+| `Live` | No | `CopernicusDataProvider` | Server-side configuration and explicit test gate. |
+
+A live test must require all of the following:
+
+1. `SourcePolicy:Mode=Live` and `SourcePolicy:LiveEnabled=true`.
+2. `RUN_LIVE_COPERNICUS_TESTS=true` in the test environment.
+3. Required server-side credentials present through untracked/local or CI secret configuration.
+4. A named bounded fixture request and approved collection scope.
+5. A controlled/manual CI trigger, never a normal push workflow.
+
+If any condition is absent, the check is skipped or fails with a clear configuration message before contacting the provider.
+
+## PostGIS and browser runtime policy
+
+- The default fast test command must not require Docker.
+- PostGIS integration tests will use an explicit Docker Compose test profile with a real `postgis/postgis` service. The integration command starts the profile, runs only tagged integration tests, and tears it down in a documented way.
+- Browser tests run only against a local fixture-mode stack and assert stable map data/labels. They do not reach a live provider.
+- This keeps local feedback fast while still providing genuine spatial/database and end-to-end evidence when deliberately requested.
+
+## Measurement and evidence policy
+
+For every completed investigation, record actual values when available for:
+
+- source mode, AOI area, date range, collection, and effective bounds;
+- catalogue duration, acquisition/preview duration, processing duration, and total duration;
+- product count and preview/produced byte count; and
+- outcome/error category, retry count where implemented, and correlation identifier.
+
+Fixture tests assert that measurement fields exist or are explicitly `unavailable`; they never invent timings. Live or deployed performance evidence uses a named bounded request, records its environment, and states limitations such as provider variability.
+
+## Gate A review points
+
+1. Confirm the test-layer sequence and Compose-based PostGIS integration approach.
+2. Confirm fixture-first/offline-by-default and the explicit live-test gate.
+3. Confirm the provisional request bounds in the fixture contract.
+4. Confirm that xUnit is the initial .NET test framework.

@@ -66,4 +66,4 @@
 
 ## Coverage result
 
-All 41 P0 user-story acceptance criteria are mapped to one or more named scenarios in the catalogue. No scenario has run or passed yet. The next test-design dependency is a versioned fixture contract; C# test projects wait until the minimal domain and lifecycle decisions are made so they do not encode premature implementation assumptions.
+All 41 P0 user-story acceptance criteria are mapped to one or more named scenarios in the catalogue. The [fixture contract v1](fixture-contract.md) and [test strategy](test-strategy.md) are drafted for Gate A review. No scenario has run or passed yet; C# test projects still wait for the minimal domain and lifecycle decisions so they do not encode premature implementation assumptions.

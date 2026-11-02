@@ -1,0 +1,94 @@
+# DarkVessels — Fixture Contract v1
+
+**Status:** Draft for Gate A review\
+**Tasks:** `TDD-03`\
+**Purpose:** Define the safe, deterministic data used by default tests and demonstrations before any application code or live Copernicus call exists.
+
+**Related documents:** [acceptance-test catalogue](acceptance-catalogue.md) · [traceability matrix](traceability.md) · [test strategy](test-strategy.md)
+
+## Contract rules
+
+1. The default source mode is `fixture`; it never contacts Copernicus or needs live credentials.
+2. Fixture data is versioned under [`fixtures/v1`](../../fixtures/v1) and may be safely committed to the school repository.
+3. All identifiers, timestamps, outcomes, and marker positions are deterministic.
+4. Fixture preview references use the opaque `fixture://` scheme. UI code must not expose local filesystem paths.
+5. Test credentials are created by the test host or injected through an untracked test environment. No password is committed in a fixture file.
+6. Fixture data represents a simulated platform demonstration, not genuine vessel detection, AIS data, or an operational data source.
+
+## Provisional test configuration
+
+These values are deliberately small and configurable. They are recommended for Gate A; later configuration can change a value without changing the test intent because boundary cases are expressed relative to the configured value.
+
+| Configuration key | Provisional value | Test/design reason |
+| --- | ---: | --- |
+| `RequestBounds:MaxAoiAreaKm2` | `25` | Makes the source-side area limit visible and safe for a mock platform. |
+| `RequestBounds:MaxDateRangeDays` | `31` inclusive calendar days | Supports the validated `2024-09-09` through `2024-10-09` example. |
+| `RequestBounds:AllowedCollections` | `sentinel-1`, `sentinel-2` | Matches the validated product scope. |
+| `RequestBounds:MaxOffersPerSelection` | `5` | Keeps review and tests deterministic. |
+| `Preview:MaxWidthPixels` / `MaxHeightPixels` | `1024` / `1024` | Human-readable, presentation-safe preview boundary. |
+| `Preview:MaxBytes` | `2 MiB` | Limits mock result storage and transfer. |
+| `Worker:MaxConcurrentInvestigations` | `1` | Appropriate initial bound for one worker and a solo project. |
+| `Provider:OfferSearchTimeoutSeconds` | `20` | Bounds a catalogue request. |
+| `Provider:LiveAcquisitionTimeoutSeconds` | `90` | Conservative on-demand preview limit. |
+
+### Date and collection semantics
+
+- User-facing dates are inclusive `DateOnly` values. A valid range has `end >= start`; its inclusive length must be no more than `MaxDateRangeDays`.
+- The provider adapter later converts that range to the precise source-query interval required by the provider. Domain tests never depend on a provider-specific date format.
+- A selection may request Sentinel-1, Sentinel-2, or both. Each offer and each resulting order represents one source collection and one selected offer.
+- Fixture mode supports both collections. The controlled live implementation begins with Sentinel-1; Sentinel-2 live work remains conditional on schedule.
+
+## Fixture identities and ownership
+
+| Fixture user ID | Organisation ID | Role | Primary test use |
+| --- | --- | --- | --- |
+| `buyer-a` | `org-alpha` | Buyer | Own-record happy path and mock checkout. |
+| `buyer-b` | `org-alpha` | Buyer | Same-organisation but different-owner denial. |
+| `analyst-a` | `org-alpha` | Maritime analyst | Organisation-wide result visibility. |
+| `buyer-c` | `org-beta` | Buyer | Cross-organisation denial. |
+| `operator-a` | `platform` | Platform operator | Redacted operational diagnostics only. |
+
+The provisional operator boundary is deliberately conservative: an operator may inspect cross-organisation **redacted operational records and health**, but not customer AOIs, previews, or full result details. Gate A asks the project owner to validate this boundary.
+
+## Fixture cases
+
+| Fixture case | Inputs / files | Deterministic expected result |
+| --- | --- | --- |
+| `selection-valid-s1` | Valid small WGS84 AOI, Sentinel-1, `2024-09-09` through `2024-10-09` | One Sentinel-1 offer, success preview, simulated markers. |
+| `selection-valid-both` | Valid small WGS84 AOI, Sentinel-1 + Sentinel-2 | One offer per collection; checkout selects one. |
+| `selection-no-offer` | Valid bounded AOI/date/collection | Empty offer set; no checkout, order, or job. |
+| `selection-valid-no-data` | Valid bounded AOI/date/collection | One selectable offer; acquisition becomes terminal `no_data`. |
+| `selection-invalid-bowtie` | Self-intersecting polygon | Field-level geometry rejection; no persistence. |
+| `selection-over-area` | Polygon exceeding the configured area limit | Bounds rejection; no offer search, order, or job. |
+| `date-reversed` | End before start | Field-level date rejection. |
+| `date-over-limit` | Inclusive date length over configured limit | Bounds rejection. |
+| `failure-*` | Controlled provider outcome | Safe terminal failure category and redacted message. |
+
+## Required fixture contents
+
+| Path | Content |
+| --- | --- |
+| [`manifest.json`](../../fixtures/v1/manifest.json) | Schema version, source policy, fixed clock, configuration, and file inventory. |
+| [`organisations.json`](../../fixtures/v1/organisations.json) | Safe organisation IDs/names. |
+| [`users.json`](../../fixtures/v1/users.json) | User IDs, role memberships, and credential-injection policy only. |
+| [`selections.geojson`](../../fixtures/v1/selections.geojson) | Valid, no-offer, no-data, invalid, and over-limit AOIs. |
+| [`offers.json`](../../fixtures/v1/offers.json) | Bounded deterministic offer metadata and selection mapping. |
+| [`outcomes.json`](../../fixtures/v1/outcomes.json) | Success, `no_data`, and normalised failure outcomes. |
+| [`markers.geojson`](../../fixtures/v1/markers.geojson) | Known simulated/demo marker coordinates. |
+| [`safe-errors.json`](../../fixtures/v1/safe-errors.json) | Public-safe messages and an inert redaction sentinel. |
+| [`previews/fixture-s1-demo.svg`](../../fixtures/v1/previews/fixture-s1-demo.svg) | A deliberately simulated, human-readable preview asset. |
+
+## Change and use policy
+
+- Any fixture behaviour change increments the fixture version or records a compatible manifest revision and updates its linked acceptance scenario.
+- Test code reads fixture IDs and configuration names rather than copying values into individual tests.
+- A default test must fail if fixture mode tries to construct a live provider or make a network call.
+- Fixture timings may be absent or deterministic, but they must never be reported as measured production performance.
+- An implementation may add a small preview asset only when the result-map slice needs it; the asset remains clearly fixture/simulated.
+
+## Gate A review points
+
+1. Confirm the provisional bounds are appropriate for the mock platform.
+2. Confirm the conservative platform-operator boundary.
+3. Confirm one-or-both collection selection with one collection per purchased offer.
+4. Confirm Sentinel-1-first live delivery while fixtures retain both collections.

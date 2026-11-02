@@ -1,0 +1,35 @@
+{
+  "credentialStrategy": "Test hosts create deterministic non-production credentials at runtime. Passwords are not fixture data and must not be committed.",
+  "users": [
+    {
+      "id": "buyer-a",
+      "organisationId": "org-alpha",
+      "role": "buyer",
+      "displayName": "Buyer A"
+    },
+    {
+      "id": "buyer-b",
+      "organisationId": "org-alpha",
+      "role": "buyer",
+      "displayName": "Buyer B"
+    },
+    {
+      "id": "analyst-a",
+      "organisationId": "org-alpha",
+      "role": "maritime-analyst",
+      "displayName": "Analyst A"
+    },
+    {
+      "id": "buyer-c",
+      "organisationId": "org-beta",
+      "role": "buyer",
+      "displayName": "Buyer C"
+    },
+    {
+      "id": "operator-a",
+      "organisationId": "platform",
+      "role": "platform-operator",
+      "displayName": "Operator A"
+    }
+  ]
+}

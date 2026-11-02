@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "fixtureSet": "darkvessels-v1",
+  "defaultSourceMode": "fixture",
+  "fixedClockUtc": "2026-11-02T09:00:00Z",
+  "configuration": {
+    "maxAoiAreaKm2": 25,
+    "maxDateRangeDaysInclusive": 31,
+    "allowedCollections": ["sentinel-1", "sentinel-2"],
+    "maxOffersPerSelection": 5,
+    "maxPreviewWidthPixels": 1024,
+    "maxPreviewHeightPixels": 1024,
+    "maxPreviewBytes": 2097152,
+    "maxConcurrentInvestigations": 1,
+    "offerSearchTimeoutSeconds": 20,
+    "liveAcquisitionTimeoutSeconds": 90
+  },
+  "files": {
+    "organisations": "organisations.json",
+    "users": "users.json",
+    "selections": "selections.geojson",
+    "offers": "offers.json",
+    "outcomes": "outcomes.json",
+    "markers": "markers.geojson",
+    "safeErrors": "safe-errors.json",
+    "preview": "previews/fixture-s1-demo.svg"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "organisations": [
+    {
+      "id": "org-alpha",
+      "displayName": "Organisation Alpha"
+    },
+    {
+      "id": "org-beta",
+      "displayName": "Organisation Beta"
+    },
+    {
+      "id": "platform",
+      "displayName": "DarkVessels Platform"
+    }
+  ]
+}

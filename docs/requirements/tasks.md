@@ -3,7 +3,7 @@
 **Status:** Planning backlog\
 **Purpose:** Track the work needed to turn the validated specification into a tested, deployable MVP.
 
-**Related documents:** [validated product specification](specs.md) · [technical plan](plan.md) · [P0 traceability matrix](../testing/traceability.md) · [P0 acceptance-test catalogue](../testing/acceptance-catalogue.md)
+**Related documents:** [validated product specification](specs.md) · [technical plan](plan.md) · [P0 traceability matrix](../testing/traceability.md) · [P0 acceptance-test catalogue](../testing/acceptance-catalogue.md) · [fixture contract](../testing/fixture-contract.md) · [test strategy](../testing/test-strategy.md)
 
 ## Working rules
 
@@ -36,8 +36,8 @@
 | THS-02 | Capture and index factual evidence continuously while the platform is planned, built, tested, deployed, and evaluated. | All | THS-01 | Ongoing | Every completed relevant task links to a logbook entry and supporting safe artefacts. |
 | TDD-01 | Create a traceability matrix: user story → functional/quality requirement → acceptance scenario → implementation slice → evidence. | All P0; QR-01, QR-07 | DOC-01, THS-01 | Done | Every P0 story and functional requirement has a row and planned evidence. |
 | TDD-02 | Turn every P0 acceptance criterion into a technology-neutral acceptance-test catalogue, including failure and access-denial cases. | US-00, US-01 to US-05, US-07, US-09, US-11, US-12, US-14; QR-01, QR-12, QR-14, QR-15 | TDD-01 | Done | Scenarios have stable IDs, clear inputs/outcomes, fixture/live classification, and no hidden implementation assumptions. |
-| TDD-03 | Define versioned fixtures: users/roles, organisations, GeoJSON AOIs, dates, offers, previews, markers, statuses, and safe errors. | US-00 to US-05, US-07, US-11, US-12, US-14; QR-02 to QR-05 | TDD-02 | Ready | The fixture contract supports the first end-to-end P0 slice without a network call. |
-| TDD-04 | Define the test layers and source policy: domain, real PostGIS integration, browser, and opt-in live checks; document request/performance bounds. | All P0; QR-02 to QR-10 | TDD-02 | Ready | Each scenario has a test layer and the live/fixture boundary, limits, and evidence strategy are documented. |
+| TDD-03 | Define versioned fixtures: users/roles, organisations, GeoJSON AOIs, dates, offers, previews, markers, statuses, and safe errors. | US-00 to US-05, US-07, US-11, US-12, US-14; QR-02 to QR-05 | TDD-02 | In review | The fixture contract supports the first end-to-end P0 slice without a network call. |
+| TDD-04 | Define the test layers and source policy: domain, real PostGIS integration, browser, and opt-in live checks; document request/performance bounds. | All P0; QR-02 to QR-10 | TDD-02 | In review | Each scenario has a test layer and the live/fixture boundary, limits, and evidence strategy are documented. |
 | TDD-05 | Decide whether Sentinel-2 remains after the conservative Sentinel-1 live path is working. | US-01, US-04, US-12 | TDD-04 | Blocked | A documented decision notes the impact on fixtures, live integration, and performance evidence. |
 
 ## Phase 1 — Technical planning and architecture

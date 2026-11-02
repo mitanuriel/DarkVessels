@@ -1,0 +1,91 @@
+{
+  "offerSets": [
+    {
+      "selectionId": "selection-valid-s1",
+      "offers": [
+        {
+          "id": "offer-fixture-s1-001",
+          "sourceMode": "fixture",
+          "collection": "sentinel-1",
+          "acquiredAtUtc": "2024-09-17T05:43:21Z",
+          "sourceIdentifier": "fixture-s1-dk-001",
+          "spatialContext": {
+            "bbox": [10.0000, 56.0000, 10.0100, 56.0100]
+          },
+          "catalogueThumbnailReference": "fixture://v1/catalogue/s1-dk-001.svg",
+          "simulatedQuote": {
+            "currency": "DKK",
+            "amount": 1250,
+            "label": "Simulated quote — no payment is taken"
+          },
+          "outcomeId": "outcome-success-s1"
+        }
+      ]
+    },
+    {
+      "selectionId": "selection-valid-both",
+      "offers": [
+        {
+          "id": "offer-fixture-s1-002",
+          "sourceMode": "fixture",
+          "collection": "sentinel-1",
+          "acquiredAtUtc": "2024-09-17T05:43:21Z",
+          "sourceIdentifier": "fixture-s1-dk-002",
+          "spatialContext": {
+            "bbox": [10.0200, 56.0000, 10.0300, 56.0100]
+          },
+          "catalogueThumbnailReference": "fixture://v1/catalogue/s1-dk-002.svg",
+          "simulatedQuote": {
+            "currency": "DKK",
+            "amount": 1250,
+            "label": "Simulated quote — no payment is taken"
+          },
+          "outcomeId": "outcome-success-s1"
+        },
+        {
+          "id": "offer-fixture-s2-001",
+          "sourceMode": "fixture",
+          "collection": "sentinel-2",
+          "acquiredAtUtc": "2024-09-19T10:15:00Z",
+          "sourceIdentifier": "fixture-s2-dk-001",
+          "spatialContext": {
+            "bbox": [10.0200, 56.0000, 10.0300, 56.0100]
+          },
+          "catalogueThumbnailReference": "fixture://v1/catalogue/s2-dk-001.svg",
+          "simulatedQuote": {
+            "currency": "DKK",
+            "amount": 1100,
+            "label": "Simulated quote — no payment is taken"
+          },
+          "outcomeId": "outcome-success-s1"
+        }
+      ]
+    },
+    {
+      "selectionId": "selection-no-offer",
+      "offers": []
+    },
+    {
+      "selectionId": "selection-valid-no-data",
+      "offers": [
+        {
+          "id": "offer-fixture-s1-no-data-001",
+          "sourceMode": "fixture",
+          "collection": "sentinel-1",
+          "acquiredAtUtc": "2024-09-22T05:43:21Z",
+          "sourceIdentifier": "fixture-s1-no-data-001",
+          "spatialContext": {
+            "bbox": [10.0600, 56.0000, 10.0700, 56.0100]
+          },
+          "catalogueThumbnailReference": "fixture://v1/catalogue/s1-no-data-001.svg",
+          "simulatedQuote": {
+            "currency": "DKK",
+            "amount": 1200,
+            "label": "Simulated quote — no payment is taken"
+          },
+          "outcomeId": "outcome-no-data"
+        }
+      ]
+    }
+  ]
+}

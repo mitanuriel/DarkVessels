@@ -1,0 +1,58 @@
+{
+  "outcomes": [
+    {
+      "id": "outcome-success-s1",
+      "kind": "succeeded",
+      "resultId": "fixture-result-s1-success",
+      "previewReference": "fixture://v1/previews/fixture-s1-demo.svg",
+      "provenance": {
+        "sourceMode": "fixture",
+        "sourceIdentifier": "fixture-s1-dk-001",
+        "acquiredAtUtc": "2024-09-17T05:43:21Z"
+      },
+      "processingSummary": "Simulated fixture processing; no vessel-detection model was run.",
+      "markerSetId": "markers-fixture-s1-success"
+    },
+    {
+      "id": "outcome-no-data",
+      "kind": "no_data",
+      "safeMessageCode": "no_matching_renderable_result"
+    },
+    {
+      "id": "failure-provider-unavailable",
+      "kind": "failed",
+      "failureCategory": "provider_unavailable",
+      "safeMessageCode": "source_temporarily_unavailable"
+    },
+    {
+      "id": "failure-request-rejected",
+      "kind": "failed",
+      "failureCategory": "request_rejected",
+      "safeMessageCode": "source_rejected_request"
+    },
+    {
+      "id": "failure-timeout",
+      "kind": "failed",
+      "failureCategory": "timeout",
+      "safeMessageCode": "source_request_timed_out"
+    },
+    {
+      "id": "failure-authentication-or-configuration",
+      "kind": "failed",
+      "failureCategory": "authentication_or_configuration",
+      "safeMessageCode": "live_source_not_configured"
+    },
+    {
+      "id": "failure-rate-limited",
+      "kind": "failed",
+      "failureCategory": "rate_limited",
+      "safeMessageCode": "source_rate_limited"
+    },
+    {
+      "id": "failure-malformed-response",
+      "kind": "failed",
+      "failureCategory": "malformed_response",
+      "safeMessageCode": "source_response_invalid"
+    }
+  ]
+}
