@@ -114,6 +114,8 @@ Before feature implementation, create and validate:
 - versioned fixtures: demo users/roles, organisations, GeoJSON AOIs, date ranges, offers, previews, markers, lifecycle outcomes, and safe error responses; and
 - a test-environment design that uses actual PostgreSQL/PostGIS where spatial/database behaviour matters.
 
+**Current Phase 0 artefacts:** [P0 traceability matrix](../testing/traceability.md) and [P0 acceptance-test catalogue](../testing/acceptance-catalogue.md). They specify behaviour; they do not claim an automated test result yet.
+
 ## 5. Progressive delivery plan
 
 Each phase has a clear outcome. We do not start the next phase merely because time has passed.

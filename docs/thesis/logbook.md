@@ -152,3 +152,34 @@ This is a reproducible source-control and documentation baseline, not evidence t
 ### Impact and next action
 
 When the empty GitHub repository is created, add it as `origin` and push the existing `main` branch. Continue with `TDD-01` before creating application projects.
+
+## LOG-2026-11-02-04 — P0 acceptance scenarios and traceability specified
+
+**Phase/task:** `TDD-01`, `TDD-02`
+**Specification trace:** All P0 stories; P0 functional requirements; `QR-01`, `QR-03` to `QR-05`, `QR-07`, `QR-12`, `QR-14`, `QR-15`
+**Thesis theme:** Test-driven development, traceability, and software quality
+**Environment:** Project documentation only; no application runtime or live provider configured
+**Question or hypothesis:** Can all approved P0 behaviour be expressed as stable, testable scenarios before implementation details are chosen?
+
+### Method or change
+
+Created a P0 traceability matrix and a technology-neutral Given/When/Then acceptance-test catalogue. The catalogue defines fixture/default, controlled fake-provider, browser, live-opt-in, and deployment-verification routes. Negative, ownership-denial, no-offer, `no_data`, failure, and simulated-marker cases were included explicitly.
+
+### Evidence
+
+- Traceability matrix: [traceability.md](../testing/traceability.md)
+- Acceptance-test catalogue: [acceptance-catalogue.md](../testing/acceptance-catalogue.md)
+- Backlog update: [tasks.md](../requirements/tasks.md)
+- AI assistance and independent verification: AI assisted the scenario drafting. The catalogue was checked against every P0 story acceptance criterion in [specs.md](../requirements/specs.md); no test execution or implementation result was inferred from the documents.
+
+### Observed result
+
+The catalogue contains 38 stable scenarios that map all 41 P0 user-story acceptance criteria to a planned test layer, implementation slice, and future evidence route. All scenarios are marked specified, not automated or passed.
+
+### Interpretation and limitation
+
+The result provides a test-first implementation contract and prevents default tests from accidentally relying on live Copernicus. It does not prove the selected architecture, fixture data, C# tests, database mapping, or application behaviour yet.
+
+### Impact and next action
+
+`TDD-01` and `TDD-02` are complete. The next test-design task is `TDD-03`, which must define versioned fixtures and initial configured request bounds before C# test code is created.

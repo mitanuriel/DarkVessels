@@ -3,7 +3,7 @@
 **Status:** Planning backlog\
 **Purpose:** Track the work needed to turn the validated specification into a tested, deployable MVP.
 
-**Related documents:** [validated product specification](specs.md) · [technical plan](plan.md)
+**Related documents:** [validated product specification](specs.md) · [technical plan](plan.md) · [P0 traceability matrix](../testing/traceability.md) · [P0 acceptance-test catalogue](../testing/acceptance-catalogue.md)
 
 ## Working rules
 
@@ -34,10 +34,10 @@
 | INF-00 | Initialise the DarkVessels source home with local Git, a classic .NET solution, repository hygiene, and project orientation. | Project foundation | DOC-01 | Done | `DarkVessels.sln`, `.gitignore`, and `README.md` exist; the local baseline is committed and contains no premature production application. |
 | THS-01 | Establish the thesis evidence logbook and evidence index. | Revised assignment focus; all P0 | DOC-01 | Done | A factual logbook template and thesis-theme evidence map exist; no runtime result is invented. |
 | THS-02 | Capture and index factual evidence continuously while the platform is planned, built, tested, deployed, and evaluated. | All | THS-01 | Ongoing | Every completed relevant task links to a logbook entry and supporting safe artefacts. |
-| TDD-01 | Create a traceability matrix: user story → functional/quality requirement → acceptance scenario → implementation slice → evidence. | All P0; QR-01, QR-07 | DOC-01, THS-01 | Ready | Every P0 story and functional requirement has a row and planned evidence. |
-| TDD-02 | Turn every P0 acceptance criterion into a technology-neutral acceptance-test catalogue, including failure and access-denial cases. | US-00, US-01 to US-05, US-07, US-09, US-11, US-12, US-14; QR-01, QR-12, QR-14, QR-15 | TDD-01 | Blocked | Scenarios have stable IDs, clear inputs/outcomes, fixture/live classification, and no hidden implementation assumptions. |
-| TDD-03 | Define versioned fixtures: users/roles, organisations, GeoJSON AOIs, dates, offers, previews, markers, statuses, and safe errors. | US-00 to US-05, US-07, US-11, US-12, US-14; QR-02 to QR-05 | TDD-02 | Blocked | The fixture contract supports the first end-to-end P0 slice without a network call. |
-| TDD-04 | Define the test layers and source policy: domain, real PostGIS integration, browser, and opt-in live checks; document request/performance bounds. | All P0; QR-02 to QR-10 | TDD-02 | Blocked | Each scenario has a test layer and the live/fixture boundary, limits, and evidence strategy are documented. |
+| TDD-01 | Create a traceability matrix: user story → functional/quality requirement → acceptance scenario → implementation slice → evidence. | All P0; QR-01, QR-07 | DOC-01, THS-01 | Done | Every P0 story and functional requirement has a row and planned evidence. |
+| TDD-02 | Turn every P0 acceptance criterion into a technology-neutral acceptance-test catalogue, including failure and access-denial cases. | US-00, US-01 to US-05, US-07, US-09, US-11, US-12, US-14; QR-01, QR-12, QR-14, QR-15 | TDD-01 | Done | Scenarios have stable IDs, clear inputs/outcomes, fixture/live classification, and no hidden implementation assumptions. |
+| TDD-03 | Define versioned fixtures: users/roles, organisations, GeoJSON AOIs, dates, offers, previews, markers, statuses, and safe errors. | US-00 to US-05, US-07, US-11, US-12, US-14; QR-02 to QR-05 | TDD-02 | Ready | The fixture contract supports the first end-to-end P0 slice without a network call. |
+| TDD-04 | Define the test layers and source policy: domain, real PostGIS integration, browser, and opt-in live checks; document request/performance bounds. | All P0; QR-02 to QR-10 | TDD-02 | Ready | Each scenario has a test layer and the live/fixture boundary, limits, and evidence strategy are documented. |
 | TDD-05 | Decide whether Sentinel-2 remains after the conservative Sentinel-1 live path is working. | US-01, US-04, US-12 | TDD-04 | Blocked | A documented decision notes the impact on fixtures, live integration, and performance evidence. |
 
 ## Phase 1 — Technical planning and architecture
@@ -45,10 +45,10 @@
 | ID | Task | Specification trace | Depends on | Status | Definition of done |
 | --- | --- | --- | --- | --- | --- |
 | ARC-01 | Select the lean .NET stack against testability, Hetzner deployment, learning value, and project time. | All P0; QR-02 to QR-04, QR-13 | DOC-01 | Approved | `.NET`, Razor Pages, Leaflet, Identity, EF Core/Npgsql/PostGIS, one Worker Service, fixture/live provider boundary, Docker Compose, and Hetzner are recorded in `plan.md`. |
-| ARC-02 | Design the minimal domain model and ownership rules for user, organisation, role, selection, offer, order, investigation, result, provenance, and operational review. | US-00, US-01, US-05, US-07, US-11, US-13 | TDD-02 | Blocked | A model and ownership matrix support all P0 behaviours and no cross-organisation disclosure. |
-| ARC-03 | Design the async lifecycle and provider boundaries, including `queued -> acquiring -> processing -> succeeded/no_data/failed`. | US-03, US-04, US-05, US-09; FR-04 to FR-06 | TDD-02 | Blocked | State transitions, terminal behaviour, errors, idempotency approach, and test seams are documented. |
+| ARC-02 | Design the minimal domain model and ownership rules for user, organisation, role, selection, offer, order, investigation, result, provenance, and operational review. | US-00, US-01, US-05, US-07, US-11, US-13 | TDD-02 | Ready | A model and ownership matrix support all P0 behaviours and no cross-organisation disclosure. |
+| ARC-03 | Design the async lifecycle and provider boundaries, including `queued -> acquiring -> processing -> succeeded/no_data/failed`. | US-03, US-04, US-05, US-09; FR-04 to FR-06 | TDD-02 | Ready | State transitions, terminal behaviour, errors, idempotency approach, and test seams are documented. |
 | ARC-04 | Design the fixture contract, live-Copernicus adapter contract, provenance model, and result-storage policy. | US-03, US-04, US-07, US-12 | TDD-03, TDD-04 | Blocked | Contracts define success, no-data, invalid request, auth/configuration error, rate limit, timeout, and malformed response. |
-| ARC-05 | Design authentication, organisation isolation, role permissions, configuration, secret handling, and log redaction. | US-00, US-04, US-09, US-11; FR-15, FR-18, FR-23 | TDD-02 | Blocked | Permissions and sensitive-data rules are testable and documented. |
+| ARC-05 | Design authentication, organisation isolation, role permissions, configuration, secret handling, and log redaction. | US-00, US-04, US-09, US-11; FR-15, FR-18, FR-23 | TDD-02 | Ready | Permissions and sensitive-data rules are testable and documented. |
 | ARC-06 | Design map/AOI validation, offer selection, simulated checkout, and result-map flows. | US-01, US-02, US-07, US-11, US-12, US-14 | TDD-02, ARC-02 | Blocked | Screen/endpoint flow identifies validations, errors, and needed fields without adding scope. |
 | ARC-07 | Design observability, health/readiness, performance measurements, deployment topology, and Hetzner verification procedure. | US-09; QR-09, QR-10, QR-13 | TDD-04 | Blocked | Metrics/events, checks, configuration, deployment steps, and verification evidence are defined. |
 

@@ -11,6 +11,8 @@ The repository is in the test-first planning stage. The solution is deliberately
 - [Product specification](docs/requirements/specs.md)
 - [Progressive .NET technical plan](docs/requirements/plan.md)
 - [TDD-first task backlog](docs/requirements/tasks.md)
+- [P0 traceability matrix](docs/testing/traceability.md)
+- [P0 acceptance-test catalogue](docs/testing/acceptance-catalogue.md)
 - [Thesis evidence logbook](docs/thesis/logbook.md)
 - [Thesis evidence index](docs/thesis/evidence-index.md)
 

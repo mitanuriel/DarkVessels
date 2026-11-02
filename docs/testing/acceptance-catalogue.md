@@ -1,0 +1,388 @@
+# DarkVessels — P0 Acceptance-Test Catalogue
+
+**Status:** Specified — not automated or executed\
+**Purpose:** Define the testable behaviour before production code is created. This is the source catalogue for later C# domain, integration, browser, and opt-in live tests.
+
+**Related documents:** [product specification](../requirements/specs.md) · [traceability matrix](traceability.md) · [technical plan](../requirements/plan.md)
+
+## Test policy
+
+1. Every default automated test uses safe, versioned fixtures. It must not require Copernicus, credentials, or public-network access.
+2. A **provider-contract** test uses a controlled fake provider and captures its requested inputs and normalised outcome.
+3. A **live opt-in** test is separate from the default suite and may run only when a deliberate environment configuration enables it.
+4. A negative scenario asserts both the safe response and the absence of the prohibited persisted effect.
+5. These are acceptance scenarios, not implementation instructions. The C# tests created later may use several layers to make one scenario pass.
+
+## Common fixture terms
+
+| Term | Meaning in the test catalogue |
+| --- | --- |
+| Buyer A / Buyer B | Distinct users in the same organisation, used to prove own-record visibility. |
+| Analyst A | A maritime analyst in Buyer A's organisation. |
+| Buyer C | A buyer in another organisation, used to prove cross-organisation denial. |
+| Operator | A test user granted the final platform-operator permission by the authorisation design. |
+| Valid selection | A known safe GeoJSON AOI, ISO date range, allowed collection, and values within the final configured bounds. |
+| Fixture mode | The active source policy selects deterministic local fixture data only. |
+| Live mode | The active source policy permits the server-side Copernicus adapter. It is never selected by default tests. |
+
+Concrete size, date-span, offer-count, and preview-size limits will be set in the fixture contract and configuration design. These scenarios intentionally test the configured policy rather than inventing those values now.
+
+## Access and ownership
+
+### AT-AUTH-01 — Create a safe authenticated session
+
+**Trace:** `US-00` AC1; `FR-18`; `QR-12`\
+**Source / planned layers:** Fixture/default; browser acceptance and authorisation integration
+
+**Given** Buyer A has valid authorised fixture credentials.\
+**When** Buyer A signs in.\
+**Then** an authenticated session identifies Buyer A, their organisation, and buyer role; no credential value appears in the response, page, or operational output.
+
+### AT-AUTH-02 — Deny unauthenticated state-changing and record-view actions
+
+**Trace:** `US-00` AC2; `FR-18`; `QR-12`\
+**Source / planned layers:** Fixture/default; browser and integration
+
+**Given** an unauthenticated visitor.\
+**When** the visitor attempts to create a selection, confirm checkout, or view an order or result.\
+**Then** the request is safely denied and the selection, order, investigation, and result counts are unchanged.
+
+### AT-AUTH-03 — Prevent cross-organisation disclosure
+
+**Trace:** `US-00` AC3; `FR-18`; `QR-14`\
+**Source / planned layers:** Fixture/default; persisted-resource authorisation integration
+
+**Given** Buyer A owns a selection, order, or result and Buyer C belongs to another organisation.\
+**When** Buyer C requests that record by its identifier.\
+**Then** the platform returns a safe not-found or denial response and exposes no record metadata.
+
+### AT-AUTH-04 — Enforce role and own-record visibility
+
+**Trace:** `US-00` AC4-5; `FR-18`; P0 role portion of `FR-23`; `QR-12`; `QR-14`\
+**Source / planned layers:** Fixture/default; browser and authorisation integration
+
+**Given** Buyer A, Buyer B, Analyst A, and Operator have their fixture roles.\
+**When** each requests records and role-protected actions.\
+**Then** each buyer sees only their own records, Analyst A sees all records from their organisation, permitted actions succeed, and unauthorised privileged actions are denied server-side.
+
+## Selection and request bounds
+
+### AT-SEL-01 — Persist a valid reviewable map selection
+
+**Trace:** `US-01` AC1 and AC3; `US-11` AC1; `FR-01`; `FR-19`\
+**Source / planned layers:** Fixture/default; browser, domain, and PostGIS integration
+
+**Given** an authenticated buyer or analyst enters a valid AOI, `2024-09-09` through `2024-10-09`, and an allowed Sentinel collection.\
+**When** the selection is submitted.\
+**Then** one owned, reviewable selection is persisted; its map displays the AOI and its review details show the unambiguous dates and requested collection.
+
+### AT-SEL-02 — Reject invalid selection input without side effects
+
+**Trace:** `US-01` AC2; `FR-02`\
+**Source / planned layers:** Fixture/default; domain validation and integration
+
+**Given** an authenticated user submits a malformed or invalid AOI, an end date before the start date, or no valid collection.\
+**When** the request is validated.\
+**Then** the relevant field-level reason is returned and no selection, order, or investigation is persisted.
+
+### AT-SEL-03 — Enforce every configured request bound
+
+**Trace:** `US-02` AC1; `FR-02`; `QR-09`\
+**Source / planned layers:** Fixture/default; domain validation and integration
+
+**Given** a request exceeds one configured area, time-range, collection, or result-size bound.\
+**When** it is submitted or an offer search is requested.\
+**Then** the platform names the applicable limit and does not search, persist an order, or enqueue work.
+
+### AT-SEL-04 — Send source-side AOI and date filters
+
+**Trace:** `US-02` AC2; `FR-07`\
+**Source / planned layers:** Controlled fake-provider contract; live opt-in confirmation later
+
+**Given** an accepted live selection and a capturing fake provider.\
+**When** the catalogue request is made.\
+**Then** the captured request includes the AOI, date range, selected collection, and configured bounds; it is not an unfiltered global-catalogue request.
+
+### AT-SEL-05 — Preserve effective run parameters
+
+**Trace:** `US-02` AC3; `FR-08`\
+**Source / planned layers:** Fixture/default; worker integration
+
+**Given** a confirmed order with accepted bounds and source-selection parameters.\
+**When** its investigation starts.\
+**Then** the effective parameters for that run are recorded with the investigation and remain available for result/provenance review.
+
+## Offers and simulated checkout
+
+### AT-OFFER-01 — Return deterministic fixture offers offline
+
+**Trace:** `US-12` AC4; `FR-05`; `FR-22`; `QR-03`; `QR-05`\
+**Source / planned layers:** Fixture/default; component and provider-contract integration
+
+**Given** fixture mode and the same valid selection on repeated runs.\
+**When** offers are requested.\
+**Then** the same bounded, ordered fixture offer set is returned, no live provider or network client is invoked, and no live credential is required.
+
+### AT-OFFER-02 — Show sufficient offer context
+
+**Trace:** `US-12` AC2; `FR-22`\
+**Source / planned layers:** Fixture/default; browser acceptance
+
+**Given** a valid selection with matching fixture offers.\
+**When** the offers are displayed.\
+**Then** each shows collection, acquisition time, source identifier, and usable spatial context; any catalogue thumbnail is visibly distinct from the fulfilled result preview.
+
+### AT-OFFER-03 — Prevent checkout for a no-offer result
+
+**Trace:** `US-12` AC3; `US-11` AC4; `FR-02`; `FR-22`\
+**Source / planned layers:** Fixture/default; browser and integration
+
+**Given** a valid fixture selection whose deterministic outcome has no offers.\
+**When** the offer search completes or checkout is attempted.\
+**Then** the platform presents a clear no-offer state, prevents checkout, and creates no order or investigation.
+
+### AT-OFFER-04 — Keep the live catalogue check bounded and opt-in
+
+**Trace:** `US-12` AC1; `FR-07`; `FR-22`; `QR-04`\
+**Source / planned layers:** Controlled fake-provider contract; live opt-in later
+
+**Given** an accepted live selection.\
+**When** a bounded catalogue search is requested.\
+**Then** the provider contract receives the AOI, dates, collection, and limits; a real Copernicus check may prove that contract only when an explicit live-test configuration is enabled.
+
+### AT-CHK-01 — Make checkout explicitly simulated
+
+**Trace:** `US-11` AC2; `FR-20`; `QR-12`\
+**Source / planned layers:** Fixture/default; browser acceptance
+
+**Given** a valid selection with one chosen available offer.\
+**When** the user opens checkout.\
+**Then** the AOI, date range, offer, simulated quote, and statement that no real payment is taken are visible; no payment-provider request is made.
+
+### AT-CHK-02 — Create exactly one order and queued investigation on confirmation
+
+**Trace:** `US-11` AC3; `FR-03`; `FR-04`\
+**Source / planned layers:** Fixture/default; persistence and worker integration
+
+**Given** a valid selection and selected available offer.\
+**When** the owner confirms the simulated checkout, including a repeated submission attempt.\
+**Then** one linked order and one investigation in `queued` exist; no duplicate logical order or job is created.
+
+### AT-CHK-03 — Abandon checkout without creating work
+
+**Trace:** `US-11` AC5; `FR-03`\
+**Source / planned layers:** Fixture/default; browser and integration
+
+**Given** a user has opened checkout but has not confirmed.\
+**When** the user cancels or leaves the flow.\
+**Then** no order and no investigation are created.
+
+## Investigation lifecycle and fixtures
+
+### AT-LIFE-01 — Persist valid lifecycle transitions and safe progress
+
+**Trace:** `US-05` AC1; `FR-04`; `FR-09`; `QR-10`\
+**Source / planned layers:** Fixture/default; state-machine domain and worker integration
+
+**Given** a queued owned investigation and a deterministic worker outcome.\
+**When** the worker advances it through permitted lifecycle states.\
+**Then** order/investigation status, timestamps, and latest safe message persist; the correlated operational record contains source mode, outcome/error category, and available timing fields.
+
+### AT-LIFE-02 — Render terminal states accurately and keep them terminal
+
+**Trace:** `US-05` AC2; `US-11` AC6; `FR-04`; `FR-09`\
+**Source / planned layers:** Fixture/default; domain and browser acceptance
+
+**Given** an investigation that becomes `succeeded`, `no_data`, or `failed`.\
+**When** its owner views the order and a later transition is attempted.\
+**Then** the terminal state and final outcome are visible, it is never presented as still running, and it cannot silently return to a running state.
+
+### AT-LIFE-03 — Return safe not-found for unknown or unowned records
+
+**Trace:** `US-05` AC3; `FR-09`; `QR-14`\
+**Source / planned layers:** Fixture/default; persistence authorisation integration
+
+**Given** an unknown identifier or a record not owned by the requester.\
+**When** the order or investigation is requested.\
+**Then** the response is safely not-found without disclosing unrelated data.
+
+### AT-FIX-01 — Repeat the same fixture acquisition deterministically
+
+**Trace:** `US-03` AC1; `FR-05`; `QR-05`\
+**Source / planned layers:** Fixture/default; component and worker integration
+
+**Given** fixture mode and the same valid request.\
+**When** the acquisition is run repeatedly.\
+**Then** the same fixture identity and expected result summary are returned each time.
+
+### AT-FIX-02 — Keep fixture runs offline and clearly labelled
+
+**Trace:** `US-03` AC2-3; `FR-05`; `FR-10`; `QR-03`; `QR-11`\
+**Source / planned layers:** Fixture/default; component, worker, and browser acceptance
+
+**Given** fixture mode and a guard that fails if a live/network client is invoked.\
+**When** the fixture investigation is fulfilled and displayed.\
+**Then** no live credential or network call is used and the result is visibly labelled fixture or simulated data.
+
+## Controlled live-provider outcomes
+
+### AT-LIVE-01 — Acquire selected live data only through the enabled server-side adapter
+
+**Trace:** `US-04` AC1; `FR-06`; `FR-08`; `QR-04`\
+**Source / planned layers:** Controlled fake-provider contract; live opt-in later
+
+**Given** an enabled live policy, valid server-side configuration, and a confirmed bounded selected offer.\
+**When** fulfilment starts.\
+**Then** the selected offer is passed to the provider adapter and its source identifier and metadata are persisted; a real provider check is opt-in only.
+
+### AT-LIVE-02 — Store and display a safe preview with provenance
+
+**Trace:** `US-04` AC2; `FR-21`\
+**Source / planned layers:** Controlled fake-provider contract; browser acceptance
+
+**Given** a provider outcome with a renderable image or preview.\
+**When** the acquisition succeeds.\
+**Then** a clipped/rendered preview reference, provenance, and acquisition time are stored and shown without exposing an internal file-system path or credentials.
+
+### AT-LIVE-03 — Treat no matching product as `no_data`
+
+**Trace:** `US-04` AC3; `FR-04`; `QR-08`\
+**Source / planned layers:** Controlled fake-provider contract; worker integration
+
+**Given** a valid bounded live request whose provider outcome is no matching product.\
+**When** processing ends.\
+**Then** the investigation reaches `no_data` with a clear non-system-error explanation.
+
+### AT-LIVE-04 — Normalise failures and redact sensitive values
+
+**Trace:** `US-04` AC4; safe-classification portion of `FR-11`; `FR-15`; `QR-08`\
+**Source / planned layers:** Controlled fake-provider outcome matrix; worker and redaction integration
+
+**Given** controlled unavailable, rejected, timeout, authentication/configuration, rate-limit, or malformed-response outcomes containing seeded secret-like values.\
+**When** the job ends.\
+**Then** it has a meaningful terminal failure category and safe actionable message, while the seeded secret-like values do not appear in user, operational, or log output.
+
+### AT-LIVE-05 — Block a live request when policy disables live mode
+
+**Trace:** `US-04` AC5; `QR-03`\
+**Source / planned layers:** Fixture/default; fake-provider guard
+
+**Given** an active source policy with live acquisition disabled.\
+**When** a live request is attempted.\
+**Then** the provider is not contacted and the platform safely reports that live acquisition is unavailable.
+
+## Results and simulated map markers
+
+### AT-RES-01 — Show completed-result provenance and timing to its owner
+
+**Trace:** `US-07` AC1; `FR-08`; `FR-09`; `FR-10`\
+**Source / planned layers:** Fixture/default; result integration and browser acceptance
+
+**Given** a successful investigation owned by the current user.\
+**When** the owner opens it.\
+**Then** the AOI, date range, source mode, selected product details, final status, elapsed processing time, and provenance are visible.
+
+### AT-RES-02 — Present previews safely and never imply a detection conclusion
+
+**Trace:** `US-07` AC2-3; `FR-10`; `FR-21`; `QR-11`\
+**Source / planned layers:** Fixture/default; browser acceptance
+
+**Given** a successful result with a preview and simulated processing summary.\
+**When** its owner opens the result.\
+**Then** the preview is available on or alongside the map without internal paths or credentials, and the summary is explicitly simulated rather than a vessel-detection conclusion.
+
+### AT-MAP-01 — Render known fixture markers in map context
+
+**Trace:** `US-14` AC1; `FR-24`; `QR-15`\
+**Source / planned layers:** Fixture/default; map contract and browser acceptance
+
+**Given** an authorised user opens an eligible fixture result with known marker coordinates.\
+**When** the result map loads.\
+**Then** the expected markers appear at those coordinates in the result context.
+
+### AT-MAP-02 — Label markers as simulated and never as detections
+
+**Trace:** `US-14` AC2; `FR-24`; `QR-11`; `QR-15`\
+**Source / planned layers:** Fixture/default; browser acceptance
+
+**Given** simulated markers are displayed.\
+**When** the user views their legend, label, or popup.\
+**Then** they are labelled simulated/demo markers and are not called detected vessels or dark vessels.
+
+### AT-MAP-03 — Do not fabricate live detection markers
+
+**Trace:** `US-14` AC3; `FR-24`; `QR-11`\
+**Source / planned layers:** Controlled fake-provider/live-result contract; browser acceptance
+
+**Given** a live result without a validated detection source.\
+**When** it is displayed.\
+**Then** no marker is fabricated or presented as a real detection.
+
+## Safe operations and quality guards
+
+### AT-OPS-01 — Expose correlated operational information only to an authorised operator
+
+**Trace:** `US-09` AC1; `FR-14`; `QR-10`; `QR-14`\
+**Source / planned layers:** Fixture/default; operational-record integration
+
+**Given** an investigation with lifecycle activity and an operator-authorised user.\
+**When** the operator reviews its operational record.\
+**Then** the correlated investigation/job identifier, lifecycle timestamps, source mode, outcome, and relevant failure category are visible; an unauthorised requester is denied.
+
+### AT-OPS-02 — Redact secrets from diagnostic output
+
+**Trace:** `US-09` AC2; `FR-15`; `QR-06`\
+**Source / planned layers:** Fixture/default; redaction component and integration
+
+**Given** a diagnostic/error payload with seeded secret-like token or configuration values.\
+**When** it is recorded or displayed.\
+**Then** sensitive values are redacted from logs, operational records, and user-visible messages.
+
+### AT-OPS-03 — Report application and dependency health separately
+
+**Trace:** `US-09` AC3; `FR-16`\
+**Source / planned layers:** Fixture/default; health/readiness integration
+
+**Given** a running application and an unavailable worker or external-provider dependency.\
+**When** health or readiness is requested.\
+**Then** application-process health and dependency degradation are reported separately.
+
+### AT-CTL-01 — Keep core behaviour controllable and bounded in offline tests
+
+**Trace:** `QR-02`; `QR-09`\
+**Source / planned layers:** Fixture/default; architecture/component guard
+
+**Given** a test harness with deterministic clock, identifier, provider, scheduler, and storage boundaries.\
+**When** lifecycle, deadline, concurrency/rate policy, and duplicate-delivery behaviours are exercised.\
+**Then** the outcomes are deterministic and no uncontrolled clock, public network, or duplicate final effect is required. Automatic retry remains P1 unless explicitly added.
+
+### AT-CFG-01 — Keep live configuration external and unavailable when incomplete
+
+**Trace:** `FR-15`; `QR-06`\
+**Source / planned layers:** Configuration/repository guard; fixture/default
+
+**Given** live credentials are absent or a seeded secret-like value appears in a test input.\
+**When** live acquisition is evaluated and tracked source/output is inspected.\
+**Then** live mode is safely unavailable, no real secret is committed, and the seeded value is absent from visible output.
+
+### AT-POL-01 — Enforce the default offline test policy and P0 coverage inventory
+
+**Trace:** `QR-01`; `QR-03`; `QR-05`; `QR-07`\
+**Source / planned layers:** Test-harness/documentation guard
+
+**Given** the default test command and the versioned fixture manifest.\
+**When** the test inventory is reviewed or later executed.\
+**Then** every P0 functional requirement has a catalogue route, fixtures are deterministic and safe, and live mode cannot be selected accidentally.
+
+### DV-DEP-01 — Verify a reproducible fixture deployment
+
+**Trace:** `QR-13`\
+**Source / planned layers:** Phase 3 deployment verification, not a unit test
+
+**Given** the approved deployment configuration and a powered-on Hetzner environment.\
+**When** the fixture-mode stack is deployed, verified, stopped, and restarted using the documented procedure.\
+**Then** the recorded checklist proves the procedure, health checks, and safe shutdown/startup result without exposing secrets.
+
+## Catalogue review result
+
+The 38 scenarios above cover all 41 P0 story acceptance criteria, including authentication, denial, invalid input, no offer, `no_data`, failure, and simulated-marker paths. They are deliberately technology-neutral; each remains **specified, not automated** until the corresponding minimal implementation slice begins.
