@@ -413,3 +413,36 @@ This proves sequential retry semantics at a testable domain seam. It does **not*
 ### Impact and next action
 
 The checkout domain vocabulary is ready for a real persistence implementation later. Continue building the fixture-mode platform and preserve this distinction between sequential domain behaviour and durable transactional proof.
+
+## LOG-2026-11-02-12 — `no_data` is an explicit terminal lifecycle outcome
+
+**Phase/task:** `DEV-01`; lifecycle portion of `AT-LIFE-02`; future worker input for `AT-LIVE-03`\
+**Specification trace:** `US-04` AC3; `US-05` AC2; `FR-04`; `QR-01`; `QR-02`; `QR-08`\
+**Thesis theme:** Test-driven development and explicit failure/outcome modelling\
+**Environment:** Local macOS workspace; .NET SDK `10.0.402`; xUnit; no Docker, database, live provider, or network dependency\
+**Question or hypothesis:** Can the lifecycle distinguish a valid no-result outcome from a failed investigation before a fixture worker is introduced?
+
+### Method or change
+
+Wrote a `MarkNoData` test before the transition existed, then added the smallest domain method. The method permits `NoData` only from `Acquiring`, records the supplied terminal time, and reuses the existing terminal-state protection.
+
+### Evidence
+
+- Commit: `4e43a93` — `feat: complete investigations with no data`
+- Test: [InvestigationTests.cs](../../tests/DarkVessels.Domain.Tests/Investigations/InvestigationTests.cs)
+- Implementation: [Investigation.cs](../../src/DarkVessels.Domain/Investigations/Investigation.cs)
+- Targeted green run: `1` passed, `0` failed.
+- Fast domain suite: `7` passed, `0` failed.
+- AI assistance and independent verification: AI assisted the minimal transition. The missing-method compile failure and passing test were executed locally.
+
+### Observed result
+
+An acquiring investigation changes to the terminal `NoData` state and records the deterministic terminal timestamp. It is therefore not represented as a system failure or left running after a valid no-result outcome.
+
+### Interpretation and limitation
+
+This proves one pure lifecycle rule. It does not yet prove provider classification, safe user wording, persisted state, worker execution, or a live source request without matching data.
+
+### Impact and next action
+
+Use this transition in the next persisted fixture-worker processor test. That test must prove a queued record reaches `NoData` in PostgreSQL/PostGIS and that a second delivery does not create another effect.
