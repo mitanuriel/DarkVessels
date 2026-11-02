@@ -22,4 +22,10 @@
     <ProjectReference Include="..\..\src\DarkVessels.Domain\DarkVessels.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="..\..\fixtures\v1\offers.json"
+             Link="Fixtures\offers.json"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
