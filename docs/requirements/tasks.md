@@ -1,0 +1,121 @@
+# DarkVessels — Task Backlog
+
+**Status:** Planning backlog\
+**Purpose:** Track the work needed to turn the validated specification into a tested, deployable MVP.
+
+**Related documents:** [validated product specification](specs.md) · [technical plan](plan.md)
+
+## Working rules
+
+1. This is a living execution backlog, not a second product specification.
+2. No implementation task may begin before **Gate A — plan approval** is passed.
+3. Each implementation slice follows TDD: specify the relevant acceptance tests first, make them pass in fixture mode, then add only the production behaviour required.
+4. A task may not expand the validated scope without changing [specs.md](specs.md).
+5. Each completed planning, quality, integration, CI/CD, deployment, performance, or incident task must update the [thesis evidence logbook](../thesis/logbook.md) and, where relevant, the [evidence index](../thesis/evidence-index.md).
+
+## Status legend
+
+| Status | Meaning |
+| --- | --- |
+| Approved | A decision or gate has been explicitly validated. |
+| Done | Meets its definition of done. |
+| In review | Research/design is underway; it has not been validated as a decision. |
+| Ongoing | Recurring work that must be maintained throughout the project. |
+| Ready | Can begin now. |
+| Planned | Agreed future work, not yet ready. |
+| Blocked | Waits for a dependency or decision. |
+| Parked | Deliberate P1/P2 scope; not required for the MVP. |
+
+## Phase 0 — Test-first design (no production behaviour)
+
+| ID | Task | Specification trace | Depends on | Status | Definition of done |
+| --- | --- | --- | --- | --- | --- |
+| DOC-01 | Split the validated baseline into specification, plan, and task documents with cross-links. | All | — | Done | `specs.md`, `plan.md`, and `tasks.md` exist; the old combined baseline is no longer a competing source of truth. |
+| INF-00 | Initialise the DarkVessels source home with local Git, a classic .NET solution, repository hygiene, and project orientation. | Project foundation | DOC-01 | Done | `DarkVessels.sln`, `.gitignore`, and `README.md` exist; the local baseline is committed and contains no premature production application. |
+| THS-01 | Establish the thesis evidence logbook and evidence index. | Revised assignment focus; all P0 | DOC-01 | Done | A factual logbook template and thesis-theme evidence map exist; no runtime result is invented. |
+| THS-02 | Capture and index factual evidence continuously while the platform is planned, built, tested, deployed, and evaluated. | All | THS-01 | Ongoing | Every completed relevant task links to a logbook entry and supporting safe artefacts. |
+| TDD-01 | Create a traceability matrix: user story → functional/quality requirement → acceptance scenario → implementation slice → evidence. | All P0; QR-01, QR-07 | DOC-01, THS-01 | Ready | Every P0 story and functional requirement has a row and planned evidence. |
+| TDD-02 | Turn every P0 acceptance criterion into a technology-neutral acceptance-test catalogue, including failure and access-denial cases. | US-00, US-01 to US-05, US-07, US-09, US-11, US-12, US-14; QR-01, QR-12, QR-14, QR-15 | TDD-01 | Blocked | Scenarios have stable IDs, clear inputs/outcomes, fixture/live classification, and no hidden implementation assumptions. |
+| TDD-03 | Define versioned fixtures: users/roles, organisations, GeoJSON AOIs, dates, offers, previews, markers, statuses, and safe errors. | US-00 to US-05, US-07, US-11, US-12, US-14; QR-02 to QR-05 | TDD-02 | Blocked | The fixture contract supports the first end-to-end P0 slice without a network call. |
+| TDD-04 | Define the test layers and source policy: domain, real PostGIS integration, browser, and opt-in live checks; document request/performance bounds. | All P0; QR-02 to QR-10 | TDD-02 | Blocked | Each scenario has a test layer and the live/fixture boundary, limits, and evidence strategy are documented. |
+| TDD-05 | Decide whether Sentinel-2 remains after the conservative Sentinel-1 live path is working. | US-01, US-04, US-12 | TDD-04 | Blocked | A documented decision notes the impact on fixtures, live integration, and performance evidence. |
+
+## Phase 1 — Technical planning and architecture
+
+| ID | Task | Specification trace | Depends on | Status | Definition of done |
+| --- | --- | --- | --- | --- | --- |
+| ARC-01 | Select the lean .NET stack against testability, Hetzner deployment, learning value, and project time. | All P0; QR-02 to QR-04, QR-13 | DOC-01 | Approved | `.NET`, Razor Pages, Leaflet, Identity, EF Core/Npgsql/PostGIS, one Worker Service, fixture/live provider boundary, Docker Compose, and Hetzner are recorded in `plan.md`. |
+| ARC-02 | Design the minimal domain model and ownership rules for user, organisation, role, selection, offer, order, investigation, result, provenance, and operational review. | US-00, US-01, US-05, US-07, US-11, US-13 | TDD-02 | Blocked | A model and ownership matrix support all P0 behaviours and no cross-organisation disclosure. |
+| ARC-03 | Design the async lifecycle and provider boundaries, including `queued -> acquiring -> processing -> succeeded/no_data/failed`. | US-03, US-04, US-05, US-09; FR-04 to FR-06 | TDD-02 | Blocked | State transitions, terminal behaviour, errors, idempotency approach, and test seams are documented. |
+| ARC-04 | Design the fixture contract, live-Copernicus adapter contract, provenance model, and result-storage policy. | US-03, US-04, US-07, US-12 | TDD-03, TDD-04 | Blocked | Contracts define success, no-data, invalid request, auth/configuration error, rate limit, timeout, and malformed response. |
+| ARC-05 | Design authentication, organisation isolation, role permissions, configuration, secret handling, and log redaction. | US-00, US-04, US-09, US-11; FR-15, FR-18, FR-23 | TDD-02 | Blocked | Permissions and sensitive-data rules are testable and documented. |
+| ARC-06 | Design map/AOI validation, offer selection, simulated checkout, and result-map flows. | US-01, US-02, US-07, US-11, US-12, US-14 | TDD-02, ARC-02 | Blocked | Screen/endpoint flow identifies validations, errors, and needed fields without adding scope. |
+| ARC-07 | Design observability, health/readiness, performance measurements, deployment topology, and Hetzner verification procedure. | US-09; QR-09, QR-10, QR-13 | TDD-04 | Blocked | Metrics/events, checks, configuration, deployment steps, and verification evidence are defined. |
+
+## Gate A — Plan approval
+
+Implementation begins only after these are approved:
+
+1. minimal .NET architecture;
+2. request bounds and conservative Sentinel collection scope;
+3. test-first strategy and fixture/live separation;
+4. security and organisation-boundary design; and
+5. deployment and operational-evidence plan.
+
+## Phase 2 — P0 MVP implementation slices
+
+All tasks below are blocked until Gate A passes. Their ordering is intentional: each slice leaves the platform in a more demonstrable state.
+
+| ID | Task | Specification trace | Depends on | Status | Definition of done |
+| --- | --- | --- | --- | --- | --- |
+| DEV-01 | Build the .NET test foundation: one test runner, deterministic fixtures, test-only provider controls, actual PostGIS integration environment, and Worker Service boundary. | US-03; QR-02 to QR-05 | Gate A | Blocked | Default tests make no network calls; one fixture job has a red → green → refactor history and reaches its expected terminal outcome. |
+| FND-01 | Run and record the one-week .NET foundation safety gate. | All P0; QR-01 to QR-05, QR-12, QR-14 | DEV-01 | Blocked | C# domain TDD, PostGIS AOI persistence, worker transition, and buyer/analyst persisted-data access all pass. The result is an explicit continue/pivot decision. |
+| DEV-02 | Implement sign-in, organisation ownership, and role enforcement. | US-00; FR-18, FR-23; QR-12, QR-14 | FND-01 | Blocked | Acceptance tests prove buyer-only records, analyst organisation visibility, and denied unauthorised access. |
+| DEV-03 | Implement map-based AOI/date/collection selection and configured-bounds validation. | US-01, US-02; FR-01, FR-02, FR-19 | DEV-02 | Blocked | Valid selection is reviewable; invalid geometry/date/bounds produces no persisted selection, order, or job. |
+| DEV-04 | Implement deterministic offer discovery and the no-offer path. | US-12; FR-22 | DEV-01, DEV-03 | Blocked | Fixture offers are deterministic; no offer prevents checkout and work queueing. |
+| DEV-05 | Implement simulated checkout, order creation, and exactly-once fulfilment initiation. | US-11, US-05; FR-03, FR-09, FR-20 | DEV-02, DEV-04 | Blocked | Confirmation creates one linked order/job; abandoned checkout creates neither. |
+| DEV-06 | Implement fixture fulfilment, lifecycle persistence, provenance, and result review. | US-03, US-05, US-07; FR-04, FR-05, FR-08 to FR-10 | DEV-05 | Blocked | The full fixture flow reaches the correct terminal state and shows safe provenance/result details. |
+| DEV-07 | Implement clearly labelled simulated result markers in fixture/demo map results. | US-14; FR-24; QR-11, QR-15 | DEV-06 | Blocked | Known fixture coordinates render in context and are never called detected or dark vessels. |
+| DEV-08 | Implement safe operator diagnostics, health/readiness, and correlated lifecycle evidence. | US-09; FR-14 to FR-16; QR-10 | DEV-06 | Blocked | Operator evidence is correlated, safe, and distinguishes application/dependency health. |
+| DEV-09 | Implement the controlled live Copernicus adapter and opt-in live integration checks. | US-04; FR-06, FR-07, FR-15, FR-21; QR-03, QR-04 | DEV-06, DEV-08 | Blocked | A bounded live run stores provenance/preview or a safe terminal outcome without exposing credentials. |
+| DEV-10 | Complete the end-to-end P0 acceptance suite and collect bounded performance evidence. | All P0; QR-01, QR-07 to QR-10 | DEV-02 to DEV-09 | Blocked | Every P0 criterion has passing evidence or an approved, documented gap; performance data is reproducible. |
+| DEV-11 | Prepare reproducible Hetzner deployment and verify the deployed MVP against a documented checklist. | All P0; QR-13 | DEV-10 | Blocked | Deployment, verification, shutdown/startup, and rollback/recovery evidence are documented. |
+
+## Deliberate follow-up backlog
+
+| ID | Task | Specification trace | Status |
+| --- | --- | --- | --- |
+| P1-01 | Add bounded retry and idempotent repeated-delivery handling. | US-06, FR-11, FR-12 | Parked |
+| P1-02 | Add formal performance-comparison view/report. | US-08, FR-13 | Parked |
+| P1-03 | Add temporary-file retention and cleanup automation. | US-10, FR-17 | Parked |
+| P1-04 | Add persisted maritime-analyst operational review. | US-13, FR-23 | Parked |
+| P2-01 | Consider curated fixture-AIS matching only if all P0/P1 work is complete and its labelling is unambiguous. | Feasibility boundary in specs | Parked |
+
+## Definition of Ready
+
+A task is **Ready** only when:
+
+1. it links to one or more validated stories/requirements;
+2. its dependencies are complete and its scope does not expand the specification;
+3. its acceptance examples, including relevant negative cases, are written;
+4. required fixtures, contracts, security constraints, and operational evidence are known; and
+5. for implementation tasks, the approved technical plan explicitly supports it.
+
+## Definition of Done
+
+### Planning task
+
+A planning task is done when its decision/artifact is documented, traceable to the specification, reviewed against scope, and approved where it creates a decision gate.
+
+### Implementation task
+
+An implementation task is done when:
+
+1. its acceptance tests were specified before or alongside implementation and pass;
+2. default tests use fixtures and make no live Copernicus calls;
+3. relevant access-control, error, and no-data paths are tested;
+4. secrets are not exposed in code, tests, logs, or UI;
+5. fixture/simulated/live labels are accurate and simulated markers are never presented as detection;
+6. traceability, operational evidence, and deployment verification are updated; and
+7. the thesis evidence logbook/index is updated with factual results, limitations, and safe artefact links; and
+8. the result has been reviewed for regressions and remains within the approved MVP scope.

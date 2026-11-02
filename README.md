@@ -1,0 +1,25 @@
+# DarkVessels
+
+DarkVessels is a controlled mock/test platform for the final Datamatiker project. It recreates relevant technical and DevOps principles from a maritime data-acquisition workflow without recreating the former startup's proprietary platform, data, or analytical models.
+
+## Current status
+
+The repository is in the test-first planning stage. The solution is deliberately empty of production application projects until the acceptance-test catalogue and minimal architecture pass the approved planning gate.
+
+## Project documentation
+
+- [Product specification](docs/requirements/specs.md)
+- [Progressive .NET technical plan](docs/requirements/plan.md)
+- [TDD-first task backlog](docs/requirements/tasks.md)
+- [Thesis evidence logbook](docs/thesis/logbook.md)
+- [Thesis evidence index](docs/thesis/evidence-index.md)
+
+## Intended initial platform
+
+- ASP.NET Core Razor Pages with a small Leaflet map component
+- PostgreSQL with PostGIS
+- One .NET Worker Service
+- Fixture-first acquisition, followed by controlled Copernicus integration
+- Docker Compose, CI/CD, and deployable Hetzner environment
+
+The implementation remains intentionally small: no production CV/AIS detection, real payments, microservices, external message broker, or bulk native satellite downloads in the initial release.

@@ -1,0 +1,122 @@
+# DarkVessels — Thesis Evidence Logbook
+
+**Status:** Living factual record\
+**Purpose:** Capture decisions, experiments, test outcomes, operational observations, and limitations while DarkVessels is planned and built. This logbook is raw evidence for the final thesis/report; it is not polished thesis prose.
+
+**Related documents:** [product specification](../requirements/specs.md) · [technical plan](../requirements/plan.md) · [task backlog](../requirements/tasks.md) · [evidence index](evidence-index.md)
+
+## How to use this logbook
+
+Create an entry whenever a meaningful decision, test, integration result, CI/CD run, deployment, measurement, defect, or scope change occurs. Record facts while they are fresh.
+
+### Evidence rules
+
+1. Never invent a result, metric, test pass, deployment, or observation. Write `not yet measured`, `failed`, or `inconclusive` when that is the truth.
+2. Separate the planned work from what was actually observed.
+3. Link to safe evidence where possible: commit/PR, test report, CI run, redacted log, screenshot, Compose file, deployment checklist, or measurement data.
+4. Do not copy credentials, tokens, real hostnames, personal data, or unredacted server configuration here.
+5. Record failures, rejected options, and limitations. They are useful evidence for critical reflection.
+6. If AI assisted a decision, test, or implementation, state what was independently verified. AI-generated text or code is not evidence until it is checked.
+
+## Entry template
+
+```md
+## LOG-YYYY-MM-DD-XX — Short factual title
+
+**Phase/task:** `TDD-02`\
+**Specification trace:** `US-00`, `FR-18`, `QR-12`\
+**Thesis theme:** Software quality / DevOps / deployment / performance / other\
+**Environment:** Local / test / CI / Hetzner; relevant safe version identifiers\
+**Question or hypothesis:** What were we trying to prove, decide, or investigate?
+
+### Method or change
+
+What was configured, tested, compared, or changed? Keep this factual and bounded.
+
+### Evidence
+
+- Commit/PR:
+- Test report:
+- CI run:
+- Configuration/Compose reference:
+- Screenshot/log/metric:
+- Deployment verification:
+- AI assistance and independent verification:
+
+### Observed result
+
+Facts only. State failures, missing data, or inconclusive results explicitly.
+
+### Interpretation and limitation
+
+What does the observation support? What does it *not* prove? What trade-off or limitation remains?
+
+### Impact and next action
+
+Which decision/task/evidence index entry changes next?
+```
+
+## Initial entries
+
+## LOG-2026-11-02-01 — Thesis evidence system established
+
+**Phase/task:** `THS-01`\
+**Specification trace:** Revised assignment focus; `QR-07`, `QR-13`\
+**Thesis theme:** Method, traceability, software quality, and DevOps evidence\
+**Environment:** Project documentation only\
+**Question or hypothesis:** How will evidence be retained while the mock/test platform is built rather than reconstructed from memory when writing the thesis?
+
+### Method or change
+
+Created this factual logbook and the associated evidence index. Updated the technical plan and task backlog so that relevant completed work requires an evidence entry.
+
+### Evidence
+
+- Technical plan: [plan.md](../requirements/plan.md)
+- Task backlog: [tasks.md](../requirements/tasks.md)
+- Evidence map: [evidence-index.md](evidence-index.md)
+- AI assistance and independent verification: AI assisted the documentation structure; the structure was checked against the revised project problem statement and the validated project specification. No runtime claims were generated.
+
+### Observed result
+
+The documentation structure exists. No platform implementation, automated test result, CI run, deployment result, or performance measurement is claimed by this entry.
+
+### Interpretation and limitation
+
+The structure makes future evidence easier to retain and trace, but it does not itself demonstrate software quality or DevOps outcomes.
+
+### Impact and next action
+
+The next report-relevant work is `TDD-01`: create the traceability matrix, then record the resulting acceptance-test catalogue and fixtures.
+
+## LOG-2026-11-02-02 — Lean .NET direction selected with an early safety gate
+
+**Phase/task:** `ARC-01`\
+**Specification trace:** All P0; `QR-01` to `QR-05`, `QR-13`\
+**Thesis theme:** Architecture decision, risk management, and method\
+**Environment:** Project documentation only\
+**Question or hypothesis:** Can a deliberately small .NET platform provide both a realistic DevOps case study and a manageable C# learning path within the project timeframe?
+
+### Method or change
+
+Selected the lean .NET direction: Razor Pages, small Leaflet integration, Identity, EF Core/Npgsql/PostGIS, one Worker Service, fixture/live provider boundary, Docker Compose, and Hetzner. Defined a one-week foundation safety gate before broad implementation.
+
+### Evidence
+
+- Technical decision: [plan.md](../requirements/plan.md#1-decision-record)
+- Scope guardrails: [plan.md](../requirements/plan.md#3-scope-guardrails)
+- Foundation gate: [plan.md](../requirements/plan.md#phase-1--net-test-foundation-and-safety-gate)
+- Backlog record: [tasks.md](../requirements/tasks.md#phase-1--technical-planning-and-architecture)
+- AI assistance and independent verification: The alternatives were researched against the project specification, historic thesis context, and official framework documentation. The decision remains subject to the documented foundation gate; no runtime feasibility result is claimed yet.
+
+### Observed result
+
+This is a planning decision only. No .NET solution, test, container, database, worker, or deployment has yet been executed.
+
+### Interpretation and limitation
+
+The decision creates a controlled learning path and avoids parallel implementation. Its actual feasibility must be demonstrated by the foundation safety gate, not assumed from documentation.
+
+### Impact and next action
+
+Complete `TDD-01` and `TDD-02` before the foundation work begins. If the safety gate fails, record the evidence and make an early Django-pivot decision rather than rewriting late.

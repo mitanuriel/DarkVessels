@@ -1,0 +1,24 @@
+# .NET build and test output
+[Bb]in/
+[Oo]bj/
+[Tt]est[Rr]esult*/
+[Cc]overage*/
+
+# IDE and operating-system files
+.vs/
+.vscode/
+*.user
+*.suo
+.DS_Store
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+secrets/
+
+# Local runtime data
+data/
+tmp/
+artifacts/

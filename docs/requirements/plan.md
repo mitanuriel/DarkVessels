@@ -1,0 +1,270 @@
+# DarkVessels — Progressive .NET Technical Plan
+
+**Status:** Approved direction v1.0 — lean .NET selected; implementation remains blocked until the test-first design and minimal architecture are approved\
+**Planning context:** Solo project, approximately two months, with C#/.NET as a deliberate learning goal\
+**Purpose:** Build a small, testable, presentation-safe DarkVessels platform as a controlled case study for the final thesis/report. The platform is the means to produce credible evidence about software quality, DevOps, infrastructure, CI/CD, deployment, and operational trade-offs.
+
+**Related documents:** [validated product specification](specs.md) · [task backlog](tasks.md) · [thesis evidence logbook](../thesis/logbook.md) · [thesis evidence index](../thesis/evidence-index.md)
+
+## 1. Decision record
+
+### Decision
+
+DarkVessels will initially use a **lean .NET modular monolith**.
+
+### Rationale
+
+It supports the validated product flow while giving meaningful C#/.NET experience. The solution deliberately keeps only the parts needed for the school project: server-rendered pages, map selection, a durable order lifecycle, one background worker, deterministic fixtures, controlled live Copernicus access, tests, containers, and Hetzner deployment. Each decision and outcome will be logged as report evidence rather than reconstructed from memory at the end.
+
+### Consequence
+
+The project is **not** a recreation of the startup's Python/CV platform. It will not introduce a SPA, Blazor, microservices, Redis/RabbitMQ, CV/AIS/SNAP processing, native bulk downloads, Kubernetes, real payment, or a large monitoring platform.
+
+### Contingency
+
+Django remains an **early-pivot fallback only**, not a parallel implementation. If the narrowly defined .NET foundation fails its time-boxed safety gate in Phase 1, we decide early and reuse the technology-neutral specification, acceptance scenarios, and fixtures. We do not plan a late rewrite.
+
+## 2. The deliberately simple target platform
+
+```text
+Browser
+  -> ASP.NET Core Razor Pages
+       + small JavaScript/Leaflet map component
+       + ASP.NET Core Identity and role/resource checks
+       + application rules and provider boundary
+  -> PostgreSQL + PostGIS
+
+Separate .NET Worker Service
+  -> claims a durable investigation/job from PostgreSQL
+  -> Fixture provider by default
+  -> Live Copernicus provider only when explicitly enabled
+  -> stores a small rendered preview in a mounted volume
+
+Docker Compose: web + worker + PostGIS
+Optional for public deployment: reverse proxy/TLS
+```
+
+| Concern | Chosen direction | Keep it simple by |
+| --- | --- | --- |
+| Web application | ASP.NET Core Razor Pages. | Use server-rendered pages for sign-in, orders, checkout, and status instead of a separate frontend application. |
+| Interactive map | Leaflet plus a small drawing/map script. | Limit JavaScript to AOI drawing, image overlay, and clearly labelled demo markers. |
+| Identity | ASP.NET Core Identity with seeded demonstrator accounts. | No self-registration, password recovery, SSO, or generic identity provider in P0. |
+| Ownership | Role policies plus resource-level checks. | Test buyer-own and analyst-organisation access on server-side records; do not rely on hiding UI controls. |
+| Spatial data | EF Core, Npgsql, PostgreSQL/PostGIS, and NetTopologySuite. | Store/validate a bounded AOI; do not build advanced GIS analysis. |
+| Async work | One Worker Service and a durable PostgreSQL investigation/job record. | One worker and one job type; no external broker in P0. |
+| Satellite provider | Fixture provider and controlled Copernicus provider behind one contract. | Make fixture mode the default; use real credentials only in opt-in runs. |
+| Result storage | Metadata/provenance in PostgreSQL; small rendered previews in a mounted volume. | Never store large native satellite products in the database. |
+| Deployment | Docker Compose, CI, and one Hetzner VM. | Add a reverse proxy/TLS only when the environment is publicly exposed. |
+
+## 3. Scope guardrails
+
+### Keep in the initial implementation
+
+- One web application, one worker, and one PostgreSQL/PostGIS database.
+- Razor Pages, a small Leaflet map integration, and server-side role/ownership checks.
+- Fixture-mode end-to-end flow before any live API work.
+- A human-readable clipped/rendered preview, not a full native satellite product.
+- A durable lifecycle: `queued -> acquiring -> processing -> succeeded | no_data | failed`.
+- Tests written first for each behaviour, plus a small number of real-database and browser checks.
+
+### Do not add until the P0 platform is complete
+
+- React/Next, Blazor, API/frontend separation, or a mobile application.
+- Redis, RabbitMQ, Celery, Kubernetes, microservices, or a generic event platform.
+- Vessel detection, AIS matching, ML/CV/SNAP, model training, or super-resolution.
+- Native-product bulk download, object storage, multiple workers, autoscaling, or a full monitoring stack.
+- Real payment, registration, password recovery, procurement workflow, or external identity integration.
+
+### Scope-cut order if time becomes tight
+
+1. Limit the **live** implementation to Sentinel-1 first; retain the established fixture coverage.
+2. Postpone P1 retry automation, formal performance view, retention automation, and recorded analyst review.
+3. Reduce presentation polish, not test coverage of the core workflow or access control.
+
+Live Copernicus remains a validated P0 requirement. Fixture mode protects the demonstration while live work is being completed; it does not silently remove the live requirement.
+
+## 4. Test-first development rules
+
+TDD is the foundation of this plan.
+
+**“Tests first” does not mean writing every future line of test code before a .NET project exists.** It means:
+
+1. Before production code, write a technology-neutral acceptance-test catalogue from the validated acceptance criteria.
+2. Before each small implementation behaviour, write the relevant failing automated test or tests.
+3. Implement the smallest code that makes the test pass.
+4. Refactor only while the full relevant test set remains green.
+5. Keep live Copernicus tests explicitly separate from the default offline suite.
+
+### Test layers
+
+| Layer | Purpose | Default data source |
+| --- | --- | --- |
+| Acceptance scenarios | Prove the user-visible P0 behaviour and negative paths. | Written before coding; technology-neutral and traceable to `US-*`/`FR-*`/`QR-*`. |
+| Domain unit tests | Prove lifecycle, validation, ownership, order, and idempotency rules quickly. | In-memory domain objects and deterministic clocks/identifiers/providers. |
+| Integration tests | Prove data mapping, PostGIS AOI persistence, permissions, worker claim/state changes, and provider contracts. | Real isolated PostgreSQL/PostGIS plus fixture provider. |
+| Browser tests | Prove a small number of critical user paths, including map selection, mock checkout, and result presentation. | Fixture mode only. |
+| Live integration checks | Prove the external Copernicus adapter with configured credentials and safe request limits. | Explicit opt-in only; never a default CI dependency. |
+
+### The initial test artefacts
+
+Before feature implementation, create and validate:
+
+- a traceability matrix: story → functional/quality requirement → acceptance scenario → implementation slice → evidence;
+- a P0 acceptance-test catalogue, including denied access, invalid AOI/date, no-offer, `no_data`, failure, and simulated-marker paths;
+- versioned fixtures: demo users/roles, organisations, GeoJSON AOIs, date ranges, offers, previews, markers, lifecycle outcomes, and safe error responses; and
+- a test-environment design that uses actual PostgreSQL/PostGIS where spatial/database behaviour matters.
+
+## 5. Progressive delivery plan
+
+Each phase has a clear outcome. We do not start the next phase merely because time has passed.
+
+Each phase exit also requires a factual entry in the [thesis evidence logbook](../thesis/logbook.md) and a link from the [evidence index](../thesis/evidence-index.md). A planned activity is not an observed result.
+
+### Phase 0 — Test-first design (no production behaviour)
+
+**Goal:** Make the required behaviour executable on paper before choosing how to implement it.
+
+| Work | Evidence of completion |
+| --- | --- |
+| Build the traceability matrix. | Every P0 story and requirement has a route to tests, implementation work, and final evidence. |
+| Turn P0 acceptance criteria into technology-neutral scenarios. | Happy path, denial, validation, no-offer, no-data, and failure scenarios have stable IDs. |
+| Define fixtures and source policy. | Safe local AOI/offer/preview/marker data and demo accounts exist as a documented contract. |
+| Define the minimum architecture boundaries. | Web, worker, database, provider, preview storage, map, and authorisation responsibilities are clear. |
+
+**Exit criterion:** We can describe the first fixture-mode vertical slice as a sequence of failing tests without inventing new requirements.
+
+### Phase 1 — .NET test foundation and safety gate
+
+**Goal:** Prove that the selected stack is understandable and capable before building broad product functionality.
+
+Start with a single test-first walking skeleton, not a large empty solution.
+
+| Work | Test-first proof |
+| --- | --- |
+| Set up the .NET solution, one test framework, and a test command. | A small domain rule has a red → green → refactor history. |
+| Set up isolated PostgreSQL/PostGIS integration testing. | A known GeoJSON AOI persists and reloads correctly in a real database test. |
+| Establish the fixture provider contract. | The same fixture selection returns a known offer/result without network access. |
+| Establish the Worker Service boundary. | A persisted fixture investigation is claimed and reaches one expected terminal state. |
+| Establish demo authentication/authorisation. | Buyer/analyst access tests prove the required visibility boundary on a persisted record. |
+
+**Time box:** At most one focused week.
+
+#### Foundation safety gate
+
+Continue with .NET only when all four statements are true:
+
+1. A C# domain rule can be implemented confidently through a failing test.
+2. A bounded AOI persists/reloads in PostgreSQL/PostGIS through an integration test.
+3. A fixture job crosses the worker boundary and persists its final state.
+4. Buyer/analyst access is enforced on persisted data.
+
+If the gate fails, make the Django pivot decision **then**, while the reusable specification/scenarios/fixtures still preserve most planning work. Do not wait for a late rewrite.
+
+### Phase 2 — Fixture-mode MVP vertical slices
+
+**Goal:** Create the complete, presentation-safe product flow without relying on a live external service.
+
+For every row, write/extend the acceptance and automated tests first, then implement the smallest behaviour needed to make them pass.
+
+| Order | Vertical slice | Primary specification trace |
+| --- | --- | --- |
+| 1 | Sign-in, seeded accounts, buyer/analyst organisation visibility, and access denial. | US-00, FR-18, FR-23, QR-12, QR-14 |
+| 2 | Map shell, AOI/date/collection selection, and server-side bounds validation. | US-01, US-02, FR-01, FR-02, FR-19 |
+| 3 | Deterministic fixture offers and no-offer path. | US-12, FR-22 |
+| 4 | Simulated checkout, one logical order/investigation, and visible queued status. | US-11, US-05, FR-03, FR-09, FR-20 |
+| 5 | Fixture worker fulfilment, persisted lifecycle, provenance, and result review. | US-03, US-05, US-07, FR-04, FR-05, FR-08 to FR-10 |
+| 6 | Result-map preview overlay and clearly labelled simulated markers. | US-07, US-14, FR-21, FR-24, QR-11, QR-15 |
+| 7 | Safe diagnostics, health/readiness, and lifecycle evidence. | US-09, FR-14 to FR-16, QR-10 |
+
+**Exit criterion:** A fixture-mode user can sign in, choose an AOI/date, receive an offer, complete the mock purchase, follow fulfilment, and view a labelled result on the map. This is the core presentation baseline.
+
+### Phase 3 — Presentation-safe deployment and quality evidence
+
+**Goal:** Make the fixture MVP reliable to demonstrate and easy to explain.
+
+- Run the default test suite in CI with no live credentials or internet dependency.
+- Run focused PostGIS integration tests and a small fixture-mode browser suite.
+- Produce safe logs, health/readiness checks, status/provenance evidence, and the agreed performance measurements where available.
+- Deploy the fixture-mode stack reproducibly to Hetzner and document start, verify, stop, and restart procedures.
+- Prepare the presentation path and a backup local/container demonstration path.
+
+**Exit criterion:** The P0 fixture flow can be demonstrated from a clean, repeatable deployment with evidence for tests, roles, lifecycle, and operations.
+
+### Phase 4 — Controlled live Copernicus enhancement
+
+**Goal:** Add real bounded imagery without endangering the stable fixture demonstration.
+
+1. Enable the live provider only via server-side configuration and credentials.
+2. Begin with a conservative Sentinel-1 path; add Sentinel-2 only if the live flow remains on schedule.
+3. Query by the selected AOI/time/collection, record provenance, and request a small rendered/clipped preview rather than a native product.
+4. Classify no-data, timeout, provider, and configuration outcomes safely.
+5. Keep live checks opt-in and separate from the default test suite.
+
+**Exit criterion:** A bounded live order either produces a provenance-labelled preview or a correct safe terminal outcome. The fixture demo remains unaffected if the provider is unavailable.
+
+### Phase 5 — Follow-up scope only if time remains
+
+- Automatic retry and repeated-delivery hardening.
+- Formal performance-comparison view/report.
+- Temporary-file retention automation.
+- Persisted maritime-analyst operational review.
+- Curated fixture-AIS matching only if its demo labelling stays unambiguous.
+
+## 6. Suggested eight-week rhythm
+
+This is a planning guide, not a replacement for phase exit criteria.
+
+| Period | Focus | Safe outcome |
+| --- | --- | --- |
+| Week 1 | Phase 0 test-first design and Phase 1 foundation. | Early .NET go/pivot decision. |
+| Weeks 2–4 | Fixture-mode MVP vertical slices. | End-to-end fixture workflow exists before external-data risk. |
+| Week 5 | Finish result/map/diagnostics and strengthen tests. | Presentation-safe fixture MVP. |
+| Week 6 | CI and reproducible Hetzner deployment. | Deployable, demonstrable baseline. |
+| Week 7 | Controlled live Copernicus and performance evidence. | Real-data enhancement without dependency on it for the demo. |
+| Week 8 | Buffer, defect fixes, report evidence, and presentation rehearsal. | Reliable hand-in/presentation. |
+
+If a phase exits late, cut in the documented scope-cut order rather than starting additional work in parallel.
+
+## 7. Thesis evidence and logbook discipline
+
+The final thesis/report is the primary deliverable. DarkVessels is the controlled environment through which we collect evidence about the revised assignment question: how a distributed, container-based platform can be reconstructed, quality-assured, automated, deployed, and maintained in an isolated test environment.
+
+### Evidence streams to collect continuously
+
+| Thesis theme | Evidence to capture while building |
+| --- | --- |
+| Reconstruction and architecture | Historic principle reused, selected .NET design, alternatives considered, scope exclusions, architecture decision consequences. |
+| Software quality and TDD | Acceptance scenario IDs, red-green-refactor examples, test reports, regression findings, coverage/quality measures where meaningful, and limitations. |
+| Integration quality | Web ↔ database ↔ worker ↔ provider interactions, known failure cases, correlation IDs, and corrections. |
+| Reproducible infrastructure | Compose topology, image versions, service roles, migration state, local/test/server configuration matrix, and start/restart verification. |
+| Configuration and secrets | Redacted configuration design, environment separation, secret injection/rotation decisions, and proof that secrets are not committed or logged. |
+| CI/CD | Workflow definition, triggers, checks, durations, image tags/digests, quality gates, deployment outcome, and failed-run learning. |
+| Headless Hetzner deployment | Redacted server topology, remote health/readiness results, deploy/rollback/start/stop procedure, and recovery observations. |
+| Performance, stability, and monitoring | Bounded-request protocol, inputs, timings/bytes/product counts, worker outcomes, health data, failures/no-data cases, and measurement limits. |
+| Critical reflection | Rejected options, defects, deviations, risks, remaining limitations, and what a production-scale system would require. |
+
+### Rules for credible evidence
+
+1. Record the event while it is fresh. Do not manufacture a polished retrospective result later.
+2. Separate **plan**, **implementation**, **observation**, and **interpretation**. Only observed results may be presented as results.
+3. Link each entry to safe artefacts: commits, test reports, CI runs, redacted configuration, screenshots, logs, deployment checks, or measured datasets.
+4. Record failures and inconclusive runs; they are valid evidence for quality and DevOps discussion.
+5. Never place credentials, access tokens, personal data, real hostnames, or unredacted server configuration in the logbook or report evidence.
+6. Record AI assistance as assistance, together with how the resulting decision/code/test was independently checked. AI output is not evidence until verified.
+
+## 8. Why this shape is appropriate
+
+The historic thesis showed that AOI-filtered source queries, durable lifecycle/provenance, a web/worker boundary, containers, CI, and Hetzner deployment are useful principles. It also showed the cost of carrying heavy image-processing dependencies, multiple unnecessary services, and insufficient integration testing.
+
+DarkVessels retains the principles but removes the historical product-specific complexity. That makes it a credible reconstruction of the **technical workflow**, not a reimplementation of the startup product.
+
+## 9. Reference material
+
+- [Validated product specification](specs.md)
+- [Task backlog](tasks.md)
+- [Historic thesis](/Users/elinakamby/Downloads/docs/Hovedopgave_Elina_Kamby.pdf)
+- [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)
+- [Razor Pages](https://learn.microsoft.com/en-us/aspnet/core/razor-pages)
+- [Hosted services / Worker Service](https://learn.microsoft.com/en-gb/aspnet/core/fundamentals/host/hosted-services?view=aspnetcore-10.0)
+- [EF Core spatial data](https://learn.microsoft.com/en-us/ef/core/modeling/spatial) and [Npgsql NetTopologySuite mapping](https://www.npgsql.org/efcore/mapping/nts.html)
+- [ASP.NET Core integration tests](https://learn.microsoft.com/en-us/aspnet/core/testing/integration-testing)
