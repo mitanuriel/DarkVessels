@@ -380,3 +380,36 @@ This reduces accidental external changes and reserves deployment decisions for j
 ### Impact and next action
 
 Complete the fixture-mode platform first. When it reaches the planned infrastructure phase, stop for an owner-present review before creating a pipeline, deployment YAML, or server configuration.
+
+## LOG-2026-11-02-11 — Repeat mock checkout confirmation is idempotent at the domain seam
+
+**Phase/task:** `DEV-01`; repeat-confirmation portion of `AT-CHK-02`\
+**Specification trace:** `US-11` AC3; `FR-03`; `FR-04`; `FR-20`; `QR-01`; `QR-02`; `QR-12`\
+**Thesis theme:** Test-driven development, idempotency design, and scope limitation\
+**Environment:** Local macOS workspace; .NET SDK `10.0.402`; xUnit; no Docker, database, live provider, or network dependency\
+**Question or hypothesis:** Can the domain/application seam prevent an accidental repeated simulated checkout confirmation from creating a second logical order or queued investigation?
+
+### Method or change
+
+Wrote the repeated-confirmation test before the checkout namespace existed, producing a compile-red state. Added the smallest `CheckoutConfirmationService`, purchase-order aggregate, and storage seam; its deliberately incomplete first behaviour created two orders on repeat confirmation and made the test assertion-red. Added the smallest lookup branch: return an existing order for the same confirmation ID before generating or storing another order.
+
+### Evidence
+
+- Commit: `6cd6118` — `feat: make mock checkout confirmation idempotent`
+- Test: [CheckoutConfirmationServiceTests.cs](../../tests/DarkVessels.Domain.Tests/Checkout/CheckoutConfirmationServiceTests.cs)
+- Implementation: [CheckoutConfirmation.cs](../../src/DarkVessels.Domain/Checkout/CheckoutConfirmation.cs)
+- Targeted green run: `1` passed, `0` failed.
+- Normal domain run: `6` passed, `0` failed. The separately configured PostGIS test remained skipped without a local connection.
+- AI assistance and independent verification: AI assisted the small service/storage seam. The missing-namespace compile failure, two-order assertion failure, and green test were independently executed locally.
+
+### Observed result
+
+Two calls with `checkout-confirmation-001` returned the same logical order ID. The in-memory test store contained exactly one order linked to `selection-valid-s1` and `offer-fixture-s1-001`, owned by `buyer-a` in `org-alpha`, with exactly one queued investigation. Only one generated order ID was consumed.
+
+### Interpretation and limitation
+
+This proves sequential retry semantics at a testable domain seam. It does **not** prove exactly-once behaviour for concurrent requests or process failures: the current in-memory store has no transaction or unique constraint. A later PostgreSQL integration test must enforce unique checkout-confirmation and investigation-per-order constraints inside one transaction before the full `AT-CHK-02` scenario can be claimed.
+
+### Impact and next action
+
+The checkout domain vocabulary is ready for a real persistence implementation later. Continue building the fixture-mode platform and preserve this distinction between sequential domain behaviour and durable transactional proof.
