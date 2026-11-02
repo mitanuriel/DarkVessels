@@ -214,3 +214,34 @@ The fixture data makes the planned test paths concrete and reproducible, but its
 ### Impact and next action
 
 `TDD-03` and `TDD-04` are in review. Draft the minimal domain, lifecycle, security, UI-flow, and operational designs next; then request Gate A validation before creating .NET test projects.
+
+## LOG-2026-11-02-06 — Minimal architecture drafted for Gate A
+
+**Phase/task:** `ARC-02` to `ARC-07`
+**Specification trace:** All P0 stories; `FR-01` to `FR-10`, `FR-14` to `FR-16`, `FR-18` to `FR-24`; `QR-02` to `QR-15`
+**Thesis theme:** Architecture, security, testability, operations, and deployment design
+**Environment:** Project design documentation only; no .NET project, database, worker, container, server, or provider runtime configured
+**Question or hypothesis:** Can a small modular-monolith design make the approved P0 workflow testable, deployable, and safe without reintroducing historical-platform complexity?
+
+### Method or change
+
+Drafted the P0 domain vocabulary, ownership/resource boundary, persisted lifecycle, checkout and worker idempotency approach, fixture/live provider contract, Razor Pages flow, configuration/redaction rules, operational record, health checks, CI shape, and Hetzner exposure recommendation. Collected the remaining owner decisions in a Gate A review record.
+
+### Evidence
+
+- Domain/lifecycle/provider design: [minimal-domain-and-lifecycle.md](../architecture/minimal-domain-and-lifecycle.md)
+- Security/UI/operations design: [security-ui-operations.md](../architecture/security-ui-operations.md)
+- Approval record: [gate-a-review.md](../architecture/gate-a-review.md)
+- AI assistance and independent verification: AI assisted the design synthesis. The design was checked against the approved specification, P0 acceptance catalogue, and fixture/test-policy documents. No runtime feasibility, security, performance, or deployment result is claimed.
+
+### Observed result
+
+The architecture documents define a lean proposed design and identify explicit Gate A validation items: provisional bounds, operator scope, test-runtime choice, collection/live-delivery policy, and Hetzner exposure. No source code, automated test, container, database, provider call, or deployment has run.
+
+### Interpretation and limitation
+
+The documents reduce the risk of implementing untestable or over-scoped behaviour, but they are planning evidence only. The design must be approved and then proven by the .NET foundation safety gate.
+
+### Impact and next action
+
+The design tasks are in review. Obtain Gate A project-owner validation before creating the first .NET domain test project and beginning the red → green → refactor sequence.

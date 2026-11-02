@@ -1,0 +1,111 @@
+# DarkVessels — Security, UI Flow, and Operational Design
+
+**Status:** Draft for Gate A review\
+**Tasks:** `ARC-05`, `ARC-06`, `ARC-07`\
+**Purpose:** Keep the web workflow, security boundary, and DevOps evidence small enough for a solo project while preserving the validated P0 behaviour.
+
+**Related documents:** [product specification](../requirements/specs.md) · [minimal domain/lifecycle design](minimal-domain-and-lifecycle.md) · [test strategy](../testing/test-strategy.md)
+
+## Authentication, roles, and ownership
+
+Use ASP.NET Core Identity with cookie authentication and seeded demonstrator accounts only. P0 deliberately excludes registration, password recovery, SSO, and external identity providers.
+
+| Role | P0 capabilities | Explicit denial |
+| --- | --- | --- |
+| Buyer | Sign in, create a bounded selection, review offers, complete simulated checkout, see own order/result. | Other buyer records, analyst-wide views, operations diagnostics. |
+| Maritime analyst | Same selection flow; view all customer-facing records in the same organisation. | Other organisations' records and platform-operator functions. |
+| Platform operator | View redacted cross-organisation operations diagnostics and health. | Customer AOIs, previews, full result detail, or source-result mutation by default. |
+
+Server-side resource checks use the persisted record, not just hidden controls:
+
+```text
+Buyer            -> record.OwnerUserId == currentUser.Id
+Maritime analyst -> record.OrganisationId == currentUser.OrganisationId
+Platform operator -> safe operations/health projection only
+```
+
+The operator projection exposes only correlation ID, lifecycle timestamp/state, source mode, outcome/error category, configured limits, and safe message. The precise operator boundary remains a Gate A approval point.
+
+## Configuration and secret policy
+
+Bind validated options once at application startup; application/domain code receives typed policy values instead of reading environment variables directly.
+
+```text
+SourcePolicy__Mode=Fixture
+SourcePolicy__LiveEnabled=false
+ConnectionStrings__DarkVessels=...
+Copernicus__ClientId=...
+Copernicus__ClientSecret=...
+```
+
+- Commit only safe defaults and `.env.example` documentation; `.env`, local user secrets, and server secrets remain ignored.
+- The web application can report `fixture`, `live-disabled`, `not-configured`, or degraded provider state. It must not expose a browser toggle that enables live access.
+- Web and worker processes receive live credentials only through their server/test environment when live mode is enabled.
+- Never log request headers, credential values, raw provider payloads, full connection strings, or local preview paths.
+- Every error becomes a normalised category plus safe message code before it reaches a user or durable event record.
+- Redaction tests use the inert fixture sentinel `TEST_SECRET_SENTINEL_6F2B`, never a real secret.
+
+## Lean Razor Pages workflow
+
+```text
+Sign in
+  → /selections/new       draw AOI, select dates and collection(s)
+  → /selections/{id}      review validated selection and offers
+  → /checkout/{id}        simulated quote and confirm
+  → /orders/{id}          queued, progress, or terminal outcome
+  → /results/{id}         preview, provenance, simulated markers
+  → /operations           operator-only safe diagnostics
+```
+
+| Step | Server responsibility | Map/client responsibility |
+| --- | --- | --- |
+| Selection | Parse GeoJSON, validate geometry/dates/limits/collection, persist only valid selection. | Leaflet lets the user draw/edit AOI and serialises GeoJSON. |
+| Offers | Enforce ownership and source policy; return bounded fixture/live offers. | Show offer context, not fulfilled preview. |
+| Checkout | Revalidate ownership and selected offer; create order + queued investigation atomically. | Show simulated quote/no-payment statement; submit once. |
+| Order status | Read persisted safe status, timestamps, and terminal result. | Simple refresh/polling only; no SignalR in P0. |
+| Result | Enforce ownership; expose safe preview/provenance and source label. | Overlay/display preview and fixture marker data. |
+| Operations | Enforce operator role and return redacted projection. | No customer-record controls. |
+
+Leaflet owns interaction only. The server remains authoritative for GeoJSON validation, ownership, request bounds, selected offer, and lifecycle state.
+
+For stable browser tests, the result page exposes fixture marker coordinates and simulated labels through a small JSON/data-attribute model. Tests assert identifiers, coordinates, and labels rather than a pixel-perfect screenshot.
+
+## Operational record, health, and measurement model
+
+Each lifecycle change writes a safe `InvestigationEvent`/operational record with:
+
+```text
+InvestigationId, OrderId, CorrelationId, Timestamp, State,
+SourceMode, OutcomeOrFailureCategory, SafeMessageCode,
+QueueAge, CatalogueDuration, AcquisitionDuration,
+ProcessingDuration, TotalDuration, ProductCount, PreviewBytes
+```
+
+Values are recorded only when actually available. Missing values are `unavailable`, never estimated or invented from fixture timings.
+
+| Endpoint / check | Meaning |
+| --- | --- |
+| `/health/live` | Web process is running. |
+| `/health/ready` | Database is reachable and a worker heartbeat is recent enough for the configured environment. |
+| Provider status | Separate from web liveness: `fixture`, `live-disabled`, `not-configured`, or `degraded`. Copernicus downtime must not make a fixture demonstration look broken. |
+
+## Deployment and CI evidence shape
+
+```text
+Docker Compose
+  web + worker + PostGIS
+  named database volume + mounted preview volume
+  optional reverse proxy/TLS only if a public demonstration endpoint is needed
+```
+
+Initial CI is deliberately small: restore, build, and default offline fixture tests. Explicit jobs later run PostGIS integration, browser tests, image build, deployment checks, and live provider checks. A live provider must never become an implicit push-CI dependency.
+
+The initial Hetzner recommendation is a private or temporarily exposed presentation environment. If public exposure is chosen, reverse proxy/TLS becomes mandatory before sharing the URL. This deployment-exposure choice is reserved for Gate A.
+
+## Gate A review points
+
+1. Confirm the conservative platform-operator boundary.
+2. Confirm the Razor Pages flow and Leaflet-only client responsibility.
+3. Confirm configuration-only live enablement and the redaction policy.
+4. Confirm the health/readiness and operational-event minimum record.
+5. Confirm private/temporary-first Hetzner exposure, with reverse proxy/TLS only for a public endpoint.

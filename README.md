@@ -15,6 +15,9 @@ The repository is in the test-first planning stage. The solution is deliberately
 - [P0 acceptance-test catalogue](docs/testing/acceptance-catalogue.md)
 - [Fixture contract v1](docs/testing/fixture-contract.md)
 - [Test strategy and source policy](docs/testing/test-strategy.md)
+- [Minimal domain and lifecycle design](docs/architecture/minimal-domain-and-lifecycle.md)
+- [Security, UI flow, and operations design](docs/architecture/security-ui-operations.md)
+- [Gate A review](docs/architecture/gate-a-review.md)
 - [Thesis evidence logbook](docs/thesis/logbook.md)
 - [Thesis evidence index](docs/thesis/evidence-index.md)
 

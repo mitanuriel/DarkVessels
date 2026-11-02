@@ -116,6 +116,8 @@ Before feature implementation, create and validate:
 
 **Current Phase 0 artefacts:** [P0 traceability matrix](../testing/traceability.md), [P0 acceptance-test catalogue](../testing/acceptance-catalogue.md), [fixture contract v1](../testing/fixture-contract.md), and [test strategy](../testing/test-strategy.md). They specify behaviour and test policy; they do not claim an automated test result yet.
 
+**Current architecture drafts:** [minimal domain/lifecycle design](../architecture/minimal-domain-and-lifecycle.md), [security/UI/operations design](../architecture/security-ui-operations.md), and [Gate A review](../architecture/gate-a-review.md). They are recommendations pending project-owner validation.
+
 ## 5. Progressive delivery plan
 
 Each phase has a clear outcome. We do not start the next phase merely because time has passed.

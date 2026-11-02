@@ -45,12 +45,12 @@
 | ID | Task | Specification trace | Depends on | Status | Definition of done |
 | --- | --- | --- | --- | --- | --- |
 | ARC-01 | Select the lean .NET stack against testability, Hetzner deployment, learning value, and project time. | All P0; QR-02 to QR-04, QR-13 | DOC-01 | Approved | `.NET`, Razor Pages, Leaflet, Identity, EF Core/Npgsql/PostGIS, one Worker Service, fixture/live provider boundary, Docker Compose, and Hetzner are recorded in `plan.md`. |
-| ARC-02 | Design the minimal domain model and ownership rules for user, organisation, role, selection, offer, order, investigation, result, provenance, and operational review. | US-00, US-01, US-05, US-07, US-11, US-13 | TDD-02 | Ready | A model and ownership matrix support all P0 behaviours and no cross-organisation disclosure. |
-| ARC-03 | Design the async lifecycle and provider boundaries, including `queued -> acquiring -> processing -> succeeded/no_data/failed`. | US-03, US-04, US-05, US-09; FR-04 to FR-06 | TDD-02 | Ready | State transitions, terminal behaviour, errors, idempotency approach, and test seams are documented. |
-| ARC-04 | Design the fixture contract, live-Copernicus adapter contract, provenance model, and result-storage policy. | US-03, US-04, US-07, US-12 | TDD-03, TDD-04 | Blocked | Contracts define success, no-data, invalid request, auth/configuration error, rate limit, timeout, and malformed response. |
-| ARC-05 | Design authentication, organisation isolation, role permissions, configuration, secret handling, and log redaction. | US-00, US-04, US-09, US-11; FR-15, FR-18, FR-23 | TDD-02 | Ready | Permissions and sensitive-data rules are testable and documented. |
-| ARC-06 | Design map/AOI validation, offer selection, simulated checkout, and result-map flows. | US-01, US-02, US-07, US-11, US-12, US-14 | TDD-02, ARC-02 | Blocked | Screen/endpoint flow identifies validations, errors, and needed fields without adding scope. |
-| ARC-07 | Design observability, health/readiness, performance measurements, deployment topology, and Hetzner verification procedure. | US-09; QR-09, QR-10, QR-13 | TDD-04 | Blocked | Metrics/events, checks, configuration, deployment steps, and verification evidence are defined. |
+| ARC-02 | Design the minimal domain model and ownership rules for user, organisation, role, selection, offer, order, investigation, result, provenance, and operational review. | US-00, US-01, US-05, US-07, US-11, US-13 | TDD-02 | In review | A model and ownership matrix support all P0 behaviours and no cross-organisation disclosure. |
+| ARC-03 | Design the async lifecycle and provider boundaries, including `queued -> acquiring -> processing -> succeeded/no_data/failed`. | US-03, US-04, US-05, US-09; FR-04 to FR-06 | TDD-02 | In review | State transitions, terminal behaviour, errors, idempotency approach, and test seams are documented. |
+| ARC-04 | Design the fixture contract, live-Copernicus adapter contract, provenance model, and result-storage policy. | US-03, US-04, US-07, US-12 | TDD-03, TDD-04 | In review | Contracts define success, no-data, invalid request, auth/configuration error, rate limit, timeout, and malformed response. |
+| ARC-05 | Design authentication, organisation isolation, role permissions, configuration, secret handling, and log redaction. | US-00, US-04, US-09, US-11; FR-15, FR-18, FR-23 | TDD-02 | In review | Permissions and sensitive-data rules are testable and documented. |
+| ARC-06 | Design map/AOI validation, offer selection, simulated checkout, and result-map flows. | US-01, US-02, US-07, US-11, US-12, US-14 | TDD-02, ARC-02 | In review | Screen/endpoint flow identifies validations, errors, and needed fields without adding scope. |
+| ARC-07 | Design observability, health/readiness, performance measurements, deployment topology, and Hetzner verification procedure. | US-09; QR-09, QR-10, QR-13 | TDD-04 | In review | Metrics/events, checks, configuration, deployment steps, and verification evidence are defined. |
 
 ## Gate A — Plan approval
 
@@ -61,6 +61,8 @@ Implementation begins only after these are approved:
 3. test-first strategy and fixture/live separation;
 4. security and organisation-boundary design; and
 5. deployment and operational-evidence plan.
+
+The current recommendations and approval record are in [Gate A review](../architecture/gate-a-review.md).
 
 ## Phase 2 — P0 MVP implementation slices
 

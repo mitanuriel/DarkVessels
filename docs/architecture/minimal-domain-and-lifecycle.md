@@ -1,0 +1,131 @@
+# DarkVessels — Minimal Domain, Lifecycle, and Provider Design
+
+**Status:** Draft for Gate A review\
+**Tasks:** `ARC-02`, `ARC-03`, `ARC-04`\
+**Purpose:** Define the smallest stable vocabulary and boundaries needed to write honest C# tests without copying the historical startup architecture.
+
+**Related documents:** [product specification](../requirements/specs.md) · [acceptance-test catalogue](../testing/acceptance-catalogue.md) · [fixture contract](../testing/fixture-contract.md)
+
+## Design constraints
+
+- One modular monolith, one PostgreSQL/PostGIS database, and one durable worker job type.
+- Business rules must be testable without EF Core, HTTP, system time, filesystem paths, credentials, or a public network.
+- Every customer-facing record carries organisation ownership; resource checks happen on the server.
+- An explicit `no_data` terminal outcome is not an error.
+- Retry, cleanup automation, formal performance comparison, and persisted analyst review remain P1.
+
+## Small P0 model
+
+```text
+Organisation
+└─ AppUser / membership
+   ├─ Buyer
+   ├─ Maritime analyst
+   └─ Platform operator
+
+DataSelection ──< DataOffer
+     │                 │
+     └──── PurchaseOrder ─── Investigation ─── InvestigationResult
+                                      └──── InvestigationEvent
+```
+
+| Type | Essential P0 responsibility |
+| --- | --- |
+| `Organisation` | Tenant boundary for customer-facing records. |
+| `AppUser` / membership | Identity, organisation, and one P0 role. |
+| `DataSelection` | Owned AOI, inclusive date range, requested collection set, and source-policy snapshot. |
+| `DataOffer` | Bounded discovered offer: source mode/ID, collection, acquisition time, spatial context, optional catalogue thumbnail. |
+| `PurchaseOrder` | Simulated quote, selected-offer snapshot, owner/organisation, checkout idempotency key, and one investigation. |
+| `Investigation` | Durable job: state, correlation ID, timestamps, safe status, effective run parameters, and terminal outcome. |
+| `InvestigationResult` | Provenance, safe preview reference, elapsed timing, simulated summary, and fixture-only marker set when applicable. |
+| `InvestigationEvent` | Safe correlated operational event; never raw credentials, raw provider payloads, or arbitrary exception text. |
+
+### Value objects and boundaries
+
+| Value object / boundary | Rule |
+| --- | --- |
+| `DateRange` | User-facing `DateOnly` start/end are inclusive; validates ordering and configured inclusive duration. Provider conversion occurs outside the domain. |
+| `AreaOfInterest` | Validated WGS84 GeoJSON polygon. Domain rules receive a value object; actual spatial mapping belongs to PostGIS infrastructure. |
+| `RequestedCollections` | One or both of `Sentinel1` / `Sentinel2`; a selected offer has exactly one collection. |
+| `RequestBounds` | Configuration-derived area, date, offer-count, and preview limits; tests name settings rather than copy magic values. |
+| `SelectedOfferSnapshot` / `RunParametersSnapshot` | Immutable copies retained on order/investigation for reproducible provenance. |
+| `SimulatedQuote` | Display-only amount/currency/label; never triggers a payment provider. |
+| `PreviewReference` | Opaque reference such as `fixture://...` or a safe app-managed storage key, never a local path exposed to a user. |
+| `SafeFailure` | Normalised category and safe message code, never raw exception text. |
+| `TimeProvider` and ID boundary | Deterministic time and identifiers in unit tests; system services only at the composition boundary. |
+
+## Ownership and resource rules
+
+Every customer-facing record stores `OrganisationId` and `OwnerUserId`. Result access derives from its order/investigation rather than inventing an unrelated visibility rule.
+
+| Role | P0 permitted scope |
+| --- | --- |
+| Buyer | Create selections; view only own selections, offers, orders, investigations, and results. |
+| Maritime analyst | Create selections and view all customer-facing records in the same organisation. |
+| Platform operator | View cross-organisation **redacted operational records and health only**; no default access to customer AOIs, imagery, or full result details. |
+
+The final operator boundary is a Gate A approval point. The conservative default prevents a platform role from becoming an untested back door into customer data.
+
+## P0 lifecycle
+
+```text
+Queued → Acquiring → Processing → Succeeded
+                    ├──────────→ NoData
+                    └──────────→ Failed
+```
+
+| From | To | Trigger | Required persisted information |
+| --- | --- | --- | --- |
+| `Queued` | `Acquiring` | Worker atomically claims an eligible job. | Correlation ID, claimed/start timestamp, safe message, source mode. |
+| `Acquiring` | `Processing` | Provider returns an acquisition payload that needs result processing/storage. | Provider duration and selected-offer/provenance context. |
+| `Acquiring` | `NoData` | Valid provider search/acquisition has no eligible result. | Terminal timestamp, safe no-data code. |
+| `Acquiring` | `Failed` | Normalised provider/configuration failure. | Terminal timestamp, failure category, safe message code. |
+| `Processing` | `Succeeded` | Safe preview/provenance/result persistence completes. | Result reference, provenance, elapsed timings. |
+| `Processing` | `Failed` | Processing/storage cannot safely complete. | Terminal timestamp, safe failure category/message. |
+
+`Succeeded`, `NoData`, and `Failed` are immutable terminal states. `Cancelled` remains reserved for P1 and has no P0 transition. Each transition writes an `InvestigationEvent` with source mode and correlation ID.
+
+## Exactly-once boundaries
+
+1. Opening checkout creates a server-generated checkout-confirmation ID.
+2. Confirming checkout uses that ID inside one database transaction to create the order and one queued investigation.
+3. A unique constraint on the confirmation ID and a unique investigation-per-order rule make a repeated confirmation return the original logical order rather than add work.
+4. The worker atomically claims only `Queued` investigations. A repeated delivery that sees any other state is a no-op in P0.
+
+This is intentionally smaller than a distributed message-broker design while still giving the thesis a durable idempotency boundary to test.
+
+## Provider boundary
+
+One provider contract exposes two operations:
+
+```text
+FindOffers(OfferSearchRequest) -> Offers | NoOffers | Failed(SafeFailure)
+Acquire(AcquisitionRequest) -> Succeeded(Preview, Provenance) | NoData | Failed(SafeFailure)
+```
+
+`OfferSearchRequest` contains only AOI, date range, requested collections, and configured bounds. `AcquisitionRequest` contains the selected-offer snapshot and immutable effective run parameters.
+
+| Normalised failure category | P0 handling |
+| --- | --- |
+| `provider_unavailable` | Terminal `Failed` with safe retry-later message. |
+| `request_rejected` | Terminal `Failed` with safe request message. |
+| `timeout` | Terminal `Failed` with safe timeout message. |
+| `authentication_or_configuration` | Terminal `Failed` or preflight live-disabled response; never expose a credential. |
+| `rate_limited` | Terminal `Failed` with safe later message. Automatic retry is P1. |
+| `malformed_response` | Terminal `Failed` with safe invalid-response message. |
+| `unexpected` | Terminal `Failed` with a generic safe message and correlated event. |
+
+`FixtureDataProvider` reads only `fixtures/v1`, is deterministic, and has no network client. `CopernicusDataProvider` is constructed only when server-side live policy and credentials are explicitly enabled. Both implement the same contract.
+
+## First executable red-to-green sequence
+
+Once Gate A is approved, create only `DarkVessels.Domain` and `DarkVessels.Domain.Tests`, then implement this sequence:
+
+1. Reject a reversed `DateRange` (`AT-SEL-02`).
+2. Move a queued investigation to acquiring with deterministic time (`AT-LIFE-01`).
+3. Reject a further transition from a terminal state (`AT-LIFE-02`).
+4. Repeated checkout confirmation creates one order and one queued investigation (`AT-CHK-02`).
+5. The same fixture selection returns known offers without network use (`AT-OFFER-01`, `AT-FIX-01`).
+6. Persist and reload one known AOI in real PostGIS (`AT-SEL-01`).
+
+No production project or generated placeholder test is created before that sequence begins.

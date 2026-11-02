@@ -1,0 +1,47 @@
+# DarkVessels — Gate A Review
+
+**Status:** Awaiting project-owner validation\
+**Purpose:** Record the last architecture decisions required before creating .NET test projects and beginning red/green implementation.
+
+**Related documents:** [technical plan](../requirements/plan.md) · [task backlog](../requirements/tasks.md) · [fixture contract](../testing/fixture-contract.md) · [minimal domain/lifecycle design](minimal-domain-and-lifecycle.md) · [security/UI/operations design](security-ui-operations.md)
+
+## Evidence assembled for review
+
+| Gate requirement | Current design evidence | Status |
+| --- | --- | --- |
+| Minimal .NET architecture | Lean Razor Pages, Leaflet, Identity, EF Core/PostGIS, one Worker Service, PostgreSQL job record, Docker Compose. | Draft ready for approval. |
+| Test-first strategy and source separation | P0 acceptance catalogue, traceability matrix, fixture contract, offline-first test strategy, opt-in live checks. | Draft ready for approval. |
+| Request limits and collection scope | Configurable v1 fixture values; both collections in fixture mode; Sentinel-1 first for live mode. | Needs validation of recommended values. |
+| Security and organisation boundaries | Buyer own-record access; analyst same-organisation access; operator redacted diagnostics only. | Needs validation of operator boundary. |
+| Deployment/operational evidence | Compose web/worker/PostGIS, health/readiness, structured safe events, private/temporary-first Hetzner recommendation. | Needs validation of exposure policy. |
+
+## Recommended decisions
+
+| Decision | Recommendation | Why it is the lean safe choice |
+| --- | --- | --- |
+| Test framework | .NET 10 + xUnit for the initial domain test layer. | Standard, minimal, and sufficient for red/green learning. |
+| Default source | Fixture mode with no network or credentials. | Preserves a demonstrable, repeatable MVP. |
+| Live source | Copernicus enabled only by server-side configuration; begin with Sentinel-1. | Retains the validated live requirement without making the demo brittle. |
+| Live-run control | Deployment/server configuration only in P0; no browser toggle or runtime operator action. | Avoids exposing a sensitive operational switch before its security model and live integration are proven. |
+| Collection selection | A selection may request Sentinel-1, Sentinel-2, or both; one order selects one offer/collection. | Matches “and/or” scope while keeping checkout simple. |
+| Request bounds | 25 km² AOI, 31 inclusive days, 5 offers, 1024×1024 / 2 MiB preview, one worker. | Small enough for a mock platform and directly testable/configurable. |
+| Operator scope | Cross-organisation redacted operational data and health only; no customer AOI/image/result access by default. | Minimises sensitive-data exposure and simplifies access tests. |
+| PostGIS test runtime | Explicit Docker Compose test profile; default tests need no Docker. | Real spatial evidence without slowing ordinary TDD feedback. |
+| Hetzner exposure | Private or temporarily exposed by default; use reverse proxy/TLS before any public URL. | Fits a presentation server that can be powered down safely. |
+
+## Start condition after approval
+
+Once the recommendations above are approved, the next commit creates only:
+
+```text
+src/DarkVessels.Domain/
+tests/DarkVessels.Domain.Tests/
+```
+
+The first implementation action is a failing test for reversed dates (`AT-SEL-02`), followed by the smallest domain code to make it pass. No web, worker, database, or live-provider code is created in that first slice.
+
+## What this review does not approve
+
+- Real payment, user registration, SSO, retry automation, cleanup automation, AIS matching, CV/vessel detection, or native satellite-product downloads.
+- A live credential, external API call, public endpoint, or Hetzner deployment.
+- Any claim that tests, containers, health checks, or the platform already run.
