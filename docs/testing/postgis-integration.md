@@ -1,7 +1,7 @@
 # DarkVessels — Local PostGIS Integration Profile
 
-**Status:** First local spatial persistence proof completed on 2 November 2026; not a deployment, CI/CD, or Hetzner configuration\
-**Trace:** Foundation portion of `AT-SEL-01`; `DEV-01`; foundation safety-gate statement 2\
+**Status:** Local spatial and fixture-processor persistence proofs completed; not a deployment, CI/CD, or Hetzner configuration\
+**Trace:** Foundation portions of `AT-SEL-01` and `AT-LIFE-01`; support for the future `AT-LIVE-03` outcome classification; `DEV-01`; foundation safety-gate statements 2–3\
 **Purpose:** Keep the real spatial-database check explicit and disposable while ordinary development remains offline and fast.
 
 ## What this proof covers
@@ -10,8 +10,9 @@ The profile proves one narrow infrastructure boundary:
 
 1. A known `selection-valid-s1`-shaped WGS84 polygon can be saved to real PostgreSQL/PostGIS.
 2. Its owner, organisation, inclusive dates, requested collection, SRID `4326`, longitude/latitude coordinates, and topology can be reloaded correctly.
+3. One queued deterministic `fixture` / `no_data` investigation can be processed, persisted as `NoData` with timestamps and a safe code, then ignored by a second sequential processor call.
 
-It does **not** yet prove authenticated submission, GeoJSON input validation, request bounds, review UI, migrations, worker behaviour, or full `AT-SEL-01` acceptance behaviour.
+It does **not** yet prove authenticated submission, GeoJSON input validation, request bounds, review UI, migrations, a hosted Worker Service, concurrent/atomic work claiming, live-provider behaviour, or full acceptance behaviour.
 
 ## Deliberate runtime boundary
 
@@ -22,7 +23,7 @@ It does **not** yet prove authenticated submission, GeoJSON input validation, re
 - The database name and host are checked by the test before connecting. It refuses any database other than `darkvessels_test` and any host other than `127.0.0.1` or `localhost`.
 - The test profile contains only disposable local test credentials. They are not application, live-provider, server, or user credentials and must never be reused outside this isolated profile.
 
-The current proof uses `EnsureCreatedAsync` because the persistence model has one table. Once the application schema stabilises, a migration-based test setup will replace it; no claim is made that migrations exist today.
+The current proof uses `EnsureCreatedAsync` for the early persistence model. Once the application schema stabilises, a migration-based test setup will replace it; no claim is made that migrations exist today.
 
 ## Commands
 
@@ -45,8 +46,8 @@ The connection string is local-only and must use the disposable profile's databa
 
 ## Implementation boundary
 
-`DarkVessels.Infrastructure` contains the EF Core/PostGIS persistence entity and mapping. `DarkVessels.Domain` does not reference EF Core, Npgsql, or NetTopologySuite. This preserves a small seam: later domain GeoJSON/AOI validation can remain independently testable while infrastructure owns spatial storage.
+`DarkVessels.Infrastructure` contains the EF Core/PostGIS persistence entities, mapping, and the deliberately small fixture processor. `DarkVessels.Domain` does not reference EF Core, Npgsql, or NetTopologySuite. This preserves a small seam: later domain GeoJSON/AOI validation can remain independently testable while infrastructure owns spatial storage.
 
 ## Evidence and limitations
 
-The tested round trip, intentional red states, ordinary-suite skip, image architecture issue, and teardown are recorded in [`LOG-2026-11-02-09`](../thesis/logbook.md#log-2026-11-02-09--real-postgis-aoi-persistence-proven-with-an-explicit-local-profile). This document is a local test-runbook only. CI/CD workflow YAML, deployment Compose/Dockerfiles, reverse proxy/TLS, secrets provisioning, and Hetzner work are deliberately deferred for an owner-present later phase.
+The tested spatial round trip, fixture-processor outcome, intentional red states, ordinary-suite skips, image architecture issue, and teardown are recorded in [`LOG-2026-11-02-09`](../thesis/logbook.md#log-2026-11-02-09--real-postgis-aoi-persistence-proven-with-an-explicit-local-profile) and [`LOG-2026-11-03-01`](../thesis/logbook.md#log-2026-11-03-01--fixture-processor-persists-a-deterministic-no_data-outcome). This document is a local test-runbook only. CI/CD workflow YAML, deployment Compose/Dockerfiles, reverse proxy/TLS, secrets provisioning, and Hetzner work are deliberately deferred for an owner-present later phase.

@@ -170,6 +170,8 @@ Continue with .NET only when all four statements are true:
 
 If the gate fails, make the Django pivot decision **then**, while the reusable specification/scenarios/fixtures still preserve most planning work. Do not wait for a late rewrite.
 
+**Current foundation state (3 November 2026):** statements 1–2 are evidenced by the domain and spatial-persistence slices; statement 3 is evidenced by the deliberately small fixture processor/persistence slice, not a hosted Worker Service. `FND-02` is the remaining narrow persisted-access proof before `FND-01` can record the explicit continue/pivot decision.
+
 ### Phase 2 — Fixture-mode MVP vertical slices
 
 **Goal:** Create the complete, presentation-safe product flow without relying on a live external service.

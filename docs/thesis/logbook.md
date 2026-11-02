@@ -446,3 +446,39 @@ This proves one pure lifecycle rule. It does not yet prove provider classificati
 ### Impact and next action
 
 Use this transition in the next persisted fixture-worker processor test. That test must prove a queued record reaches `NoData` in PostgreSQL/PostGIS and that a second delivery does not create another effect.
+
+## LOG-2026-11-03-01 — Fixture processor persists a deterministic `no_data` outcome
+
+**Phase/task:** `DEV-01`; foundation safety-gate statement 3; persisted portions of `AT-LIFE-01`; support for the future `AT-LIVE-03` outcome classification\
+**Specification trace:** `US-03` AC1; `US-04` AC3; `US-05` AC1-2; `FR-04`; `FR-05`; `FR-09`; `QR-01`; `QR-02`; `QR-03`; `QR-05`; `QR-08`\
+**Thesis theme:** Test-driven development, fixture-mode worker/persistence integration, reproducible local testing, and critical reflection\
+**Environment:** Local macOS workspace; .NET SDK `10.0.402`; xUnit; EF Core/Npgsql/PostGIS; explicit disposable loopback PostGIS profile; no hosted worker, live provider, CI/CD, or Hetzner resource\
+**Question or hypothesis:** Can a queued deterministic fixture investigation cross a testable processor/persistence boundary, record a safe `no_data` terminal outcome, and leave no sequential repeat effect?
+
+### Method or change
+
+Wrote the real-PostGIS worker test before the worker namespace/type existed, producing a compile-red state. Added a deliberately small `FixtureInvestigationProcessor` rather than a hosted Worker Service: it reads one queued `fixture` investigation, advances it through the existing domain lifecycle with an injected clock, and supports only the known `no_data` fixture outcome. The first compiling processor returned no work, making the test assertion-red. Added the minimal queued-record query and terminal persistence branch. The shared PostGIS test collection serialises the two tests that initialise the same disposable database.
+
+### Evidence
+
+- Commit: `beae4e5` — `feat: persist fixture worker no-data outcomes`
+- Processor: [FixtureInvestigationProcessor.cs](../../src/DarkVessels.Infrastructure/Workers/FixtureInvestigationProcessor.cs)
+- Real-database test: [FixtureInvestigationProcessorTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Workers/FixtureInvestigationProcessorTests.cs)
+- Shared local test guard: [PostGisTestProfile.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/PostGisTestProfile.cs)
+- Targeted real-database run: the fixture-processor test passed `1`, failed `0`.
+- Full opt-in PostGIS category run: passed `2`, failed `0`.
+- Ordinary offline checks after teardown: domain tests passed `7`, failed `0`; the integration project skipped its `2` opt-in PostGIS tests with no failures.
+- Local profile/runbook: [postgis-integration.md](../testing/postgis-integration.md)
+- AI assistance and independent verification: AI assisted the test-first slice and minimal mapping/processor design. The compile-red, assertion-red, targeted green, two-test PostGIS green, ordinary offline checks, and PostGIS teardown were independently run locally.
+
+### Observed result
+
+The real local database stored a queued `fixture` investigation with the deterministic `no_data` outcome. One processor invocation reloaded it as `NoData`, retained the source/outcome metadata, persisted deterministic acquiring and terminal timestamps, and stored the safe message code `no_matching_renderable_result`. A second sequential invocation returned no queued fixture work. The disposable container and network were stopped and removed after verification.
+
+### Interpretation and limitation
+
+This is evidence for a narrow fixture processor/persistence boundary and for persisting a valid no-result classification. It does **not** prove a hosted background Worker Service, a live-Copernicus request, user-facing explanation text, provenance/result storage, retries, or end-to-end browser flow. Repeated delivery was tested sequentially only: there is no database transaction/row lock/atomic claim or concurrent-worker test, so exactly-once processing is not claimed. The processor currently supports only `fixture` / `no_data`; unsupported or missing outcomes throw before a save and therefore remain queued. The early `EnsureCreatedAsync` setup still requires a migration-based test strategy when the schema evolves.
+
+### Impact and next action
+
+Foundation safety-gate statement 3 is now evidenced at the processor boundary. The remaining safety-gate proof is a deliberately narrow persisted buyer/analyst resource-access slice (`FND-02`), before the broader sign-in and UI work in `DEV-02`. Keep the local profile test-only and do not introduce hosted-worker, CI/CD, deployment, or Hetzner configuration here.
