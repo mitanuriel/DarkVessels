@@ -120,3 +120,35 @@ The decision creates a controlled learning path and avoids parallel implementati
 ### Impact and next action
 
 Complete `TDD-01` and `TDD-02` before the foundation work begins. If the safety gate fails, record the evidence and make an early Django-pivot decision rather than rewriting late.
+
+## LOG-2026-11-02-03 — Local DarkVessels repository foundation created
+
+**Phase/task:** `INF-00`\
+**Specification trace:** Project foundation; no product behaviour claimed\
+**Thesis theme:** Reproducibility, configuration baseline, and traceability\
+**Environment:** Local macOS workspace; .NET SDK `10.0.402`; no Git remote configured\
+**Question or hypothesis:** Can a small, named source home be established without prematurely implementing platform behaviour?
+
+### Method or change
+
+Renamed the local project root to `DarkVessels`. Added a classic `DarkVessels.sln`, repository hygiene files, a project README, and the validated planning/evidence documents. Created the initial local Git commit.
+
+### Evidence
+
+- Commit: `be1d656` — `chore: initialise DarkVessels workspace`
+- Solution: [DarkVessels.sln](../../DarkVessels.sln)
+- Repository rules: [`.gitignore`](../../.gitignore) and [`.gitattributes`](../../.gitattributes)
+- Project orientation: [README.md](../../README.md)
+- AI assistance and independent verification: AI created the initial repository structure; `git status`, the configured remote list, and `dotnet sln DarkVessels.sln list` were checked locally.
+
+### Observed result
+
+The project folder is `/Users/elinakamby/Documents/ChatGPT/DarkVessels`. The local Git worktree was clean immediately after commit `be1d656`, no remote was configured, and the classic solution opened successfully but intentionally contained no application projects.
+
+### Interpretation and limitation
+
+This is a reproducible source-control and documentation baseline, not evidence that the application, tests, containers, CI/CD, database, worker, or deployment exists or works.
+
+### Impact and next action
+
+When the empty GitHub repository is created, add it as `origin` and push the existing `main` branch. Continue with `TDD-01` before creating application projects.
