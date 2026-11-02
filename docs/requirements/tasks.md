@@ -12,6 +12,7 @@
 3. Each implementation slice follows TDD: specify the relevant acceptance tests first, make them pass in fixture mode, then add only the production behaviour required.
 4. A task may not expand the validated scope without changing [specs.md](specs.md).
 5. Each completed planning, quality, integration, CI/CD, deployment, performance, or incident task must update the [thesis evidence logbook](../thesis/logbook.md) and, where relevant, the [evidence index](../thesis/evidence-index.md).
+6. CI/CD workflow YAML, deployment-specific Docker/Compose configuration, secret provisioning, and Hetzner work are deferred until the fixture MVP is ready and must be performed only in an owner-present, explicitly approved session. The local `compose.test.yml` PostGIS test harness is not a deployment configuration.
 
 ## Status legend
 
@@ -81,8 +82,8 @@ All tasks below are blocked until Gate A passes. Their ordering is intentional: 
 | DEV-07 | Implement clearly labelled simulated result markers in fixture/demo map results. | US-14; FR-24; QR-11, QR-15 | DEV-06 | Blocked | Known fixture coordinates render in context and are never called detected or dark vessels. |
 | DEV-08 | Implement safe operator diagnostics, health/readiness, and correlated lifecycle evidence. | US-09; FR-14 to FR-16; QR-10 | DEV-06 | Blocked | Operator evidence is correlated, safe, and distinguishes application/dependency health. |
 | DEV-09 | Implement the controlled live Copernicus adapter and opt-in live integration checks. | US-04; FR-06, FR-07, FR-15, FR-21; QR-03, QR-04 | DEV-06, DEV-08 | Blocked | A bounded live run stores provenance/preview or a safe terminal outcome without exposing credentials. |
-| DEV-10 | Complete the end-to-end P0 acceptance suite and collect bounded performance evidence. | All P0; QR-01, QR-07 to QR-10 | DEV-02 to DEV-09 | Blocked | Every P0 criterion has passing evidence or an approved, documented gap; performance data is reproducible. |
-| DEV-11 | Prepare reproducible Hetzner deployment and verify the deployed MVP against a documented checklist. | All P0; QR-13 | DEV-10 | Blocked | Deployment, verification, shutdown/startup, and rollback/recovery evidence are documented. |
+| DEV-10 | Complete the end-to-end P0 acceptance suite and collect bounded performance evidence. | All P0; QR-01, QR-07 to QR-10 | DEV-02 to DEV-09 | Blocked | Every P0 criterion has passing evidence or an approved, documented gap; performance data is reproducible. Any CI/CD workflow work is deferred to an owner-present session. |
+| DEV-11 | Prepare reproducible Hetzner deployment and verify the deployed MVP against a documented checklist. | All P0; QR-13 | DEV-10 | Blocked | Only after the fixture MVP is ready and the project owner is present: deployment, verification, shutdown/startup, and rollback/recovery evidence are documented. |
 
 ## Deliberate follow-up backlog
 

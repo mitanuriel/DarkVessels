@@ -1,6 +1,6 @@
 # DarkVessels — Test Strategy and Source Policy
 
-**Status:** Draft for Gate A review\
+**Status:** Approved at Gate A on 2 November 2026; selected foundation tests are now implemented\
 **Tasks:** `TDD-04`\
 **Purpose:** Define how the acceptance catalogue becomes a small, reliable .NET test suite without making ordinary development or CI dependent on Copernicus.
 
@@ -81,6 +81,7 @@ If any condition is absent, the check is skipped or fails with a clear configura
 
 - The default fast test command must not require Docker.
 - PostGIS integration tests will use an explicit Docker Compose test profile with a real `postgis/postgis` service. The integration command starts the profile, runs only tagged integration tests, and tears it down in a documented way.
+- The current [local PostGIS profile](postgis-integration.md) is an isolated test harness only. It is not deployment YAML and does not authorise CI/CD, server, or Hetzner work.
 - Browser tests run only against a local fixture-mode stack and assert stable map data/labels. They do not reach a live provider.
 - This keeps local feedback fast while still providing genuine spatial/database and end-to-end evidence when deliberately requested.
 

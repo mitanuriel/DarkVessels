@@ -11,11 +11,11 @@ All recommendations below were approved as written. This approval authorises the
 
 | Gate requirement | Current design evidence | Status |
 | --- | --- | --- |
-| Minimal .NET architecture | Lean Razor Pages, Leaflet, Identity, EF Core/PostGIS, one Worker Service, PostgreSQL job record, Docker Compose. | Draft ready for approval. |
-| Test-first strategy and source separation | P0 acceptance catalogue, traceability matrix, fixture contract, offline-first test strategy, opt-in live checks. | Draft ready for approval. |
-| Request limits and collection scope | Configurable v1 fixture values; both collections in fixture mode; Sentinel-1 first for live mode. | Needs validation of recommended values. |
-| Security and organisation boundaries | Buyer own-record access; analyst same-organisation access; operator redacted diagnostics only. | Needs validation of operator boundary. |
-| Deployment/operational evidence | Compose web/worker/PostGIS, health/readiness, structured safe events, private/temporary-first Hetzner recommendation. | Needs validation of exposure policy. |
+| Minimal .NET architecture | Lean Razor Pages, Leaflet, Identity, EF Core/PostGIS, one Worker Service, PostgreSQL job record, Docker Compose. | Approved on 2 November 2026. |
+| Test-first strategy and source separation | P0 acceptance catalogue, traceability matrix, fixture contract, offline-first test strategy, opt-in live checks. | Approved on 2 November 2026. |
+| Request limits and collection scope | Configurable v1 fixture values; both collections in fixture mode; Sentinel-1 first for live mode. | Approved on 2 November 2026. |
+| Security and organisation boundaries | Buyer own-record access; analyst same-organisation access; operator redacted diagnostics only. | Approved on 2 November 2026. |
+| Deployment/operational evidence | Compose web/worker/PostGIS, health/readiness, structured safe events, private/temporary-first Hetzner recommendation. | Approved on 2 November 2026. |
 
 ## Recommended decisions
 

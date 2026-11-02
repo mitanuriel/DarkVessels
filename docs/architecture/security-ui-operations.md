@@ -1,6 +1,6 @@
 # DarkVessels — Security, UI Flow, and Operational Design
 
-**Status:** Draft for Gate A review\
+**Status:** Approved direction at Gate A on 2 November 2026; implementation remains incremental\
 **Tasks:** `ARC-05`, `ARC-06`, `ARC-07`\
 **Purpose:** Keep the web workflow, security boundary, and DevOps evidence small enough for a solo project while preserving the validated P0 behaviour.
 
@@ -24,7 +24,7 @@ Maritime analyst -> record.OrganisationId == currentUser.OrganisationId
 Platform operator -> safe operations/health projection only
 ```
 
-The operator projection exposes only correlation ID, lifecycle timestamp/state, source mode, outcome/error category, configured limits, and safe message. The precise operator boundary remains a Gate A approval point.
+The operator projection exposes only correlation ID, lifecycle timestamp/state, source mode, outcome/error category, configured limits, and safe message. This conservative operator boundary was approved at Gate A and still requires implementation and access tests.
 
 ## Configuration and secret policy
 

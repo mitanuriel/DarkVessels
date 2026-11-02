@@ -1,6 +1,6 @@
 # DarkVessels — Minimal Domain, Lifecycle, and Provider Design
 
-**Status:** Draft for Gate A review\
+**Status:** Approved direction at Gate A on 2 November 2026; implementation remains incremental\
 **Tasks:** `ARC-02`, `ARC-03`, `ARC-04`\
 **Purpose:** Define the smallest stable vocabulary and boundaries needed to write honest C# tests without copying the historical startup architecture.
 
@@ -64,7 +64,7 @@ Every customer-facing record stores `OrganisationId` and `OwnerUserId`. Result a
 | Maritime analyst | Create selections and view all customer-facing records in the same organisation. |
 | Platform operator | View cross-organisation **redacted operational records and health only**; no default access to customer AOIs, imagery, or full result details. |
 
-The final operator boundary is a Gate A approval point. The conservative default prevents a platform role from becoming an untested back door into customer data.
+The final operator boundary was approved at Gate A. The conservative default prevents a platform role from becoming an untested back door into customer data, while later access tests must prove the implementation honours it.
 
 ## P0 lifecycle
 

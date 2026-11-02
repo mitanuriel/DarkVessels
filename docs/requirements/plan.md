@@ -83,6 +83,12 @@ Optional for public deployment: reverse proxy/TLS
 
 Live Copernicus remains a validated P0 requirement. Fixture mode protects the demonstration while live work is being completed; it does not silently remove the live requirement.
 
+### Owner-present infrastructure boundary
+
+Platform code, TDD, fixtures, and the narrow local PostGIS test profile may continue while the fixture-mode MVP is built. The project owner wants to be present for the later infrastructure work. Therefore, do **not** create or configure any CI/CD workflow YAML, deployment-specific Dockerfile/Compose file, reverse proxy/TLS configuration, secret provisioning, or Hetzner resource without an explicit owner-present session and confirmation.
+
+[`compose.test.yml`](../../compose.test.yml) is an exception only in the narrow sense that it is a disposable loopback-only test harness for the current PostGIS integration test. It is not a web/worker deployment topology and must not be extended into one before the deferred infrastructure phase. See the [local PostGIS profile](../testing/postgis-integration.md).
+
 ## 4. Test-first development rules
 
 TDD is the foundation of this plan.
@@ -114,9 +120,9 @@ Before feature implementation, create and validate:
 - versioned fixtures: demo users/roles, organisations, GeoJSON AOIs, date ranges, offers, previews, markers, lifecycle outcomes, and safe error responses; and
 - a test-environment design that uses actual PostgreSQL/PostGIS where spatial/database behaviour matters.
 
-**Current Phase 0 artefacts:** [P0 traceability matrix](../testing/traceability.md), [P0 acceptance-test catalogue](../testing/acceptance-catalogue.md), [fixture contract v1](../testing/fixture-contract.md), and [test strategy](../testing/test-strategy.md). They specify behaviour and test policy; they do not claim an automated test result yet.
+**Current Phase 0 artefacts:** [P0 traceability matrix](../testing/traceability.md), [P0 acceptance-test catalogue](../testing/acceptance-catalogue.md), [fixture contract v1](../testing/fixture-contract.md), and [test strategy](../testing/test-strategy.md). They remain the specification baseline. Selected foundation behaviour is now automated and evidenced in the logbook; the full P0 catalogue is not yet automated or passed.
 
-**Current architecture drafts:** [minimal domain/lifecycle design](../architecture/minimal-domain-and-lifecycle.md), [security/UI/operations design](../architecture/security-ui-operations.md), and [Gate A review](../architecture/gate-a-review.md). They are recommendations pending project-owner validation.
+**Current architecture direction:** [minimal domain/lifecycle design](../architecture/minimal-domain-and-lifecycle.md), [security/UI/operations design](../architecture/security-ui-operations.md), and [Gate A review](../architecture/gate-a-review.md) were approved at Gate A. Their described web, worker, security, operational, and deployment behaviours remain implementation work rather than established runtime facts.
 
 ## 5. Progressive delivery plan
 
@@ -186,6 +192,8 @@ For every row, write/extend the acceptance and automated tests first, then imple
 
 **Goal:** Make the fixture MVP reliable to demonstrate and easy to explain.
 
+**Owner-present condition:** Begin this phase only in a session where the project owner is present to review and approve each CI/CD, deployment-YAML, secret/configuration, and Hetzner action before it happens.
+
 - Run the default test suite in CI with no live credentials or internet dependency.
 - Run focused PostGIS integration tests and a small fixture-mode browser suite.
 - Produce safe logs, health/readiness checks, status/provenance evidence, and the agreed performance measurements where available.
@@ -223,7 +231,7 @@ This is a planning guide, not a replacement for phase exit criteria.
 | Week 1 | Phase 0 test-first design and Phase 1 foundation. | Early .NET go/pivot decision. |
 | Weeks 2–4 | Fixture-mode MVP vertical slices. | End-to-end fixture workflow exists before external-data risk. |
 | Week 5 | Finish result/map/diagnostics and strengthen tests. | Presentation-safe fixture MVP. |
-| Week 6 | CI and reproducible Hetzner deployment. | Deployable, demonstrable baseline. |
+| Week 6 | Owner-present CI and reproducible Hetzner deployment, once the fixture MVP is ready. | Deployable, demonstrable baseline. |
 | Week 7 | Controlled live Copernicus and performance evidence. | Real-data enhancement without dependency on it for the demo. |
 | Week 8 | Buffer, defect fixes, report evidence, and presentation rehearsal. | Reliable hand-in/presentation. |
 

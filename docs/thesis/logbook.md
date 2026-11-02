@@ -278,3 +278,105 @@ This proves one small domain validation rule and the local xUnit feedback loop. 
 ### Impact and next action
 
 The first statement of the foundation safety gate is now evidenced. Continue with the queued-to-acquiring lifecycle test, then the terminal-state test before introducing infrastructure-dependent work.
+
+## LOG-2026-11-02-08 — Lifecycle and deterministic fixture-offer TDD slices completed
+
+**Phase/task:** `DEV-01`; `AT-LIFE-01`; `AT-LIFE-02`; `AT-OFFER-01`; `AT-FIX-01`\
+**Specification trace:** `US-03` AC1; `US-05` AC1-2; `US-12` AC4; `FR-04`; `FR-05`; `FR-09`; `FR-22`; `QR-01`; `QR-03`; `QR-05`\
+**Thesis theme:** Test-driven development, deterministic fixtures, and lifecycle quality\
+**Environment:** Local macOS workspace; .NET SDK `10.0.402`; xUnit; no database, Docker, live credential, or network dependency\
+**Question or hypothesis:** Can the foundation express a durable investigation lifecycle and fixture offer lookup as small, repeatable domain/component behaviours before web or worker infrastructure exists?
+
+### Method or change
+
+Wrote lifecycle tests before adding the smallest state-machine behaviour: a queued investigation starts acquiring at an injected deterministic time, a failed active investigation records a terminal time, and an attempted transition from a terminal state is rejected. Wrote a fixture-offer component test before the provider existed, then made it load the committed `fixtures/v1/offers.json` data rather than hand-built test data.
+
+### Evidence
+
+- Commit: `fdd715a` — `feat: start queued investigations through TDD`
+- Commit: `e6e9626` — `feat: protect terminal investigation states`
+- Commit: `b379777` — `feat: provide deterministic fixture offers`
+- Tests: [InvestigationTests.cs](../../tests/DarkVessels.Domain.Tests/Investigations/InvestigationTests.cs) and [FixtureOfferProviderTests.cs](../../tests/DarkVessels.Domain.Tests/Offers/FixtureOfferProviderTests.cs)
+- Implementations: [Investigation.cs](../../src/DarkVessels.Domain/Investigations/Investigation.cs) and [FixtureOfferProvider.cs](../../src/DarkVessels.Domain/Offers/FixtureOfferProvider.cs)
+- Fixture source: [offers.json](../../fixtures/v1/offers.json)
+- AI assistance and independent verification: AI assisted the test/implementation sequence. Each slice was first observed compile-red or assertion-red, then run green locally. The completed four-test lifecycle set and five-test domain/component set were observed without network access.
+
+### Observed result
+
+`Investigation.StartAcquiring` changes only a queued investigation to `Acquiring` and records the supplied UTC time. `MarkFailed` permits only active investigations, records a terminal timestamp, and terminal investigations reject another transition. Repeated lookup of `selection-valid-s1` returned the known `offer-fixture-s1-001` fixture offer on both calls. The default fixture component made no live-provider or network call.
+
+### Interpretation and limitation
+
+This provides small, repeatable evidence for state transitions and deterministic fixture lookup. It does not prove a persisted worker claim, full acquisition, order idempotency, identity/organisation access, or a user-visible workflow.
+
+### Impact and next action
+
+The domain/fixture portion of `DEV-01` is evidenced. Continue with the real PostGIS AOI persistence boundary, then separately prove a persisted worker and buyer/analyst access before evaluating the foundation safety gate.
+
+## LOG-2026-11-02-09 — Real PostGIS AOI persistence proven with an explicit local profile
+
+**Phase/task:** `DEV-01`; foundation safety-gate statement 2; spatial-persistence portion of `AT-SEL-01`\
+**Specification trace:** `US-01` AC1 and AC3; `FR-01`; `FR-19`; `QR-01`; `QR-02`; `QR-03`; `QR-05`\
+**Thesis theme:** Test-driven development, real-database integration quality, reproducible local test infrastructure, and critical reflection\
+**Environment:** Local macOS workspace; .NET SDK `10.0.402`; EF Core `10.0.13`; Npgsql/PostGIS `10.0.3`; Docker/Colima; isolated loopback PostgreSQL/PostGIS\
+**Question or hypothesis:** Can a bounded WGS84 AOI persist and reload through the actual PostgreSQL/PostGIS engine while the normal test suite remains independent of Docker?
+
+### Method or change
+
+Created `DarkVessels.Infrastructure` and an explicit `DarkVessels.Infrastructure.IntegrationTests` project. The persistence test was written first against a non-existent persistence namespace and observed compile-red. A minimal context/entity made it compile, then a real PostGIS run failed because EF attempted to model the polygon internals without the NetTopologySuite configuration. Added only the Npgsql/NetTopologySuite option and explicit `geometry(Polygon,4326)` mapping needed to make that test pass.
+
+Created the local-only `integration` Compose profile, bound to `127.0.0.1:54329`. Its first start failed because the current official image had no `linux/arm64/v8` manifest. The profile was explicitly set to `linux/amd64`, after which the local Colima environment started it successfully. The test database and network were torn down after each verification run.
+
+### Evidence
+
+- Commit: `228eec2` — `feat: prove PostGIS AOI persistence through TDD`
+- Test: [DataSelectionPersistenceTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Persistence/DataSelectionPersistenceTests.cs)
+- Mapping: [DataSelectionDbContext.cs](../../src/DarkVessels.Infrastructure/Persistence/DataSelectionDbContext.cs)
+- Local profile and runbook: [compose.test.yml](../../compose.test.yml) and [postgis-integration.md](../testing/postgis-integration.md)
+- Targeted command: the `PostGIS`-trait test ran with an explicitly supplied loopback test connection; it passed `1` test with `0` failures.
+- Ordinary command with Docker stopped and no connection configured: `dotnet test DarkVessels.sln --no-restore` passed `5` tests, skipped `1` explicit PostGIS test, and had `0` failures.
+- Image observation: `postgis/postgis:17-3.6` resolved locally to `sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095`.
+- AI assistance and independent verification: AI assisted the minimal mapping and test-profile design. The compile-red, mapping-red, architecture compatibility failure, green spatial run, ordinary-suite skip, and teardown were all checked locally.
+
+### Observed result
+
+The real database saved and reloaded the known fixture-shaped polygon with `buyer-a`, `org-alpha`, its inclusive dates, `sentinel-1`, SRID `4326`, first coordinate `(10, 56)`, and topological equality. The normal test suite did not start Docker or open a database connection. The PostGIS profile is only an explicit local test harness and is not running after teardown.
+
+### Interpretation and limitation
+
+This is credible evidence for the spatial persistence seam and the offline-default test policy. It does not prove the entire `AT-SEL-01` user flow, migrations, browser mapping, authorisation, production database operations, or performance. The current image requires amd64 emulation on this machine, so neither startup time nor test duration is performance evidence. The initial proof uses `EnsureCreatedAsync`; migrations remain future work.
+
+### Impact and next action
+
+Foundation safety-gate statement 2 is now evidenced. Keep the profile test-only. Build the application/worker and persisted access slices next; do not treat this local Compose file as deployment infrastructure.
+
+## LOG-2026-11-02-10 — CI/CD and Hetzner work deferred for owner-present execution
+
+**Phase/task:** Delivery sequencing; `DEV-10`; `DEV-11`\
+**Specification trace:** `QR-07`; `QR-13`\
+**Thesis theme:** Scope control, reproducibility, and transparent collaboration\
+**Environment:** Project planning/documentation only; no CI/CD workflow, deployment configuration, remote server, or Hetzner action performed\
+**Question or hypothesis:** How can later infrastructure work remain deliberate and reviewable while the fixture-mode platform is still being built?
+
+### Method or change
+
+The project owner requested that CI/CD pipelines, deployment YAML, and Hetzner configuration wait until the platform is ready and the owner can be present. Added an explicit owner-present boundary to the technical plan and task backlog. Kept the already-verified `compose.test.yml` narrowly classified as a local, disposable PostGIS test harness rather than deployment configuration.
+
+### Evidence
+
+- Delivery boundary: [plan.md](../requirements/plan.md#owner-present-infrastructure-boundary)
+- Backlog rule: [tasks.md](../requirements/tasks.md#working-rules)
+- Local test-harness distinction: [postgis-integration.md](../testing/postgis-integration.md)
+- AI assistance and independent verification: AI converted the owner instruction into explicit scope constraints. The affected documents were checked for a clear separation between local test support and CI/deployment/server work.
+
+### Observed result
+
+No GitHub Actions or other CI/CD workflow, deployment Dockerfile/Compose configuration, reverse proxy/TLS setup, secret provisioning, or Hetzner resource has been created, changed, or accessed. The next platform work remains application and test implementation.
+
+### Interpretation and limitation
+
+This reduces accidental external changes and reserves deployment decisions for joint review. It does not remove the future DevOps/Hetzner requirements; it changes their sequence and collaboration condition only.
+
+### Impact and next action
+
+Complete the fixture-mode platform first. When it reaches the planned infrastructure phase, stop for an owner-present review before creating a pipeline, deployment YAML, or server configuration.

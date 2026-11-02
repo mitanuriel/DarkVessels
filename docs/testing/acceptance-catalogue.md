@@ -1,6 +1,6 @@
 # DarkVessels — P0 Acceptance-Test Catalogue
 
-**Status:** Specified — not automated or executed\
+**Status:** Specified — selected foundation behaviour is automated and executed; the full P0 catalogue remains pending\
 **Purpose:** Define the testable behaviour before production code is created. This is the source catalogue for later C# domain, integration, browser, and opt-in live tests.
 
 **Related documents:** [product specification](../requirements/specs.md) · [traceability matrix](traceability.md) · [technical plan](../requirements/plan.md)
@@ -385,4 +385,4 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 ## Catalogue review result
 
-The 38 scenarios above cover all 41 P0 story acceptance criteria, including authentication, denial, invalid input, no offer, `no_data`, failure, and simulated-marker paths. They are deliberately technology-neutral; each remains **specified, not automated** until the corresponding minimal implementation slice begins.
+The 38 scenarios above cover all 41 P0 story acceptance criteria, including authentication, denial, invalid input, no offer, `no_data`, failure, and simulated-marker paths. They remain deliberately technology-neutral. Foundation tests now provide partial evidence for `AT-SEL-02`, `AT-LIFE-01`, `AT-LIFE-02`, `AT-OFFER-01`, `AT-FIX-01`, and the spatial-persistence portion of `AT-SEL-01`; every remaining P0 scenario is still specified, not automated.

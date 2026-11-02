@@ -1,6 +1,6 @@
 # DarkVessels — Fixture Contract v1
 
-**Status:** Draft for Gate A review\
+**Status:** Approved at Gate A on 2 November 2026; fixture values remain configurable\
 **Tasks:** `TDD-03`\
 **Purpose:** Define the safe, deterministic data used by default tests and demonstrations before any application code or live Copernicus call exists.
 
@@ -15,9 +15,9 @@
 5. Test credentials are created by the test host or injected through an untracked test environment. No password is committed in a fixture file.
 6. Fixture data represents a simulated platform demonstration, not genuine vessel detection, AIS data, or an operational data source.
 
-## Provisional test configuration
+## Approved initial test configuration
 
-These values are deliberately small and configurable. They are recommended for Gate A; later configuration can change a value without changing the test intent because boundary cases are expressed relative to the configured value.
+These values are deliberately small and configurable. They were approved at Gate A; later configuration can change a value without changing the test intent because boundary cases are expressed relative to the configured value.
 
 | Configuration key | Provisional value | Test/design reason |
 | --- | ---: | --- |
@@ -48,7 +48,7 @@ These values are deliberately small and configurable. They are recommended for G
 | `buyer-c` | `org-beta` | Buyer | Cross-organisation denial. |
 | `operator-a` | `platform` | Platform operator | Redacted operational diagnostics only. |
 
-The provisional operator boundary is deliberately conservative: an operator may inspect cross-organisation **redacted operational records and health**, but not customer AOIs, previews, or full result details. Gate A asks the project owner to validate this boundary.
+The approved P0 operator boundary is deliberately conservative: an operator may inspect cross-organisation **redacted operational records and health**, but not customer AOIs, previews, or full result details. It still requires implementation and access tests.
 
 ## Fixture cases
 
@@ -86,9 +86,9 @@ The provisional operator boundary is deliberately conservative: an operator may 
 - Fixture timings may be absent or deterministic, but they must never be reported as measured production performance.
 - An implementation may add a small preview asset only when the result-map slice needs it; the asset remains clearly fixture/simulated.
 
-## Gate A review points
+## Gate A decisions
 
-1. Confirm the provisional bounds are appropriate for the mock platform.
-2. Confirm the conservative platform-operator boundary.
-3. Confirm one-or-both collection selection with one collection per purchased offer.
-4. Confirm Sentinel-1-first live delivery while fixtures retain both collections.
+1. The approved request bounds are appropriate for the initial mock platform and remain configuration-derived.
+2. The conservative platform-operator boundary is approved for P0.
+3. One-or-both collection selection with one collection per purchased offer is approved.
+4. Sentinel-1-first live delivery is approved while fixtures retain both collections.

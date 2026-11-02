@@ -1,6 +1,6 @@
 # DarkVessels — P0 Traceability Matrix
 
-**Status:** Test-first design baseline — specified, not yet automated\
+**Status:** Test-first design baseline — selected foundation scenarios are partially automated; full P0 coverage remains specified only\
 **Purpose:** Connect each P0 requirement to a named acceptance scenario, future implementation slice, and thesis evidence.
 
 **Related documents:** [product specification](../requirements/specs.md) · [technical plan](../requirements/plan.md) · [task backlog](../requirements/tasks.md) · [acceptance-test catalogue](acceptance-catalogue.md)
@@ -66,4 +66,4 @@
 
 ## Coverage result
 
-All 41 P0 user-story acceptance criteria are mapped to one or more named scenarios in the catalogue. The [fixture contract v1](fixture-contract.md) and [test strategy](test-strategy.md) are drafted for Gate A review. No scenario has run or passed yet; C# test projects still wait for the minimal domain and lifecycle decisions so they do not encode premature implementation assumptions.
+All 41 P0 user-story acceptance criteria are mapped to one or more named scenarios in the catalogue. The [fixture contract v1](fixture-contract.md) and [test strategy](test-strategy.md) were approved at Gate A. The first domain, lifecycle, fixture-offer, and real-PostGIS persistence checks have run locally; they are partial implementation evidence, not a claim that the complete acceptance scenarios or P0 platform have passed.
