@@ -1,6 +1,6 @@
 # DarkVessels — Progressive .NET Technical Plan
 
-**Status:** Approved direction v1.0 — lean .NET selected; Gate A is approved and the time-boxed .NET foundation safety gate is in progress\
+**Status:** Approved direction v1.0 — lean .NET selected; Gate A is approved and the .NET foundation safety gate passed on 3 November 2026\
 **Planning context:** Solo project, approximately two months, with C#/.NET as a deliberate learning goal\
 **Purpose:** Build a small, testable, presentation-safe DarkVessels platform as a controlled case study for the final thesis/report. The platform is the means to produce credible evidence about software quality, DevOps, infrastructure, CI/CD, deployment, and operational trade-offs.
 
@@ -170,7 +170,7 @@ Continue with .NET only when all four statements are true:
 
 If the gate fails, make the Django pivot decision **then**, while the reusable specification/scenarios/fixtures still preserve most planning work. Do not wait for a late rewrite.
 
-**Current foundation state (3 November 2026):** statements 1–2 are evidenced by the domain and spatial-persistence slices; statement 3 is evidenced by the deliberately small fixture processor/persistence slice, not a hosted Worker Service. `FND-02` is the remaining narrow persisted-access proof before `FND-01` can record the explicit continue/pivot decision.
+**Foundation safety-gate result (3 November 2026): Passed — continue with .NET for the fixture-mode MVP.** The four narrow proofs are: (1) a `DateRange` TDD slice ([`LOG-2026-11-02-07`](../thesis/logbook.md#log-2026-11-02-07--gate-a-approved-and-first-daterange-tdd-slice-completed)); (2) real PostGIS AOI persistence ([`LOG-2026-11-02-09`](../thesis/logbook.md#log-2026-11-02-09--real-postgis-aoi-persistence-proven-with-an-explicit-local-profile)); (3) fixture processor/persistence `no_data` ([`LOG-2026-11-03-01`](../thesis/logbook.md#log-2026-11-03-01--fixture-processor-persists-a-deterministic-no_data-outcome)); and (4) persisted buyer/analyst resource filtering ([`LOG-2026-11-03-02`](../thesis/logbook.md#log-2026-11-03-02--persisted-access-proof-completes-the-net-foundation-safety-gate)). This is a feasibility and learning-risk decision only. It does **not** prove Identity/session authentication, a hosted worker, atomic concurrent claiming, the complete P0 workflow, migrations, live Copernicus, CI/CD, or Hetzner deployment.
 
 ### Phase 2 — Fixture-mode MVP vertical slices
 

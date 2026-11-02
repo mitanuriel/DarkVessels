@@ -66,4 +66,4 @@
 
 ## Coverage result
 
-All 41 P0 user-story acceptance criteria are mapped to one or more named scenarios in the catalogue. The [fixture contract v1](fixture-contract.md) and [test strategy](test-strategy.md) were approved at Gate A. The first domain, lifecycle, fixture-offer, repeat-checkout, and real-PostGIS persistence checks have run locally; they are partial implementation evidence, not a claim that the complete acceptance scenarios or P0 platform have passed.
+All 41 P0 user-story acceptance criteria are mapped to one or more named scenarios in the catalogue. The [fixture contract v1](fixture-contract.md) and [test strategy](test-strategy.md) were approved at Gate A. The first domain, lifecycle, fixture-offer, repeat-checkout, real-PostGIS persistence, and persisted-resource access checks have run locally; they are partial implementation evidence, not a claim that the complete acceptance scenarios or P0 platform have passed.

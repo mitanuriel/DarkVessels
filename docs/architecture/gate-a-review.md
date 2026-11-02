@@ -47,3 +47,16 @@ The first implementation action is a failing test for reversed dates (`AT-SEL-02
 - Real payment, user registration, SSO, retry automation, cleanup automation, AIS matching, CV/vessel detection, or native satellite-product downloads.
 - A live credential, external API call, public endpoint, or Hetzner deployment.
 - Any claim that tests, containers, health checks, or the platform already run.
+
+## Foundation safety-gate result
+
+This is a post-Gate-A local feasibility decision, not another scope approval.
+
+| Safety-gate statement | Factual evidence |
+| --- | --- |
+| A C# domain rule can be implemented through a failing test. | [`LOG-2026-11-02-07`](../thesis/logbook.md#log-2026-11-02-07--gate-a-approved-and-first-daterange-tdd-slice-completed) records the `DateRange` compile-red, assertion-red, and green sequence. |
+| A bounded AOI persists/reloads in PostgreSQL/PostGIS. | [`LOG-2026-11-02-09`](../thesis/logbook.md#log-2026-11-02-09--real-postgis-aoi-persistence-proven-with-an-explicit-local-profile) records the real spatial round trip. |
+| A fixture job crosses the worker boundary and persists a final state. | [`LOG-2026-11-03-01`](../thesis/logbook.md#log-2026-11-03-01--fixture-processor-persists-a-deterministic-no_data-outcome) records the narrow processor/persistence proof. |
+| Buyer/analyst access is enforced on persisted data. | [`LOG-2026-11-03-02`](../thesis/logbook.md#log-2026-11-03-02--persisted-access-proof-completes-the-net-foundation-safety-gate) records the real-PostGIS resource-filter proof. |
+
+**Decision, 3 November 2026:** the foundation safety gate passed. Continue with .NET for the fixture-mode MVP. This decision does not claim Identity/session authentication, a hosted worker, atomic concurrent claiming, the full P0 flow, migrations, live Copernicus, CI/CD, or Hetzner deployment.

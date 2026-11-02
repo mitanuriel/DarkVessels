@@ -482,3 +482,40 @@ This is evidence for a narrow fixture processor/persistence boundary and for per
 ### Impact and next action
 
 Foundation safety-gate statement 3 is now evidenced at the processor boundary. The remaining safety-gate proof is a deliberately narrow persisted buyer/analyst resource-access slice (`FND-02`), before the broader sign-in and UI work in `DEV-02`. Keep the local profile test-only and do not introduce hosted-worker, CI/CD, deployment, or Hetzner configuration here.
+
+## LOG-2026-11-03-02 — Persisted access proof completes the .NET foundation safety gate
+
+**Phase/task:** `FND-02`; `FND-01`; persisted-resource portions of `AT-AUTH-03` and `AT-AUTH-04`\
+**Specification trace:** `US-00` AC3-5; `FR-18`; P0 role portion of `FR-23`; `QR-01`; `QR-02`; `QR-12`; `QR-14`\
+**Thesis theme:** Test-driven development, persisted authorisation boundaries, integration quality, and technology-risk management\
+**Environment:** Local macOS workspace; .NET SDK `10.0.402`; xUnit; EF Core/Npgsql/PostGIS; explicit disposable loopback PostGIS profile; no Identity/session host, browser, live provider, CI/CD, or Hetzner resource\
+**Question or hypothesis:** Can a small server-side persisted-resource seam safely differentiate buyer, analyst, cross-organisation, and operator visibility before full authentication/UI scaffolding is introduced?
+
+### Method or change
+
+Wrote four real-PostGIS tests before the access namespaces/types existed, producing compile-red errors. Added only a validated test-side `RequestingUser` context, three platform roles, and a `DataSelectionReadService`; its first compiling implementation returned no records. The resulting behaviour-red run had `3` failed tests and `1` passing operator-denial test. Added server-side EF filters before materialisation: a buyer must match both owner and organisation, an analyst must match organisation, and operator/unknown roles receive an empty query. The read seam uses `AsNoTracking`; denied lookup returns `null` rather than a customer record. The test collection serialises the shared dedicated database and resets its selection rows before each access case.
+
+### Evidence
+
+- Commit: `674a53c` — `feat: enforce persisted selection access`
+- Tests: [PersistedDataSelectionAccessTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Access/PersistedDataSelectionAccessTests.cs)
+- Domain context: [PlatformRole.cs](../../src/DarkVessels.Domain/Access/PlatformRole.cs) and [RequestingUser.cs](../../src/DarkVessels.Domain/Access/RequestingUser.cs)
+- Filtered read seam: [DataSelectionReadService.cs](../../src/DarkVessels.Infrastructure/Access/DataSelectionReadService.cs)
+- Compile-red: missing domain/infrastructure access namespaces and `DataSelectionReadService`.
+- Behaviour-red: `3` failed, `1` passed; the compiling skeleton returned no buyer/analyst records while the default-deny operator case already passed.
+- Focused green run: `4` passed, `0` failed.
+- Full opt-in PostGIS category run: `6` passed, `0` failed.
+- Ordinary offline checks after teardown: domain tests passed `7`, failed `0`; the integration project skipped its `6` opt-in PostGIS tests with `0` failures.
+- AI assistance and independent verification: AI assisted the test-first slice and reviewed the scope. The compile-red, behaviour-red, focused green, full PostGIS green, ordinary offline checks, and PostGIS teardown were independently run locally.
+
+### Observed result
+
+Against the real local database, Buyer A saw only Buyer A's selection; Analyst A saw Buyer A and Buyer B's same-organisation selections; Buyer C could not resolve an `org-alpha` record; and the platform operator received neither a list nor a customer selection. The role/resource predicates were applied before result materialisation. The disposable container and network were stopped and removed after verification.
+
+### Interpretation and limitation
+
+This is evidence for the narrow persisted-resource access boundary required by the safety gate. It does **not** authenticate anyone or establish a browser/HTTP denial response. A later web layer must create `RequestingUser` only from trusted authenticated identity claims, never from request input. The slice has no paging, selection-create/update enforcement, full order/result access, operator diagnostics, or user-facing error route. The broad test-database reset is safe only because `PostGisTestProfile` permits a dedicated loopback test database and the xUnit collection disables parallel execution.
+
+### Impact and next action
+
+All four foundation safety-gate statements now have observed evidence. The explicit decision is to **continue with .NET for the fixture-mode MVP**. This is a feasibility/learning-risk decision, not full P0, production, or deployment readiness. `FND-01` and `FND-02` are complete; begin `DEV-02` with the smallest sign-in/identity integration slice while retaining the established fixture, TDD, and owner-present infrastructure boundaries.

@@ -1,7 +1,7 @@
 # DarkVessels — Local PostGIS Integration Profile
 
-**Status:** Local spatial and fixture-processor persistence proofs completed; not a deployment, CI/CD, or Hetzner configuration\
-**Trace:** Foundation portions of `AT-SEL-01` and `AT-LIFE-01`; support for the future `AT-LIVE-03` outcome classification; `DEV-01`; foundation safety-gate statements 2–3\
+**Status:** Local spatial, fixture-processor, and persisted-resource-access proofs completed; not a deployment, CI/CD, or Hetzner configuration\
+**Trace:** Foundation portions of `AT-SEL-01`, `AT-LIFE-01`, `AT-AUTH-03`, and `AT-AUTH-04`; support for the future `AT-LIVE-03` outcome classification; `DEV-01`, `FND-02`; foundation safety-gate statements 2–4\
 **Purpose:** Keep the real spatial-database check explicit and disposable while ordinary development remains offline and fast.
 
 ## What this proof covers
@@ -11,8 +11,9 @@ The profile proves one narrow infrastructure boundary:
 1. A known `selection-valid-s1`-shaped WGS84 polygon can be saved to real PostgreSQL/PostGIS.
 2. Its owner, organisation, inclusive dates, requested collection, SRID `4326`, longitude/latitude coordinates, and topology can be reloaded correctly.
 3. One queued deterministic `fixture` / `no_data` investigation can be processed, persisted as `NoData` with timestamps and a safe code, then ignored by a second sequential processor call.
+4. Three seeded selections prove buyer-own visibility, analyst same-organisation visibility, cross-organisation non-disclosure, and no platform-operator access to customer selections.
 
-It does **not** yet prove authenticated submission, GeoJSON input validation, request bounds, review UI, migrations, a hosted Worker Service, concurrent/atomic work claiming, live-provider behaviour, or full acceptance behaviour.
+It does **not** yet prove authentication/session claims, authenticated submission, GeoJSON input validation, request bounds, review UI, migrations, a hosted Worker Service, concurrent/atomic work claiming, live-provider behaviour, or full acceptance behaviour.
 
 ## Deliberate runtime boundary
 
@@ -46,8 +47,8 @@ The connection string is local-only and must use the disposable profile's databa
 
 ## Implementation boundary
 
-`DarkVessels.Infrastructure` contains the EF Core/PostGIS persistence entities, mapping, and the deliberately small fixture processor. `DarkVessels.Domain` does not reference EF Core, Npgsql, or NetTopologySuite. This preserves a small seam: later domain GeoJSON/AOI validation can remain independently testable while infrastructure owns spatial storage.
+`DarkVessels.Infrastructure` contains the EF Core/PostGIS persistence entities, mapping, deliberately small fixture processor, and server-side selection-read filter. `DarkVessels.Domain` does not reference EF Core, Npgsql, or NetTopologySuite. This preserves a small seam: later domain GeoJSON/AOI validation can remain independently testable while infrastructure owns spatial storage.
 
 ## Evidence and limitations
 
-The tested spatial round trip, fixture-processor outcome, intentional red states, ordinary-suite skips, image architecture issue, and teardown are recorded in [`LOG-2026-11-02-09`](../thesis/logbook.md#log-2026-11-02-09--real-postgis-aoi-persistence-proven-with-an-explicit-local-profile) and [`LOG-2026-11-03-01`](../thesis/logbook.md#log-2026-11-03-01--fixture-processor-persists-a-deterministic-no_data-outcome). This document is a local test-runbook only. CI/CD workflow YAML, deployment Compose/Dockerfiles, reverse proxy/TLS, secrets provisioning, and Hetzner work are deliberately deferred for an owner-present later phase.
+The tested spatial round trip, fixture-processor outcome, persisted-resource filters, intentional red states, ordinary-suite skips, image architecture issue, and teardown are recorded in [`LOG-2026-11-02-09`](../thesis/logbook.md#log-2026-11-02-09--real-postgis-aoi-persistence-proven-with-an-explicit-local-profile), [`LOG-2026-11-03-01`](../thesis/logbook.md#log-2026-11-03-01--fixture-processor-persists-a-deterministic-no_data-outcome), and [`LOG-2026-11-03-02`](../thesis/logbook.md#log-2026-11-03-02--persisted-access-proof-completes-the-net-foundation-safety-gate). This document is a local test-runbook only. CI/CD workflow YAML, deployment Compose/Dockerfiles, reverse proxy/TLS, secrets provisioning, and Hetzner work are deliberately deferred for an owner-present later phase.
