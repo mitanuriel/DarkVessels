@@ -1,11 +1,13 @@
 # DarkVessels — Gate A Review
 
-**Status:** Awaiting project-owner validation\
+**Status:** Approved by the project owner on 2 November 2026\
 **Purpose:** Record the last architecture decisions required before creating .NET test projects and beginning red/green implementation.
 
 **Related documents:** [technical plan](../requirements/plan.md) · [task backlog](../requirements/tasks.md) · [fixture contract](../testing/fixture-contract.md) · [minimal domain/lifecycle design](minimal-domain-and-lifecycle.md) · [security/UI/operations design](security-ui-operations.md)
 
 ## Evidence assembled for review
+
+All recommendations below were approved as written. This approval authorises the narrowly scoped .NET foundation work described in the start condition; it does not approve additional product scope.
 
 | Gate requirement | Current design evidence | Status |
 | --- | --- | --- |

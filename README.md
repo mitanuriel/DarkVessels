@@ -4,7 +4,7 @@ DarkVessels is a controlled mock/test platform for the final Datamatiker project
 
 ## Current status
 
-The repository is in the test-first planning stage. The solution is deliberately empty of production application projects until the acceptance-test catalogue and minimal architecture pass the approved planning gate.
+Gate A is approved and the repository is in the time-boxed .NET foundation safety gate. It currently contains only the first Domain/test TDD slice; web, worker, database, and live-provider projects have not been created yet.
 
 ## Project documentation
 

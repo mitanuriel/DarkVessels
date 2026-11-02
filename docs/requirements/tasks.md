@@ -19,6 +19,7 @@
 | --- | --- |
 | Approved | A decision or gate has been explicitly validated. |
 | Done | Meets its definition of done. |
+| In progress | Active implementation work that has not met its definition of done. |
 | In review | Research/design is underway; it has not been validated as a decision. |
 | Ongoing | Recurring work that must be maintained throughout the project. |
 | Ready | Can begin now. |
@@ -36,8 +37,8 @@
 | THS-02 | Capture and index factual evidence continuously while the platform is planned, built, tested, deployed, and evaluated. | All | THS-01 | Ongoing | Every completed relevant task links to a logbook entry and supporting safe artefacts. |
 | TDD-01 | Create a traceability matrix: user story → functional/quality requirement → acceptance scenario → implementation slice → evidence. | All P0; QR-01, QR-07 | DOC-01, THS-01 | Done | Every P0 story and functional requirement has a row and planned evidence. |
 | TDD-02 | Turn every P0 acceptance criterion into a technology-neutral acceptance-test catalogue, including failure and access-denial cases. | US-00, US-01 to US-05, US-07, US-09, US-11, US-12, US-14; QR-01, QR-12, QR-14, QR-15 | TDD-01 | Done | Scenarios have stable IDs, clear inputs/outcomes, fixture/live classification, and no hidden implementation assumptions. |
-| TDD-03 | Define versioned fixtures: users/roles, organisations, GeoJSON AOIs, dates, offers, previews, markers, statuses, and safe errors. | US-00 to US-05, US-07, US-11, US-12, US-14; QR-02 to QR-05 | TDD-02 | In review | The fixture contract supports the first end-to-end P0 slice without a network call. |
-| TDD-04 | Define the test layers and source policy: domain, real PostGIS integration, browser, and opt-in live checks; document request/performance bounds. | All P0; QR-02 to QR-10 | TDD-02 | In review | Each scenario has a test layer and the live/fixture boundary, limits, and evidence strategy are documented. |
+| TDD-03 | Define versioned fixtures: users/roles, organisations, GeoJSON AOIs, dates, offers, previews, markers, statuses, and safe errors. | US-00 to US-05, US-07, US-11, US-12, US-14; QR-02 to QR-05 | TDD-02 | Done | The fixture contract supports the first end-to-end P0 slice without a network call. |
+| TDD-04 | Define the test layers and source policy: domain, real PostGIS integration, browser, and opt-in live checks; document request/performance bounds. | All P0; QR-02 to QR-10 | TDD-02 | Done | Each scenario has a test layer and the live/fixture boundary, limits, and evidence strategy are documented. |
 | TDD-05 | Decide whether Sentinel-2 remains after the conservative Sentinel-1 live path is working. | US-01, US-04, US-12 | TDD-04 | Blocked | A documented decision notes the impact on fixtures, live integration, and performance evidence. |
 
 ## Phase 1 — Technical planning and architecture
@@ -45,12 +46,12 @@
 | ID | Task | Specification trace | Depends on | Status | Definition of done |
 | --- | --- | --- | --- | --- | --- |
 | ARC-01 | Select the lean .NET stack against testability, Hetzner deployment, learning value, and project time. | All P0; QR-02 to QR-04, QR-13 | DOC-01 | Approved | `.NET`, Razor Pages, Leaflet, Identity, EF Core/Npgsql/PostGIS, one Worker Service, fixture/live provider boundary, Docker Compose, and Hetzner are recorded in `plan.md`. |
-| ARC-02 | Design the minimal domain model and ownership rules for user, organisation, role, selection, offer, order, investigation, result, provenance, and operational review. | US-00, US-01, US-05, US-07, US-11, US-13 | TDD-02 | In review | A model and ownership matrix support all P0 behaviours and no cross-organisation disclosure. |
-| ARC-03 | Design the async lifecycle and provider boundaries, including `queued -> acquiring -> processing -> succeeded/no_data/failed`. | US-03, US-04, US-05, US-09; FR-04 to FR-06 | TDD-02 | In review | State transitions, terminal behaviour, errors, idempotency approach, and test seams are documented. |
-| ARC-04 | Design the fixture contract, live-Copernicus adapter contract, provenance model, and result-storage policy. | US-03, US-04, US-07, US-12 | TDD-03, TDD-04 | In review | Contracts define success, no-data, invalid request, auth/configuration error, rate limit, timeout, and malformed response. |
-| ARC-05 | Design authentication, organisation isolation, role permissions, configuration, secret handling, and log redaction. | US-00, US-04, US-09, US-11; FR-15, FR-18, FR-23 | TDD-02 | In review | Permissions and sensitive-data rules are testable and documented. |
-| ARC-06 | Design map/AOI validation, offer selection, simulated checkout, and result-map flows. | US-01, US-02, US-07, US-11, US-12, US-14 | TDD-02, ARC-02 | In review | Screen/endpoint flow identifies validations, errors, and needed fields without adding scope. |
-| ARC-07 | Design observability, health/readiness, performance measurements, deployment topology, and Hetzner verification procedure. | US-09; QR-09, QR-10, QR-13 | TDD-04 | In review | Metrics/events, checks, configuration, deployment steps, and verification evidence are defined. |
+| ARC-02 | Design the minimal domain model and ownership rules for user, organisation, role, selection, offer, order, investigation, result, provenance, and operational review. | US-00, US-01, US-05, US-07, US-11, US-13 | TDD-02 | Done | A model and ownership matrix support all P0 behaviours and no cross-organisation disclosure. |
+| ARC-03 | Design the async lifecycle and provider boundaries, including `queued -> acquiring -> processing -> succeeded/no_data/failed`. | US-03, US-04, US-05, US-09; FR-04 to FR-06 | TDD-02 | Done | State transitions, terminal behaviour, errors, idempotency approach, and test seams are documented. |
+| ARC-04 | Design the fixture contract, live-Copernicus adapter contract, provenance model, and result-storage policy. | US-03, US-04, US-07, US-12 | TDD-03, TDD-04 | Done | Contracts define success, no-data, invalid request, auth/configuration error, rate limit, timeout, and malformed response. |
+| ARC-05 | Design authentication, organisation isolation, role permissions, configuration, secret handling, and log redaction. | US-00, US-04, US-09, US-11; FR-15, FR-18, FR-23 | TDD-02 | Done | Permissions and sensitive-data rules are testable and documented. |
+| ARC-06 | Design map/AOI validation, offer selection, simulated checkout, and result-map flows. | US-01, US-02, US-07, US-11, US-12, US-14 | TDD-02, ARC-02 | Done | Screen/endpoint flow identifies validations, errors, and needed fields without adding scope. |
+| ARC-07 | Design observability, health/readiness, performance measurements, deployment topology, and Hetzner verification procedure. | US-09; QR-09, QR-10, QR-13 | TDD-04 | Done | Metrics/events, checks, configuration, deployment steps, and verification evidence are defined. |
 
 ## Gate A — Plan approval
 
@@ -62,7 +63,7 @@ Implementation begins only after these are approved:
 4. security and organisation-boundary design; and
 5. deployment and operational-evidence plan.
 
-The current recommendations and approval record are in [Gate A review](../architecture/gate-a-review.md).
+Gate A was approved by the project owner on 2 November 2026. The approval record is in [Gate A review](../architecture/gate-a-review.md).
 
 ## Phase 2 — P0 MVP implementation slices
 
@@ -70,7 +71,7 @@ All tasks below are blocked until Gate A passes. Their ordering is intentional: 
 
 | ID | Task | Specification trace | Depends on | Status | Definition of done |
 | --- | --- | --- | --- | --- | --- |
-| DEV-01 | Build the .NET test foundation: one test runner, deterministic fixtures, test-only provider controls, actual PostGIS integration environment, and Worker Service boundary. | US-03; QR-02 to QR-05 | Gate A | Blocked | Default tests make no network calls; one fixture job has a red → green → refactor history and reaches its expected terminal outcome. |
+| DEV-01 | Build the .NET test foundation: one test runner, deterministic fixtures, test-only provider controls, actual PostGIS integration environment, and Worker Service boundary. | US-03; QR-02 to QR-05 | Gate A | In progress | Default tests make no network calls; one fixture job has a red → green → refactor history and reaches its expected terminal outcome. |
 | FND-01 | Run and record the one-week .NET foundation safety gate. | All P0; QR-01 to QR-05, QR-12, QR-14 | DEV-01 | Blocked | C# domain TDD, PostGIS AOI persistence, worker transition, and buyer/analyst persisted-data access all pass. The result is an explicit continue/pivot decision. |
 | DEV-02 | Implement sign-in, organisation ownership, and role enforcement. | US-00; FR-18, FR-23; QR-12, QR-14 | FND-01 | Blocked | Acceptance tests prove buyer-only records, analyst organisation visibility, and denied unauthorised access. |
 | DEV-03 | Implement map-based AOI/date/collection selection and configured-bounds validation. | US-01, US-02; FR-01, FR-02, FR-19 | DEV-02 | Blocked | Valid selection is reviewable; invalid geometry/date/bounds produces no persisted selection, order, or job. |

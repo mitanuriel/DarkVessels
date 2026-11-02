@@ -1,6 +1,6 @@
 # DarkVessels — Progressive .NET Technical Plan
 
-**Status:** Approved direction v1.0 — lean .NET selected; implementation remains blocked until the test-first design and minimal architecture are approved\
+**Status:** Approved direction v1.0 — lean .NET selected; Gate A is approved and the time-boxed .NET foundation safety gate is in progress\
 **Planning context:** Solo project, approximately two months, with C#/.NET as a deliberate learning goal\
 **Purpose:** Build a small, testable, presentation-safe DarkVessels platform as a controlled case study for the final thesis/report. The platform is the means to produce credible evidence about software quality, DevOps, infrastructure, CI/CD, deployment, and operational trade-offs.
 

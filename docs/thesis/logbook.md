@@ -245,3 +245,36 @@ The documents reduce the risk of implementing untestable or over-scoped behaviou
 ### Impact and next action
 
 The design tasks are in review. Obtain Gate A project-owner validation before creating the first .NET domain test project and beginning the red → green → refactor sequence.
+
+## LOG-2026-11-02-07 — Gate A approved and first DateRange TDD slice completed
+
+**Phase/task:** Gate A; `DEV-01`; `AT-SEL-02`
+**Specification trace:** `US-01` AC2; `FR-02`; `QR-01`; `QR-02`
+**Thesis theme:** Test-driven development, architecture validation, and software quality
+**Environment:** Local macOS workspace; .NET SDK `10.0.402`; xUnit test project; fixture/default source policy only
+**Question or hypothesis:** Can the approved .NET foundation support one small domain rule through a visible red → green cycle before broader platform work begins?
+
+### Method or change
+
+The project owner approved Gate A as recommended. Created only `DarkVessels.Domain` and `DarkVessels.Domain.Tests`, then wrote the reversed-date test before the `DateRange` implementation. The first test run was compile-red because the domain namespace/type did not exist. A minimal compiling shell made the test behaviourally red. The smallest validation branch was then added.
+
+### Evidence
+
+- Gate approval: [gate-a-review.md](../architecture/gate-a-review.md)
+- Test: [DateRangeTests.cs](../../tests/DarkVessels.Domain.Tests/Selections/DateRangeTests.cs)
+- Implementation: [DateRange.cs](../../src/DarkVessels.Domain/Selections/DateRange.cs)
+- Commit: `d2ef521` — `feat: validate date ranges through TDD`
+- Test command: `dotnet test DarkVessels.sln --no-restore` with project-local SDK/package locations
+- AI assistance and independent verification: AI assisted the test and minimal implementation. The test was executed locally in three observable states: missing-type compile failure, assertion failure (`expected false`, `actual true`), then one passing test.
+
+### Observed result
+
+The green test run passed `1` test, with `0` failures and `0` skipped tests. The implemented rule returns an `endDate` / `end_before_start` field error when the end date precedes the start date. No network, live Copernicus credential, database, container, worker, or browser test was used.
+
+### Interpretation and limitation
+
+This proves one small domain validation rule and the local xUnit feedback loop. It does not yet prove valid-range bounds, lifecycle behaviour, fixture provider behaviour, PostGIS persistence, authorisation, worker processing, or deployment.
+
+### Impact and next action
+
+The first statement of the foundation safety gate is now evidenced. Continue with the queued-to-acquiring lifecycle test, then the terminal-state test before introducing infrastructure-dependent work.
