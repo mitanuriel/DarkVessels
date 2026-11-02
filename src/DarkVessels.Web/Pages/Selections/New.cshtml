@@ -1,0 +1,14 @@
+@page "/selections/new"
+@model DarkVessels.Web.Pages.Selections.NewModel
+
+<h1>New data selection</h1>
+<dl>
+    <dt>Signed in as</dt>
+    <dd id="signed-in-user">@Model.DisplayName</dd>
+    <dt>Organisation</dt>
+    <dd id="signed-in-organisation">@Model.OrganisationId</dd>
+    <dt>Role</dt>
+    <dd id="signed-in-role">@Model.Role</dd>
+</dl>
+
+<p>The map and selection form will be added in a later slice.</p>

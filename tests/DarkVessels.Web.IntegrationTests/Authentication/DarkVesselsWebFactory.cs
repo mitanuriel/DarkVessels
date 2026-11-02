@@ -1,0 +1,54 @@
+using System.Data;
+using Microsoft.Data.Sqlite;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+
+namespace DarkVessels.Web.IntegrationTests.Authentication;
+
+public sealed class DarkVesselsWebFactory : WebApplicationFactory<Program>
+{
+    private readonly SqliteConnection _identityConnection = new(new SqliteConnectionStringBuilder
+    {
+        DataSource = $"darkvessels-web-{Guid.NewGuid():N}",
+        Mode = SqliteOpenMode.Memory,
+        Cache = SqliteCacheMode.Shared
+    }.ToString());
+
+    public string FixturePassword { get; } = $"Fixture-{Guid.NewGuid():N}-Aa1!";
+
+    protected override IHost CreateHost(IHostBuilder builder)
+    {
+        if (_identityConnection.State != ConnectionState.Open)
+        {
+            _identityConnection.Open();
+        }
+
+        builder.ConfigureHostConfiguration(configuration =>
+            configuration.AddInMemoryCollection(
+            [
+                new KeyValuePair<string, string?>("ConnectionStrings:Identity", _identityConnection.ConnectionString),
+                new KeyValuePair<string, string?>("IdentityDatabase:Provider", "sqlite"),
+                new KeyValuePair<string, string?>("FixtureIdentity:SeedEnabled", "true"),
+                new KeyValuePair<string, string?>("FixtureIdentity:SeedPassword", FixturePassword)
+            ]));
+
+        return base.CreateHost(builder);
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+
+        if (disposing)
+        {
+            _identityConnection.Dispose();
+        }
+    }
+}
