@@ -7,7 +7,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace DarkVessels.Web.IntegrationTests.Authentication;
 
-public sealed class DarkVesselsWebFactory : WebApplicationFactory<Program>
+public class DarkVesselsWebFactory : WebApplicationFactory<Program>
 {
     private readonly SqliteConnection _identityConnection = new(new SqliteConnectionStringBuilder
     {
@@ -17,6 +17,9 @@ public sealed class DarkVesselsWebFactory : WebApplicationFactory<Program>
     }.ToString());
 
     public string FixturePassword { get; } = $"Fixture-{Guid.NewGuid():N}-Aa1!";
+
+    protected virtual string DataSelectionConnectionString =>
+        "Host=127.0.0.1;Port=1;Database=darkvessels_unconfigured;Username=not_used";
 
     protected override IHost CreateHost(IHostBuilder builder)
     {
@@ -29,6 +32,7 @@ public sealed class DarkVesselsWebFactory : WebApplicationFactory<Program>
             configuration.AddInMemoryCollection(
             [
                 new KeyValuePair<string, string?>("ConnectionStrings:Identity", _identityConnection.ConnectionString),
+                new KeyValuePair<string, string?>("ConnectionStrings:DarkVessels", DataSelectionConnectionString),
                 new KeyValuePair<string, string?>("IdentityDatabase:Provider", "sqlite"),
                 new KeyValuePair<string, string?>("FixtureIdentity:SeedEnabled", "true"),
                 new KeyValuePair<string, string?>("FixtureIdentity:SeedPassword", FixturePassword)

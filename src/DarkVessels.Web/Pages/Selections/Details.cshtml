@@ -1,0 +1,15 @@
+@page "/selections/{selectionId:guid}"
+@model DarkVessels.Web.Pages.Selections.DetailsModel
+
+<h1>Selection review</h1>
+
+<dl>
+    <dt>Collection</dt>
+    <dd id="selection-collection">@Model.Selection!.RequestedCollection</dd>
+    <dt>Start date</dt>
+    <dd id="selection-start-date">@Model.Selection.StartDate.ToString("yyyy-MM-dd")</dd>
+    <dt>End date</dt>
+    <dd id="selection-end-date">@Model.Selection.EndDate.ToString("yyyy-MM-dd")</dd>
+</dl>
+
+<p>The map and offer review will be added in later slices.</p>

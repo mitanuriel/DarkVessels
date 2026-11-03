@@ -85,6 +85,40 @@ public sealed class SelectionAccessTests(DarkVesselsWebFactory factory) : IClass
         Assert.DoesNotContain("org-alpha", accessDeniedPageHtml, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task GetSelectionDetails_WhenPlatformOperatorSignsIn_RedirectsToSafeAccessDeniedPage()
+    {
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+
+        var signInResponse = await SignInAsync(client, "operator-a");
+        var selectionPage = await client.GetAsync("/selections/a3770d98-0a2b-41aa-a79d-03c4e1ef571f");
+
+        Assert.Equal(HttpStatusCode.Redirect, signInResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, selectionPage.StatusCode);
+        Assert.NotNull(selectionPage.Headers.Location);
+        Assert.Equal("/account/access-denied", selectionPage.Headers.Location.AbsolutePath, ignoreCase: true);
+    }
+
+    [Fact]
+    public async Task GetSelectionDetails_WhenBuyerRequestsEmptyIdentifier_ReturnsSafeNotFound()
+    {
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+
+        await SignInAsync(client, "buyer-a");
+        var response = await client.GetAsync("/selections/00000000-0000-0000-0000-000000000000");
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.DoesNotContain("buyer-a", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("org-alpha", body, StringComparison.Ordinal);
+    }
+
     private async Task<HttpResponseMessage> SignInAsync(HttpClient client, string userId)
     {
         var loginPage = await client.GetAsync("/account/login?returnUrl=%2Fselections%2Fnew");

@@ -1,4 +1,6 @@
 using DarkVessels.Web.Identity;
+using DarkVessels.Infrastructure.Access;
+using DarkVessels.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,6 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 var identityConnectionString = builder.Configuration.GetConnectionString("Identity")
     ?? throw new InvalidOperationException("ConnectionStrings:Identity must be configured.");
+var dataSelectionConnectionString = builder.Configuration.GetConnectionString("DarkVessels")
+    ?? throw new InvalidOperationException("ConnectionStrings:DarkVessels must be configured.");
 var identityDatabaseProvider = builder.Configuration["IdentityDatabase:Provider"] ?? "postgresql";
 
 builder.Services.AddDbContext<ApplicationIdentityDbContext>(options =>
@@ -36,6 +40,8 @@ builder.Services.AddSingleton<FixtureUserCatalog>();
 builder.Services.AddScoped<FixtureIdentitySeeder>();
 builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, ApplicationUserClaimsPrincipalFactory>();
 builder.Services.AddScoped<RequestingUserFactory>();
+builder.Services.AddSingleton(DataSelectionDbContextOptions.CreateForPostgres(dataSelectionConnectionString));
+builder.Services.AddScoped<DataSelectionReadService>();
 builder.Services.AddRazorPages();
 
 var app = builder.Build();
