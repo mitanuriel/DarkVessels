@@ -28,7 +28,7 @@ The operator projection exposes only correlation ID, lifecycle timestamp/state, 
 
 ### Current implementation evidence
 
-The first web slice now uses ASP.NET Core Identity with a cookie session, fixture-role seeding in the test host, and an antiforgery-protected sign-in form. Buyer and maritime-analyst sessions may reach the protected selection placeholder; an operator is redirected to a safe access-denied page. The current fixture session carries display-name and organisation claims, but the next slice must translate those trusted claims into the domain `RequestingUser` context before it calls a persisted resource read. This is not yet a deployed identity configuration, a browser test, or a completed authorisation flow; see the [web authentication test runbook](../testing/web-authentication.md).
+The first web slice now uses ASP.NET Core Identity with a cookie session, fixture-role seeding in the test host, and an antiforgery-protected sign-in form. Buyer and maritime-analyst sessions may reach the protected selection placeholder; an operator is redirected to a safe access-denied page. A server-side factory now translates exactly one authenticated identity and its single required user, organisation, and canonical role claims into the domain `RequestingUser`; the placeholder derives its organisation and role from that context rather than request input or raw page-level values. The next slice must call the persisted resource read seam with this context and prove safe HTTP behaviour for unowned or unknown records. This is not yet a deployed identity configuration, a browser test, or a completed record-authorisation flow; see the [web authentication test runbook](../testing/web-authentication.md).
 
 ## Configuration and secret policy
 

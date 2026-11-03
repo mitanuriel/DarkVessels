@@ -559,3 +559,43 @@ This is credible local evidence for a small sign-in/session boundary and role-ga
 ### Impact and next action
 
 `DEV-02` is in progress. The next small test-first slice must construct `RequestingUser` only from the authenticated session claims and demonstrate that an authenticated buyer/analyst retrieves persisted selections through the existing server-side filter. Keep live-provider, CI/CD, deployment, and Hetzner work deferred.
+
+## LOG-2026-11-03-04 — Trusted session claims become a canonical access context
+
+**Phase/task:** `DEV-02`; partial supporting evidence for `AT-AUTH-01` and `AT-AUTH-04`\
+**Specification trace:** `US-00` AC1 and role portions of AC4-5; `FR-18`; P0 role portion of `FR-23`; `QR-01`; `QR-12`; `QR-14`\
+**Thesis theme:** Test-driven development, web security boundary, integration quality, and critical reflection\
+**Environment:** Local macOS workspace; .NET SDK `10.0.402`; ASP.NET Core Razor Pages/Identity; xUnit; `WebApplicationFactory` fixture session test host; no Docker for this slice, live provider, CI/CD, Hetzner, public endpoint, browser, or deployment database\
+**Question or hypothesis:** Can the web layer derive the domain access context only from an authenticated cookie identity, reject ambiguous or malformed claim sets without echoing claim values, and keep the current fixture session path working?
+
+### Method or change
+
+Wrote tests that referenced an absent `RequestingUserFactory`, producing a compile-red state. Added a small server-side factory that accepts exactly one authenticated `ClaimsIdentity` and exactly one nonblank name identifier, organisation identifier, and canonical defined `PlatformRole`. It rejects unauthenticated, missing, duplicate, more-than-one-authenticated-identity, numeric, and unknown-role contexts with one generic `UnauthorizedAccessException`.
+
+Registered the factory as a scoped web dependency. The protected selection placeholder now derives its organisation and role from the resulting `RequestingUser`; display name remains a presentation-only session claim. If the conversion fails after cookie authentication, the Razor handler returns `Forbid()` so the configured cookie flow uses the safe access-denied route instead of rendering the page or exposing the claim data. The slice does not read a persisted selection.
+
+### Evidence
+
+- Commit: `8b96ec5` — `feat: derive access context from authenticated claims`
+- Factory: [RequestingUserFactory.cs](../../src/DarkVessels.Web/Identity/RequestingUserFactory.cs)
+- Page integration: [New.cshtml.cs](../../src/DarkVessels.Web/Pages/Selections/New.cshtml.cs)
+- Test-first coverage: [RequestingUserFactoryTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Authentication/RequestingUserFactoryTests.cs)
+- Session regression coverage: [SelectionAccessTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Authentication/SelectionAccessTests.cs)
+- Compile-red: `RequestingUserFactory` was absent; the focused test project reported three `CS0246` missing-type errors.
+- Focused green run: `13` passed, `0` failed.
+- Complete web suite: `17` passed, `0` failed.
+- Sequential default checks: domain tests passed `7`, failed `0`; the infrastructure integration project passed `0`, skipped its `6` opt-in PostGIS tests, and had `0` failures with no test connection configured.
+- Whole-solution runner observation: one `dotnet test DarkVessels.sln --no-restore` invocation reported project XML `Root element is missing` messages and did not finish normally. The project files remained unchanged and individual project checks succeeded, but that invocation is not used as passing evidence.
+- AI assistance and independent verification: AI assisted the TDD implementation and a separate code review. The missing-type compile-red state, focused green tests, cookie-session regression suite, and sequential project checks were independently run locally.
+
+### Observed result
+
+The factory produced `RequestingUser` contexts for fixture Buyer, Maritime Analyst, and Platform Operator roles only when the expected canonical claim shape was present. It rejected the tested unauthenticated, missing user/organisation, duplicate user/organisation/role, more-than-one-authenticated-identity, case-variant, numeric, and unknown-role cases with the same generic message. The normal Buyer and Analyst fixture cookie paths still reached the protected selection placeholder, while the operator continued to reach the access-denied route.
+
+### Interpretation and limitation
+
+This is evidence for a narrow server-side claim-normalisation boundary and reduces the risk that a future page obtains ownership context from request values or arbitrary individual claims. The direct factory tests construct `ClaimsPrincipal` values; they are not an HTTP test that forges a malformed cookie. The web tests are an in-memory server, not a real browser or deployment environment. This slice does **not** call `DataSelectionReadService` from the web layer, prove PostGIS through the web host, prove a safe HTTP `404` for an unknown/unowned record, or prove full buyer/analyst resource authorisation. It also does not prove PostgreSQL Identity mapping, Identity migrations, external authentication, or any operational/deployment property.
+
+### Impact and next action
+
+`DEV-02` remains in progress. The next bounded TDD slice is a protected persisted-selection read that passes the trusted `RequestingUser` to the existing server-side filter and returns the same safe HTTP response for unknown and unowned records. Keep map creation, live-provider work, CI/CD, deployment, and Hetzner configuration out of that slice.
