@@ -35,6 +35,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddSingleton<FixtureUserCatalog>();
 builder.Services.AddScoped<FixtureIdentitySeeder>();
 builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, ApplicationUserClaimsPrincipalFactory>();
+builder.Services.AddScoped<RequestingUserFactory>();
 builder.Services.AddRazorPages();
 
 var app = builder.Build();
