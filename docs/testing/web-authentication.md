@@ -1,7 +1,7 @@
 # DarkVessels — Fixture Identity Web-Integration Profile
 
-**Status:** First local Identity/session and claims-to-access-context proof completed on 3 November 2026; not a deployment or external-authentication configuration\
-**Trace:** Partial `AT-AUTH-01`, `AT-AUTH-02`, and `AT-AUTH-04`; `DEV-02`\
+**Status:** Local Identity/session, claims-to-access-context, and protected persisted-selection-read proof completed on 3 November 2026; not a deployment or external-authentication configuration\
+**Trace:** Partial `AT-AUTH-01` to `AT-AUTH-04`; `DEV-02`\
 **Purpose:** Keep the first sign-in and role boundary testable without a real user account, deployed database, or public network.
 
 ## What this proof covers
@@ -16,12 +16,17 @@ The local `WebApplicationFactory` test host proves that:
 
 The direct claim-to-context tests prove that the factory accepts exactly one authenticated identity with one nonblank user ID, organisation ID, and canonical supported role, and rejects unauthenticated, missing, duplicate, more-than-one-authenticated-identity, numeric, or unknown values with one generic error.
 
+## Opt-in persisted-selection proof
+
+When the explicit local PostGIS profile is configured, the same test host proves a narrow HTTP path: fixture cookie → canonical `RequestingUser` → server-side `DataSelectionReadService` filter → `/selections/{id}`. Buyer A can read Buyer A's persisted selection and Analyst A can read Buyer B's same-organisation selection. Buyer A cannot read Buyer B's selection, Buyer C cannot read Buyer A's selection, and an unknown identifier receives the same bare `404` response as the unowned request. The response bodies contain none of the seeded owner, organisation, collection, date, or selection-ID metadata. The ordinary fixture-identity suite separately proves the platform operator is redirected to access denied for the detail route before its handler runs.
+
 The fixture identities come from the embedded committed [`users.json`](../../fixtures/v1/users.json). The test host generates a unique non-production password in memory for each factory instance. No password, real/deployment connection string, browser toggle, external identity provider, live credential, or real user account is committed.
 
 ## Deliberate test boundary
 
-- Production composition defaults to the PostgreSQL Identity provider and requires an explicit `ConnectionStrings:Identity` value; no such runtime environment is configured or tested here.
+- Production composition defaults to the PostgreSQL Identity provider and requires explicit `ConnectionStrings:Identity` and `ConnectionStrings:DarkVessels` values; no production runtime environment is configured or tested here.
 - The test host selects one shared in-memory SQLite provider before EF services are registered. It is a local relational test seam for Identity/cookie behaviour, not evidence of PostgreSQL Identity compatibility or application migrations.
+- Ordinary web tests provide a syntactically valid, unused loopback data-selection connection only so the required composition can start; they do not open a PostGIS connection. The opt-in persisted-selection tests instead use the guarded disposable loopback profile documented in [postgis-integration.md](postgis-integration.md).
 - The current test profile deliberately supplies `FixtureIdentity:SeedEnabled`. The implementation is configuration-gated rather than environment-gated, so before any non-test demo/deployment restrict demonstrator provisioning to an explicit demo/test environment and replace `EnsureCreatedAsync` with migrations.
 - `WebApplicationFactory` exercises HTTP endpoints and Razor rendering through an in-memory test server. It is not a real-browser, public-network, CI/CD, or Hetzner run.
 - The factory tests construct `ClaimsPrincipal` instances directly. They prove the conversion rule, not that a malformed cookie has been forged and rejected over HTTP.
@@ -32,8 +37,8 @@ The fixture identities come from the embedded committed [`users.json`](../../fix
 dotnet test tests/DarkVessels.Web.IntegrationTests/DarkVessels.Web.IntegrationTests.csproj --no-restore
 ```
 
-The ordinary solution command stays offline and does not start Docker. The separate PostGIS category remains opt-in as documented in [postgis-integration.md](postgis-integration.md).
+The ordinary command stays offline and does not start Docker. The separate PostGIS category remains opt-in as documented in [postgis-integration.md](postgis-integration.md).
 
 ## Remaining work
 
-This proof now creates a `RequestingUser` from the authenticated session claims at the selection placeholder, but it does not yet use that context to retrieve a persisted selection. It also does not cover registration, password recovery, lockout, a real browser, full selection creation, safe HTTP `404` responses for unowned records, or production Identity migrations. The next `DEV-02` slice connects the existing trusted context to the persisted resource access boundary.
+This proof now uses the authenticated session context to retrieve one persisted selection safely. It does not cover registration, password recovery, lockout, a real browser, full selection creation/listing/update, orders/results, PostgreSQL Identity round trips, or production Identity migrations. `DEV-02` remains in progress until its broader role/ownership acceptance work is complete.

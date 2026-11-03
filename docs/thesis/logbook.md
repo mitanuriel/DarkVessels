@@ -599,3 +599,47 @@ This is evidence for a narrow server-side claim-normalisation boundary and reduc
 ### Impact and next action
 
 `DEV-02` remains in progress. The next bounded TDD slice is a protected persisted-selection read that passes the trusted `RequestingUser` to the existing server-side filter and returns the same safe HTTP response for unknown and unowned records. Keep map creation, live-provider work, CI/CD, deployment, and Hetzner configuration out of that slice.
+
+## LOG-2026-11-03-05 — Protected selection read proven through web and PostGIS
+
+**Phase/task:** `DEV-02`; partial persisted-selection evidence for `AT-AUTH-03` and `AT-AUTH-04`\
+**Specification trace:** `US-00` AC3-5; `FR-18`; P0 role portion of `FR-23`; `QR-01`; `QR-03`; `QR-12`; `QR-14`\
+**Thesis theme:** Test-driven development, web/database integration quality, organisation isolation, reproducible local testing, and critical reflection\
+**Environment:** Local macOS workspace; .NET SDK `10.0.402`; ASP.NET Core Razor Pages/Identity; xUnit `WebApplicationFactory`; in-memory SQLite Identity store; explicit disposable loopback PostgreSQL/PostGIS test profile; runtime-generated fixture password; no browser, public endpoint, live provider, CI/CD, Hetzner, or deployment database\
+**Question or hypothesis:** Can an authenticated fixture cookie be converted to the trusted domain access context, passed to the existing server-side persisted-selection filter, and return safe HTTP behaviour for both visible and non-visible records?
+
+### Method or change
+
+Added an opt-in PostGIS web-test factory that keeps Identity in an in-memory SQLite store but obtains the selection-store connection only from the guarded local test environment. The first test-support build was compile-red because the reusable fixture factory was sealed; it was made extensible without changing application behaviour.
+
+The compiled tests then seeded real PostGIS selections and exercised the absent route. Buyer-own and same-organisation analyst cases were behaviour-red (`200` expected, `404` actual). The two denial cases happened to pass because the missing route also returned `404`; they were not treated as authorisation evidence at that stage.
+
+Added the smallest protected `/selections/{id}` Razor Page. The web project now composes the existing Infrastructure options and `DataSelectionReadService`; the handler derives `RequestingUser` only through the claims factory, guards `Guid.Empty`, and uses the service's `FindVisibleAsync` result. A null result returns a bare `NotFound()` for both unknown and unowned identifiers. The review page renders only requested collection and dates, not owner, organisation, or AOI. The existing role policy denies the platform operator before the handler runs.
+
+### Evidence
+
+- Commit: `a581c56` — `feat: enforce selection reads through web access context`
+- Route handler and view: [Details.cshtml.cs](../../src/DarkVessels.Web/Pages/Selections/Details.cshtml.cs) and [Details.cshtml](../../src/DarkVessels.Web/Pages/Selections/Details.cshtml)
+- Composition: [Program.cs](../../src/DarkVessels.Web/Program.cs) and [DarkVessels.Web.csproj](../../src/DarkVessels.Web/DarkVessels.Web.csproj)
+- Guarded test factory: [PostGisSelectionWebFactory.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/PostGisSelectionWebFactory.cs)
+- HTTP/PostGIS tests: [SelectionDetailsAccessTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionDetailsAccessTests.cs)
+- Operator and empty-ID regressions: [SelectionAccessTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Authentication/SelectionAccessTests.cs)
+- Test-support compile-red: the derived PostGIS factory could not inherit from the sealed shared factory (`CS0549`, `CS0509`, and `CS0115`).
+- Behaviour-red: `2` failed and `2` passed; the two success expectations received `404` while the route was absent.
+- Focused PostGIS web green run: `4` passed, `0` failed.
+- Full web suite with the explicit PostGIS profile: `23` passed, `0` failed.
+- Existing Infrastructure PostGIS category, run separately after the web suite: `6` passed, `0` failed.
+- After teardown: web suite passed `19`, skipped `4` explicit PostGIS tests, and failed `0`; domain suite passed `7`, failed `0`; Infrastructure suite passed `0`, skipped `6` explicit PostGIS tests, and failed `0`.
+- AI assistance and independent verification: AI assisted the test-first slice and independent code review. The compile-red support failure, HTTP behaviour-red state, focused green, full opt-in web run, separate Infrastructure category run, teardown, and ordinary offline checks were independently executed locally.
+
+### Observed result
+
+With three seeded real selections, Buyer A received `200` for Buyer A's selection, and Analyst A received `200` for Buyer B's same-organisation selection. Buyer A's request for Buyer B's selection, Buyer C's request for Buyer A's selection, and Buyer A's unknown-ID request returned the same bare `404` response; the asserted bodies omitted the seeded owner, organisation, collection, dates, and selection IDs. The selection-review page rendered requested collection and dates but not its owner or organisation. The platform operator was redirected to the safe access-denied route before the selection handler, and an empty GUID returned safe `404`. The disposable container and network were removed after verification.
+
+### Interpretation and limitation
+
+This is evidence for one narrow end-to-end server path: cookie claims → canonical `RequestingUser` → existing persisted filter → real local PostGIS → safe HTTP response. It does **not** prove a real browser, PostgreSQL Identity round trip, migrations, selection creation/listing/update, map/AOI validation, offers, checkout, orders, results, operator diagnostics, concurrency, CI/CD, deployment, or a server. The Identity store is SQLite only for the test host; the data-selection store is PostGIS only in the explicit test profile. The Web and Infrastructure PostGIS suites reset the same dedicated database and were run sequentially as separate commands; no cross-assembly serialisation or concurrent-test claim is made. No whole-solution runner result is claimed; the recorded verification is project-level because an earlier whole-solution invocation did not finish normally.
+
+### Impact and next action
+
+`DEV-02` remains in progress, but its trusted cookie-to-persisted-selection read path is now evidenced. The next scope should complete only the remaining access/selection foundation needed to unblock `DEV-03`; do not introduce map rendering, offers, checkout, worker hosting, live-provider, CI/CD, deployment, or Hetzner work into this access slice.

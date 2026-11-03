@@ -1,7 +1,7 @@
 # DarkVessels — Local PostGIS Integration Profile
 
-**Status:** Local spatial, fixture-processor, and persisted-resource-access proofs completed; not a deployment, CI/CD, or Hetzner configuration\
-**Trace:** Foundation portions of `AT-SEL-01`, `AT-LIFE-01`, `AT-AUTH-03`, and `AT-AUTH-04`; support for the future `AT-LIVE-03` outcome classification; `DEV-01`, `FND-02`; foundation safety-gate statements 2–4\
+**Status:** Local spatial, fixture-processor, persisted-resource-access, and protected selection-read proofs completed; not a deployment, CI/CD, or Hetzner configuration\
+**Trace:** Foundation portions of `AT-SEL-01`, `AT-LIFE-01`, `AT-AUTH-03`, and `AT-AUTH-04`; support for the future `AT-LIVE-03` outcome classification; `DEV-01`, `FND-02`, `DEV-02`; foundation safety-gate statements 2–4\
 **Purpose:** Keep the real spatial-database check explicit and disposable while ordinary development remains offline and fast.
 
 ## What this proof covers
@@ -12,8 +12,9 @@ The profile proves one narrow infrastructure boundary:
 2. Its owner, organisation, inclusive dates, requested collection, SRID `4326`, longitude/latitude coordinates, and topology can be reloaded correctly.
 3. One queued deterministic `fixture` / `no_data` investigation can be processed, persisted as `NoData` with timestamps and a safe code, then ignored by a second sequential processor call.
 4. Three seeded selections prove buyer-own visibility, analyst same-organisation visibility, cross-organisation non-disclosure, and no platform-operator access to customer selections.
+5. In an explicit `WebApplicationFactory`/PostGIS test, a fixture cookie becomes a trusted `RequestingUser`, reaches the server-side selection filter, and reads a protected selection-review route. Buyer-own and same-organisation analyst reads return `200`; same-organisation unowned, cross-organisation, and unknown identifiers return the same bare `404` without seeded selection metadata. The separate ordinary web test proves the operator is role-denied before this handler runs.
 
-It does **not** yet prove authentication/session claims, authenticated submission, GeoJSON input validation, request bounds, review UI, migrations, a hosted Worker Service, concurrent/atomic work claiming, live-provider behaviour, or full acceptance behaviour.
+It does **not** prove a real-browser or external-authentication flow, authenticated selection submission, GeoJSON input validation, request bounds, a map, offers/orders/results, migrations, a hosted Worker Service, concurrent/atomic work claiming, live-provider behaviour, or full acceptance behaviour.
 
 ## Deliberate runtime boundary
 
@@ -28,10 +29,12 @@ The current proof uses `EnsureCreatedAsync` for the early persistence model. Onc
 
 ## Commands
 
-The ordinary suite needs neither Docker nor a database connection. It runs the PostGIS test as skipped:
+The ordinary project-level suites need neither Docker nor a database connection. The Infrastructure and Web suites run their PostGIS tests as skipped:
 
 ```sh
-dotnet test DarkVessels.sln --no-restore
+dotnet test tests/DarkVessels.Domain.Tests/DarkVessels.Domain.Tests.csproj --no-restore
+dotnet test tests/DarkVessels.Infrastructure.IntegrationTests/DarkVessels.Infrastructure.IntegrationTests.csproj --no-restore
+dotnet test tests/DarkVessels.Web.IntegrationTests/DarkVessels.Web.IntegrationTests.csproj --no-restore
 ```
 
 Run the real spatial check only when intentionally requested:
@@ -40,10 +43,13 @@ Run the real spatial check only when intentionally requested:
 docker compose -f compose.test.yml --profile integration up -d --wait
 export DARKVESSELS_POSTGIS_CONNECTION='<dedicated loopback connection matching compose.test.yml>'
 dotnet test tests/DarkVessels.Infrastructure.IntegrationTests/DarkVessels.Infrastructure.IntegrationTests.csproj --no-restore --filter 'Category=PostGIS'
+dotnet test tests/DarkVessels.Web.IntegrationTests/DarkVessels.Web.IntegrationTests.csproj --no-restore --filter 'Category=PostGIS'
 docker compose -f compose.test.yml --profile integration down
 ```
 
 The connection string is local-only and must use the disposable profile's database, user, and password. It is intentionally supplied through the environment rather than being embedded in test source.
+
+The Infrastructure and Web PostGIS suites reset the same dedicated `data_selections` table. Run them as separate explicit commands, not concurrently. No cross-assembly serialisation claim is made.
 
 ## Implementation boundary
 
@@ -51,4 +57,4 @@ The connection string is local-only and must use the disposable profile's databa
 
 ## Evidence and limitations
 
-The tested spatial round trip, fixture-processor outcome, persisted-resource filters, intentional red states, ordinary-suite skips, image architecture issue, and teardown are recorded in [`LOG-2026-11-02-09`](../thesis/logbook.md#log-2026-11-02-09--real-postgis-aoi-persistence-proven-with-an-explicit-local-profile), [`LOG-2026-11-03-01`](../thesis/logbook.md#log-2026-11-03-01--fixture-processor-persists-a-deterministic-no_data-outcome), and [`LOG-2026-11-03-02`](../thesis/logbook.md#log-2026-11-03-02--persisted-access-proof-completes-the-net-foundation-safety-gate). This document is a local test-runbook only. CI/CD workflow YAML, deployment Compose/Dockerfiles, reverse proxy/TLS, secrets provisioning, and Hetzner work are deliberately deferred for an owner-present later phase.
+The tested spatial round trip, fixture-processor outcome, persisted-resource filters, protected web selection read, intentional red states, ordinary-suite skips, image architecture issue, and teardown are recorded in [`LOG-2026-11-02-09`](../thesis/logbook.md#log-2026-11-02-09--real-postgis-aoi-persistence-proven-with-an-explicit-local-profile), [`LOG-2026-11-03-01`](../thesis/logbook.md#log-2026-11-03-01--fixture-processor-persists-a-deterministic-no_data-outcome), [`LOG-2026-11-03-02`](../thesis/logbook.md#log-2026-11-03-02--persisted-access-proof-completes-the-net-foundation-safety-gate), and [`LOG-2026-11-03-05`](../thesis/logbook.md#log-2026-11-03-05--protected-selection-read-proven-through-web-and-postgis). This document is a local test-runbook only. CI/CD workflow YAML, deployment Compose/Dockerfiles, reverse proxy/TLS, secrets provisioning, and Hetzner work are deliberately deferred for an owner-present later phase.
