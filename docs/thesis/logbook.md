@@ -519,3 +519,43 @@ This is evidence for the narrow persisted-resource access boundary required by t
 ### Impact and next action
 
 All four foundation safety-gate statements now have observed evidence. The explicit decision is to **continue with .NET for the fixture-mode MVP**. This is a feasibility/learning-risk decision, not full P0, production, or deployment readiness. `FND-01` and `FND-02` are complete; begin `DEV-02` with the smallest sign-in/identity integration slice while retaining the established fixture, TDD, and owner-present infrastructure boundaries.
+
+## LOG-2026-11-03-03 — Fixture Identity sign-in and role boundary proven locally
+
+**Phase/task:** `DEV-02`; partial `AT-AUTH-01`, `AT-AUTH-02`, and `AT-AUTH-04`\
+**Specification trace:** `US-00` AC1-2 and role portions of AC4-5; `FR-18`; P0 role portion of `FR-23`; `QR-01`; `QR-03`; `QR-12`; `QR-14`\
+**Thesis theme:** Test-driven development, web/integration quality, secure fixture handling, and critical reflection\
+**Environment:** Local macOS workspace; .NET SDK `10.0.402`; ASP.NET Core Razor Pages/Identity; xUnit `WebApplicationFactory`; runtime-generated fixture password; shared in-memory SQLite test store; no Docker, live provider, CI/CD, Hetzner, public endpoint, or real user account\
+**Question or hypothesis:** Can a bounded Razor Pages/Identity slice establish a safe fixture session and enforce the first browser-facing role boundary without committing credentials or relying on external infrastructure?
+
+### Method or change
+
+Created a deliberately small Razor Pages project and web-integration-test project. The first test expected an anonymous request to `/selections/new` to redirect to sign-in; the empty shell returned `404` (behaviour-red). Added Identity cookie configuration, a custom user carrying organisation/display data, trusted session claims, an antiforgery-protected login page, and a Buyer/Maritime Analyst-protected selection placeholder.
+
+The fixture user file is embedded in the web assembly; the test host creates a random non-production password at runtime and seeds the five fixture identities into an ephemeral SQLite store. A test-host configuration attempt made too late initially produced a missing connection-string failure. Moving it to host construction exposed a second failure because PostgreSQL and SQLite providers had both been registered. The composition was changed so the provider is selected before EF service registration. Finally, an operator role test observed normal interactive cookie behaviour—a redirect to an access-denied route rather than an HTTP `403`—so a safe access-denied page and assertion were added.
+
+### Evidence
+
+- Commit: `4f1a6e9` — `feat: add fixture identity sign-in slice`
+- Web composition: [Program.cs](../../src/DarkVessels.Web/Program.cs)
+- Fixture identity implementation: [FixtureIdentitySeeder.cs](../../src/DarkVessels.Web/Identity/FixtureIdentitySeeder.cs), [FixtureUserCatalog.cs](../../src/DarkVessels.Web/Identity/FixtureUserCatalog.cs), and [ApplicationUserClaimsPrincipalFactory.cs](../../src/DarkVessels.Web/Identity/ApplicationUserClaimsPrincipalFactory.cs)
+- Pages: [Login.cshtml.cs](../../src/DarkVessels.Web/Pages/Account/Login.cshtml.cs), [New.cshtml.cs](../../src/DarkVessels.Web/Pages/Selections/New.cshtml.cs), and [AccessDenied.cshtml](../../src/DarkVessels.Web/Pages/Account/AccessDenied.cshtml)
+- Tests: [SelectionAccessTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Authentication/SelectionAccessTests.cs) and [DarkVesselsWebFactory.cs](../../tests/DarkVessels.Web.IntegrationTests/Authentication/DarkVesselsWebFactory.cs)
+- Behaviour-red: the empty Razor Pages shell returned `404` where an anonymous challenge was expected.
+- Compile-red: the sign-in test initially referenced the absent test-host `FixturePassword` seam.
+- Observed integration defects: late test configuration caused a missing identity connection; mixed Npgsql/SQLite registration caused an EF provider conflict; both were corrected before the green run.
+- Final web suite: `4` passed, `0` failed.
+- Ordinary full suite: domain tests passed `7`; web tests passed `4`; the `6` explicit PostGIS tests were skipped without a configured connection; no failures were observed.
+- AI assistance and independent verification: AI assisted the test-first and composition work. The red states, two host-composition failures, role-denial behaviour, final web suite, and ordinary suite were independently executed locally.
+
+### Observed result
+
+An anonymous request to the selection placeholder redirected to login. Buyer A and Analyst A each signed in with a cookie-backed session and saw their fixture display name, organisation, and role. The platform operator signed in but was redirected to a safe access-denied page that did not contain `org-alpha`. The source contains no fixture password; the test host generated it in memory.
+
+### Interpretation and limitation
+
+This is credible local evidence for a small sign-in/session boundary and role-gated Razor Page. It does **not** prove a real-browser flow, deployment database, Identity migrations, a PostgreSQL Identity round trip, registration/recovery/lockout flows, full record ownership, or an actual selection form. The SQLite setup exists only for isolated Identity tests; real spatial/resource evidence remains in the explicit PostGIS suite. Fixture seeding is configuration-gated but must be restricted to an explicit demo/test environment before any non-test deployment. The session claims have not yet been translated into the domain `RequestingUser` context used by persisted resource reads.
+
+### Impact and next action
+
+`DEV-02` is in progress. The next small test-first slice must construct `RequestingUser` only from the authenticated session claims and demonstrate that an authenticated buyer/analyst retrieves persisted selections through the existing server-side filter. Keep live-provider, CI/CD, deployment, and Hetzner work deferred.

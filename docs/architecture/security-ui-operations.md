@@ -26,6 +26,10 @@ Platform operator -> safe operations/health projection only
 
 The operator projection exposes only correlation ID, lifecycle timestamp/state, source mode, outcome/error category, configured limits, and safe message. This conservative operator boundary was approved at Gate A and still requires implementation and access tests.
 
+### Current implementation evidence
+
+The first web slice now uses ASP.NET Core Identity with a cookie session, fixture-role seeding in the test host, and an antiforgery-protected sign-in form. Buyer and maritime-analyst sessions may reach the protected selection placeholder; an operator is redirected to a safe access-denied page. The current fixture session carries display-name and organisation claims, but the next slice must translate those trusted claims into the domain `RequestingUser` context before it calls a persisted resource read. This is not yet a deployed identity configuration, a browser test, or a completed authorisation flow; see the [web authentication test runbook](../testing/web-authentication.md).
+
 ## Configuration and secret policy
 
 Bind validated options once at application startup; application/domain code receives typed policy values instead of reading environment variables directly.
