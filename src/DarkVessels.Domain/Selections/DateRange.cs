@@ -12,8 +12,10 @@ public sealed class DateRange
 
     public DateOnly End { get; }
 
-    public static DateRangeCreationResult TryCreate(DateOnly start, DateOnly end)
+    public static DateRangeCreationResult TryCreate(DateOnly start, DateOnly end, DateRangeLimit limit)
     {
+        ArgumentNullException.ThrowIfNull(limit);
+
         if (end < start)
         {
             return new(
@@ -23,8 +25,35 @@ public sealed class DateRange
                     Code: "end_before_start"));
         }
 
+        var inclusiveDays = end.DayNumber - start.DayNumber + 1;
+        if (inclusiveDays > limit.MaximumInclusiveDays)
+        {
+            return new(
+                Value: null,
+                Error: new DateRangeValidationError(
+                    Field: "endDate",
+                    Code: "date_range_exceeds_limit"));
+        }
+
         return new(new DateRange(start, end), null);
     }
+}
+
+public sealed class DateRangeLimit
+{
+    public DateRangeLimit(int maximumInclusiveDays)
+    {
+        if (maximumInclusiveDays <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(maximumInclusiveDays),
+                "The maximum inclusive date-range length must be positive.");
+        }
+
+        MaximumInclusiveDays = maximumInclusiveDays;
+    }
+
+    public int MaximumInclusiveDays { get; }
 }
 
 public sealed record DateRangeCreationResult(
