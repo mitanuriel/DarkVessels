@@ -681,7 +681,7 @@ This is narrow evidence for deterministic inclusive date-bound validation and pr
 
 ### Impact and next action
 
-The authenticated persisted-selection access proof is recorded as completed `DEV-02A`, allowing `DEV-03` to begin without claiming all later record types are authorised. Continue with an independently testable AOI validation contract. Before collection/persistence work, make and record the one-or-both collection/cardinality decision. Keep map rendering, offer/checkout, worker hosting, live-provider, CI/CD, deployment, and Hetzner work out of the next validation slice.
+The authenticated persisted-selection access proof is recorded as completed `DEV-02A`, allowing `DEV-03` to begin without claiming all later record types are authorised. Continue with an independently testable AOI validation contract. Before collection/persistence work, reconcile the current singular persisted collection field with the already-approved one-or-both collection contract. Keep map rendering, offer/checkout, worker hosting, live-provider, CI/CD, deployment, and Hetzner work out of the next validation slice.
 
 ## LOG-2026-11-03-07 — Structural WGS84 exterior-ring input proven at the domain seam
 
@@ -719,4 +719,47 @@ This is narrow evidence for a testable domain input boundary only. It does **not
 
 ### Impact and next action
 
-`DEV-03` remains in progress. Design and test the authoritative topology/geography-area validation boundary next, while keeping the current structural input value and its clear limitation. Before persistence behaviour is expanded, decide and document whether the requested collection is a set or a single-selection MVP field; only then add the map/form/persistence flow. CI/CD, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+`DEV-03` remains in progress. Design and test the authoritative topology/geography-area validation boundary next, while keeping the current structural input value and its clear limitation. Before persistence behaviour is expanded, reconcile the current singular persisted collection field with the already-approved one-or-both collection contract; only then add the map/form/persistence flow. CI/CD, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-03-08 — PostGIS topology and geographic-area validation proven
+
+**Phase/task:** `DEV-03`; partial topology evidence for `AT-SEL-02` and geographic-area-bound evidence for `AT-SEL-03`\
+**Specification trace:** `US-01` AC2; `US-02` AC1; `FR-02`; `QR-01`; `QR-02`; `QR-03`; `QR-05`; `QR-09`\
+**Thesis theme:** Test-driven development, spatial-integration quality, configured resource bounds, and critical reflection\
+**Environment:** Local macOS workspace; .NET SDK `10.0.402`; xUnit domain/integration tests; explicit disposable loopback PostgreSQL/PostGIS profile; no browser, live provider, CI/CD, Hetzner, public endpoint, or deployment environment\
+**Question or hypothesis:** Can the platform use an authoritative, parameterized PostGIS boundary to reject a structurally well-formed self-intersecting AOI and enforce the approved geographic 25 km² cap before a selection write flow exists?
+
+### Method or change
+
+Wrote a typed positive/finite `AoiAreaLimit` policy test and opt-in PostGIS tests before adding either type or the validator. The integration test fixture loader reads AOIs by ID from `selections.geojson` and `maxAoiAreaKm2` from the committed fixture manifest; this is test data loading, not application configuration binding.
+
+Added a read-only `PostGisAoiValidator`. It accepts only the earlier structurally validated `Wgs84PolygonInput`, serializes internal finite coordinates to invariant WKT, and passes that WKT as a command parameter. The query evaluates `ST_IsValid(geometry, 0)` first, then `ST_Area(geometry::geography)` in square metres only for valid geometry. It returns safe `aoi` error codes, does not expose database validity details, does not call `ST_MakeValid`, and allows database/configuration failures to remain visible rather than labelling them as bad user input.
+
+### Evidence
+
+- Domain policy: [AoiAreaLimit.cs](../../src/DarkVessels.Domain/Selections/AoiAreaLimit.cs)
+- PostGIS validator: [PostGisAoiValidator.cs](../../src/DarkVessels.Infrastructure/Selections/PostGisAoiValidator.cs)
+- Tests: [AoiAreaLimitTests.cs](../../tests/DarkVessels.Domain.Tests/Selections/AoiAreaLimitTests.cs) and [PostGisAoiValidatorTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Selections/PostGisAoiValidatorTests.cs)
+- Test-only fixture adapter: [SpatialFixtureLoader.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Selections/SpatialFixtureLoader.cs)
+- Compile-red: the absent `AoiAreaLimit` produced two `CS0246` errors in the focused domain tests; the absent validator/selection namespace produced four missing-type/namespace errors in the integration-test build.
+- Intermediate test correction: the first default-mode integration build after implementation exposed one missing domain-namespace import for the result type (`CS0246`); it was corrected before integration evidence was recorded. No behaviour-red result is claimed for this slice.
+- Focused policy green run: `6` passed, `0` failed, `0` skipped.
+- Complete domain regression suite: `32` passed, `0` failed, `0` skipped.
+- Default focused validator run: `0` passed, `0` failed, `4` skipped without the explicit PostGIS environment.
+- Opt-in focused PostGIS validator run: `4` passed, `0` failed, `0` skipped.
+- Full Infrastructure PostGIS regression category: `10` passed, `0` failed, `0` skipped.
+- Downstream compilation: `DarkVessels.Web` built successfully with `0` warnings and `0` errors.
+- Post-teardown ordinary Infrastructure suite: `0` passed, `0` failed, `10` explicit PostGIS tests skipped; the disposable container and network were removed.
+- AI assistance and independent verification: AI assisted the test-first slice, SQL design, documentation, and independent reviews. The compile-red states, skipped default test run, explicit local PostGIS run, and full PostGIS regression category were independently executed locally.
+
+### Observed result
+
+The approved small fixture AOI was accepted under the manifest's 25 km² bound. The structurally valid bowtie fixture returned only `aoi` / `invalid_geometry` even when supplied an intentionally tiny area limit, proving geometry validation precedes area evaluation. The over-area fixture and the valid small fixture under a deliberately smaller typed limit both returned only `aoi` / `area_exceeds_limit`. The policy rejects zero, negative, `NaN`, and both infinity values.
+
+### Interpretation and limitation
+
+This is evidence for the authoritative topology/geographic-area validation seam and a deliberately bounded local PostGIS integration test. It does **not** prove browser GeoJSON parsing or supported-shape policy, holes/`MultiPolygon` handling, antimeridian or explicit zero-area semantics, application configuration binding, selection persistence, HTTP no-side-effect behaviour, map rendering, offer search, checkout, orders/jobs, migrations, provider behaviour, CI/CD, deployment, or performance. Although the validator performs a read-only query, no selection-write endpoint yet exists to prove that rejected input produces no selection, order, or investigation.
+
+### Impact and next action
+
+`DEV-03` remains in progress. The date, structural-ring, and spatial-topology/area seams are now independently evidenced. Next redesign the current singular persisted collection representation to support the already-approved one-or-both collection request before adding browser GeoJSON translation, map/form submission, and persistence. The disposable PostGIS profile was torn down after final regression/build verification; CI/CD, deployment configuration, and Hetzner work remain deferred to an owner-present session.

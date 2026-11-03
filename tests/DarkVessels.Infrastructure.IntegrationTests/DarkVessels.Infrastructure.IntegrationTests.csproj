@@ -25,4 +25,13 @@
     <ProjectReference Include="..\..\src\DarkVessels.Infrastructure\DarkVessels.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="..\..\fixtures\v1\manifest.json"
+             Link="Fixtures\manifest.json"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\fixtures\v1\selections.geojson"
+             Link="Fixtures\selections.geojson"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

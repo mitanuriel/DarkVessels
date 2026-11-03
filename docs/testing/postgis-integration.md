@@ -1,7 +1,7 @@
 # DarkVessels — Local PostGIS Integration Profile
 
-**Status:** Local spatial, fixture-processor, persisted-resource-access, and protected selection-read proofs completed; not a deployment, CI/CD, or Hetzner configuration\
-**Trace:** Foundation portions of `AT-SEL-01`, `AT-LIFE-01`, `AT-AUTH-03`, and `AT-AUTH-04`; support for the future `AT-LIVE-03` outcome classification; `DEV-01`, `FND-02`, `DEV-02`; foundation safety-gate statements 2–4\
+**Status:** Local spatial persistence/topology/geographic-area, fixture-processor, persisted-resource-access, and protected selection-read proofs completed; not a deployment, CI/CD, or Hetzner configuration\
+**Trace:** Foundation portions of `AT-SEL-01`, `AT-SEL-02`, `AT-SEL-03`, `AT-LIFE-01`, `AT-AUTH-03`, and `AT-AUTH-04`; support for the future `AT-LIVE-03` outcome classification; `DEV-01`, `FND-02`, `DEV-02`, `DEV-03`; foundation safety-gate statements 2–4\
 **Purpose:** Keep the real spatial-database check explicit and disposable while ordinary development remains offline and fast.
 
 ## What this proof covers
@@ -10,11 +10,12 @@ The profile proves one narrow infrastructure boundary:
 
 1. A known `selection-valid-s1`-shaped WGS84 polygon can be saved to real PostgreSQL/PostGIS.
 2. Its owner, organisation, inclusive dates, requested collection, SRID `4326`, longitude/latitude coordinates, and topology can be reloaded correctly.
-3. One queued deterministic `fixture` / `no_data` investigation can be processed, persisted as `NoData` with timestamps and a safe code, then ignored by a second sequential processor call.
-4. Three seeded selections prove buyer-own visibility, analyst same-organisation visibility, cross-organisation non-disclosure, and no platform-operator access to customer selections.
-5. In an explicit `WebApplicationFactory`/PostGIS test, a fixture cookie becomes a trusted `RequestingUser`, reaches the server-side selection filter, and reads a protected selection-review route. Buyer-own and same-organisation analyst reads return `200`; same-organisation unowned, cross-organisation, and unknown identifiers return the same bare `404` without seeded selection metadata. The separate ordinary web test proves the operator is role-denied before this handler runs.
+3. A typed, structurally valid WGS84 exterior ring can be validated by a parameterized, read-only PostGIS query. `ST_IsValid(geometry, 0)` rejects the bowtie fixture, and `ST_Area(geometry::geography)` enforces the configured 25 km² limit without using planar NetTopologySuite area.
+4. One queued deterministic `fixture` / `no_data` investigation can be processed, persisted as `NoData` with timestamps and a safe code, then ignored by a second sequential processor call.
+5. Three seeded selections prove buyer-own visibility, analyst same-organisation visibility, cross-organisation non-disclosure, and no platform-operator access to customer selections.
+6. In an explicit `WebApplicationFactory`/PostGIS test, a fixture cookie becomes a trusted `RequestingUser`, reaches the server-side selection filter, and reads a protected selection-review route. Buyer-own and same-organisation analyst reads return `200`; same-organisation unowned, cross-organisation, and unknown identifiers return the same bare `404` without seeded selection metadata. The separate ordinary web test proves the operator is role-denied before this handler runs.
 
-It does **not** prove a real-browser or external-authentication flow, authenticated selection submission, GeoJSON input validation, request bounds, a map, offers/orders/results, migrations, a hosted Worker Service, concurrent/atomic work claiming, live-provider behaviour, or full acceptance behaviour.
+It does **not** prove a real-browser or external-authentication flow, authenticated selection submission, browser GeoJSON parsing or supported-shape policy, an HTTP no-side-effect response, date/collection/result-size bounds, a map, offers/orders/results, migrations, a hosted Worker Service, concurrent/atomic work claiming, live-provider behaviour, or full acceptance behaviour. Only the topology/geographic-area portion of request bounds is proven here.
 
 ## Deliberate runtime boundary
 
@@ -53,8 +54,8 @@ The Infrastructure and Web PostGIS suites reset the same dedicated `data_selecti
 
 ## Implementation boundary
 
-`DarkVessels.Infrastructure` contains the EF Core/PostGIS persistence entities, mapping, deliberately small fixture processor, and server-side selection-read filter. `DarkVessels.Domain` does not reference EF Core, Npgsql, or NetTopologySuite. This preserves a small seam: later GeoJSON parsing and spatial/topology/area validation can remain independently testable while infrastructure owns spatial storage.
+`DarkVessels.Infrastructure` contains the EF Core/PostGIS persistence entities, mapping, deliberately small fixture processor, server-side selection-read filter, and the read-only `PostGisAoiValidator`. `DarkVessels.Domain` does not reference EF Core, Npgsql, or NetTopologySuite. This preserves a small seam: later browser GeoJSON parsing and selection-write integration can remain independently testable while infrastructure owns spatial storage and the authoritative topology/geographic-area query.
 
 ## Evidence and limitations
 
-The tested spatial round trip, fixture-processor outcome, persisted-resource filters, protected web selection read, intentional red states, ordinary-suite skips, image architecture issue, and teardown are recorded in [`LOG-2026-11-02-09`](../thesis/logbook.md#log-2026-11-02-09--real-postgis-aoi-persistence-proven-with-an-explicit-local-profile), [`LOG-2026-11-03-01`](../thesis/logbook.md#log-2026-11-03-01--fixture-processor-persists-a-deterministic-no_data-outcome), [`LOG-2026-11-03-02`](../thesis/logbook.md#log-2026-11-03-02--persisted-access-proof-completes-the-net-foundation-safety-gate), and [`LOG-2026-11-03-05`](../thesis/logbook.md#log-2026-11-03-05--protected-selection-read-proven-through-web-and-postgis). This document is a local test-runbook only. CI/CD workflow YAML, deployment Compose/Dockerfiles, reverse proxy/TLS, secrets provisioning, and Hetzner work are deliberately deferred for an owner-present later phase.
+The tested spatial round trip, topology/geographic-area validator, fixture-processor outcome, persisted-resource filters, protected web selection read, intentional red states, ordinary-suite skips, image architecture issue, and teardown are recorded in [`LOG-2026-11-02-09`](../thesis/logbook.md#log-2026-11-02-09--real-postgis-aoi-persistence-proven-with-an-explicit-local-profile), [`LOG-2026-11-03-01`](../thesis/logbook.md#log-2026-11-03-01--fixture-processor-persists-a-deterministic-no_data-outcome), [`LOG-2026-11-03-02`](../thesis/logbook.md#log-2026-11-03-02--persisted-access-proof-completes-the-net-foundation-safety-gate), [`LOG-2026-11-03-05`](../thesis/logbook.md#log-2026-11-03-05--protected-selection-read-proven-through-web-and-postgis), and [`LOG-2026-11-03-08`](../thesis/logbook.md#log-2026-11-03-08--postgis-topology-and-geographic-area-validation-proven). This document is a local test-runbook only. CI/CD workflow YAML, deployment Compose/Dockerfiles, reverse proxy/TLS, secrets provisioning, and Hetzner work are deliberately deferred for an owner-present later phase.

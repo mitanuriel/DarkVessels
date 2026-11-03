@@ -46,7 +46,9 @@ DataSelection ──< DataOffer
 | --- | --- |
 | `DateRange` | User-facing `DateOnly` start/end are inclusive; validates ordering and configured inclusive duration. Provider conversion occurs outside the domain. |
 | `Wgs84PolygonInput` | Typed single WGS84 exterior-ring input with structural checks only: required input, finite/in-range coordinates, exact closure, and sufficient distinct vertices. It is not a fully validated AOI. |
-| `AreaOfInterest` (planned) | Fully topology- and geographic-area-validated AOI before persistence. Domain rules receive a value object; actual spatial mapping belongs to PostGIS infrastructure. |
+| `AoiAreaLimit` | Typed positive finite maximum in square kilometres. It is supplied to the spatial authority rather than bound from application configuration in the current slice. |
+| `PostGisAoiValidator` | Infrastructure boundary that uses parameterized WKT, `ST_IsValid`, and WGS84 `geography` area before any future selection write. It returns only safe field/error codes. |
+| `AreaOfInterest` (planned) | Application-level construction and persistence integration of a topology- and geographic-area-validated AOI. The validated write flow does not yet exist. |
 | `RequestedCollections` | One or both of `Sentinel1` / `Sentinel2`; a selected offer has exactly one collection. |
 | `RequestBounds` | Configuration-derived area, date, offer-count, and preview limits; tests name settings rather than copy magic values. |
 | `SelectedOfferSnapshot` / `RunParametersSnapshot` | Immutable copies retained on order/investigation for reproducible provenance. |
