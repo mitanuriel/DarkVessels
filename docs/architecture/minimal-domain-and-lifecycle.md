@@ -45,7 +45,8 @@ DataSelection ──< DataOffer
 | Value object / boundary | Rule |
 | --- | --- |
 | `DateRange` | User-facing `DateOnly` start/end are inclusive; validates ordering and configured inclusive duration. Provider conversion occurs outside the domain. |
-| `AreaOfInterest` | Validated WGS84 GeoJSON polygon. Domain rules receive a value object; actual spatial mapping belongs to PostGIS infrastructure. |
+| `Wgs84PolygonInput` | Typed single WGS84 exterior-ring input with structural checks only: required input, finite/in-range coordinates, exact closure, and sufficient distinct vertices. It is not a fully validated AOI. |
+| `AreaOfInterest` (planned) | Fully topology- and geographic-area-validated AOI before persistence. Domain rules receive a value object; actual spatial mapping belongs to PostGIS infrastructure. |
 | `RequestedCollections` | One or both of `Sentinel1` / `Sentinel2`; a selected offer has exactly one collection. |
 | `RequestBounds` | Configuration-derived area, date, offer-count, and preview limits; tests name settings rather than copy magic values. |
 | `SelectedOfferSnapshot` / `RunParametersSnapshot` | Immutable copies retained on order/investigation for reproducible provenance. |

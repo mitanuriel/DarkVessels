@@ -682,3 +682,41 @@ This is narrow evidence for deterministic inclusive date-bound validation and pr
 ### Impact and next action
 
 The authenticated persisted-selection access proof is recorded as completed `DEV-02A`, allowing `DEV-03` to begin without claiming all later record types are authorised. Continue with an independently testable AOI validation contract. Before collection/persistence work, make and record the one-or-both collection/cardinality decision. Keep map rendering, offer/checkout, worker hosting, live-provider, CI/CD, deployment, and Hetzner work out of the next validation slice.
+
+## LOG-2026-11-03-07 — Structural WGS84 exterior-ring input proven at the domain seam
+
+**Phase/task:** `DEV-03`; partial structural-input evidence for `AT-SEL-02`\
+**Specification trace:** `US-01` AC2; `FR-02`; `QR-01`; `QR-02`; `QR-03`; `QR-05`\
+**Thesis theme:** Test-driven development, input validation, fixture traceability, and critical reflection\
+**Environment:** Local macOS workspace; .NET SDK `10.0.402`; xUnit domain tests; no database, Docker, browser, live provider, CI/CD, Hetzner, or deployment environment\
+**Question or hypothesis:** Can the earliest AOI boundary be modelled honestly as a typed, structurally valid WGS84 exterior-ring input before any browser GeoJSON, map, persistence, or spatial-geography behaviour exists?
+
+### Method or change
+
+Wrote the structural-input tests against absent `Wgs84Position`, `Wgs84PolygonInput`, and result types. The initial test build was compile-red. Added the smallest domain-only factory for one exterior ring, deliberately naming it `Wgs84PolygonInput` rather than `AreaOfInterest` because it cannot prove full geographic validity.
+
+The factory returns a field-level `aoi` error for missing input, fewer than four positions, non-finite coordinates, longitude/latitude values outside inclusive WGS84 bounds, an unclosed ring, or fewer than three distinct non-closing vertices. It snapshots accepted positions before validation/exposure. The test project links `fixtures/v1/selections.geojson` and verifies the `selection-valid-s1` exterior ring without moving JSON parsing into the Domain project. Review-driven tests also cover both axes for non-finite/out-of-range values and the inclusive WGS84 edges.
+
+### Evidence
+
+- Implementation: [Wgs84PolygonInput.cs](../../src/DarkVessels.Domain/Selections/Wgs84PolygonInput.cs)
+- Tests and test-only fixture adapter: [Wgs84PolygonInputTests.cs](../../tests/DarkVessels.Domain.Tests/Selections/Wgs84PolygonInputTests.cs) and [SelectionFixtureLoader.cs](../../tests/DarkVessels.Domain.Tests/Selections/SelectionFixtureLoader.cs)
+- Fixture: [selections.geojson](../../fixtures/v1/selections.geojson)
+- Compile-red: the test project reported three `CS0246` missing-type errors for the absent WGS84/polygon result vocabulary.
+- Intermediate test correction: the first post-implementation focused run found a named-argument test typo (`CS1739`), corrected before behavioural evidence was recorded. No behaviour-red result is claimed for this slice.
+- Focused green runs: `11` passed initially; after review-driven coverage hardening, `15` passed, `0` failed, `0` skipped.
+- Complete domain regression suite: `26` passed, `0` failed, `0` skipped.
+- Downstream compilation: `DarkVessels.Web` built successfully with `0` warnings and `0` errors.
+- AI assistance and independent verification: AI assisted the tests, implementation, documentation, and independent reviews. The compile-red, green runs, regression suite, and downstream build were independently executed locally.
+
+### Observed result
+
+The approved fixture's `selection-valid-s1` ring was accepted in GeoJSON longitude/latitude order and preserved after construction. The factory rejected every tested malformed structural case using stable `aoi` codes: `aoi_required`, `polygon_too_few_positions`, `coordinate_not_finite`, `coordinate_out_of_bounds`, `polygon_not_closed`, and `polygon_insufficient_distinct_vertices`. Mutating the caller's original position list after acceptance did not change the stored ring.
+
+### Interpretation and limitation
+
+This is narrow evidence for a testable domain input boundary only. It does **not** parse browser GeoJSON or verify GeoJSON type, reject holes or `MultiPolygon`, reject bowties/self-intersection, define zero-area or antimeridian semantics, enforce the configured 25 km² geography bound, persist a selection, prove an HTTP no-side-effect response, render a map, search offers, create an order/job, or exercise a database, Docker, network, CI/CD, or deployment environment. The `selection-invalid-bowtie` and `selection-over-area` fixture outcomes remain unresolved by this slice and must be rejected by a later authoritative spatial-validation boundary before selection persistence, offer search, checkout, or job creation.
+
+### Impact and next action
+
+`DEV-03` remains in progress. Design and test the authoritative topology/geography-area validation boundary next, while keeping the current structural input value and its clear limitation. Before persistence behaviour is expanded, decide and document whether the requested collection is a set or a single-selection MVP field; only then add the map/form/persistence flow. CI/CD, deployment configuration, and Hetzner work remain deferred to an owner-present session.

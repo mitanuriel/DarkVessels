@@ -53,7 +53,7 @@ The Infrastructure and Web PostGIS suites reset the same dedicated `data_selecti
 
 ## Implementation boundary
 
-`DarkVessels.Infrastructure` contains the EF Core/PostGIS persistence entities, mapping, deliberately small fixture processor, and server-side selection-read filter. `DarkVessels.Domain` does not reference EF Core, Npgsql, or NetTopologySuite. This preserves a small seam: later domain GeoJSON/AOI validation can remain independently testable while infrastructure owns spatial storage.
+`DarkVessels.Infrastructure` contains the EF Core/PostGIS persistence entities, mapping, deliberately small fixture processor, and server-side selection-read filter. `DarkVessels.Domain` does not reference EF Core, Npgsql, or NetTopologySuite. This preserves a small seam: later GeoJSON parsing and spatial/topology/area validation can remain independently testable while infrastructure owns spatial storage.
 
 ## Evidence and limitations
 

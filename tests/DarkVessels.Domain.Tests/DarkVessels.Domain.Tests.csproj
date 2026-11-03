@@ -26,6 +26,9 @@
     <Content Include="..\..\fixtures\v1\offers.json"
              Link="Fixtures\offers.json"
              CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\fixtures\v1\selections.geojson"
+             Link="Fixtures\selections.geojson"
+             CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
