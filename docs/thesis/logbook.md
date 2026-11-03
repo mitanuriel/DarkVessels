@@ -643,3 +643,42 @@ This is evidence for one narrow end-to-end server path: cookie claims → canoni
 ### Impact and next action
 
 `DEV-02` remains in progress, but its trusted cookie-to-persisted-selection read path is now evidenced. The next scope should complete only the remaining access/selection foundation needed to unblock `DEV-03`; do not introduce map rendering, offers, checkout, worker hosting, live-provider, CI/CD, deployment, or Hetzner work into this access slice.
+
+## LOG-2026-11-03-06 — Configured inclusive date bound proven at the domain seam
+
+**Phase/task:** `DEV-03`; partial `AT-SEL-02` and date-range-limit portion of `AT-SEL-03`\
+**Specification trace:** `US-01` AC2; `US-02` AC1; `FR-02`; `QR-01`; `QR-02`; `QR-03`; `QR-05`; `QR-09`\
+**Thesis theme:** Test-driven development, bounded-resource design, deterministic validation, and critical reflection\
+**Environment:** Local macOS workspace; .NET SDK `10.0.402`; xUnit domain tests; no database, Docker, browser, live provider, CI/CD, Hetzner, or deployment environment\
+**Question or hypothesis:** Can the approved inclusive 31-calendar-day request bound be represented as a typed domain policy and reject an over-limit date range before any map, persistence, or provider work exists?
+
+### Method or change
+
+Wrote the boundary tests first against an absent `DateRangeLimit`, producing a compile-red state. Added the smallest typed policy with a positive maximum-in-days invariant, then changed `DateRange.TryCreate` to require that policy. The first compiling implementation retained only the reversed-date check; the 32-day boundary test was behaviour-red because it returned a valid range. Added inclusive day counting with `end.DayNumber - start.DayNumber + 1` and the stable `endDate` / `date_range_exceeds_limit` error branch.
+
+The validation accepts `2024-09-09` through `2024-10-09` as exactly 31 inclusive calendar days, which is the approved fixture boundary. The policy is passed directly in this domain slice; configuration binding and web input are intentionally later work.
+
+### Evidence
+
+- Commit: `ca0cb7b` — `feat: enforce configured date range limits`
+- Implementation: [DateRange.cs](../../src/DarkVessels.Domain/Selections/DateRange.cs)
+- Tests: [DateRangeTests.cs](../../tests/DarkVessels.Domain.Tests/Selections/DateRangeTests.cs)
+- Fixture/bound reference: [fixture-contract.md](../testing/fixture-contract.md) and [manifest.json](../../fixtures/v1/manifest.json)
+- Compile-red: the test project reported `CS0246` because `DateRangeLimit` did not exist.
+- Behaviour-red: `1` failed and `4` passed; the 32-day input was incorrectly accepted by the first compiling implementation.
+- Focused green run: `5` passed, `0` failed.
+- Complete domain suite: `11` passed, `0` failed.
+- Downstream compilation: the Web integration-test project built successfully with `0` warnings and `0` errors.
+- AI assistance and independent verification: AI assisted the test-first slice and a separate review. The compile-red, behaviour-red, focused green, domain regression suite, and downstream build were independently run locally.
+
+### Observed result
+
+The typed policy rejects zero and negative configuration values. With a 31-day maximum, the approved 31-day fixture range is valid; a 32-day range produces only the expected `endDate` / `date_range_exceeds_limit` validation error. A reversed range still takes precedence and produces `endDate` / `end_before_start`.
+
+### Interpretation and limitation
+
+This is narrow evidence for deterministic inclusive date-bound validation and prevents an over-limit range from becoming a valid domain value through this factory. It does **not** bind the policy from configuration, parse browser dates, validate AOI geometry/area, validate collection choice, persist a selection, show a map, initiate an offer search, or prove no persistence side effect through an HTTP form. The fixture/specification permit one or both Sentinel collections, while the current early persistence entity has one `RequestedCollection` field. This slice deliberately does not resolve that cardinality mismatch; it must be decided explicitly before collection validation or selection persistence is expanded.
+
+### Impact and next action
+
+The authenticated persisted-selection access proof is recorded as completed `DEV-02A`, allowing `DEV-03` to begin without claiming all later record types are authorised. Continue with an independently testable AOI validation contract. Before collection/persistence work, make and record the one-or-both collection/cardinality decision. Keep map rendering, offer/checkout, worker hosting, live-provider, CI/CD, deployment, and Hetzner work out of the next validation slice.
