@@ -1,4 +1,6 @@
 using DarkVessels.Web.Identity;
+using DarkVessels.Web.Selections;
+using DarkVessels.Domain.Selections;
 using DarkVessels.Infrastructure.Access;
 using DarkVessels.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -11,6 +13,15 @@ var identityConnectionString = builder.Configuration.GetConnectionString("Identi
 var dataSelectionConnectionString = builder.Configuration.GetConnectionString("DarkVessels")
     ?? throw new InvalidOperationException("ConnectionStrings:DarkVessels must be configured.");
 var identityDatabaseProvider = builder.Configuration["IdentityDatabase:Provider"] ?? "postgresql";
+var selectionValidationSection = builder.Configuration.GetSection("SelectionValidation");
+var maximumInclusiveDays = selectionValidationSection.GetValue<int?>("MaximumInclusiveDays")
+    ?? throw new InvalidOperationException("SelectionValidation:MaximumInclusiveDays must be configured.");
+var allowedCollectionIds = selectionValidationSection
+    .GetSection("AllowedCollections")
+    .GetChildren()
+    .Select(setting => setting.Value)
+    .OfType<string>()
+    .ToArray();
 
 builder.Services.AddDbContext<ApplicationIdentityDbContext>(options =>
 {
@@ -40,6 +51,11 @@ builder.Services.AddSingleton<FixtureUserCatalog>();
 builder.Services.AddScoped<FixtureIdentitySeeder>();
 builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, ApplicationUserClaimsPrincipalFactory>();
 builder.Services.AddScoped<RequestingUserFactory>();
+builder.Services.AddSingleton(new SelectionValidationPolicy(
+    new DateRangeLimit(maximumInclusiveDays),
+    new AllowedCollections(allowedCollectionIds)));
+builder.Services.AddSingleton<GeoJsonPolygonInputParser>();
+builder.Services.AddScoped<SelectionDraftValidator>();
 builder.Services.AddSingleton(DataSelectionDbContextOptions.CreateForPostgres(dataSelectionConnectionString));
 builder.Services.AddScoped<DataSelectionReadService>();
 builder.Services.AddRazorPages();

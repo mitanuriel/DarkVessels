@@ -11,4 +11,46 @@
     <dd id="signed-in-role">@Model.Role</dd>
 </dl>
 
-<p>The map and selection form will be added in a later slice.</p>
+<p id="selection-draft-scope">Validate a draft before saving. Saving is not enabled in this slice.</p>
+
+<form method="post" asp-page-handler="Validate">
+    <div asp-validation-summary="ModelOnly"></div>
+
+    <fieldset>
+        <legend>Area of interest</legend>
+        <label asp-for="Input.AoiGeoJson">Temporary GeoJSON input</label>
+        <textarea asp-for="Input.AoiGeoJson" rows="5" aria-describedby="aoi-input-help"></textarea>
+        <p id="aoi-input-help">The interactive map will replace this temporary input. Submit one GeoJSON Polygon geometry with no interior rings.</p>
+        <span asp-validation-for="Input.AoiGeoJson"></span>
+    </fieldset>
+
+    <label asp-for="Input.StartDate">Start date</label>
+    <input asp-for="Input.StartDate" type="date" />
+    <span asp-validation-for="Input.StartDate"></span>
+
+    <label asp-for="Input.EndDate">End date</label>
+    <input asp-for="Input.EndDate" type="date" />
+    <span asp-validation-for="Input.EndDate"></span>
+
+    <fieldset>
+        <legend>Requested collections</legend>
+        @foreach (var collectionId in Model.AllowedCollections)
+        {
+            <label>
+                <input type="checkbox"
+                       name="Input.Collections"
+                       value="@collectionId"
+                       checked="@Model.Input.Collections.Contains(collectionId, StringComparer.Ordinal)" />
+                @collectionId
+            </label>
+        }
+        <span asp-validation-for="Input.Collections"></span>
+    </fieldset>
+
+    <button type="submit">Validate draft</button>
+</form>
+
+@if (Model.DraftValidationSucceeded)
+{
+    <p id="draft-validation-success">The draft is valid and has not been saved yet.</p>
+}

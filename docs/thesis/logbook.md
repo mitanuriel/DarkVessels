@@ -880,3 +880,41 @@ This is evidence for deterministic composition of existing validation rules in a
 ### Impact and next action
 
 `DEV-03` remains in progress. Wire the validator into the existing authenticated new-selection page with a narrow form and a recording/fake persistence seam for invalid POST tests; only after that add the real persistence success path once fresh local PostGIS verification can run. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-04-04 — Authenticated validation-only selection form proven
+
+**Phase/task:** `DEV-03`; partial HTTP validation evidence for `AT-SEL-02`\
+**Specification trace:** `US-00` AC2 and AC4; `US-01` AC2; `FR-02`; `FR-18`; `QR-01`; `QR-02`; `QR-03`; `QR-05`; `QR-12`; `QR-14`\
+**Thesis theme:** Test-driven development, authenticated input validation, safe incremental delivery, and critical reflection\
+**Environment:** Clean local temporary checkout of the pushed DarkVessels baseline because the normal workspace was cloud-only; .NET SDK `10.0.402`; `WebApplicationFactory` with fixture Identity on in-memory SQLite and an intentionally unusable data-selection connection; no PostGIS container, browser, live provider, CI/CD, Hetzner, public endpoint, or deployment environment\
+**Question or hypothesis:** Can the authenticated new-selection route expose an antiforgery-protected form that validates a complete draft and returns only safe field-level feedback, while transparently avoiding an unimplemented persistence path?
+
+### Method or change
+
+Wrote authenticated POST tests before adding the form. Initially the existing new-selection page had no form, so it supplied no antiforgery token and both tests were behaviour-red. Added explicit `SelectionValidation` policy registration in the Web composition root, providing the configured inclusive day limit and allowed collection IDs to the existing draft validator. The fixture Web host binds the approved test values through in-memory configuration.
+
+The existing Buyer/Maritime-Analyst-only page now contains a narrow POST form with antiforgery protection, dates, requested collection checkboxes, and a temporary GeoJSON textarea. `OnPostValidate` derives the trusted user context first, invokes only `SelectionDraftValidator`, places safe display messages in model state, and returns the page. On a valid draft it renders an explicit message that the draft has not been saved. There is deliberately no persistence service, database query, offer search, order, or job invocation in this handler. The textarea is temporary test/development scaffolding; it states that an interactive map will replace it.
+
+### Evidence
+
+- Form handler and input model: [New.cshtml.cs](../../src/DarkVessels.Web/Pages/Selections/New.cshtml.cs)
+- Form markup: [New.cshtml](../../src/DarkVessels.Web/Pages/Selections/New.cshtml)
+- Composition/configuration binding: [Program.cs](../../src/DarkVessels.Web/Program.cs) and [DarkVesselsWebFactory.cs](../../tests/DarkVessels.Web.IntegrationTests/Authentication/DarkVesselsWebFactory.cs)
+- HTTP tests: [SelectionDraftFormTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionDraftFormTests.cs)
+- Behaviour-red: `2` failed and `0` passed because the earlier page had no form/antiforgery token.
+- Focused green run: `2` passed, `0` failed, `0` skipped.
+- Complete Web regression suite: `33` passed, `0` failed, `4` explicit PostGIS tests skipped.
+- Whole solution build: `0` errors. NuGet vulnerability-data retrieval emitted `NU1900` warnings because the service index was unavailable.
+- AI assistance and independent verification: AI assisted the test-first slice and independent design review. The behaviour-red state, focused green run, and Web regression suite were independently executed locally.
+
+### Observed result
+
+After fixture Buyer A signed in, an invalid POST containing malformed AOI text, reversed dates, and an unsupported collection returned `200` with three safe field messages and no redirect to a selection review route. A valid fixture-AOI POST with both collections returned `200` and the exact statement that the draft is valid and has not been saved yet. The test host's data-selection connection deliberately points to an unavailable local port; the successful validation responses therefore did not depend on a data-selection connection.
+
+### Interpretation and limitation
+
+This is evidence for an authorised, antiforgery-protected **validation-only** form. It does **not** prove durable no-side-effect behaviour against a real database, actual selection creation, ownership persistence, PostGIS topology/area invocation from HTTP, a real browser, an interactive map/drawing tool, production configuration, offers, checkout, orders/jobs, live-provider calls, CI/CD, deployment, or performance. The successful message is deliberately not a claim that a selection exists. The temporary raw GeoJSON field is not the final UX and must be replaced by a map control that submits the same narrow geometry contract.
+
+### Impact and next action
+
+`DEV-03` remains in progress. Add a recording persistence seam to prove the invalid handler calls no creation path, then implement the durable success path and real map only after the fresh local PostGIS profile can be safely run. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.

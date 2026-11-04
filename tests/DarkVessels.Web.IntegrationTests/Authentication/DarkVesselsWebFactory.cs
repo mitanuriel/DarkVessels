@@ -35,7 +35,10 @@ public class DarkVesselsWebFactory : WebApplicationFactory<Program>
                 new KeyValuePair<string, string?>("ConnectionStrings:DarkVessels", DataSelectionConnectionString),
                 new KeyValuePair<string, string?>("IdentityDatabase:Provider", "sqlite"),
                 new KeyValuePair<string, string?>("FixtureIdentity:SeedEnabled", "true"),
-                new KeyValuePair<string, string?>("FixtureIdentity:SeedPassword", FixturePassword)
+                new KeyValuePair<string, string?>("FixtureIdentity:SeedPassword", FixturePassword),
+                new KeyValuePair<string, string?>("SelectionValidation:MaximumInclusiveDays", "31"),
+                new KeyValuePair<string, string?>("SelectionValidation:AllowedCollections:0", "sentinel-1"),
+                new KeyValuePair<string, string?>("SelectionValidation:AllowedCollections:1", "sentinel-2")
             ]));
 
         return base.CreateHost(builder);
