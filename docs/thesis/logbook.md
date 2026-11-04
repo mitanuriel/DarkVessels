@@ -807,3 +807,39 @@ This is evidence for the collection-cardinality decision at the domain and ORM-m
 ### Impact and next action
 
 `DEV-03` remains in progress, but its collection contract no longer requires a redesign before map/form work. Repair or replace the local disposable PostGIS image cache only with an explicit safe maintenance decision, then run the prepared fresh-database collection-set persistence and review tests. After that, proceed with browser GeoJSON translation and the smallest authenticated selection-write flow. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-04-02 — Server-side GeoJSON polygon translation proven
+
+**Phase/task:** `DEV-03`; partial server-input evidence for `AT-SEL-02`\
+**Specification trace:** `US-01` AC1–AC2; `FR-01`; `FR-02`; `QR-01`; `QR-02`; `QR-03`; `QR-05`\
+**Thesis theme:** Test-driven development, input-boundary design, fixture traceability, and critical reflection\
+**Environment:** Clean local temporary checkout of the pushed DarkVessels baseline because the normal workspace was cloud-only; .NET SDK `10.0.402`; xUnit/WebApplicationFactory test project; no database connection, real browser, live provider, CI/CD, Hetzner, public endpoint, or deployment environment\
+**Question or hypothesis:** Can a web-layer boundary translate only the approved narrow GeoJSON shape into the previously tested structural WGS84 input, while keeping JSON handling outside the Domain and Infrastructure layers?
+
+### Method or change
+
+Wrote parser tests first against absent `DarkVessels.Web.Selections` types. The focused test build was compile-red. Added `GeoJsonPolygonInputParser`, which accepts one bare GeoJSON geometry object whose type is exactly `Polygon`, has one exterior ring, and has exactly two numeric values per coordinate in GeoJSON longitude/latitude order. It deliberately rejects other geometry types, holes, malformed JSON, absent geometry members, and non-numeric/incorrectly shaped coordinates using safe `aoi` errors. Valid coordinate lists are then passed unchanged to `Wgs84PolygonInput`; its existing structural checks remain the single authority for closure, WGS84 bounds, finiteness, and sufficient distinct vertices.
+
+The test project links the committed GeoJSON fixture and extracts only its geometry object, rather than giving the parser a `Feature` or full `FeatureCollection`. That is the precise future browser contract: Leaflet or another client-side map must submit `layer.toGeoJSON().geometry`, not an arbitrary GeoJSON document.
+
+### Evidence
+
+- Web-boundary implementation: [GeoJsonPolygonInputParser.cs](../../src/DarkVessels.Web/Selections/GeoJsonPolygonInputParser.cs)
+- Tests and fixture adapter: [GeoJsonPolygonInputParserTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/GeoJsonPolygonInputParserTests.cs) and [WebSelectionFixtureLoader.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/WebSelectionFixtureLoader.cs)
+- Fixture source: [selections.geojson](../../fixtures/v1/selections.geojson)
+- Compile-red: missing Web `Selections` namespace, parser, result type (`CS0234`, `CS0246`).
+- Focused green run: `7` passed, `0` failed, `0` skipped.
+- Complete Web regression suite: `26` passed, `0` failed, `4` explicit PostGIS tests skipped.
+- AI assistance and independent verification: AI assisted the test-first slice and independent design review. The compile-red and focused green runs were independently executed locally.
+
+### Observed result
+
+The approved `selection-valid-s1` geometry translated to a `Wgs84PolygonInput` whose first/last coordinate was `10, 56`. `MultiPolygon` and a `Polygon` with an interior ring produced `aoi` / `aoi_unsupported_shape`. Invalid JSON and a non-numeric coordinate produced `aoi` / `aoi_invalid_geojson`. An unclosed single exterior ring reached the domain validator and produced `aoi` / `polygon_not_closed`.
+
+### Interpretation and limitation
+
+This is evidence for a small server-side translation boundary only. It does **not** render a map, execute JavaScript, prove a Leaflet drawing workflow, expose a form, perform authentication/authorisation on submission, bind dates or collections, call PostGIS, persist a selection, prove no-side-effect behaviour, query offers, start checkout, invoke a provider, run CI/CD, deploy, or measure performance. The parser intentionally refuses holes and all non-Polygon shapes; any later scope change must update the specification and tests rather than silently widening the accepted input.
+
+### Impact and next action
+
+`DEV-03` remains in progress. The next safe slice is an authenticated `/selections/new` form that composes this parser with the existing date-range and requested-collection validators, proves invalid POSTs do not invoke persistence, and still defers successful persistence until fresh local PostGIS verification is available. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.

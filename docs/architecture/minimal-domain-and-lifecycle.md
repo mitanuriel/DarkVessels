@@ -46,6 +46,7 @@ DataSelection ──< DataOffer
 | --- | --- |
 | `DateRange` | User-facing `DateOnly` start/end are inclusive; validates ordering and configured inclusive duration. Provider conversion occurs outside the domain. |
 | `Wgs84PolygonInput` | Typed single WGS84 exterior-ring input with structural checks only: required input, finite/in-range coordinates, exact closure, and sufficient distinct vertices. It is not a fully validated AOI. |
+| `GeoJsonPolygonInputParser` | Web-boundary translator for exactly one bare GeoJSON `Polygon` geometry with one two-dimensional exterior ring. It rejects malformed input, non-numeric coordinates, holes, and unsupported shapes before delegating structural checks to `Wgs84PolygonInput`; JSON remains outside Domain/Infrastructure. |
 | `AoiAreaLimit` | Typed positive finite maximum in square kilometres. It is supplied to the spatial authority rather than bound from application configuration in the current slice. |
 | `PostGisAoiValidator` | Infrastructure boundary that uses parameterized WKT, `ST_IsValid`, and WGS84 `geography` area before any future selection write. It returns only safe field/error codes. |
 | `AreaOfInterest` (planned) | Application-level construction and persistence integration of a topology- and geographic-area-validated AOI. The validated write flow does not yet exist. |
