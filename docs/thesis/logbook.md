@@ -843,3 +843,40 @@ This is evidence for a small server-side translation boundary only. It does **no
 ### Impact and next action
 
 `DEV-03` remains in progress. The next safe slice is an authenticated `/selections/new` form that composes this parser with the existing date-range and requested-collection validators, proves invalid POSTs do not invoke persistence, and still defers successful persistence until fresh local PostGIS verification is available. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-04-03 — Composite selection-draft validation proven
+
+**Phase/task:** `DEV-03`; partial validation evidence for `AT-SEL-02` and `AT-SEL-03`\
+**Specification trace:** `US-01` AC2; `US-02` AC1; `FR-02`; `QR-01`; `QR-02`; `QR-03`; `QR-05`; `QR-09`\
+**Thesis theme:** Test-driven development, deterministic validation composition, quality gates, and critical reflection\
+**Environment:** Clean local temporary checkout of the pushed DarkVessels baseline because the normal workspace was cloud-only; .NET SDK `10.0.402`; xUnit/WebApplicationFactory test project; no database connection, browser, live provider, CI/CD, Hetzner, public endpoint, or deployment environment\
+**Question or hypothesis:** Can the separate AOI, date, and collection policies be composed at the Web input boundary into one typed draft, returning all applicable safe field-level failures before any future persistence, provider, order, or job action?
+
+### Method or change
+
+Wrote tests against absent draft-validation types. The focused build was compile-red. Added a Web-layer `SelectionDraftValidator` and small `SelectionValidationPolicy`; the policy receives the existing typed date-range limit and allowed-collections policy rather than copying their rules. The validator parses dates only as invariant `yyyy-MM-dd`, invokes the GeoJSON parser, invokes `DateRange`, invokes `RequestedCollections`, and returns either a typed `ValidatedSelectionDraft` or a read-only list of field/code errors.
+
+The first compiling implementation exposed a C# definite-assignment error (`CS0177`) in the date parser when a blank value short-circuited date parsing. Initialising the `out` value resolved the implementation error before behavioural evidence was recorded. Configuration binding, HTTP form binding, persistence, offer discovery, and job creation remain outside this component.
+
+### Evidence
+
+- Implementation: [SelectionDraftValidator.cs](../../src/DarkVessels.Web/Selections/SelectionDraftValidator.cs)
+- Tests: [SelectionDraftValidatorTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionDraftValidatorTests.cs)
+- Reused boundaries: [GeoJsonPolygonInputParser.cs](../../src/DarkVessels.Web/Selections/GeoJsonPolygonInputParser.cs), [DateRange.cs](../../src/DarkVessels.Domain/Selections/DateRange.cs), and [RequestedCollections.cs](../../src/DarkVessels.Domain/Selections/RequestedCollections.cs)
+- Compile-red: absent `SelectionDraftValidator` and `SelectionDraftValidationResult` (`CS0246`).
+- Intermediate implementation correction: blank date handling initially produced `CS0177`; corrected before the green test run. No behaviour-red result is claimed.
+- Focused green run: `5` passed, `0` failed, `0` skipped.
+- Complete Web regression suite: `31` passed, `0` failed, `4` explicit PostGIS tests skipped.
+- AI assistance and independent verification: AI assisted the test-first slice and independent design review. The compile-red and focused green runs were independently executed locally.
+
+### Observed result
+
+A fixture AOI, `2024-09-09` through `2024-10-09`, and reverse-ordered `sentinel-2`/`sentinel-1` input yielded a typed draft with canonical `sentinel-1`, `sentinel-2`. A malformed AOI, reversed dates, and an unsupported collection yielded one safe error for each applicable field. A 32-day inclusive range yielded `endDate` / `date_range_exceeds_limit`; a locale-ambiguous date string yielded `startDate` / `date_invalid`; and no collection yielded `collections` / `collections_required`.
+
+### Interpretation and limitation
+
+This is evidence for deterministic composition of existing validation rules in a server-side component. It does **not** prove application-configuration binding, a rendered or submitted form, authenticated ownership, CSRF handling, no-persistence side-effect behaviour over HTTP, topology/area validation, actual selection persistence, a map, offers, checkout, orders/jobs, live-provider calls, CI/CD, deployment, or performance. The fixed policy values in the component test are test inputs, not proof that the production configuration has been bound.
+
+### Impact and next action
+
+`DEV-03` remains in progress. Wire the validator into the existing authenticated new-selection page with a narrow form and a recording/fake persistence seam for invalid POST tests; only after that add the real persistence success path once fresh local PostGIS verification can run. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
