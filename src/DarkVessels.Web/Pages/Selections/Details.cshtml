@@ -4,8 +4,8 @@
 <h1>Selection review</h1>
 
 <dl>
-    <dt>Collection</dt>
-    <dd id="selection-collection">@Model.Selection!.RequestedCollection</dd>
+    <dt>Collections</dt>
+    <dd id="selection-collection">@string.Join(", ", Model.Selection!.RequestedCollections)</dd>
     <dt>Start date</dt>
     <dd id="selection-start-date">@Model.Selection.StartDate.ToString("yyyy-MM-dd")</dd>
     <dt>End date</dt>

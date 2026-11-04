@@ -22,7 +22,7 @@ public sealed class SelectionDetailsAccessTests(PostGisSelectionWebFactory facto
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("Selection review", html, StringComparison.Ordinal);
-        Assert.Contains("sentinel-1", html, StringComparison.Ordinal);
+        Assert.Contains("sentinel-1, sentinel-2", html, StringComparison.Ordinal);
         Assert.Contains("2024-09-09", html, StringComparison.Ordinal);
         Assert.Contains("2024-10-09", html, StringComparison.Ordinal);
         Assert.DoesNotContain("buyer-a", html, StringComparison.Ordinal);

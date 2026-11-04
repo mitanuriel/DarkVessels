@@ -79,7 +79,9 @@ public sealed class PostGisSelectionWebFactory : Authentication.DarkVesselsWebFa
         OrganisationId = organisationId,
         StartDate = new DateOnly(2024, 9, 9),
         EndDate = new DateOnly(2024, 10, 9),
-        RequestedCollection = "sentinel-1",
+        RequestedCollections = id == BuyerASelectionId
+            ? ["sentinel-1", "sentinel-2"]
+            : ["sentinel-1"],
         AreaOfInterest = new GeometryFactory(new PrecisionModel(), srid: 4326).CreatePolygon(
         [
             new Coordinate(10.0000, 56.0000),

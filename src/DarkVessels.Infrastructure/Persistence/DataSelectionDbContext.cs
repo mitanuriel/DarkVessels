@@ -19,7 +19,9 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
         dataSelection.HasKey(selection => selection.Id);
         dataSelection.Property(selection => selection.OwnerUserId).HasMaxLength(128).IsRequired();
         dataSelection.Property(selection => selection.OrganisationId).HasMaxLength(128).IsRequired();
-        dataSelection.Property(selection => selection.RequestedCollection).HasMaxLength(32).IsRequired();
+        dataSelection.Property(selection => selection.RequestedCollections)
+            .HasColumnType("text[]")
+            .IsRequired();
         dataSelection.Property(selection => selection.AreaOfInterest)
             .HasColumnType("geometry(Polygon,4326)")
             .IsRequired();
@@ -57,7 +59,7 @@ public sealed class PersistedDataSelection
 
     public DateOnly EndDate { get; set; }
 
-    public string RequestedCollection { get; set; } = string.Empty;
+    public string[] RequestedCollections { get; set; } = [];
 
     public Polygon AreaOfInterest { get; set; } = null!;
 }

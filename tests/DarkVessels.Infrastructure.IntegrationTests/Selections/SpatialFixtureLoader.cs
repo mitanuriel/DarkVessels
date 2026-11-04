@@ -57,4 +57,48 @@ internal static class SpatialFixtureLoader
 
         return result.Value!;
     }
+
+    public static RequestedCollections LoadRequestedCollections(string selectionId)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "selections.geojson");
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+
+        var feature = document.RootElement
+            .GetProperty("features")
+            .EnumerateArray()
+            .Single(candidate => candidate.GetProperty("id").GetString() == selectionId);
+
+        var collectionIds = feature
+            .GetProperty("properties")
+            .GetProperty("collections")
+            .EnumerateArray()
+            .Select(item => item.GetString() ?? throw new InvalidOperationException(
+                $"Fixture selection '{selectionId}' must contain string collection IDs."))
+            .ToArray();
+
+        var result = RequestedCollections.TryCreate(collectionIds, LoadAllowedCollections());
+        if (!result.IsValid)
+        {
+            throw new InvalidOperationException(
+                $"Fixture selection '{selectionId}' must contain valid requested collections.");
+        }
+
+        return result.Value!;
+    }
+
+    private static AllowedCollections LoadAllowedCollections()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "manifest.json");
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+
+        var collectionIds = document.RootElement
+            .GetProperty("configuration")
+            .GetProperty("allowedCollections")
+            .EnumerateArray()
+            .Select(item => item.GetString() ?? throw new InvalidOperationException(
+                "Fixture allowed collection IDs must be strings."))
+            .ToArray();
+
+        return new AllowedCollections(collectionIds);
+    }
 }

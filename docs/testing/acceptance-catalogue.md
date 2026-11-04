@@ -72,9 +72,9 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **Trace:** `US-01` AC1 and AC3; `US-11` AC1; `FR-01`; `FR-19`\
 **Source / planned layers:** Fixture/default; browser, domain, and PostGIS integration
 
-**Given** an authenticated buyer or analyst enters a valid AOI, `2024-09-09` through `2024-10-09`, and an allowed Sentinel collection.\
+**Given** an authenticated buyer or analyst enters a valid AOI, `2024-09-09` through `2024-10-09`, and one or both allowed Sentinel collections.\
 **When** the selection is submitted.\
-**Then** one owned, reviewable selection is persisted; its map displays the AOI and its review details show the unambiguous dates and requested collection.
+**Then** one owned, reviewable selection is persisted; its map displays the AOI and its review details show the unambiguous dates and requested collection set.
 
 ### AT-SEL-02 — Reject invalid selection input without side effects
 
@@ -101,7 +101,7 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 **Given** an accepted live selection and a capturing fake provider.\
 **When** the catalogue request is made.\
-**Then** the captured request includes the AOI, date range, selected collection, and configured bounds; it is not an unfiltered global-catalogue request.
+**Then** the captured request includes the AOI, date range, selected collection set, and configured bounds; it is not an unfiltered global-catalogue request.
 
 ### AT-SEL-05 — Preserve effective run parameters
 
@@ -385,4 +385,4 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 ## Catalogue review result
 
-The 38 scenarios above cover all 41 P0 story acceptance criteria, including authentication, denial, invalid input, no offer, `no_data`, failure, and simulated-marker paths. They remain deliberately technology-neutral. Foundation tests now provide partial evidence for the structural WGS84-ring- and PostGIS-topology-validation portions of `AT-SEL-02`, the date-range- and geographic-area-limit portions of `AT-SEL-03`, `AT-LIFE-01`, `AT-LIFE-02`, `AT-OFFER-01`, `AT-FIX-01`, the repeat-confirmation portion of `AT-CHK-02`, the spatial-persistence portion of `AT-SEL-01`, the persisted-resource portions of `AT-AUTH-03` and `AT-AUTH-04`, the sign-in/session portions of `AT-AUTH-01`, the anonymous protected-route challenge/authentication-gate portion of `AT-AUTH-02`, and fixture-processor support for the future `AT-LIVE-03` outcome classification; every remaining P0 scenario is still specified, not automated. In particular, the structural and spatial evidence does not prove browser GeoJSON parsing, supported-shape policy, HTTP no-side-effect behaviour, selection persistence, or a map/form flow; the current access evidence is a WebApplicationFactory HTTP proof rather than a real-browser or complete resource-flow proof, and the current `AT-LIVE-03` support is a deterministic fixture classification only, not a live-provider or user-interface proof.
+The 38 scenarios above cover all 41 P0 story acceptance criteria, including authentication, denial, invalid input, no offer, `no_data`, failure, and simulated-marker paths. They remain deliberately technology-neutral. Foundation tests now provide partial evidence for the structural WGS84-ring- and PostGIS-topology-validation portions of `AT-SEL-02`, the date-range-, geographic-area-limit-, and requested-collection-validation portions of `AT-SEL-03`, the requested-collection `text[]` model preparation for `AT-SEL-01`, `AT-LIFE-01`, `AT-LIFE-02`, `AT-OFFER-01`, `AT-FIX-01`, the repeat-confirmation portion of `AT-CHK-02`, the earlier spatial-persistence portion of `AT-SEL-01`, the persisted-resource portions of `AT-AUTH-03` and `AT-AUTH-04`, the sign-in/session portions of `AT-AUTH-01`, the anonymous protected-route challenge/authentication-gate portion of `AT-AUTH-02`, and fixture-processor support for the future `AT-LIVE-03` outcome classification; every remaining P0 scenario is still specified, not automated. In particular, the structural and spatial evidence does not prove browser GeoJSON parsing, supported-shape policy, HTTP no-side-effect behaviour, an authenticated selection write, a collection-set persistence round trip, or a map/form flow; the current access evidence is a WebApplicationFactory HTTP proof rather than a real-browser or complete resource-flow proof, and the current `AT-LIVE-03` support is a deterministic fixture classification only, not a live-provider or user-interface proof.

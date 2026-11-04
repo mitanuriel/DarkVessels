@@ -763,3 +763,47 @@ This is evidence for the authoritative topology/geographic-area validation seam 
 ### Impact and next action
 
 `DEV-03` remains in progress. The date, structural-ring, and spatial-topology/area seams are now independently evidenced. Next redesign the current singular persisted collection representation to support the already-approved one-or-both collection request before adding browser GeoJSON translation, map/form submission, and persistence. The disposable PostGIS profile was torn down after final regression/build verification; CI/CD, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-04-01 — Requested collection-set policy and mapping prepared
+
+**Phase/task:** `DEV-03`; partial requested-collection evidence for `AT-SEL-01`, `AT-SEL-02`, and `AT-SEL-03`\
+**Specification trace:** `US-01` AC1–AC3; `US-02` AC1; `FR-01`; `FR-02`; `FR-19`; `QR-01`; `QR-02`; `QR-03`; `QR-05`; `QR-09`\
+**Thesis theme:** Test-driven development, model-to-fixture traceability, persistence design, and critical reflection\
+**Environment:** Clean local temporary checkout of the pushed DarkVessels baseline because the normal workspace was cloud-only; .NET SDK `10.0.402`; xUnit; no browser, live provider, CI/CD, Hetzner, public endpoint, or deployment environment\
+**Question or hypothesis:** Can the approved one-or-both Sentinel collection contract be represented as a small domain value, canonicalised from fixture configuration, and prepared for PostgreSQL persistence without changing the separate rule that each offer/order selects one collection?
+
+### Method or change
+
+Wrote tests against absent `AllowedCollections`, `RequestedCollections`, and result types. The initial focused build was compile-red because the policy and result vocabulary did not yet exist. Added a fixture-backed policy that accepts only the manifest's supported IDs, rejects empty, duplicate, unknown, or blank values, and exposes its accepted IDs in canonical order. `RequestedCollections.TryCreate` then returns stable `collections` field codes for missing input, unsupported values, or duplicates and snapshots accepted values so later caller mutation cannot change them.
+
+The persistence entity changed from one scalar collection to a required `string[]` mapped explicitly as PostgreSQL `text[]`. Fixture loaders now obtain the `selection-valid-both` collection set from GeoJSON; the existing detail view labels and renders a plural comma-separated set. The web seed keeps the separate single-collection offer/order rule intact, while one seeded selection carries both requested collections to exercise the intended review rendering when the PostGIS suite can run.
+
+The model uses `EnsureCreatedAsync` in its early local test harness. It cannot migrate a previous scalar column into an array column, so the eventual persistence round trip must use a newly recreated disposable database. No migration was added.
+
+### Evidence
+
+- Domain implementation: [RequestedCollections.cs](../../src/DarkVessels.Domain/Selections/RequestedCollections.cs)
+- Domain tests and fixture adapter: [RequestedCollectionsTests.cs](../../tests/DarkVessels.Domain.Tests/Selections/RequestedCollectionsTests.cs) and [CollectionFixtureConfiguration.cs](../../tests/DarkVessels.Domain.Tests/Selections/CollectionFixtureConfiguration.cs)
+- Persistence mapping and no-connection model test: [DataSelectionDbContext.cs](../../src/DarkVessels.Infrastructure/Persistence/DataSelectionDbContext.cs) and [DataSelectionModelTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Persistence/DataSelectionModelTests.cs)
+- Fixture loader, persistence-round-trip test prepared for `selection-valid-both`, and review rendering: [SpatialFixtureLoader.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Selections/SpatialFixtureLoader.cs), [DataSelectionPersistenceTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Persistence/DataSelectionPersistenceTests.cs), and [Details.cshtml](../../src/DarkVessels.Web/Pages/Selections/Details.cshtml)
+- Compile-red: missing `AllowedCollections` and `RequestedCollectionsCreationResult` reported as `CS0246`.
+- Test-authoring correction: the first reconstituted `MemberData` rows used an invalid collection-expression shape (`CS9174`); the test data was corrected before behavioural evidence was recorded.
+- Domain regression suite: `42` passed, `0` failed, `0` skipped.
+- Whole solution build: `0` errors. NuGet vulnerability-data retrieval emitted `NU1900` warnings because the service index was unavailable; package restore itself completed.
+- Focused EF Core model test: `1` passed, `0` failed, `0` skipped; it asserts required PostgreSQL `text[]` mapping without a database connection.
+- Ordinary Infrastructure regression suite: `1` passed, `0` failed, `10` explicit PostGIS tests skipped.
+- Ordinary Web regression suite: `19` passed, `0` failed, `4` explicit PostGIS tests skipped.
+- Attempted explicit PostGIS start: not executed against the application because Docker failed before starting the disposable container with a local cached-image blob I/O error. No collection-set database round-trip, Web/PostGIS test, or persistence claim is made from that attempt.
+- AI assistance and independent verification: AI assisted the test-first slice and documentation. The compile-red state, domain regression run, full build, model test, and failed pre-test Docker start were independently executed locally.
+
+### Observed result
+
+The domain accepts `sentinel-1` alone and both configured collections supplied in reverse order, returning the canonical sequence `sentinel-1`, `sentinel-2`. It rejects null or empty input with `collections_required`, unsupported or blank values with `collection_not_supported`, and duplicate values with `collection_duplicate`. Invalid collection configuration is rejected before use. The EF Core model reports the required `text[]` column mapping.
+
+### Interpretation and limitation
+
+This is evidence for the collection-cardinality decision at the domain and ORM-model boundary, not for a completed selection feature. It does **not** prove browser collection input, GeoJSON parsing, authenticated selection submission, HTTP validation/no-side-effect behaviour, actual collection-array storage/reload in a fresh PostGIS database, map rendering, offer search, checkout, order creation, lifecycle work, migrations, live Copernicus calls, CI/CD, deployment, or performance. The prior scalar AOI persistence evidence remains historical; it must not be reused as proof that the new array mapping has round-tripped until the local disposable test database is recreated and the focused PostGIS test passes.
+
+### Impact and next action
+
+`DEV-03` remains in progress, but its collection contract no longer requires a redesign before map/form work. Repair or replace the local disposable PostGIS image cache only with an explicit safe maintenance decision, then run the prepared fresh-database collection-set persistence and review tests. After that, proceed with browser GeoJSON translation and the smallest authenticated selection-write flow. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.

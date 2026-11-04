@@ -1,5 +1,7 @@
+using DarkVessels.Domain.Selections;
 using DarkVessels.Infrastructure.IntegrationTests;
 using DarkVessels.Infrastructure.Persistence;
+using DarkVessels.Infrastructure.IntegrationTests.Selections;
 using Microsoft.EntityFrameworkCore;
 using NetTopologySuite.Geometries;
 
@@ -12,10 +14,12 @@ public sealed class DataSelectionPersistenceTests
 
     [PostGisFact]
     [Trait("Category", "PostGIS")]
-    public async Task SaveAsync_WhenKnownFixtureAoiIsPersisted_ReloadsSpatialAndOwnershipData()
+    public async Task SaveAsync_WhenKnownFixtureDataIsPersisted_ReloadsSpatialOwnershipAndCollectionData()
     {
         var connectionString = PostGisTestProfile.GetRequiredConnectionString();
         var options = DataSelectionDbContextOptions.CreateForPostgres(connectionString);
+        var requestedCollections = SpatialFixtureLoader.LoadRequestedCollections("selection-valid-both");
+        var polygon = SpatialFixtureLoader.LoadStructuralPolygon("selection-valid-both");
         var expected = new PersistedDataSelection
         {
             Id = KnownFixtureSelectionId,
@@ -23,8 +27,8 @@ public sealed class DataSelectionPersistenceTests
             OrganisationId = "org-alpha",
             StartDate = new DateOnly(2024, 9, 9),
             EndDate = new DateOnly(2024, 10, 9),
-            RequestedCollection = "sentinel-1",
-            AreaOfInterest = CreateKnownFixtureAoi()
+            RequestedCollections = requestedCollections.Values.ToArray(),
+            AreaOfInterest = CreateFixtureAoi(polygon)
         };
 
         await using var database = new DataSelectionDbContext(options);
@@ -47,24 +51,20 @@ public sealed class DataSelectionPersistenceTests
         Assert.Equal("org-alpha", reloaded.OrganisationId);
         Assert.Equal(new DateOnly(2024, 9, 9), reloaded.StartDate);
         Assert.Equal(new DateOnly(2024, 10, 9), reloaded.EndDate);
-        Assert.Equal("sentinel-1", reloaded.RequestedCollection);
+        Assert.Equal(["sentinel-1", "sentinel-2"], reloaded.RequestedCollections);
         Assert.Equal(4326, reloaded.AreaOfInterest.SRID);
         Assert.Equal(10d, reloaded.AreaOfInterest.Coordinate.X);
         Assert.Equal(56d, reloaded.AreaOfInterest.Coordinate.Y);
         Assert.True(expected.AreaOfInterest.EqualsTopologically(reloaded.AreaOfInterest));
     }
 
-    private static Polygon CreateKnownFixtureAoi()
+    private static Polygon CreateFixtureAoi(Wgs84PolygonInput polygon)
     {
         var geometryFactory = new GeometryFactory(new PrecisionModel(), srid: 4326);
 
         return geometryFactory.CreatePolygon(
-        [
-            new Coordinate(10.0000, 56.0000),
-            new Coordinate(10.0100, 56.0000),
-            new Coordinate(10.0100, 56.0100),
-            new Coordinate(10.0000, 56.0100),
-            new Coordinate(10.0000, 56.0000)
-        ]);
+            polygon.Positions
+                .Select(position => new Coordinate(position.Longitude, position.Latitude))
+                .ToArray());
     }
 }

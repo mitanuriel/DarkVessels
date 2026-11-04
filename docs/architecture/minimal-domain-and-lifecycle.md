@@ -49,7 +49,7 @@ DataSelection ──< DataOffer
 | `AoiAreaLimit` | Typed positive finite maximum in square kilometres. It is supplied to the spatial authority rather than bound from application configuration in the current slice. |
 | `PostGisAoiValidator` | Infrastructure boundary that uses parameterized WKT, `ST_IsValid`, and WGS84 `geography` area before any future selection write. It returns only safe field/error codes. |
 | `AreaOfInterest` (planned) | Application-level construction and persistence integration of a topology- and geographic-area-validated AOI. The validated write flow does not yet exist. |
-| `RequestedCollections` | One or both of `Sentinel1` / `Sentinel2`; a selected offer has exactly one collection. |
+| `RequestedCollections` | One or both configured supported collection IDs (`sentinel-1` and/or `sentinel-2` in fixture v1). It validates required, supported, non-duplicate input; stores values in canonical configured order; and is independent of caller mutation. The current persistence entity maps the set to required PostgreSQL `text[]`. A selected offer and purchase-order offer snapshot still have exactly one collection. |
 | `RequestBounds` | Configuration-derived area, date, offer-count, and preview limits; tests name settings rather than copy magic values. |
 | `SelectedOfferSnapshot` / `RunParametersSnapshot` | Immutable copies retained on order/investigation for reproducible provenance. |
 | `SimulatedQuote` | Display-only amount/currency/label; never triggers a payment provider. |

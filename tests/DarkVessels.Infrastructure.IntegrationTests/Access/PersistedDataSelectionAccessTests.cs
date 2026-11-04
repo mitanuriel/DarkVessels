@@ -93,7 +93,7 @@ public sealed class PersistedDataSelectionAccessTests
         OrganisationId = organisationId,
         StartDate = new DateOnly(2024, 9, 9),
         EndDate = new DateOnly(2024, 10, 9),
-        RequestedCollection = "sentinel-1",
+        RequestedCollections = ["sentinel-1"],
         AreaOfInterest = GeometryFactory.Default.CreatePolygon(
         [
             new Coordinate(10.0000, 56.0000),
