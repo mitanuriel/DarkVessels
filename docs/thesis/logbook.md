@@ -918,3 +918,43 @@ This is evidence for an authorised, antiforgery-protected **validation-only** fo
 ### Impact and next action
 
 `DEV-03` remains in progress. Add a recording persistence seam to prove the invalid handler calls no creation path, then implement the durable success path and real map only after the fresh local PostGIS profile can be safely run. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-04-05 — Click-to-GeoJSON Leaflet map smoke-tested
+
+**Phase/task:** `DEV-03`; partial map-input evidence for `AT-SEL-01` and `AT-SEL-02`\
+**Specification trace:** `US-01` AC1–AC3; `FR-01`; `FR-02`; `FR-19`; `QR-01`; `QR-03`; `QR-05`; `QR-11`\
+**Thesis theme:** Incremental UI integration, test-first development, fixture-mode demonstration, and critical reflection\
+**Environment:** Clean local temporary checkout of the pushed DarkVessels baseline; .NET SDK `10.0.402`; temporary localhost-only Kestrel host; fixture Identity backed by a disposable local SQLite file; browser smoke test; no PostGIS connection, live Copernicus request, order/job, CI/CD, Hetzner, public endpoint, or deployment environment\
+**Question or hypothesis:** Can a minimal interactive map create the exact bare GeoJSON Polygon contract already validated on the server, while keeping the feature visibly fixture/demo-safe and without claiming a selection was persisted?
+
+### Method or change
+
+Wrote an authenticated Web contract test first requiring the new-selection page to render map/undo/clear identifiers, include Leaflet 1.9.4, and serve the local map script. It was behaviour-red because the page did not yet contain a map. Added a small Leaflet 1.9.4 integration using the official CDN integrity hashes and a local `wwwroot` script served by `UseStaticFiles`.
+
+The map starts over Denmark and uses an attributed OpenStreetMap base layer. Clicks append WGS84 vertex pairs; after three points, the client displays a simple polygon and writes one closed GeoJSON `Polygon` geometry to the existing draft field in `[longitude, latitude]` order. Undo removes the newest point; Clear resets the AOI. A raw GeoJSON textarea remains as a no-JavaScript/unavailable-map fallback. If previously submitted GeoJSON is malformed, the fallback remains visible instead of silently replacing it. The UI still labels the submit action as validation-only and explicitly says that a valid draft is not saved.
+
+The Leaflet/OSM base map is a visual context only: it neither calls Copernicus nor represents satellite imagery. Browser map tiles are third-party network resources; default .NET test runs do not execute browser JavaScript or fetch them. The Leaflet setup follows the [official 1.9.4 installation guidance](https://leafletjs.com/download.html) and the official [quick-start guidance](https://leafletjs.com/examples-v1/quick-start/).
+
+### Evidence
+
+- Map markup and fallback: [New.cshtml](../../src/DarkVessels.Web/Pages/Selections/New.cshtml)
+- Client-side click/undo/clear and GeoJSON serialization: [selection-map.js](../../src/DarkVessels.Web/wwwroot/js/selection-map.js)
+- Static-file composition: [Program.cs](../../src/DarkVessels.Web/Program.cs)
+- Contract test: [SelectionDraftFormTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionDraftFormTests.cs)
+- Behaviour-red: the map-page contract test failed because `selection-map` was absent.
+- Focused green run: `1` passed, `0` failed, `0` skipped.
+- Complete Web regression suite: `34` passed, `0` failed, `4` explicit PostGIS tests skipped.
+- Manual local smoke test: logged in as fixture Buyer A, clicked three map points, selected both configured collections, entered valid dates, and received the validation-only success message. The browser read the generated field as `{"type":"Polygon","coordinates":[[[9.316406,55.955543],[9.733887,55.955543],[9.536133,55.73349],[9.316406,55.955543]]]}`.
+- AI assistance and independent verification: AI assisted implementation and independent design review. The red state, green contract test, Web regression suite, and local browser smoke test were independently executed locally.
+
+### Observed result
+
+The local map displayed Denmark and the clicked three-point polygon. Its map-generated GeoJSON passed the existing server validator together with `2024-09-09` through `2024-10-09` and both requested collections. The returned page retained the polygon and showed: “The draft is valid and has not been saved yet.” This confirms the map-to-server-input contract but not durable creation.
+
+### Interpretation and limitation
+
+This is an initial interactive-map proof, not full map acceptance. It has no automated real-browser/JavaScript test, vertex drag editing, arbitrary-shape support, geocoding, location permission, imagery overlay, result map, or accessibility review. It uses public Leaflet CDN and OpenStreetMap tiles only for the local visual context; a deployment-ready asset/tile-provider policy is intentionally later work. It does **not** prove authentication beyond the existing fixture session, durable no-side-effect behaviour, PostGIS topology/area validation through the HTTP path, selection persistence, ownership storage, offers, checkout, orders/jobs, Copernicus, CI/CD, deployment, or performance. The simple triangle drawn in the smoke test is a UI demonstration, not a geographic analysis or a satellite-data request.
+
+### Impact and next action
+
+`DEV-03` remains in progress. Keep the current map contract stable, then introduce the durable creation service and prove that invalid submissions do not invoke it; run the actual success path only when the fresh local PostGIS test profile can be safely restored. Add browser automation and map accessibility/editing hardening after the core creation path works. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.

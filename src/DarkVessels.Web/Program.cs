@@ -69,6 +69,7 @@ if (builder.Configuration.GetValue<bool>("FixtureIdentity:SeedEnabled"))
     await fixtureSeeder.SeedAsync();
 }
 
+app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapRazorPages();

@@ -1,6 +1,15 @@
 @page "/selections/new"
 @model DarkVessels.Web.Pages.Selections.NewModel
 
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin="anonymous" />
+<style>
+    #selection-map { height: 420px; max-width: 760px; }
+    #selection-map-status { min-height: 1.5rem; }
+</style>
+
 <h1>New data selection</h1>
 <dl>
     <dt>Signed in as</dt>
@@ -18,9 +27,16 @@
 
     <fieldset>
         <legend>Area of interest</legend>
-        <label asp-for="Input.AoiGeoJson">Temporary GeoJSON input</label>
-        <textarea asp-for="Input.AoiGeoJson" rows="5" aria-describedby="aoi-input-help"></textarea>
-        <p id="aoi-input-help">The interactive map will replace this temporary input. Submit one GeoJSON Polygon geometry with no interior rings.</p>
+        <div id="selection-map" aria-label="Interactive area-of-interest map"></div>
+        <p id="selection-map-status" aria-live="polite">Click at least three map points to draw an area.</p>
+        <button id="selection-map-undo" type="button">Undo last point</button>
+        <button id="selection-map-clear" type="button">Clear area</button>
+
+        <div id="selection-map-fallback">
+            <label asp-for="Input.AoiGeoJson">Temporary GeoJSON input</label>
+            <textarea asp-for="Input.AoiGeoJson" rows="5" aria-describedby="aoi-input-help"></textarea>
+            <p id="aoi-input-help">If the map is unavailable, submit one GeoJSON Polygon geometry with no interior rings.</p>
+        </div>
         <span asp-validation-for="Input.AoiGeoJson"></span>
     </fieldset>
 
@@ -54,3 +70,8 @@
 {
     <p id="draft-validation-success">The draft is valid and has not been saved yet.</p>
 }
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin="anonymous"></script>
+<script src="~/js/selection-map.js" asp-append-version="true"></script>

@@ -8,6 +8,26 @@ public sealed class SelectionDraftFormTests(Authentication.DarkVesselsWebFactory
     : IClassFixture<Authentication.DarkVesselsWebFactory>
 {
     [Fact]
+    public async Task GetNewSelection_WhenBuyerIsAuthenticated_RendersTheInteractiveMapContract()
+    {
+        using var client = CreateNoRedirectClient();
+        await SignInAsync(client, "buyer-a");
+
+        var pageResponse = await client.GetAsync("/selections/new");
+        var html = await pageResponse.Content.ReadAsStringAsync();
+        var scriptResponse = await client.GetAsync("/js/selection-map.js");
+        var script = await scriptResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, pageResponse.StatusCode);
+        Assert.Contains("id=\"selection-map\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"selection-map-clear\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"selection-map-undo\"", html, StringComparison.Ordinal);
+        Assert.Contains("leaflet@1.9.4", html, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.OK, scriptResponse.StatusCode);
+        Assert.Contains("coordinates", script, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task PostValidate_WhenBuyerDraftIsInvalid_RendersSafeFieldErrorsWithoutRedirecting()
     {
         using var client = CreateNoRedirectClient();
