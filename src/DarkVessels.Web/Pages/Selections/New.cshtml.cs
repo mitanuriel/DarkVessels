@@ -1,4 +1,5 @@
 using DarkVessels.Domain.Access;
+using DarkVessels.Infrastructure.Selections;
 using DarkVessels.Web.Identity;
 using DarkVessels.Web.Selections;
 using Microsoft.AspNetCore.Authorization;
@@ -12,7 +13,8 @@ namespace DarkVessels.Web.Pages.Selections;
 public sealed class NewModel(
     RequestingUserFactory requestingUserFactory,
     SelectionDraftValidator selectionDraftValidator,
-    SelectionValidationPolicy selectionValidationPolicy) : PageModel
+    SelectionValidationPolicy selectionValidationPolicy,
+    IDataSelectionCreationService selectionCreationService) : PageModel
 {
     [BindProperty]
     public SelectionDraftFormInput Input { get; set; } = new();
@@ -26,17 +28,15 @@ public sealed class NewModel(
 
     public IReadOnlyList<string> AllowedCollections => selectionValidationPolicy.AllowedCollections.Values;
 
-    public bool DraftValidationSucceeded { get; private set; }
-
     public IActionResult OnGet()
     {
-        var userContextResult = PopulateUserContext();
+        var userContextResult = PopulateUserContext(out _);
         return userContextResult ?? Page();
     }
 
-    public IActionResult OnPostValidate()
+    public async Task<IActionResult> OnPostCreateAsync(CancellationToken cancellationToken)
     {
-        var userContextResult = PopulateUserContext();
+        var userContextResult = PopulateUserContext(out var requestingUser);
         if (userContextResult is not null)
         {
             return userContextResult;
@@ -47,25 +47,46 @@ public sealed class NewModel(
             Input.StartDate,
             Input.EndDate,
             Input.Collections));
-        if (validationResult.IsValid)
+        if (!validationResult.IsValid)
         {
-            DraftValidationSucceeded = true;
+            AddErrors(validationResult.Errors);
             return Page();
         }
 
-        foreach (var error in validationResult.Errors)
-        {
-            ModelState.AddModelError($"Input.{ToInputProperty(error.Field)}", ToDisplayMessage(error.Code));
-        }
-
-        return Page();
-    }
-
-    private IActionResult? PopulateUserContext()
-    {
+        SelectionCreationResult creationResult;
         try
         {
-            var requestingUser = requestingUserFactory.Create(User);
+            creationResult = await selectionCreationService.CreateAsync(
+                new SelectionCreationRequest(
+                    requestingUser!,
+                    validationResult.Value!.AreaOfInterest,
+                    validationResult.Value.DateRange,
+                    validationResult.Value.Collections),
+                cancellationToken);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+
+        if (!creationResult.IsCreated)
+        {
+            AddErrors([new SelectionDraftValidationError(
+                creationResult.Error!.Field,
+                creationResult.Error.Code)]);
+            return Page();
+        }
+
+        return RedirectToPage("Details", new { selectionId = creationResult.SelectionId!.Value });
+    }
+
+    private IActionResult? PopulateUserContext(out RequestingUser? requestingUser)
+    {
+        requestingUser = null;
+
+        try
+        {
+            requestingUser = requestingUserFactory.Create(User);
             OrganisationId = requestingUser.OrganisationId;
             Role = requestingUser.Role.ToString();
         }
@@ -75,6 +96,14 @@ public sealed class NewModel(
         }
 
         return null;
+    }
+
+    private void AddErrors(IEnumerable<SelectionDraftValidationError> errors)
+    {
+        foreach (var error in errors)
+        {
+            ModelState.AddModelError($"Input.{ToInputProperty(error.Field)}", ToDisplayMessage(error.Code));
+        }
     }
 
     private static string ToInputProperty(string field) => field switch
@@ -95,6 +124,8 @@ public sealed class NewModel(
         "polygon_not_closed" => "The AOI polygon must be closed.",
         "polygon_insufficient_distinct_vertices" => "The AOI polygon needs at least three distinct vertices.",
         "coordinate_not_finite" or "coordinate_out_of_bounds" => "The AOI coordinates are not valid WGS84 values.",
+        "invalid_geometry" => "The AOI polygon is not valid.",
+        "area_exceeds_limit" => "The AOI area exceeds the configured limit.",
         "date_invalid" => "Enter a date as YYYY-MM-DD.",
         "end_before_start" => "The end date must not precede the start date.",
         "date_range_exceeds_limit" => "The date range exceeds the configured limit.",

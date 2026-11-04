@@ -20,9 +20,9 @@
     <dd id="signed-in-role">@Model.Role</dd>
 </dl>
 
-<p id="selection-draft-scope">Validate a draft before saving. Saving is not enabled in this slice.</p>
+<p id="selection-draft-scope">Draw a bounded area, choose dates and collections, then create a selection.</p>
 
-<form method="post" asp-page-handler="Validate">
+<form method="post" asp-page-handler="Create">
     <div asp-validation-summary="ModelOnly"></div>
 
     <fieldset>
@@ -33,7 +33,7 @@
         <button id="selection-map-clear" type="button">Clear area</button>
 
         <div id="selection-map-fallback">
-            <label asp-for="Input.AoiGeoJson">Temporary GeoJSON input</label>
+            <label asp-for="Input.AoiGeoJson">GeoJSON fallback input</label>
             <textarea asp-for="Input.AoiGeoJson" rows="5" aria-describedby="aoi-input-help"></textarea>
             <p id="aoi-input-help">If the map is unavailable, submit one GeoJSON Polygon geometry with no interior rings.</p>
         </div>
@@ -63,13 +63,8 @@
         <span asp-validation-for="Input.Collections"></span>
     </fieldset>
 
-    <button type="submit">Validate draft</button>
+    <button type="submit">Create selection</button>
 </form>
-
-@if (Model.DraftValidationSucceeded)
-{
-    <p id="draft-validation-success">The draft is valid and has not been saved yet.</p>
-}
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="

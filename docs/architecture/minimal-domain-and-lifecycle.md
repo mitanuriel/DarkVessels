@@ -33,7 +33,7 @@ DataSelection ──< DataOffer
 | --- | --- |
 | `Organisation` | Tenant boundary for customer-facing records. |
 | `AppUser` / membership | Identity, organisation, and one P0 role. |
-| `DataSelection` | Owned AOI, inclusive date range, requested collection set, and source-policy snapshot. |
+| `DataSelection` | Owned AOI, inclusive date range, and requested collection set. A source-policy snapshot remains a required provider/offer follow-up; it is not yet stored by the current selection-creation slice. |
 | `DataOffer` | Bounded discovered offer: source mode/ID, collection, acquisition time, spatial context, optional catalogue thumbnail. |
 | `PurchaseOrder` | Simulated quote, selected-offer snapshot, owner/organisation, checkout idempotency key, and one investigation. |
 | `Investigation` | Durable job: state, correlation ID, timestamps, safe status, effective run parameters, and terminal outcome. |
@@ -48,11 +48,11 @@ DataSelection ──< DataOffer
 | `Wgs84PolygonInput` | Typed single WGS84 exterior-ring input with structural checks only: required input, finite/in-range coordinates, exact closure, and sufficient distinct vertices. It is not a fully validated AOI. |
 | `GeoJsonPolygonInputParser` | Web-boundary translator for exactly one bare GeoJSON `Polygon` geometry with one two-dimensional exterior ring. It rejects malformed input, non-numeric coordinates, holes, and unsupported shapes before delegating structural checks to `Wgs84PolygonInput`; JSON remains outside Domain/Infrastructure. |
 | `SelectionDraftValidator` | Web-boundary composition of the GeoJSON parser, strict unambiguous date parsing, `DateRange`, and `RequestedCollections`. It returns safe field/code errors and no valid draft when any constituent rule fails; it neither persists nor searches. |
-| `New-selection draft form` | An authorised, antiforgery-protected Web form binds the draft input and surfaces safe errors. Its current submit action is deliberately validation-only: a valid response explicitly says it has not saved a selection, so it is not yet the `FR-01` creation path. |
+| `New-selection form` | An authorised, antiforgery-protected Web form binds and validates a draft, then sends only typed domain values plus trusted identity to the creation boundary. A successful creation redirects to the selection review route; ordinary Web tests replace the durable-write port with a recording double. |
 | `Leaflet AOI map` | A small Leaflet 1.9.4 client-side map centred on Denmark lets the user click vertices, undo the latest vertex, or clear and redraw. At three vertices it serializes one closed bare GeoJSON `Polygon` geometry into the draft field. OpenStreetMap is only a visual base-map provider; it is not Copernicus/satellite acquisition data, and production tile-provider policy remains later deployment work. |
-| `AoiAreaLimit` | Typed positive finite maximum in square kilometres. It is supplied to the spatial authority rather than bound from application configuration in the current slice. |
-| `PostGisAoiValidator` | Infrastructure boundary that uses parameterized WKT, `ST_IsValid`, and WGS84 `geography` area before any future selection write. It returns only safe field/error codes. |
-| `AreaOfInterest` (planned) | Application-level construction and persistence integration of a topology- and geographic-area-validated AOI. The validated write flow does not yet exist. |
+| `AoiAreaLimit` | Typed positive finite maximum in square kilometres, bound at the composition root from `RequestBounds:MaxAoiAreaKm2`. |
+| `PostGisAoiValidator` | Infrastructure boundary that uses parameterized WKT, `ST_IsValid`, and WGS84 `geography` area before a durable selection write. It returns only safe field/error codes. |
+| `DataSelectionCreationService` | Infrastructure-owned durable-write boundary. It calls the spatial validator before creating an SRID-4326 polygon and derives owner/organisation only from `RequestingUser`; the real PostGIS HTTP path is specified but awaits a fresh-profile run. |
 | `RequestedCollections` | One or both configured supported collection IDs (`sentinel-1` and/or `sentinel-2` in fixture v1). It validates required, supported, non-duplicate input; stores values in canonical configured order; and is independent of caller mutation. The current persistence entity maps the set to required PostgreSQL `text[]`. A selected offer and purchase-order offer snapshot still have exactly one collection. |
 | `RequestBounds` | Configuration-derived area, date, offer-count, and preview limits; tests name settings rather than copy magic values. |
 | `SelectedOfferSnapshot` / `RunParametersSnapshot` | Immutable copies retained on order/investigation for reproducible provenance. |

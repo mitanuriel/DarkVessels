@@ -72,6 +72,18 @@ public sealed class PostGisSelectionWebFactory : Authentication.DarkVesselsWebFa
         await database.SaveChangesAsync();
     }
 
+    public async Task<IReadOnlyList<PersistedDataSelection>> GetSelectionsAsync()
+    {
+        var options = DataSelectionDbContextOptions.CreateForPostgres(
+            WebPostGisTestProfile.GetRequiredConnectionString());
+
+        await using var database = new DataSelectionDbContext(options);
+        return await database.DataSelections
+            .AsNoTracking()
+            .OrderBy(selection => selection.Id)
+            .ToListAsync();
+    }
+
     private static PersistedDataSelection CreateSelection(Guid id, string ownerUserId, string organisationId) => new()
     {
         Id = id,

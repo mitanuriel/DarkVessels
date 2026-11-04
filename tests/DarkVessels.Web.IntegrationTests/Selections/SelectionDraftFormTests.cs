@@ -1,15 +1,18 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using DarkVessels.Domain.Access;
+using DarkVessels.Infrastructure.Selections;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace DarkVessels.Web.IntegrationTests.Selections;
 
-public sealed class SelectionDraftFormTests(Authentication.DarkVesselsWebFactory factory)
-    : IClassFixture<Authentication.DarkVesselsWebFactory>
+public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
+    : IClassFixture<SelectionCreationWebFactory>
 {
     [Fact]
     public async Task GetNewSelection_WhenBuyerIsAuthenticated_RendersTheInteractiveMapContract()
     {
+        factory.CreationService.Reset();
         using var client = CreateNoRedirectClient();
         await SignInAsync(client, "buyer-a");
 
@@ -28,14 +31,15 @@ public sealed class SelectionDraftFormTests(Authentication.DarkVesselsWebFactory
     }
 
     [Fact]
-    public async Task PostValidate_WhenBuyerDraftIsInvalid_RendersSafeFieldErrorsWithoutRedirecting()
+    public async Task PostCreate_WhenBuyerDraftIsInvalid_RendersSafeFieldErrorsWithoutCreatingASelection()
     {
+        factory.CreationService.Reset();
         using var client = CreateNoRedirectClient();
         await SignInAsync(client, "buyer-a");
         var antiForgeryToken = await GetAntiForgeryTokenAsync(client);
 
         var response = await client.PostAsync(
-            "/selections/new?handler=validate",
+            "/selections/new?handler=create",
             new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["Input.AoiGeoJson"] = "not-json",
@@ -52,17 +56,20 @@ public sealed class SelectionDraftFormTests(Authentication.DarkVesselsWebFactory
         Assert.Contains("Select a supported collection.", html, StringComparison.Ordinal);
         Assert.DoesNotContain("id=\"draft-validation-success\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("/selections/", response.Headers.Location?.OriginalString ?? string.Empty, StringComparison.Ordinal);
+        Assert.Empty(factory.CreationService.Requests);
     }
 
     [Fact]
-    public async Task PostValidate_WhenBuyerDraftIsValid_ConfirmsValidationWithoutCreatingASelection()
+    public async Task PostCreate_WhenBuyerDraftIsValid_CreatesASelectionFromTrustedIdentityAndRedirectsToReview()
     {
+        var createdSelectionId = Guid.Parse("7e727775-24cb-49e6-9cf5-7e885c43d3e5");
+        factory.CreationService.Reset(SelectionCreationResult.Created(createdSelectionId));
         using var client = CreateNoRedirectClient();
         await SignInAsync(client, "buyer-a");
         var antiForgeryToken = await GetAntiForgeryTokenAsync(client);
 
         var response = await client.PostAsync(
-            "/selections/new?handler=validate",
+            "/selections/new?handler=create",
             new FormUrlEncodedContent(
             [
                 new KeyValuePair<string, string>(
@@ -74,12 +81,44 @@ public sealed class SelectionDraftFormTests(Authentication.DarkVesselsWebFactory
                 new KeyValuePair<string, string>("Input.Collections", "sentinel-2"),
                 new KeyValuePair<string, string>("__RequestVerificationToken", antiForgeryToken)
             ]));
-        var html = await response.Content.ReadAsStringAsync();
+        var capturedRequest = Assert.Single(factory.CreationService.Requests);
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("id=\"draft-validation-success\"", html, StringComparison.Ordinal);
-        Assert.Contains("The draft is valid and has not been saved yet.", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("/selections/", response.Headers.Location?.OriginalString ?? string.Empty, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.NotNull(response.Headers.Location);
+        Assert.Equal($"/selections/{createdSelectionId}", response.Headers.Location.OriginalString);
+        Assert.Equal(new RequestingUser("buyer-a", "org-alpha", PlatformRole.Buyer), capturedRequest.RequestingUser);
+        Assert.Equal(new DateOnly(2024, 9, 9), capturedRequest.DateRange.Start);
+        Assert.Equal(new DateOnly(2024, 10, 9), capturedRequest.DateRange.End);
+        Assert.Equal(["sentinel-1", "sentinel-2"], capturedRequest.Collections.Values);
+        Assert.Equal(10d, capturedRequest.AreaOfInterest.Positions[0].Longitude);
+        Assert.Equal(56d, capturedRequest.AreaOfInterest.Positions[0].Latitude);
+    }
+
+    [Fact]
+    public async Task PostCreate_WhenAnalystDraftIsValid_CreatesASelectionFromTrustedAnalystIdentity()
+    {
+        factory.CreationService.Reset();
+        using var client = CreateNoRedirectClient();
+        await SignInAsync(client, "analyst-a");
+        var antiForgeryToken = await GetAntiForgeryTokenAsync(client);
+
+        var response = await client.PostAsync(
+            "/selections/new?handler=create",
+            new FormUrlEncodedContent(
+            [
+                new KeyValuePair<string, string>(
+                    "Input.AoiGeoJson",
+                    WebSelectionFixtureLoader.LoadGeometry("selection-valid-s1")),
+                new KeyValuePair<string, string>("Input.StartDate", "2024-09-09"),
+                new KeyValuePair<string, string>("Input.EndDate", "2024-10-09"),
+                new KeyValuePair<string, string>("Input.Collections", "sentinel-1"),
+                new KeyValuePair<string, string>("__RequestVerificationToken", antiForgeryToken)
+            ]));
+        var capturedRequest = Assert.Single(factory.CreationService.Requests);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(new RequestingUser("analyst-a", "org-alpha", PlatformRole.MaritimeAnalyst), capturedRequest.RequestingUser);
+        Assert.Equal(["sentinel-1"], capturedRequest.Collections.Values);
     }
 
     private HttpClient CreateNoRedirectClient() => factory.CreateClient(new WebApplicationFactoryClientOptions

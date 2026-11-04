@@ -958,3 +958,44 @@ This is an initial interactive-map proof, not full map acceptance. It has no aut
 ### Impact and next action
 
 `DEV-03` remains in progress. Keep the current map contract stable, then introduce the durable creation service and prove that invalid submissions do not invoke it; run the actual success path only when the fresh local PostGIS test profile can be safely restored. Add browser automation and map accessibility/editing hardening after the core creation path works. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-04-06 — Authenticated selection-creation boundary implemented and HTTP-tested
+
+**Phase/task:** `DEV-03`; partial `AT-SEL-01`/`AT-SEL-02`/`AT-SEL-03` evidence\
+**Specification trace:** `US-00` AC4; `US-01` AC1–AC2; `US-02` AC1; `FR-01`; `FR-02`; `FR-18`; `FR-19`; `QR-01`; `QR-02`; `QR-03`; `QR-05`; `QR-09`; `QR-12`; `QR-14`\
+**Thesis theme:** Test-driven development, trusted ownership, layered integration testing, configuration consistency, and critical reflection\
+**Environment:** Clean local temporary checkout of the pushed DarkVessels baseline because the normal workspace was cloud-only; .NET SDK `10.0.402`; xUnit/WebApplicationFactory; fixture Identity on in-memory SQLite; recording write-service double for ordinary Web tests; no running PostGIS profile, browser automation, live provider, CI/CD, Hetzner, public endpoint, or deployment environment\
+**Question or hypothesis:** Can a valid authenticated map-selection form invoke one narrow write boundary using only server-derived ownership and typed validated values, while invalid posts prove no write-boundary call before the real PostGIS profile is available?
+
+### Method or change
+
+Wrote the HTTP tests first. The new recording test host referenced intentionally absent `IDataSelectionCreationService`, `SelectionCreationRequest`, and `SelectionCreationResult` types, producing a compile-red state. The production port was then placed in Infrastructure rather than accepting the Web-layer `ValidatedSelectionDraft`, avoiding an Infrastructure-to-Web dependency. Its request contains only `RequestingUser`, `Wgs84PolygonInput`, `DateRange`, and `RequestedCollections`.
+
+`DataSelectionCreationService` rejects an unexpected non-customer role, calls the existing authoritative `PostGisAoiValidator` before any `DbContext` write, converts the validated WGS84 ring to an SRID-4326 polygon, derives `OwnerUserId` and `OrganisationId` only from `RequestingUser`, stores a copied canonical collection array, and returns either the new ID or a safe spatial field/code error. The Web composition root now binds the approved `RequestBounds:MaxAoiAreaKm2` setting to `AoiAreaLimit`, resolving the previous configuration-name gap for the area boundary.
+
+The `Create` POST handler creates the trusted requester context, performs the existing draft validation first, calls the write service only for a valid draft, maps safe spatial rejection codes back to the AOI field, and redirects to `/selections/{id}` only on a successful result. Ordinary HTTP tests replace the real service with a recording double. Separate opt-in Web/PostGIS scenarios were written for successful persistence, self-intersection rejection, and configured-area rejection; they remain skipped until the disposable local database profile can safely run.
+
+### Evidence
+
+- Infrastructure port and implementation: [DataSelectionCreationService.cs](../../src/DarkVessels.Infrastructure/Selections/DataSelectionCreationService.cs)
+- Web handler and composition: [New.cshtml.cs](../../src/DarkVessels.Web/Pages/Selections/New.cshtml.cs), [New.cshtml](../../src/DarkVessels.Web/Pages/Selections/New.cshtml), and [Program.cs](../../src/DarkVessels.Web/Program.cs)
+- Ordinary HTTP seam/tests: [SelectionCreationWebFactory.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionCreationWebFactory.cs) and [SelectionDraftFormTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionDraftFormTests.cs)
+- Opt-in database scenarios: [SelectionCreationPostGisTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionCreationPostGisTests.cs) and [PostGisSelectionWebFactory.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/PostGisSelectionWebFactory.cs)
+- Compile-red: seven `CS0246` missing-type errors from the new test double/contract before the service existed.
+- Implementation correction: the first compiling test run exposed one missing `SelectionCreationResult` test import (`CS0103`); it was corrected before behavioural evidence was recorded.
+- Focused ordinary Web green run: `4` passed, `0` failed, `0` skipped.
+- Complete ordinary Web regression suite: `35` passed, `0` failed, `7` explicit PostGIS tests skipped.
+- Whole-solution regression: Domain `42` passed; Infrastructure `1` passed and `10` explicit PostGIS tests skipped; Web `35` passed and `7` explicit PostGIS tests skipped. NuGet vulnerability-data retrieval emitted `NU1900` warnings because the package-service index was unavailable; package restore itself was not required for this run.
+- AI assistance and independent verification: AI assisted the test-first slice and design review. The compile-red state, focused/default regression runs, and documentation review were independently executed locally.
+
+### Observed result
+
+An invalid authenticated post containing malformed AOI text, reversed dates, and an unsupported collection returned safe field messages and recorded zero creation-service calls. Valid Buyer A and Analyst A posts each made one call containing the server-derived user ID, `org-alpha`, their respective role, canonical collection ordering, and the typed inclusive date range; the HTTP response redirected to the returned review identifier. No owner, organisation, or role field is bound from the form.
+
+### Interpretation and limitation
+
+This proves the ordinary HTTP control-flow and trusted-identity boundary, not a real database write. The concrete service compiles, is registered in the application, and has explicit PostGIS scenarios, but no new PostGIS creation/no-write result is claimed while the local disposable profile cannot start. The recording double proves the handler does not call its write boundary for invalid form input; it cannot prove the database remains unchanged. The current selection entity also does not yet persist the required active source-policy snapshot, and the review route still lacks AOI map rendering. This is not browser automation, accessibility evidence, a source-policy/provider test, offer discovery, checkout, order/job creation, Copernicus acquisition, CI/CD, deployment, or performance evidence.
+
+### Impact and next action
+
+`DEV-03` remains in progress. Restore the disposable PostGIS profile only through an explicit safe local-maintenance decision, then execute the prepared fresh-database creation, no-write, collection-array, and review tests. Complete the source-policy snapshot and review-map portions before treating `AT-SEL-01` or `FR-01` as complete; then move to deterministic fixture offers. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.

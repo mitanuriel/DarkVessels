@@ -54,7 +54,7 @@ The Infrastructure and Web PostGIS suites reset the same dedicated `data_selecti
 
 ## Implementation boundary
 
-`DarkVessels.Infrastructure` contains the EF Core/PostGIS persistence entities, mapping, deliberately small fixture processor, server-side selection-read filter, and the read-only `PostGisAoiValidator`. `DarkVessels.Domain` does not reference EF Core, Npgsql, or NetTopologySuite. This preserves a small seam: later browser GeoJSON parsing and selection-write integration can remain independently testable while infrastructure owns spatial storage and the authoritative topology/geographic-area query.
+`DarkVessels.Infrastructure` contains the EF Core/PostGIS persistence entities, mapping, deliberately small fixture processor, server-side selection-read filter, `PostGisAoiValidator`, and `DataSelectionCreationService`. `DarkVessels.Domain` does not reference EF Core, Npgsql, or NetTopologySuite. The creation service receives typed domain input plus trusted identity, validates topology/area before writing an SRID-4326 polygon, and derives ownership server-side. Its Web/PostGIS scenarios are specified but have not executed since the fresh local profile is unavailable; this document therefore does not claim a new write-flow result.
 
 ## Evidence and limitations
 

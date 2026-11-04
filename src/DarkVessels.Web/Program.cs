@@ -3,6 +3,7 @@ using DarkVessels.Web.Selections;
 using DarkVessels.Domain.Selections;
 using DarkVessels.Infrastructure.Access;
 using DarkVessels.Infrastructure.Persistence;
+using DarkVessels.Infrastructure.Selections;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,6 +23,8 @@ var allowedCollectionIds = selectionValidationSection
     .Select(setting => setting.Value)
     .OfType<string>()
     .ToArray();
+var maximumAoiAreaSquareKilometres = builder.Configuration.GetValue<double?>("RequestBounds:MaxAoiAreaKm2")
+    ?? throw new InvalidOperationException("RequestBounds:MaxAoiAreaKm2 must be configured.");
 
 builder.Services.AddDbContext<ApplicationIdentityDbContext>(options =>
 {
@@ -54,10 +57,13 @@ builder.Services.AddScoped<RequestingUserFactory>();
 builder.Services.AddSingleton(new SelectionValidationPolicy(
     new DateRangeLimit(maximumInclusiveDays),
     new AllowedCollections(allowedCollectionIds)));
+builder.Services.AddSingleton(new AoiAreaLimit(maximumAoiAreaSquareKilometres));
 builder.Services.AddSingleton<GeoJsonPolygonInputParser>();
 builder.Services.AddScoped<SelectionDraftValidator>();
 builder.Services.AddSingleton(DataSelectionDbContextOptions.CreateForPostgres(dataSelectionConnectionString));
 builder.Services.AddScoped<DataSelectionReadService>();
+builder.Services.AddSingleton(new PostGisAoiValidator(dataSelectionConnectionString));
+builder.Services.AddScoped<IDataSelectionCreationService, DataSelectionCreationService>();
 builder.Services.AddRazorPages();
 
 var app = builder.Build();
