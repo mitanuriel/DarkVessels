@@ -39,7 +39,9 @@ public class DarkVesselsWebFactory : WebApplicationFactory<Program>
                 new KeyValuePair<string, string?>("SelectionValidation:MaximumInclusiveDays", "31"),
                 new KeyValuePair<string, string?>("SelectionValidation:AllowedCollections:0", "sentinel-1"),
                 new KeyValuePair<string, string?>("SelectionValidation:AllowedCollections:1", "sentinel-2"),
-                new KeyValuePair<string, string?>("RequestBounds:MaxAoiAreaKm2", "25")
+                new KeyValuePair<string, string?>("RequestBounds:MaxAoiAreaKm2", "25"),
+                new KeyValuePair<string, string?>("SourcePolicy:Mode", "Fixture"),
+                new KeyValuePair<string, string?>("SourcePolicy:LiveEnabled", "false")
             ]));
 
         return base.CreateHost(builder);

@@ -22,6 +22,7 @@ These values are deliberately small and configurable. They were approved at Gate
 | Configuration key | Provisional value | Test/design reason |
 | --- | ---: | --- |
 | `RequestBounds:MaxAoiAreaKm2` | `25` | Makes the source-side area limit visible and safe for a mock platform. |
+| `SourcePolicy:Mode` / `SourcePolicy:LiveEnabled` | `Fixture` / `false` | The current bounded source-policy snapshot is fixture-only; any live configuration is rejected until the controlled live-provider slice exists. |
 | `RequestBounds:MaxDateRangeDays` | `31` inclusive calendar days | Supports the validated `2024-09-09` through `2024-10-09` example. |
 | `RequestBounds:AllowedCollections` | `sentinel-1`, `sentinel-2` | Matches the validated product scope. |
 | `RequestBounds:MaxOffersPerSelection` | `5` | Keeps review and tests deterministic. |

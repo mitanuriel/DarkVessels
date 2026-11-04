@@ -999,3 +999,41 @@ This proves the ordinary HTTP control-flow and trusted-identity boundary, not a 
 ### Impact and next action
 
 `DEV-03` remains in progress. Restore the disposable PostGIS profile only through an explicit safe local-maintenance decision, then execute the prepared fresh-database creation, no-write, collection-array, and review tests. Complete the source-policy snapshot and review-map portions before treating `AT-SEL-01` or `FR-01` as complete; then move to deterministic fixture offers. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-04-07 — Fixture-only source-policy snapshot bounded and model-mapped
+
+**Phase/task:** `DEV-03`; partial `AT-SEL-01`, `AT-FIX-02`, and configuration-safety evidence\
+**Specification trace:** `US-01` AC1; `US-03` AC2; `US-04` AC5; `FR-01`; `FR-05`; `FR-10`; `FR-15`; `QR-03`; `QR-05`; `QR-06`\
+**Thesis theme:** Shift-left configuration safety, fixture-mode scope control, persistence-model evidence, and critical reflection\
+**Environment:** Clean local temporary checkout of the pushed DarkVessels baseline because the normal workspace was cloud-only; .NET SDK `10.0.402`; xUnit domain, no-connection EF Core model, and ordinary Web tests; no running PostGIS profile, live provider, live credentials, browser automation, CI/CD, Hetzner, public endpoint, or deployment environment\
+**Question or hypothesis:** Can the active source policy be captured server-side with each new selection while preventing an accidental live-Copernicus configuration before a bounded live adapter exists?
+
+### Method or change
+
+Wrote the policy tests first against an absent `DarkVessels.Domain.Sources` namespace. Added an immutable `SourcePolicySnapshot` that accepts only `fixture` (case-insensitively in configuration) with `LiveEnabled=false`, canonicalises the persisted value to lowercase `fixture`, and rejects missing, unknown, live, or live-enabled settings. The Web composition root now binds `SourcePolicy:Mode` and `SourcePolicy:LiveEnabled` once at startup; the fixture Web host supplies `Fixture`/`false` explicitly.
+
+The creation service receives the snapshot as a dependency rather than accepting source mode from the browser, and copies its canonical value into the new `PersistedDataSelection`. The persistence model now requires `SourceMode` with a maximum length of 32, existing PostGIS seed/persistence/creation scenarios name the expected `fixture` value, and the selection-review markup includes that safe label. No provider adapter, browser control, or live configuration path was introduced.
+
+### Evidence
+
+- Domain policy and tests: [SourcePolicySnapshot.cs](../../src/DarkVessels.Domain/Sources/SourcePolicySnapshot.cs) and [SourcePolicySnapshotTests.cs](../../tests/DarkVessels.Domain.Tests/Sources/SourcePolicySnapshotTests.cs)
+- Composition and durable snapshot write: [Program.cs](../../src/DarkVessels.Web/Program.cs) and [DataSelectionCreationService.cs](../../src/DarkVessels.Infrastructure/Selections/DataSelectionCreationService.cs)
+- Persistence mapping and review output: [DataSelectionDbContext.cs](../../src/DarkVessels.Infrastructure/Persistence/DataSelectionDbContext.cs), [DataSelectionModelTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Persistence/DataSelectionModelTests.cs), and [Details.cshtml](../../src/DarkVessels.Web/Pages/Selections/Details.cshtml)
+- Extended opt-in scenarios: [DataSelectionPersistenceTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Persistence/DataSelectionPersistenceTests.cs), [SelectionCreationPostGisTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionCreationPostGisTests.cs), and [SelectionDetailsAccessTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionDetailsAccessTests.cs)
+- Compile-red: missing `DarkVessels.Domain.Sources` namespace (`CS0234`) before the policy type existed.
+- Focused domain green run: `6` passed, `0` failed, `0` skipped.
+- Focused no-connection EF model green run: `2` passed, `0` failed, `0` skipped.
+- Whole-solution regression: Domain `48` passed; Infrastructure `2` passed and `10` explicit PostGIS tests skipped; Web `35` passed and `7` explicit PostGIS tests skipped. NuGet vulnerability-data retrieval emitted `NU1900` warnings because the package-service index was unavailable; package restore itself was not required for this run.
+- AI assistance and independent verification: AI assisted the test-first slice and design review. The compile-red state, focused green runs, complete ordinary regression suite, and documentation review were independently executed locally.
+
+### Observed result
+
+The application test host starts only with the fixture configuration and the domain policy emits the canonical persisted value `fixture`. Blank, unsupported, and live mode values, plus a live-enabled fixture setting, fail policy construction before a request can create a selection. The EF Core model exposes `SourceMode` as a required, 32-character bounded value. Existing review and new creation PostGIS tests now state that a persisted selection must retain `fixture`, but those scenarios were skipped rather than executed.
+
+### Interpretation and limitation
+
+This is configuration and model-boundary evidence, not proof that a source-mode value has stored and reloaded in PostgreSQL. The source snapshot is intentionally narrower than the future provider policy: it has no live adapter, credential binding, availability status, offer routing, Copernicus contact, or provider-health behaviour. The ordinary Web creation tests use a recording write service and therefore do not inspect a persisted snapshot. The expanded PostGIS scenarios require a fresh disposable local database; they remain unexecuted while the local image cache/profile is unavailable. No CI/CD, deployment, Hetzner, performance, or real imagery claim follows from this slice.
+
+### Impact and next action
+
+`DEV-03` remains in progress, but its current creation boundary now includes a server-controlled fixture source-policy snapshot. Restore the local PostGIS profile only through an explicit safe maintenance decision, then execute the prepared source-mode/collection persistence and HTTP creation/no-write scenarios. Add the selection-review map before treating `AT-SEL-01` as complete; then move to deterministic fixture offers. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.

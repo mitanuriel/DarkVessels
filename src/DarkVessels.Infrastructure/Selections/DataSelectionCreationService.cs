@@ -1,5 +1,6 @@
 using DarkVessels.Domain.Access;
 using DarkVessels.Domain.Selections;
+using DarkVessels.Domain.Sources;
 using DarkVessels.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using NetTopologySuite.Geometries;
@@ -53,7 +54,8 @@ public sealed record SelectionCreationResult(
 public sealed class DataSelectionCreationService(
     DbContextOptions<DataSelectionDbContext> options,
     PostGisAoiValidator postGisAoiValidator,
-    AoiAreaLimit aoiAreaLimit) : IDataSelectionCreationService
+    AoiAreaLimit aoiAreaLimit,
+    SourcePolicySnapshot sourcePolicySnapshot) : IDataSelectionCreationService
 {
     public async Task<SelectionCreationResult> CreateAsync(
         SelectionCreationRequest request,
@@ -84,6 +86,7 @@ public sealed class DataSelectionCreationService(
             Id = Guid.NewGuid(),
             OwnerUserId = request.RequestingUser.UserId,
             OrganisationId = request.RequestingUser.OrganisationId,
+            SourceMode = sourcePolicySnapshot.Mode,
             StartDate = request.DateRange.Start,
             EndDate = request.DateRange.End,
             RequestedCollections = request.Collections.Values.ToArray(),

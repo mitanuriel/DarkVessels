@@ -19,6 +19,7 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
         dataSelection.HasKey(selection => selection.Id);
         dataSelection.Property(selection => selection.OwnerUserId).HasMaxLength(128).IsRequired();
         dataSelection.Property(selection => selection.OrganisationId).HasMaxLength(128).IsRequired();
+        dataSelection.Property(selection => selection.SourceMode).HasMaxLength(32).IsRequired();
         dataSelection.Property(selection => selection.RequestedCollections)
             .HasColumnType("text[]")
             .IsRequired();
@@ -54,6 +55,8 @@ public sealed class PersistedDataSelection
     public string OwnerUserId { get; set; } = string.Empty;
 
     public string OrganisationId { get; set; } = string.Empty;
+
+    public string SourceMode { get; set; } = string.Empty;
 
     public DateOnly StartDate { get; set; }
 

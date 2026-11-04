@@ -25,6 +25,7 @@ public sealed class DataSelectionPersistenceTests
             Id = KnownFixtureSelectionId,
             OwnerUserId = "buyer-a",
             OrganisationId = "org-alpha",
+            SourceMode = "fixture",
             StartDate = new DateOnly(2024, 9, 9),
             EndDate = new DateOnly(2024, 10, 9),
             RequestedCollections = requestedCollections.Values.ToArray(),
@@ -49,6 +50,7 @@ public sealed class DataSelectionPersistenceTests
 
         Assert.Equal("buyer-a", reloaded.OwnerUserId);
         Assert.Equal("org-alpha", reloaded.OrganisationId);
+        Assert.Equal("fixture", reloaded.SourceMode);
         Assert.Equal(new DateOnly(2024, 9, 9), reloaded.StartDate);
         Assert.Equal(new DateOnly(2024, 10, 9), reloaded.EndDate);
         Assert.Equal(["sentinel-1", "sentinel-2"], reloaded.RequestedCollections);

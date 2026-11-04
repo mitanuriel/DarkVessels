@@ -89,6 +89,7 @@ public sealed class PostGisSelectionWebFactory : Authentication.DarkVesselsWebFa
         Id = id,
         OwnerUserId = ownerUserId,
         OrganisationId = organisationId,
+        SourceMode = "fixture",
         StartDate = new DateOnly(2024, 9, 9),
         EndDate = new DateOnly(2024, 10, 9),
         RequestedCollections = id == BuyerASelectionId

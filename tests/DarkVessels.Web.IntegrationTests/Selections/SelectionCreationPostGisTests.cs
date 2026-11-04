@@ -39,6 +39,7 @@ public sealed class SelectionCreationPostGisTests(PostGisSelectionWebFactory fac
         Assert.NotNull(response.Headers.Location);
         Assert.Equal($"/selections/{created.Id}", response.Headers.Location.OriginalString);
         Assert.Equal("org-alpha", created.OrganisationId);
+        Assert.Equal("fixture", created.SourceMode);
         Assert.Equal(new DateOnly(2024, 9, 9), created.StartDate);
         Assert.Equal(new DateOnly(2024, 10, 9), created.EndDate);
         Assert.Equal(["sentinel-1", "sentinel-2"], created.RequestedCollections);

@@ -1,6 +1,7 @@
 using DarkVessels.Web.Identity;
 using DarkVessels.Web.Selections;
 using DarkVessels.Domain.Selections;
+using DarkVessels.Domain.Sources;
 using DarkVessels.Infrastructure.Access;
 using DarkVessels.Infrastructure.Persistence;
 using DarkVessels.Infrastructure.Selections;
@@ -25,6 +26,12 @@ var allowedCollectionIds = selectionValidationSection
     .ToArray();
 var maximumAoiAreaSquareKilometres = builder.Configuration.GetValue<double?>("RequestBounds:MaxAoiAreaKm2")
     ?? throw new InvalidOperationException("RequestBounds:MaxAoiAreaKm2 must be configured.");
+var sourcePolicySection = builder.Configuration.GetSection("SourcePolicy");
+var sourcePolicyLiveEnabled = sourcePolicySection.GetValue<bool?>("LiveEnabled")
+    ?? throw new InvalidOperationException("SourcePolicy:LiveEnabled must be configured.");
+var sourcePolicySnapshot = SourcePolicySnapshot.CreateFixtureOnly(
+    sourcePolicySection["Mode"],
+    sourcePolicyLiveEnabled);
 
 builder.Services.AddDbContext<ApplicationIdentityDbContext>(options =>
 {
@@ -58,6 +65,7 @@ builder.Services.AddSingleton(new SelectionValidationPolicy(
     new DateRangeLimit(maximumInclusiveDays),
     new AllowedCollections(allowedCollectionIds)));
 builder.Services.AddSingleton(new AoiAreaLimit(maximumAoiAreaSquareKilometres));
+builder.Services.AddSingleton(sourcePolicySnapshot);
 builder.Services.AddSingleton<GeoJsonPolygonInputParser>();
 builder.Services.AddScoped<SelectionDraftValidator>();
 builder.Services.AddSingleton(DataSelectionDbContextOptions.CreateForPostgres(dataSelectionConnectionString));
