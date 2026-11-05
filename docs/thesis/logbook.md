@@ -1078,3 +1078,39 @@ This is an ordinary HTTP and serializer contract, not a real-browser/JavaScript 
 ### Impact and next action
 
 `DEV-03` remains in progress. The input and review map contracts now exist, but the fresh PostGIS profile must be restored through an explicit safe local-maintenance decision before actual selection creation, no-write, collection/source-mode round-trip, and persisted-map-route scenarios can run. Browser automation and accessibility hardening remain later quality work. Once the real database evidence is collected, proceed to deterministic fixture offers; CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-05-02 — Review-map fallback and client geometry guard hardened
+
+**Phase/task:** `DEV-03`; partial accessibility/rendering-boundary evidence for `AT-SEL-01`\
+**Specification trace:** `US-01` AC1 and AC3; `FR-01`; `FR-02`; `FR-19`; `QR-01`; `QR-03`; `QR-05`; `QR-11`\
+**Thesis theme:** Test-driven quality improvement, defensive client rendering, accessibility limitation tracking, and critical reflection\
+**Environment:** Clean local temporary checkout of the pushed DarkVessels baseline; .NET SDK `10.0.402`; xUnit/WebApplicationFactory and Node syntax check; no PostGIS profile, browser automation, live provider, CI/CD, Hetzner, public endpoint, or deployment environment\
+**Question or hypothesis:** Can the authorised review-map contract avoid a misleading permanent loading message when JavaScript is unavailable and reject malformed numeric geometry defensively before calling Leaflet, without expanding the platform or claiming a browser test?
+
+### Method or change
+
+Wrote two ordinary Web contract expectations first. One required the initial review page to state that JavaScript is required and prohibited a static “Loading selected area map” message. The other required the served local script to retain numeric WGS84 longitude/latitude guards and a three-distinct-vertex check. They were behaviour-red: the focused suite reported two failures and one passing test because the existing markup permanently said “Loading” and the script lacked WGS84-range and distinct-vertex checks.
+
+The Razor page now supplies a static plain-language fallback that leaves dates and collections reviewable below the map. Once the client script confirms that the map, status element, and Leaflet are available, it changes the status to the active loading message. Before constructing a Leaflet polygon, the script now independently requires finite WGS84 coordinate ranges and three distinct non-closing vertices, in addition to its existing ring-length and closure checks. This mirrors only the narrow rendering preconditions already enforced by the server serializer; the server remains authoritative for persisted geometry, ownership, and access control.
+
+### Evidence
+
+- Review-map fallback and client guard: [Details.cshtml](../../src/DarkVessels.Web/Pages/Selections/Details.cshtml) and [selection-review-map.js](../../src/DarkVessels.Web/wwwroot/js/selection-review-map.js)
+- Test-first HTTP/static-script contract: [SelectionReviewMapTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionReviewMapTests.cs)
+- Behaviour-red: `2` failed, `1` passed because the static fallback and client-side WGS84/distinct-vertex guards did not yet exist.
+- Focused green run: `3` passed, `0` failed, `0` skipped.
+- JavaScript syntax check: `node --check src/DarkVessels.Web/wwwroot/js/selection-review-map.js` completed successfully.
+- Whole-solution regression: Domain `48` passed; Infrastructure `2` passed and `10` explicit PostGIS tests skipped; Web `42` passed and `7` explicit PostGIS tests skipped. NuGet vulnerability-data retrieval emitted `NU1900` warnings because the package-service index was unavailable; package restore itself was not required for this run.
+- AI assistance and local verification: AI assisted the test-first slice and a separate code review. The red state, focused green run, syntax check, full regression suite, and documentation review were executed locally.
+
+### Observed result
+
+The initial authorised review-page response now says that JavaScript is required to display the map rather than asserting that loading is in progress. The review details remain present independently of the client map. The local script sets the active loading status only after its dependencies are available and contains guards for WGS84 longitude/latitude limits plus at least three distinct exterior vertices before calling Leaflet.
+
+### Interpretation and limitation
+
+This is markup and static client-script contract evidence, not a real-browser, screen-reader, keyboard, or JavaScript-execution result. The test does not simulate disabled JavaScript; it verifies that the server-rendered fallback is accurate and that the delivered script retains the defensive guards. It does not replace the server-side geometry serializer, the persisted ownership filter, a fresh PostGIS test, or a full accessibility audit. No map tile, Copernicus, live network, order, worker, CI/CD, deployment, or performance behaviour was exercised.
+
+### Impact and next action
+
+`DEV-03` remains in progress. The next required evidence is still the prepared fresh-PostGIS creation/no-write/round-trip/map-route suite, which requires an explicit owner-approved local-maintenance decision for the unavailable disposable profile. Real browser automation and accessibility evaluation also remain outstanding. `DEV-04` stays blocked until those `DEV-03` dependencies are resolved; CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.

@@ -11,6 +11,8 @@
         return;
     }
 
+    status.textContent = "Loading selected area map.";
+
     let geometry;
     try {
         geometry = JSON.parse(mapElement.dataset.aoiGeojson || "");
@@ -27,9 +29,15 @@
     const firstCoordinate = ring?.[0];
     const lastCoordinate = ring?.at(-1);
 
-    if (!ring || ring.length < 4 || !ring.every(coordinate =>
+    const hasValidWgs84Coordinates = Array.isArray(ring) && ring.every(coordinate =>
         Array.isArray(coordinate) && coordinate.length === 2 &&
-        Number.isFinite(coordinate[0]) && Number.isFinite(coordinate[1])) ||
+        Number.isFinite(coordinate[0]) && Number.isFinite(coordinate[1]) &&
+        coordinate[0] >= -180 && coordinate[0] <= 180 &&
+        coordinate[1] >= -90 && coordinate[1] <= 90);
+    const hasThreeDistinctVertices = hasValidWgs84Coordinates && new Set(
+        ring.slice(0, -1).map(coordinate => `${coordinate[0]},${coordinate[1]}`)).size >= 3;
+
+    if (!ring || ring.length < 4 || !hasValidWgs84Coordinates || !hasThreeDistinctVertices ||
         !firstCoordinate || !lastCoordinate ||
         firstCoordinate[0] !== lastCoordinate[0] || firstCoordinate[1] !== lastCoordinate[1]) {
         status.textContent = "The selected area cannot be rendered safely.";

@@ -32,6 +32,8 @@ public sealed class SelectionReviewMapTests(SelectionReviewWebFactory factory)
         Assert.Contains("id=\"selection-review-map\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"selection-review-map-status\"", html, StringComparison.Ordinal);
         Assert.Contains("aria-label=\"Read-only selected area of interest map\"", html, StringComparison.Ordinal);
+        Assert.Contains("JavaScript is required to display the selected area map.", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Loading selected area map.", html, StringComparison.Ordinal);
         Assert.Contains("leaflet@1.9.4", html, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.OK, scriptResponse.StatusCode);
         Assert.Contains("fitBounds", script, StringComparison.Ordinal);
@@ -60,6 +62,23 @@ public sealed class SelectionReviewMapTests(SelectionReviewWebFactory factory)
         Assert.DoesNotContain("id=\"selection-review-map\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("data-aoi-geojson", html, StringComparison.Ordinal);
         Assert.DoesNotContain("10.01", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task GetReviewMapScript_ContainsClientSideWgs84AndDistinctVertexDefence()
+    {
+        using var client = CreateNoRedirectClient();
+
+        var response = await client.GetAsync("/js/selection-review-map.js");
+        var script = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Matches("coordinate\\[0\\]\\s*>=\\s*-180", script);
+        Assert.Matches("coordinate\\[0\\]\\s*<=\\s*180", script);
+        Assert.Matches("coordinate\\[1\\]\\s*>=\\s*-90", script);
+        Assert.Matches("coordinate\\[1\\]\\s*<=\\s*90", script);
+        Assert.Contains("hasThreeDistinctVertices", script, StringComparison.Ordinal);
+        Assert.Contains("new Set(", script, StringComparison.Ordinal);
     }
 
     private HttpClient CreateNoRedirectClient() => factory.CreateClient(new WebApplicationFactoryClientOptions
