@@ -4,7 +4,19 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DarkVessels.Infrastructure.Access;
 
-public sealed class DataSelectionReadService(DbContextOptions<DataSelectionDbContext> options)
+public interface IDataSelectionReadService
+{
+    Task<IReadOnlyList<PersistedDataSelection>> ListVisibleAsync(
+        RequestingUser requester,
+        CancellationToken cancellationToken = default);
+
+    Task<PersistedDataSelection?> FindVisibleAsync(
+        Guid selectionId,
+        RequestingUser requester,
+        CancellationToken cancellationToken = default);
+}
+
+public sealed class DataSelectionReadService(DbContextOptions<DataSelectionDbContext> options) : IDataSelectionReadService
 {
     public async Task<IReadOnlyList<PersistedDataSelection>> ListVisibleAsync(
         RequestingUser requester,

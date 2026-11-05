@@ -22,6 +22,9 @@ public sealed class SelectionDetailsAccessTests(PostGisSelectionWebFactory facto
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("Selection review", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"selection-review-map\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-aoi-geojson", html, StringComparison.Ordinal);
+        Assert.Contains("selection-review-map.js", html, StringComparison.Ordinal);
         Assert.Contains("sentinel-1, sentinel-2", html, StringComparison.Ordinal);
         Assert.Matches("id=\"selection-source-mode\">\\s*fixture\\s*</dd>", html);
         Assert.Contains("2024-09-09", html, StringComparison.Ordinal);
@@ -42,6 +45,8 @@ public sealed class SelectionDetailsAccessTests(PostGisSelectionWebFactory facto
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("Selection review", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"selection-review-map\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-aoi-geojson", html, StringComparison.Ordinal);
         Assert.Contains("sentinel-1", html, StringComparison.Ordinal);
         Assert.Matches("id=\"selection-source-mode\">\\s*fixture\\s*</dd>", html);
         Assert.DoesNotContain("buyer-b", html, StringComparison.Ordinal);
@@ -121,6 +126,8 @@ public sealed class SelectionDetailsAccessTests(PostGisSelectionWebFactory facto
         Assert.DoesNotContain("sentinel-1", body, StringComparison.Ordinal);
         Assert.DoesNotContain("2024-09-09", body, StringComparison.Ordinal);
         Assert.DoesNotContain("2024-10-09", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("selection-review-map", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-aoi-geojson", body, StringComparison.Ordinal);
         Assert.DoesNotContain(PostGisSelectionWebFactory.BuyerASelectionId.ToString(), body, StringComparison.Ordinal);
         Assert.DoesNotContain(PostGisSelectionWebFactory.BuyerBSelectionId.ToString(), body, StringComparison.Ordinal);
         return body;

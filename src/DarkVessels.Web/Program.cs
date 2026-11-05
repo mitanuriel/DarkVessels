@@ -69,9 +69,10 @@ builder.Services.AddSingleton(sourcePolicySnapshot);
 builder.Services.AddSingleton<GeoJsonPolygonInputParser>();
 builder.Services.AddScoped<SelectionDraftValidator>();
 builder.Services.AddSingleton(DataSelectionDbContextOptions.CreateForPostgres(dataSelectionConnectionString));
-builder.Services.AddScoped<DataSelectionReadService>();
+builder.Services.AddScoped<IDataSelectionReadService, DataSelectionReadService>();
 builder.Services.AddSingleton(new PostGisAoiValidator(dataSelectionConnectionString));
 builder.Services.AddScoped<IDataSelectionCreationService, DataSelectionCreationService>();
+builder.Services.AddSingleton<SelectionReviewAoiGeoJsonSerializer>();
 builder.Services.AddRazorPages();
 
 var app = builder.Build();

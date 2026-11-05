@@ -1037,3 +1037,44 @@ This is configuration and model-boundary evidence, not proof that a source-mode 
 ### Impact and next action
 
 `DEV-03` remains in progress, but its current creation boundary now includes a server-controlled fixture source-policy snapshot. Restore the local PostGIS profile only through an explicit safe maintenance decision, then execute the prepared source-mode/collection persistence and HTTP creation/no-write scenarios. Add the selection-review map before treating `AT-SEL-01` as complete; then move to deterministic fixture offers. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-05-01 — Authorised read-only selection-review map contract implemented
+
+**Phase/task:** `DEV-03`; partial `AT-SEL-01` and `AT-AUTH-03`/`AT-AUTH-04` evidence\
+**Specification trace:** `US-01` AC1 and AC3; `FR-01`; `FR-18`; `FR-19`; `QR-01`; `QR-03`; `QR-05`; `QR-11`; `QR-12`; `QR-14`\
+**Thesis theme:** Test-driven UI integration, secure resource rendering, narrow data contracts, and critical reflection\
+**Environment:** Clean local temporary checkout of the pushed DarkVessels baseline because the normal workspace was cloud-only; .NET SDK `10.0.402`; xUnit/WebApplicationFactory with fixture Identity and a recording selection-read boundary; no PostGIS profile, browser automation, live provider, CI/CD, Hetzner, public endpoint, or deployment environment\
+**Question or hypothesis:** Can an authorised selection-review page display its saved AOI through a small read-only map contract without adding a selection-ID data endpoint, leaking ownership metadata, or turning the review map into an editor?
+
+### Method or change
+
+Wrote serializer and authorised-page tests first. The test host referred to absent `IDataSelectionReadService` and `SelectionReviewAoiGeoJsonSerializer` types, producing a compile-red state. Added a narrow read-service interface implemented by the existing production filter, so an ordinary Web test can inject a recording double without changing the real PostGIS ownership query.
+
+The Details handler still derives `RequestingUser` from trusted session claims and calls `FindVisibleAsync` before serialising any AOI. The Web-layer serializer accepts only a non-empty, topologically valid SRID-4326 `Polygon` with no interior rings, a closed exterior ring, at least three distinct finite/in-range WGS84 vertices, and emits one bare numeric GeoJSON `Polygon` in longitude/latitude order. Unsupported stored geometry returns an unavailable result; the page then renders a safe message instead of raw coordinates or a thrown database detail.
+
+For an authorised, renderable selection, the Razor page puts only the serializer's GeoJSON in an HTML-encoded `data-aoi-geojson` attribute. A separate local review-map script parses it, creates a non-editable Leaflet polygon, fits the bounds, disables map interactions, and provides an adjacent labelled read-only status/description. It does not accept a selection ID, create a data endpoint, register click/drawing handlers, call Copernicus, or expose owner/organisation identifiers.
+
+### Evidence
+
+- Read boundary: [DataSelectionReadService.cs](../../src/DarkVessels.Infrastructure/Access/DataSelectionReadService.cs) and [Details.cshtml.cs](../../src/DarkVessels.Web/Pages/Selections/Details.cshtml.cs)
+- Narrow serializer and review map: [SelectionReviewAoiGeoJsonSerializer.cs](../../src/DarkVessels.Web/Selections/SelectionReviewAoiGeoJsonSerializer.cs), [Details.cshtml](../../src/DarkVessels.Web/Pages/Selections/Details.cshtml), and [selection-review-map.js](../../src/DarkVessels.Web/wwwroot/js/selection-review-map.js)
+- Ordinary tests/double: [SelectionReviewAoiGeoJsonSerializerTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionReviewAoiGeoJsonSerializerTests.cs), [SelectionReviewWebFactory.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionReviewWebFactory.cs), and [SelectionReviewMapTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionReviewMapTests.cs)
+- Extended opt-in access scenarios: [SelectionDetailsAccessTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionDetailsAccessTests.cs)
+- Compile-red: missing read-service interface and serializer (`CS0246`) before implementation.
+- Focused ordinary Web green run: `5` passed, `0` failed, `0` skipped.
+- Refinement red/green: a self-intersecting stored polygon first produced a renderable result (`1` failed, `3` passed); after a fail-closed topology check, the focused serializer suite passed `4`/`0`/`0`.
+- Complete ordinary Web regression suite: `41` passed, `0` failed, `7` explicit PostGIS tests skipped.
+- Whole-solution regression: Domain `48` passed; Infrastructure `2` passed and `10` explicit PostGIS tests skipped; Web `41` passed and `7` explicit PostGIS tests skipped. NuGet vulnerability-data retrieval emitted `NU1900` warnings because the package-service index was unavailable; package restore itself was not required for this run.
+- AI assistance and independent verification: AI assisted the test-first slice and two independent design/security reviews. The compile-red state, focused/default Web regression runs, and documentation review were independently executed locally.
+
+### Observed result
+
+For a trusted Buyer A context and a visible fixture selection, the page returned `200`, emitted one `Polygon` whose first coordinate was `[10, 56]`, served the local review-map script, and required `fitBounds` without a click handler. The page body did not contain the fixture owner or organisation IDs. When the recording read boundary supplied a polygon with SRID `3857`, the route still returned its safe review details but omitted map data and showed the safe unavailable message. Existing opt-in tests now require an owned/same-organisation persisted route to contain the map contract and unknown/unowned `404` responses to contain neither map container nor AOI data.
+
+### Interpretation and limitation
+
+This is an ordinary HTTP and serializer contract, not a real-browser/JavaScript execution result or a new PostGIS access result. The recording read service proves the handler receives a trusted requester and can render the map contract; it does not replace the production ownership filter as evidence. The existing real PostGIS filter tests remain the evidence for the filter itself, and the expanded map assertions are skipped until the local disposable profile is restored. Leaflet CDN and OpenStreetMap tiles are public browser resources, but default tests do not fetch them. The read-only controls and labels are design/markup evidence only, not a full accessibility audit. This is not a result map, satellite imagery, vessel detection, Copernicus acquisition, offer/checkout/order work, CI/CD, deployment, or performance evidence.
+
+### Impact and next action
+
+`DEV-03` remains in progress. The input and review map contracts now exist, but the fresh PostGIS profile must be restored through an explicit safe local-maintenance decision before actual selection creation, no-write, collection/source-mode round-trip, and persisted-map-route scenarios can run. Browser automation and accessibility hardening remain later quality work. Once the real database evidence is collected, proceed to deterministic fixture offers; CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.

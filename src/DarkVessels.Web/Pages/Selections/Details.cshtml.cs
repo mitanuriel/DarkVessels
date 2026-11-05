@@ -2,6 +2,7 @@ using DarkVessels.Domain.Access;
 using DarkVessels.Infrastructure.Access;
 using DarkVessels.Infrastructure.Persistence;
 using DarkVessels.Web.Identity;
+using DarkVessels.Web.Selections;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -11,9 +12,12 @@ namespace DarkVessels.Web.Pages.Selections;
 [Authorize(Roles = nameof(PlatformRole.Buyer) + "," + nameof(PlatformRole.MaritimeAnalyst))]
 public sealed class DetailsModel(
     RequestingUserFactory requestingUserFactory,
-    DataSelectionReadService dataSelectionReadService) : PageModel
+    IDataSelectionReadService dataSelectionReadService,
+    SelectionReviewAoiGeoJsonSerializer selectionReviewAoiGeoJsonSerializer) : PageModel
 {
     public PersistedDataSelection? Selection { get; private set; }
+
+    public string? AoiGeoJson { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(Guid selectionId, CancellationToken cancellationToken)
     {
@@ -35,6 +39,15 @@ public sealed class DetailsModel(
             return Forbid();
         }
 
-        return Selection is null ? NotFound() : Page();
+        if (Selection is null)
+        {
+            return NotFound();
+        }
+
+        AoiGeoJson = selectionReviewAoiGeoJsonSerializer
+            .TrySerialize(Selection.AreaOfInterest)
+            .GeoJson;
+
+        return Page();
     }
 }
