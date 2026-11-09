@@ -55,8 +55,8 @@ public sealed class DataSelectionPersistenceTests
         Assert.Equal(new DateOnly(2024, 10, 9), reloaded.EndDate);
         Assert.Equal(["sentinel-1", "sentinel-2"], reloaded.RequestedCollections);
         Assert.Equal(4326, reloaded.AreaOfInterest.SRID);
-        Assert.Equal(10d, reloaded.AreaOfInterest.Coordinate.X);
-        Assert.Equal(56d, reloaded.AreaOfInterest.Coordinate.Y);
+        Assert.Equal(polygon.Positions[0].Longitude, reloaded.AreaOfInterest.Coordinate.X);
+        Assert.Equal(polygon.Positions[0].Latitude, reloaded.AreaOfInterest.Coordinate.Y);
         Assert.True(expected.AreaOfInterest.EqualsTopologically(reloaded.AreaOfInterest));
     }
 

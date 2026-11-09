@@ -1114,3 +1114,40 @@ This is markup and static client-script contract evidence, not a real-browser, s
 ### Impact and next action
 
 `DEV-03` remains in progress. The next required evidence is still the prepared fresh-PostGIS creation/no-write/round-trip/map-route suite, which requires an explicit owner-approved local-maintenance decision for the unavailable disposable profile. Real browser automation and accessibility evaluation also remain outstanding. `DEV-04` stays blocked until those `DEV-03` dependencies are resolved; CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-09-01 — Fresh PostGIS selection creation and review-route evidence completed
+
+**Phase/task:** `DEV-03`; new partial execution evidence for `AT-SEL-01`, `AT-SEL-02`, `AT-SEL-03`, `AT-AUTH-03`, and `AT-AUTH-04`\
+**Specification trace:** `US-00` AC3–AC5; `US-01` AC1–AC3; `US-02` AC1; `FR-01`; `FR-02`; `FR-18`; `FR-19`; `QR-01`; `QR-02`; `QR-03`; `QR-05`; `QR-09`; `QR-12`; `QR-14`\
+**Thesis theme:** Reproducible local integration evidence, test correction from observed failure, trusted ownership, and critical reflection\
+**Environment:** Fresh disposable clone of pushed `main`; .NET SDK `10.0.402`; Colima Docker VM on Apple Silicon with the documented `linux/amd64` PostGIS test image; loopback-only disposable PostGIS profile; sequential xUnit Infrastructure and Web suites; no CI/CD, Hetzner, public endpoint, live provider, or deployment environment\
+**Question or hypothesis:** Do the prepared current-model PostGIS tests prove the actual selection write/no-write, collection/source-mode round trip, and persisted review-route behaviours that ordinary recording-service tests cannot establish?
+
+### Method or change
+
+The existing local PostGIS cache first reported an input/output error for the exact test-image metadata. There were no running containers. A normal Colima VM restart repaired the cache; no volume or existing database was removed. The profile then started only its documented loopback test service, and the Infrastructure and Web suites ran sequentially against the dedicated disposable database before the container and network were removed without a volume deletion.
+
+The first Infrastructure execution reported `9` passing and `1` failing test. The failure expected longitude `10` after persisting `selection-valid-both`, but that versioned fixture actually begins at longitude `10.02`. The observed database value matched the fixture; this was a stale test expectation, not a geometry mutation or production defect. The assertion now derives its expected first coordinate from the already loaded fixture (`polygon.Positions[0]`) and retains the SRID and topological-equivalence assertions. No production code changed.
+
+### Evidence
+
+- Fresh persistence round-trip correction: [DataSelectionPersistenceTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Persistence/DataSelectionPersistenceTests.cs)
+- Spatial/no-write coverage: [PostGisAoiValidatorTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Selections/PostGisAoiValidatorTests.cs) and [SelectionCreationPostGisTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionCreationPostGisTests.cs)
+- Persisted access/review-route coverage: [PersistedDataSelectionAccessTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Access/PersistedDataSelectionAccessTests.cs) and [SelectionDetailsAccessTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionDetailsAccessTests.cs)
+- Intentional test correction: initial Infrastructure PostGIS run `9` passed and `1` failed; corrected run `10` passed, `0` failed, `0` skipped.
+- Web PostGIS run: `7` passed, `0` failed, `0` skipped.
+- Default offline regression after the correction: Domain `48` passed; Infrastructure `2` passed and `10` explicit PostGIS tests skipped; Web `42` passed and `7` explicit PostGIS tests skipped.
+- The first SDK invocation created an untrusted local HTTPS development certificate. It was not trusted, used for hosting, committed, or treated as deployment evidence.
+- AI assistance and local verification: AI assisted the evidence run and separate read-only reviews. The failure, correction, sequential database runs, default regression, and documentation review were executed locally.
+
+### Observed result
+
+The fresh database persisted and reloaded the current AOI, owner, organisation, dates, required ordered collection array, and canonical fixture source mode. A valid authenticated Buyer submission stored server-derived ownership and redirected to the persisted review route. Self-intersecting and oversized AOIs returned safe validation responses without adding a selection. Buyer-own and same-organisation Analyst reads returned the authorised persisted review/map HTML contract, while unowned, cross-organisation, and unknown IDs returned safe non-disclosing `404` responses.
+
+### Interpretation and limitation
+
+This establishes current-model local PostGIS and HTTP test-host evidence; it replaces neither real-browser/JavaScript execution nor an accessibility or screen-reader result. The disposable schema still uses `EnsureCreatedAsync`, not migrations. It does not prove all date/collection/result-size bounds, a hosted worker, concurrent claiming, offers, checkout, orders/results, live Copernicus, CI/CD, deployment, Hetzner operation, or performance. The container profile was local-only and is not a deployment topology.
+
+### Impact and next action
+
+`DEV-03` remains in progress; its remaining planned evidence is browser automation/accessibility evaluation of the map selection/review flow. Its fresh database creation, no-write, collection/source-mode, access, and review-route evidence is now complete. `DEV-04` remains blocked by the approved dependency until that remaining `DEV-03` evidence is addressed. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
