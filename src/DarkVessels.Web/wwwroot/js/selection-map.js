@@ -3,12 +3,11 @@
 
     const mapElement = document.getElementById("selection-map");
     const aoiInput = document.getElementById("Input_AoiGeoJson");
-    const fallback = document.getElementById("selection-map-fallback");
     const status = document.getElementById("selection-map-status");
     const undoButton = document.getElementById("selection-map-undo");
     const clearButton = document.getElementById("selection-map-clear");
 
-    if (!mapElement || !aoiInput || !fallback || !status || !undoButton || !clearButton || !window.L) {
+    if (!mapElement || !aoiInput || !status || !undoButton || !clearButton || !window.L) {
         return;
     }
 
@@ -51,11 +50,11 @@
             const coordinates = points.map(point => [point.longitude, point.latitude]);
             coordinates.push([...coordinates[0]]);
             aoiInput.value = JSON.stringify({ type: "Polygon", coordinates: [coordinates] });
-            status.textContent = "Area selected. You can undo the last point or clear the area.";
+            status.textContent = "Area selected. You can undo the last point, clear the area, or edit the GeoJSON input below.";
         } else {
             aoiInput.value = "";
             status.textContent = points.length === 0
-                ? "Click at least three map points to draw an area."
+                ? "Use the map to add at least three points, or enter a GeoJSON Polygon below."
                 : `Add ${3 - points.length} more point${3 - points.length === 1 ? "" : "s"} to draw an area.`;
         }
 
@@ -103,7 +102,6 @@
         return;
     }
 
-    fallback.hidden = true;
     map.on("click", event => {
         points.push({
             latitude: normaliseCoordinate(event.latlng.lat),

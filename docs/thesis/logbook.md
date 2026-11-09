@@ -1151,3 +1151,40 @@ This establishes current-model local PostGIS and HTTP test-host evidence; it rep
 ### Impact and next action
 
 `DEV-03` remains in progress; its remaining planned evidence is browser automation/accessibility evaluation of the map selection/review flow. Its fresh database creation, no-write, collection/source-mode, access, and review-route evidence is now complete. `DEV-04` remains blocked by the approved dependency until that remaining `DEV-03` evidence is addressed. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-09-02 — Keyboard-operable AOI input retained beside the map
+
+**Phase/task:** `DEV-03`; partial accessibility-contract evidence for `AT-SEL-01` and `AT-SEL-02`\
+**Specification trace:** `US-01` AC1–AC3; `FR-01`; `FR-02`; `FR-19`; `QR-01`; `QR-03`; `QR-05`; `QR-11`\
+**Thesis theme:** Test-driven accessibility improvement, progressive enhancement, and critical reflection\
+**Environment:** Fresh disposable local clone; .NET SDK `10.0.402`; xUnit/WebApplicationFactory; Node JavaScript syntax check; no PostGIS profile, browser automation, assistive-technology session, live provider, CI/CD, Hetzner, public endpoint, or deployment environment\
+**Question or hypothesis:** Can a keyboard-only user retain a practical server-validated way to define an AOI when the pointer-oriented Leaflet map is available, without introducing a separate client-side source of truth?
+
+### Method or change
+
+The new-selection page previously hid its GeoJSON textarea after Leaflet initialised. A failing HTTP markup/script contract first required linked map instructions/status, a labelled keyboard GeoJSON alternative, and no script reference capable of hiding that alternative. The focused test was red with `1` failed and `3` passed. The textarea now remains visible, is labelled as the keyboard alternative, and explicitly shares the same GeoJSON submission contract as the map. The map receives a descriptive relationship to nearby instructions/status; the server remains authoritative for all geometry validation.
+
+A second focused red assertion (`1` failed and `3` passed) required the pointer-only Undo and Clear controls to be disabled in the static no-JavaScript page. The controls now start disabled and the existing map script enables them only after a map vertex exists.
+
+### Evidence
+
+- Accessible input/map markup: [New.cshtml](../../src/DarkVessels.Web/Pages/Selections/New.cshtml)
+- Map progressive-enhancement behaviour: [selection-map.js](../../src/DarkVessels.Web/wwwroot/js/selection-map.js)
+- Test-first markup/script contract: [SelectionDraftFormTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionDraftFormTests.cs)
+- Initial focused red: `1` failed, `3` passed because linked instructions, the persistent keyboard alternative, and the no-hiding contract did not yet exist.
+- Button-state red: `1` failed, `3` passed because the static controls were initially enabled.
+- Final focused green run: `4` passed, `0` failed, `0` skipped.
+- JavaScript syntax check: `node --check src/DarkVessels.Web/wwwroot/js/selection-map.js` completed successfully.
+- Default offline regression: Domain `48` passed; Infrastructure `2` passed and `10` explicit PostGIS tests skipped; Web `42` passed and `7` explicit PostGIS tests skipped.
+
+### Observed result
+
+The server-rendered form presents both the pointer map and a labelled GeoJSON textarea. The map description directs keyboard users to the alternative field, and its status text does not require a pointer-only workflow. If JavaScript is unavailable, the textarea stays usable while Undo/Clear are correctly disabled. If Leaflet loads, the map can populate the same textarea with its closed WGS84 GeoJSON Polygon; manually entered GeoJSON remains subject to the existing server-side parser and validation on submission.
+
+### Interpretation and limitation
+
+This is an ordinary HTTP and static-script contract, not a browser keyboard-navigation, screen-reader, or JavaScript-execution result. It does not prove focus order, Leaflet accessibility, map-tile availability, contrast, mobile interaction, or whether manually edited text synchronises back into the visual polygon before submission. It does not alter the durable PostGIS evidence, Copernicus boundary, offer/checkout scope, CI/CD, deployment, or performance claims.
+
+### Impact and next action
+
+`DEV-03` remains in progress. The input and review-map pages now have more accurate progressive-enhancement contracts, while real browser/accessibility evaluation remains required before treating the map journey as complete. `DEV-04` remains blocked by the approved dependency; CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.

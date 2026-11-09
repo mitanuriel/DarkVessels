@@ -23,11 +23,18 @@ public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
 
         Assert.Equal(HttpStatusCode.OK, pageResponse.StatusCode);
         Assert.Contains("id=\"selection-map\"", html, StringComparison.Ordinal);
+        Assert.Contains("aria-describedby=\"selection-map-instructions selection-map-status\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"selection-map-instructions\"", html, StringComparison.Ordinal);
+        Assert.Contains("GeoJSON area input (keyboard alternative)", html, StringComparison.Ordinal);
+        Assert.Contains("Use the map or enter one GeoJSON Polygon geometry below.", html, StringComparison.Ordinal);
         Assert.Contains("id=\"selection-map-clear\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"selection-map-undo\"", html, StringComparison.Ordinal);
+        Assert.Matches("<button[^>]*id=\"selection-map-undo\"[^>]*disabled", html);
+        Assert.Matches("<button[^>]*id=\"selection-map-clear\"[^>]*disabled", html);
         Assert.Contains("leaflet@1.9.4", html, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.OK, scriptResponse.StatusCode);
         Assert.Contains("coordinates", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("selection-map-fallback", script, StringComparison.Ordinal);
     }
 
     [Fact]

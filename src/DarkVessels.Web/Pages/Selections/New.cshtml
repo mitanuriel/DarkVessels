@@ -27,15 +27,18 @@
 
     <fieldset>
         <legend>Area of interest</legend>
-        <div id="selection-map" aria-label="Interactive area-of-interest map"></div>
-        <p id="selection-map-status" aria-live="polite">Click at least three map points to draw an area.</p>
-        <button id="selection-map-undo" type="button">Undo last point</button>
-        <button id="selection-map-clear" type="button">Clear area</button>
+        <div id="selection-map"
+             aria-label="Interactive area-of-interest map"
+             aria-describedby="selection-map-instructions selection-map-status"></div>
+        <p id="selection-map-instructions">Use the map with a pointer to add vertices. Keyboard users can enter a GeoJSON Polygon in the alternative input below.</p>
+        <p id="selection-map-status" aria-live="polite">Use the map to add at least three points, or enter a GeoJSON Polygon below.</p>
+        <button id="selection-map-undo" type="button" disabled>Undo last point</button>
+        <button id="selection-map-clear" type="button" disabled>Clear area</button>
 
         <div id="selection-map-fallback">
-            <label asp-for="Input.AoiGeoJson">GeoJSON fallback input</label>
+            <label asp-for="Input.AoiGeoJson">GeoJSON area input (keyboard alternative)</label>
             <textarea asp-for="Input.AoiGeoJson" rows="5" aria-describedby="aoi-input-help"></textarea>
-            <p id="aoi-input-help">If the map is unavailable, submit one GeoJSON Polygon geometry with no interior rings.</p>
+            <p id="aoi-input-help">Use the map or enter one GeoJSON Polygon geometry below. It must have no interior rings.</p>
         </div>
         <span asp-validation-for="Input.AoiGeoJson"></span>
     </fieldset>

@@ -63,7 +63,7 @@ Sign in
 
 | Step | Server responsibility | Map/client responsibility |
 | --- | --- | --- |
-| Selection | Parse GeoJSON, validate geometry/dates/limits/collection, persist only valid selection. | Leaflet lets the user draw/edit AOI and serialises GeoJSON. |
+| Selection | Parse GeoJSON, validate geometry/dates/limits/collection, persist only valid selection. | Leaflet supports pointer-based AOI drawing; a visible labelled GeoJSON field remains the keyboard alternative and serialises through the same server validation. |
 | Offers | Enforce ownership and source policy; return bounded fixture/live offers. | Show offer context, not fulfilled preview. |
 | Checkout | Revalidate ownership and selected offer; create order + queued investigation atomically. | Show simulated quote/no-payment statement; submit once. |
 | Order status | Read persisted safe status, timestamps, and terminal result. | Simple refresh/polling only; no SignalR in P0. |
