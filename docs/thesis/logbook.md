@@ -1208,3 +1208,40 @@ Adding Playwright or a browser framework now would create test-host, browser-bin
 ### Impact and next action
 
 `DEV-04` is now ready: implement deterministic fixture offer discovery and the no-offer path using a semantic match from persisted selection values, not generated selection IDs. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-10-02 — Bounded fixture-offer catalogue component
+
+**Phase/task:** Phase 2 `DEV-04` partial Domain slice\
+**Specification trace:** `US-12` AC2–AC4; `FR-05`; `FR-22`; `QR-01`; `QR-03`; `QR-05`\
+**Thesis theme:** Test-driven development, deterministic fixture design, and scope-controlled quality evidence\
+**Environment:** Fresh disposable local clone; .NET SDK `10.0.402`; xUnit Domain tests; fixture files only; no PostGIS profile, browser, live provider, network client, CI/CD, deployment, Hetzner, or public endpoint\
+**Question or hypothesis:** Can the fixture catalogue provide stable, bounded, presentation-safe offer metadata without confusing versioned fixture cases with generated persisted selection IDs?
+
+### Method or change
+
+The offer catalogue key was renamed from the ambiguous `SelectionId` to `FixtureCaseId`. Each offer now carries a small WGS84 bounding-box context suitable for a future catalogue listing, not a fulfilled-result preview. The provider validates required fields and finite in-range bounding boxes, sorts each fixture case by acquisition timestamp then ordinal offer ID, and applies the configured maximum before exposing an immutable/read-only snapshot.
+
+Two focused tests were added after the initial provider returned a mutable array and accepted duplicate offer identifiers within one fixture case. Those tests were deliberately red: `2` failed and `3` passed. The provider now rejects duplicate IDs and uses a read-only collection, while returning an empty result for an unmapped case. Follow-on component tests cover a non-positive configured maximum and non-finite spatial coordinates. This is still a pure fixture component; it does not receive a browser value or a persisted selection GUID.
+
+### Evidence
+
+- Component and contract tests: [FixtureOfferProviderTests.cs](../../tests/DarkVessels.Domain.Tests/Offers/FixtureOfferProviderTests.cs)
+- Pure offer-catalogue implementation: [FixtureOfferProvider.cs](../../src/DarkVessels.Domain/Offers/FixtureOfferProvider.cs)
+- Versioned offer fixture: [offers.json](../../fixtures/v1/offers.json)
+- Focused TDD red run: `2` failed, `3` passed (mutable returned set and duplicate offer IDs).
+- Focused green run: `8` passed, `0` failed, `0` skipped.
+- Full Domain regression: `55` passed, `0` failed, `0` skipped.
+- Default offline solution regression: Domain `55` passed; Infrastructure `2` passed and `10` explicit PostGIS tests skipped; Web `42` passed and `7` explicit PostGIS tests skipped.
+- AI assistance and local verification: AI assisted implementation and a read-only design review; the failing and passing test runs and documentation update were executed locally.
+
+### Observed result
+
+For the trusted fixture catalogue, repeated lookups of a fixture case return the same ordered offer IDs and safe spatial context. Per-case output is bounded, cannot be mutated through the returned list, and duplicate IDs are rejected at construction. Unknown or unmapped fixture cases return an empty set without contacting a provider.
+
+### Interpretation and limitation
+
+This is component-level evidence for deterministic fixture metadata only. It does **not** yet prove the essential semantic matcher from a persisted selection's fixture source mode, AOI, inclusive dates, and requested collection set; therefore it does not establish an actual `selection-no-offer` persisted path. It also does not prove ownership filtering, HTTP/Razor rendering, safe no-offer messaging, checkout prevention, database persistence, live Copernicus access, browser automation/accessibility, CI/CD, deployment, Hetzner operation, or performance.
+
+### Impact and next action
+
+`DEV-04` is in progress. Implement and test the Infrastructure semantic matcher/catalogue next, then call it only after the existing authorised selection read succeeds. The UI must label fixture catalogue metadata accurately and show an explicit no-offer state with no checkout control. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.

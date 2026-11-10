@@ -22,3 +22,4 @@ secrets/
 data/
 tmp/
 artifacts/
+.dotnet-cli/

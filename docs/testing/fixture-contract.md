@@ -73,7 +73,7 @@ The approved P0 operator boundary is deliberately conservative: an operator may 
 | [`organisations.json`](../../fixtures/v1/organisations.json) | Safe organisation IDs/names. |
 | [`users.json`](../../fixtures/v1/users.json) | User IDs, role memberships, and credential-injection policy only. |
 | [`selections.geojson`](../../fixtures/v1/selections.geojson) | Valid, no-offer, no-data, invalid, and over-limit AOIs. |
-| [`offers.json`](../../fixtures/v1/offers.json) | Bounded deterministic offer metadata and selection mapping. |
+| [`offers.json`](../../fixtures/v1/offers.json) | Bounded deterministic offer metadata and fixture-case mapping. The current JSON field `selectionId` identifies the versioned fixture case, never a generated persisted selection ID. |
 | [`outcomes.json`](../../fixtures/v1/outcomes.json) | Success, `no_data`, and normalised failure outcomes. |
 | [`markers.geojson`](../../fixtures/v1/markers.geojson) | Known simulated/demo marker coordinates. |
 | [`safe-errors.json`](../../fixtures/v1/safe-errors.json) | Public-safe messages and an inert redaction sentinel. |
@@ -83,6 +83,7 @@ The approved P0 operator boundary is deliberately conservative: an operator may 
 
 - Any fixture behaviour change increments the fixture version or records a compatible manifest revision and updates its linked acceptance scenario.
 - Test code reads fixture IDs and configuration names rather than copying values into individual tests.
+- Runtime matching derives the trusted fixture-case ID from persisted fixture-mode selection values; it must never accept a generated selection ID or a browser-supplied fixture-case ID as an offer lookup key.
 - A default test must fail if fixture mode tries to construct a live provider or make a network call.
 - Fixture timings may be absent or deterministic, but they must never be reported as measured production performance.
 - An implementation may add a small preview asset only when the result-map slice needs it; the asset remains clearly fixture/simulated.
