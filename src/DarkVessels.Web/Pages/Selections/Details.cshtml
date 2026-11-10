@@ -67,6 +67,9 @@ else
                             north @offer.SpatialContext.MaximumLatitude.ToString("F4", CultureInfo.InvariantCulture)
                         </dd>
                     </dl>
+                    <p><a asp-page="/Selections/Checkout"
+                          asp-route-selectionId="@Model.Selection!.Id"
+                          asp-route-offerId="@offer.OfferId">Review simulated checkout</a></p>
                 </li>
             }
         </ul>

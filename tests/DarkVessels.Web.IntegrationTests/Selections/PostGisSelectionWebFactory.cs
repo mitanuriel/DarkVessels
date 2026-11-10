@@ -49,7 +49,7 @@ public sealed class PostGisWebFactAttribute : FactAttribute
 [CollectionDefinition("WebPostGIS", DisableParallelization = true)]
 public sealed class WebPostGisCollectionDefinition;
 
-public sealed class PostGisSelectionWebFactory : Authentication.DarkVesselsWebFactory
+public class PostGisSelectionWebFactory : Authentication.DarkVesselsWebFactory
 {
     public static readonly Guid BuyerASelectionId = Guid.Parse("a3770d98-0a2b-41aa-a79d-03c4e1ef571f");
     public static readonly Guid BuyerBSelectionId = Guid.Parse("7a65e69a-a8f0-4b85-90be-dc1c5129b4dc");

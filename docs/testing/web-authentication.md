@@ -22,6 +22,10 @@ When the explicit local PostGIS profile is configured, the same test host proves
 
 The fixture identities come from the embedded committed [`users.json`](../../fixtures/v1/users.json). The test host generates a unique non-production password in memory for each factory instance. No password, real/deployment connection string, browser toggle, external identity provider, live credential, or real user account is committed.
 
+## Opt-in checkout and order proof
+
+The same guarded PostGIS profile also now proves a narrow authenticated checkout path: Buyer A's fixture cookie is converted into the trusted requester context; the checkout GET re-reads the persisted selection, rediscovers the fixture offer, and emits a requester-bound protected confirmation envelope without writing an order. Its antiforgery POST crosses the actual durable checkout service and redirects to the resulting queued order. A repeated POST returns that same order. The no-offer and unowned selection paths return a safe `404` with no order/investigation. The persisted order-read service separately proves Buyer-own, same-organisation Analyst, cross-organisation, and Platform Operator outcomes; the HTTP order page shows only safe queued/fixture/quote data for the authorised buyer.
+
 ## Deliberate test boundary
 
 - Production composition defaults to the PostgreSQL Identity provider and requires explicit `ConnectionStrings:Identity` and `ConnectionStrings:DarkVessels` values; no production runtime environment is configured or tested here.
@@ -41,4 +45,4 @@ The ordinary command stays offline and does not start Docker. The separate PostG
 
 ## Remaining work
 
-This proof now uses the authenticated session context to retrieve one persisted selection safely. It does not cover registration, password recovery, lockout, a real browser, full selection creation/listing/update, orders/results, PostgreSQL Identity round trips, or production Identity migrations. `DEV-02` remains in progress until its broader role/ownership acceptance work is complete.
+This proof now uses the authenticated session context to retrieve one persisted selection safely and to complete one simulated fixture checkout/order read. It does not cover registration, password recovery, lockout, a real browser, full selection creation/listing/update, general result access, PostgreSQL Identity round trips, or production Identity migrations. `DEV-02` remains in progress until its broader role/ownership acceptance work is complete.

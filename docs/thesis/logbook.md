@@ -1405,3 +1405,50 @@ This is a local service/persistence proof, not an end-to-end checkout experience
 ### Impact and next action
 
 `DEV-05` remains in progress. Next, add the protected server-rendered simulated checkout page: an authorised GET must rediscover a chosen offer, display the selection/offer/quote with a clear no-payment statement, issue a protected confirmation envelope without writing an order, and POST it through the durable service. The Web tests must prove no-offer/unavailable and abandoned GET paths create no order/job; infrastructure/deployment/Hetzner work remains deferred to an owner-present session.
+
+## LOG-2026-11-10-07 — Protected simulated checkout and order status proven
+
+**Phase/task:** Phase 2 `DEV-05` Web checkout/order-read slice\
+**Specification trace:** `US-00` AC2–AC3; `US-05` AC1; `US-11` AC2–AC4; `US-12` AC3; `FR-02`; `FR-03`; `FR-04`; `FR-09`; `FR-18`; `FR-20`; `FR-22`; `QR-01`; `QR-02`; `QR-03`; `QR-12`; `QR-14`\
+**Thesis theme:** TDD, server-trusted checkout data, antiforgery and resource isolation, durable integration evidence, and explicit limitation tracking\
+**Environment:** Fresh disposable local clone; .NET SDK `10.0.402`; xUnit/WebApplicationFactory with fixture Identity, EF Core/Npgsql/PostGIS, and embedded fixtures; one loopback-only disposable PostGIS profile run sequentially and removed after verification; no real browser, payment provider, live provider, CI/CD, deployment, Hetzner, public endpoint, or production configuration\
+**Question or hypothesis:** Can an authorised fixture user safely review and confirm a server-selected simulated offer without trusting browser-supplied order data, while an actual HTTP-to-PostGIS path creates exactly one queued order for sequential replay and exposes it only to the permitted role/organisation?
+
+### Method or change
+
+The first Web tests were written before the checkout namespace and test host existed, producing a compile-red state (`CS0234` for the missing `DarkVessels.Web.Checkout` namespace and `CS0246` for the missing `CheckoutWebFactory`). The page flow was then implemented around two narrow server boundaries rather than a browser DTO: a checkout GET first derives `RequestingUser` from the authenticated session, re-reads the visible selection, rediscovers the requested fixture offer, and creates a new typed confirmation. `CheckoutConfirmationEnvelopeProtector` serialises that confirmation with the trusted user ID, organisation ID, and role and protects it with ASP.NET Core data protection. The protected value is the only checkout-specific hidden form value.
+
+The antiforgery-protected POST unprotects the envelope for the current requester and requires its selection ID to equal the route before invoking the existing durable confirmation service. That service still independently reauthorises the selection and rediscovers the exact offer before writing. A tampered envelope, a confirmation posted by a different authenticated user, or an envelope posted on a different selection route fails closed without calling the durable boundary. A GET never calls the confirmation service, so merely reviewing or leaving the form does not issue an order command.
+
+The Razor checkout page displays only human-readable selection bounds/date range and server-returned fixture offer, quote, and explicit no-payment context. The order route calls a new `PurchaseOrderReadService`, which allows Buyer-own and same-organisation Maritime Analyst reads while returning no customer order to another buyer, another organisation, or a Platform Operator. Its safe queued-status page contains fixture/quote/status fields but no owner, organisation, or checkout-confirmation identifier.
+
+The real PostGIS Web tests seed exact semantic fixture selections, not a browser-created offer or quote. They exercise cookie sign-in → checkout GET → protected form POST → actual `CheckoutConfirmationService` transaction → protected order page. The valid test reuses the same confirmation form to exercise sequential replay. Separate real HTTP cases prove a no-offer fixture and an invisible selection both return a safe `404` with no persisted order or investigation. The disposable container was stopped and removed after the sequential runs.
+
+### Evidence
+
+- Envelope implementation and focused tests: [CheckoutConfirmationEnvelopeProtector.cs](../../src/DarkVessels.Web/Checkout/CheckoutConfirmationEnvelopeProtector.cs) and [CheckoutConfirmationEnvelopeProtectorTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Checkout/CheckoutConfirmationEnvelopeProtectorTests.cs)
+- Checkout handler/page and recording-boundary tests: [Checkout.cshtml.cs](../../src/DarkVessels.Web/Pages/Selections/Checkout.cshtml.cs), [Checkout.cshtml](../../src/DarkVessels.Web/Pages/Selections/Checkout.cshtml), [CheckoutWebFactory.cs](../../tests/DarkVessels.Web.IntegrationTests/Checkout/CheckoutWebFactory.cs), and [SelectionCheckoutTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Checkout/SelectionCheckoutTests.cs)
+- Protected order access/page and actual visibility query: [PurchaseOrderReadService.cs](../../src/DarkVessels.Infrastructure/Orders/PurchaseOrderReadService.cs), [Details.cshtml.cs](../../src/DarkVessels.Web/Pages/Orders/Details.cshtml.cs), [Details.cshtml](../../src/DarkVessels.Web/Pages/Orders/Details.cshtml), [OrderDetailsTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Checkout/OrderDetailsTests.cs), and [PurchaseOrderReadServiceTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Orders/PurchaseOrderReadServiceTests.cs)
+- Actual Web/PostGIS checkout fixture and scenarios: [PostGisCheckoutWebFactory.cs](../../tests/DarkVessels.Web.IntegrationTests/Checkout/PostGisCheckoutWebFactory.cs) and [CheckoutPostGisTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Checkout/CheckoutPostGisTests.cs)
+- Initial test-first compile-red: missing checkout envelope namespace/test factory (`CS0234`/`CS0246`) before the Web flow was implemented. The later PostGIS test fixture initially exposed a sealed-base-class/missing-fixture-import compile issue (`CS0509`/`CS0246`), corrected only by opening the reusable test fixture and importing the existing guarded attribute.
+- Focused ordinary checkout/order suite: `11` passed, `0` failed, `3` explicit PostGIS tests skipped.
+- Focused real PostGIS proofs: purchase-order visibility `4` passed, `0` failed, `0` skipped; Web checkout `3` passed, `0` failed, `0` skipped.
+- Full sequential local PostGIS regressions: Infrastructure `18` passed, `0` failed, `0` skipped; Web `10` passed, `0` failed, `0` skipped.
+- Final default offline solution regression: Domain `57` passed; Infrastructure `12` passed and `18` explicit PostGIS tests skipped; Web `56` passed and `10` explicit PostGIS tests skipped.
+- AI assistance and local verification: AI assisted the test-first implementation and two independent read-only reviews. The red states, focused/default tests, local PostGIS runs, teardown, and documentation audit were executed locally.
+
+### Observed result
+
+For a signed-in Buyer A with the semantic Sentinel-1 fixture selection, the HTTP GET rendered a simulated DKK quote, bounded AOI context, and no-payment statement, while the ordinary recording test observed `read → discover → protect` with no confirmation call. The POST redirected to a protected order route, where the actual database contained exactly one Buyer A/order-organisation snapshot and one `Queued` investigation; posting the same protected form again redirected to the same order and did not add another record. The order route rendered `Queued`, the fixture source identifier, and the simulated quote, without owner or organisation data.
+
+No-offer and invisible-selection GETs returned a safe `404` and left both persistent collections empty. The actual order-read integration tests returned Buyer A's order to Buyer A, returned an Alpha order to the Alpha analyst, and denied a different Alpha buyer, a Beta buyer, and the Platform Operator. The ordinary Web tests also showed that changing the protected value, changing the signed-in requester, or changing the selection route prevented any confirmation-service call.
+
+### Interpretation and limitation
+
+This is a local `WebApplicationFactory`/PostGIS integration result, not a real-browser, JavaScript, accessibility, external-authentication, payment, or deployment result. The GET no-call assertion establishes an order-command boundary for an abandoned form; it does not observe a human cancelling a browser navigation. Sequential replay is proven through the same HTTP confirmation, but simultaneous callers have not exercised the unique-constraint recovery branch. The confirmation envelope currently has no explicit expiry and server/deployment data-protection-key persistence is not configured; the durable service's reauthorisation/re-discovery remains the authoritative defence and expiry/key management is deferred hardening.
+
+The queued order is not yet fulfilled: the worker has not been updated for the newer opaque fixture outcome IDs, and no result/provenance page or simulated marker map exists. This does not prove migrations, CI/CD, performance, live Copernicus, real imagery, vessel detection, a hosted worker, Hetzner operation, or production data-protection/Identity configuration. The test schema is still recreated in the safeguarded disposable test database only.
+
+### Impact and next action
+
+`DEV-05` remains in progress solely for an orchestrated concurrent duplicate-confirmation/collision-recovery proof and any intentionally scoped checkout hardening. The ordinary and local HTTP/PostGIS checkout/order-read paths are now evidenced. `DEV-06` remains the next functional slice for fixture fulfilment, lifecycle/provenance persistence, and safe result review; the full browser and accessibility journey remains deliberately deferred to `DEV-10`. CI/CD workflow YAML, deployment configuration, secret provisioning, and Hetzner work remain deferred to an owner-present session.

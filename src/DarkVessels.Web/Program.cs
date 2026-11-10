@@ -1,9 +1,12 @@
 using DarkVessels.Web.Identity;
 using DarkVessels.Web.Selections;
+using DarkVessels.Web.Checkout;
 using DarkVessels.Domain.Selections;
 using DarkVessels.Domain.Sources;
 using DarkVessels.Infrastructure.Access;
+using DarkVessels.Infrastructure.Checkout;
 using DarkVessels.Infrastructure.Offers;
+using DarkVessels.Infrastructure.Orders;
 using DarkVessels.Infrastructure.Persistence;
 using DarkVessels.Infrastructure.Selections;
 using Microsoft.AspNetCore.Identity;
@@ -59,6 +62,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/account/access-denied";
 });
 builder.Services.AddSingleton<FixtureUserCatalog>();
+builder.Services.AddDataProtection();
 builder.Services.AddScoped<FixtureIdentitySeeder>();
 builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, ApplicationUserClaimsPrincipalFactory>();
 builder.Services.AddScoped<RequestingUserFactory>();
@@ -72,6 +76,12 @@ builder.Services.AddScoped<SelectionDraftValidator>();
 builder.Services.AddSingleton(DataSelectionDbContextOptions.CreateForPostgres(dataSelectionConnectionString));
 builder.Services.AddScoped<IDataSelectionReadService, DataSelectionReadService>();
 builder.Services.AddSingleton<IDataSelectionOfferDiscoveryService>(FixtureOfferCatalog.LoadEmbedded());
+builder.Services.AddSingleton<ICheckoutConfirmationEnvelopeProtector, CheckoutConfirmationEnvelopeProtector>();
+builder.Services.AddScoped<ICheckoutConfirmationService>(serviceProvider => new CheckoutConfirmationService(
+    serviceProvider.GetRequiredService<DbContextOptions<DataSelectionDbContext>>(),
+    serviceProvider.GetRequiredService<IDataSelectionOfferDiscoveryService>(),
+    Guid.NewGuid));
+builder.Services.AddScoped<IPurchaseOrderReadService, PurchaseOrderReadService>();
 builder.Services.AddSingleton(new PostGisAoiValidator(dataSelectionConnectionString));
 builder.Services.AddScoped<IDataSelectionCreationService, DataSelectionCreationService>();
 builder.Services.AddSingleton<SelectionReviewAoiGeoJsonSerializer>();

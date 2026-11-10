@@ -12,7 +12,7 @@ using NetTopologySuite.Geometries;
 
 namespace DarkVessels.Web.IntegrationTests.Selections;
 
-public sealed class SelectionReviewWebFactory : Authentication.DarkVesselsWebFactory
+public class SelectionReviewWebFactory : Authentication.DarkVesselsWebFactory
 {
     public List<string> CallSequence { get; } = [];
 

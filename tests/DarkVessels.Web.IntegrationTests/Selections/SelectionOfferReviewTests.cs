@@ -32,7 +32,8 @@ public sealed class SelectionOfferReviewTests(SelectionReviewWebFactory factory)
         Assert.DoesNotContain("selection-valid-both", html, StringComparison.Ordinal);
         Assert.DoesNotContain("buyer-a", html, StringComparison.Ordinal);
         Assert.DoesNotContain("org-alpha", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("checkout", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Review simulated checkout", html, StringComparison.Ordinal);
+        Assert.Contains("offerId=offer-fixture-s1-002", html, StringComparison.Ordinal);
     }
 
     [Fact]

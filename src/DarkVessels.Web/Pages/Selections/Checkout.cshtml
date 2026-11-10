@@ -1,0 +1,52 @@
+@page "/selections/{selectionId:guid}/checkout"
+@model DarkVessels.Web.Pages.Selections.CheckoutModel
+@using System.Globalization
+
+<h1>Simulated checkout</h1>
+
+<section id="simulated-checkout" aria-labelledby="simulated-checkout-heading">
+    <h2 id="simulated-checkout-heading">Review fixture data request</h2>
+    <p>This is a deterministic fixture offer. No real payment is taken.</p>
+
+    <dl>
+        <dt>Selected area of interest</dt>
+        <dd>
+            @if (Model.AoiSummary is { } area)
+            {
+                <span>
+                    West @area.MinimumLongitude.ToString("F4", CultureInfo.InvariantCulture),
+                    south @area.MinimumLatitude.ToString("F4", CultureInfo.InvariantCulture),
+                    east @area.MaximumLongitude.ToString("F4", CultureInfo.InvariantCulture),
+                    north @area.MaximumLatitude.ToString("F4", CultureInfo.InvariantCulture)
+                </span>
+            }
+            else
+            {
+                <span>The stored area cannot be summarised safely.</span>
+            }
+        </dd>
+        <dt>Date range</dt>
+        <dd>@Model.Selection!.StartDate.ToString("yyyy-MM-dd") through @Model.Selection.EndDate.ToString("yyyy-MM-dd")</dd>
+        <dt>Collection</dt>
+        <dd>@Model.Offer!.Collection</dd>
+        <dt>Acquired</dt>
+        <dd>@Model.Offer.AcquiredAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)</dd>
+        <dt>Source identifier</dt>
+        <dd>@Model.Offer.SourceIdentifier</dd>
+        <dt>Offer spatial context</dt>
+        <dd>
+            West @Model.Offer.SpatialContext.MinimumLongitude.ToString("F4", CultureInfo.InvariantCulture),
+            south @Model.Offer.SpatialContext.MinimumLatitude.ToString("F4", CultureInfo.InvariantCulture),
+            east @Model.Offer.SpatialContext.MaximumLongitude.ToString("F4", CultureInfo.InvariantCulture),
+            north @Model.Offer.SpatialContext.MaximumLatitude.ToString("F4", CultureInfo.InvariantCulture)
+        </dd>
+        <dt>Simulated quote</dt>
+        <dd id="simulated-quote">@Model.Offer.SimulatedQuote.Currency @Model.Offer.SimulatedQuote.Amount.ToString("F2", CultureInfo.InvariantCulture) — @Model.Offer.SimulatedQuote.Label</dd>
+    </dl>
+
+    <form method="post">
+        <input type="hidden" asp-for="ConfirmationEnvelope" />
+        <button id="confirm-simulated-checkout" type="submit">Confirm simulated checkout</button>
+    </form>
+    <p><a id="checkout-cancel" asp-page="/Selections/Details" asp-route-selectionId="@Model.Selection.Id">Cancel and return to selection</a></p>
+</section>

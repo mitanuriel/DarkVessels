@@ -102,14 +102,15 @@ Queued → Acquiring → Processing → Succeeded
 
 ## Exactly-once boundaries
 
-1. Opening checkout creates a server-generated checkout-confirmation ID.
-2. Confirming checkout uses that ID inside one database transaction to create the order and one queued investigation.
-3. A unique constraint on the confirmation ID and a unique investigation-per-order rule make a repeated confirmation return the original logical order rather than add work.
-4. The worker atomically claims only `Queued` investigations. A repeated delivery that sees any other state is a no-op in P0.
+1. An authorised checkout GET re-reads the visible persisted selection, rediscovers the exact fixture offer, creates a server-generated checkout-confirmation ID, and data-protects it together with the requester user ID, organisation ID, and role.
+2. The antiforgery-protected confirmation POST must unprotect that envelope for the current requester and require its selection ID to match the route before invoking the durable checkout boundary.
+3. Confirming checkout uses that server-issued ID inside one database transaction to create the order and one queued investigation. The service independently reauthorises and rediscovers the offer rather than trusting the envelope as a persistence command.
+4. A unique constraint on the confirmation ID and a unique investigation-per-order rule make a repeated confirmation return the original logical order rather than add work.
+5. The worker atomically claims only `Queued` investigations. A repeated delivery that sees any other state is a no-op in P0.
 
 This is intentionally smaller than a distributed message-broker design while still giving the thesis a durable idempotency boundary to test.
 
-The current `DEV-05` Infrastructure slice maps `PurchaseOrder` and its required one-to-one `Investigation`, including a unique checkout-confirmation key and a unique investigation-per-order key. A local disposable PostGIS run proves valid confirmation, sequential replay, no-offer/unknown-offer/unowned no-write paths, and same-organisation analyst ownership. It does not prove a protected Web confirmation envelope, a browser/user cancellation path, concurrent collision recovery, an order/status page, or worker fulfilment of the opaque fixture outcome ID.
+The current `DEV-05` slice maps `PurchaseOrder` and its required one-to-one `Investigation`, including a unique checkout-confirmation key and a unique investigation-per-order key. A local disposable PostGIS run proves valid confirmation, sequential replay, no-offer/unknown-offer/unowned no-write paths, same-organisation analyst ownership, and buyer/analyst/order visibility rules. A `WebApplicationFactory`/PostGIS path proves the protected GET/POST envelope flow, safe no-offer/unowned responses, one-order sequential replay, and queued order-status rendering. It does not prove real-browser cancellation or accessibility, concurrent collision recovery, expiring confirmation envelopes/persisted production data-protection keys, or worker fulfilment of the opaque fixture outcome ID.
 
 ## Provider boundary
 

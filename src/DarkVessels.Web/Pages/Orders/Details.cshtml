@@ -1,0 +1,19 @@
+@page "/orders/{orderId:guid}"
+@model DarkVessels.Web.Pages.Orders.DetailsModel
+@using System.Globalization
+
+<h1>Simulated order</h1>
+<p id="order-no-payment">No real payment was taken.</p>
+
+<dl>
+    <dt>Fulfilment status</dt>
+    <dd id="order-fulfilment-status">@Model.Order!.Investigation.State</dd>
+    <dt>Collection</dt>
+    <dd>@Model.Order.SelectedOffer.Collection</dd>
+    <dt>Acquired</dt>
+    <dd>@Model.Order.SelectedOffer.AcquiredAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)</dd>
+    <dt>Source identifier</dt>
+    <dd>@Model.Order.SelectedOffer.SourceIdentifier</dd>
+    <dt>Simulated quote</dt>
+    <dd>@Model.Order.SelectedOffer.SimulatedQuote.Currency @Model.Order.SelectedOffer.SimulatedQuote.Amount.ToString("F2", CultureInfo.InvariantCulture) — @Model.Order.SelectedOffer.SimulatedQuote.Label</dd>
+</dl>
