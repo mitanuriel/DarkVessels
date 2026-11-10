@@ -2,6 +2,7 @@ using DarkVessels.Domain.Checkout;
 using DarkVessels.Domain.Investigations;
 using DarkVessels.Domain.Offers;
 using DarkVessels.Infrastructure.IntegrationTests;
+using DarkVessels.Infrastructure.Outcomes;
 using DarkVessels.Infrastructure.Persistence;
 using DarkVessels.Infrastructure.Workers;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +19,7 @@ public sealed class FixtureInvestigationProcessorTests
 
     [PostGisFact]
     [Trait("Category", "PostGIS")]
-    public async Task ProcessOneAsync_WhenQueuedNoDataFixtureJobExists_PersistsTerminalOutcomeAndIgnoresRepeatDelivery()
+    public async Task ProcessOneAsync_WhenQueuedOpaqueNoDataFixtureOutcomeExists_PersistsTerminalOutcomeAndIgnoresRepeatDelivery()
     {
         var connectionString = PostGisTestProfile.GetRequiredConnectionString();
         var options = DataSelectionDbContextOptions.CreateForPostgres(connectionString);
@@ -50,14 +51,15 @@ public sealed class FixtureInvestigationProcessorTests
                         Currency: "DKK",
                         Amount: 1200m,
                         Label: "Simulated quote — no payment is taken"),
-                    FixtureOutcomeId: "no_data"),
+                    FixtureOutcomeId: "outcome-no-data"),
                 investigationId: InvestigationId));
             await setupDatabase.SaveChangesAsync();
         }
 
         var processor = new FixtureInvestigationProcessor(
             options,
-            new SequenceTimeProvider(acquiringAtUtc, terminalAtUtc));
+            new SequenceTimeProvider(acquiringAtUtc, terminalAtUtc),
+            FixtureOutcomeCatalog.LoadEmbedded());
 
         var firstDeliveryProcessed = await processor.ProcessOneAsync();
         var repeatedDeliveryProcessed = await processor.ProcessOneAsync();
@@ -71,7 +73,7 @@ public sealed class FixtureInvestigationProcessorTests
         Assert.Equal(InvestigationState.NoData, reloaded.State);
         Assert.Equal(PurchaseOrderId, reloaded.PurchaseOrderId);
         Assert.Equal("fixture", reloaded.SourceMode);
-        Assert.Equal("no_data", reloaded.FixtureOutcome);
+        Assert.Equal("outcome-no-data", reloaded.FixtureOutcome);
         Assert.Equal("no_matching_renderable_result", reloaded.SafeMessageCode);
         Assert.Equal(acquiringAtUtc, reloaded.AcquiringAtUtc);
         Assert.Equal(terminalAtUtc, reloaded.TerminalAtUtc);

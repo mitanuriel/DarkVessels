@@ -24,6 +24,8 @@
                       LogicalName="DarkVessels.Infrastructure.Fixtures.v1.selections.geojson" />
     <EmbeddedResource Include="..\..\fixtures\v1\offers.json"
                       LogicalName="DarkVessels.Infrastructure.Fixtures.v1.offers.json" />
+    <EmbeddedResource Include="..\..\fixtures\v1\outcomes.json"
+                      LogicalName="DarkVessels.Infrastructure.Fixtures.v1.outcomes.json" />
   </ItemGroup>
 
 </Project>

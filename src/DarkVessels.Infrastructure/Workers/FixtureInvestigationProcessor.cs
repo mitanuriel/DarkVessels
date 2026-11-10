@@ -1,4 +1,5 @@
 using DarkVessels.Domain.Investigations;
+using DarkVessels.Infrastructure.Outcomes;
 using DarkVessels.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,11 +7,10 @@ namespace DarkVessels.Infrastructure.Workers;
 
 public sealed class FixtureInvestigationProcessor(
     DbContextOptions<DataSelectionDbContext> options,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IFixtureOutcomeCatalog outcomeCatalog)
 {
     private const string FixtureSourceMode = "fixture";
-    private const string NoDataOutcome = "no_data";
-    private const string NoDataSafeMessageCode = "no_matching_renderable_result";
 
     public async Task<bool> ProcessOneAsync(CancellationToken cancellationToken = default)
     {
@@ -28,10 +28,11 @@ public sealed class FixtureInvestigationProcessor(
         }
 
         queuedInvestigation.StartAcquiring(timeProvider);
+        var outcome = outcomeCatalog.Find(queuedInvestigation.FixtureOutcome);
 
-        if (queuedInvestigation.FixtureOutcome == NoDataOutcome)
+        if (outcome is { Kind: FixtureOutcomeKind.NoData, SafeMessageCode: { } safeMessageCode })
         {
-            queuedInvestigation.MarkNoData(timeProvider, NoDataSafeMessageCode);
+            queuedInvestigation.MarkNoData(timeProvider, safeMessageCode);
             await database.SaveChangesAsync(cancellationToken);
             return true;
         }

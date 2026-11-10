@@ -1495,3 +1495,41 @@ The valid GET proof establishes that server-side review alone does not persist w
 ### Impact and next action
 
 `DEV-05` is complete as a functional fixture checkout/order-initiation slice. `DEV-06` is now ready: implement deterministic fixture fulfilment for the new opaque outcome IDs, persist lifecycle/provenance/result information, and extend the protected owner-visible order page to terminal outcomes. Browser/accessibility evidence remains deliberately in `DEV-10`; CI/CD, deployment configuration, secrets provisioning, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-10-09 — Opaque fixture no-data fulfilment proven
+
+**Phase/task:** Phase 2 `DEV-06A` typed fixture-outcome/no-data slice\
+**Specification trace:** `US-03` AC1; `US-05` AC2; `FR-04`; `FR-05`; `QR-01`; `QR-02`; `QR-03`; `QR-07`\
+**Thesis theme:** TDD, explicit fixture contracts, server-trusted outcome handling, integration-quality evidence, and limitation-aware delivery\
+**Environment:** Fresh disposable local clone; .NET SDK `10.0.402`; xUnit, EF Core/Npgsql/PostGIS, and versioned embedded fixtures; ordinary offline regression plus one loopback-only disposable PostGIS profile run; test container/network removed after verification; no browser, live provider, satellite imagery, payment provider, CI/CD, deployment, Hetzner, public endpoint, or production configuration\
+**Question or hypothesis:** Can the opaque `outcome-no-data` identifier carried by a checkout-compatible fixture order be resolved only from the embedded v1 contract and reach a safe persisted terminal state without provider credentials or a network call?
+
+### Method or change
+
+The first outcome-catalogue tests were intentionally compile-red (`CS0234`) because the `DarkVessels.Infrastructure.Outcomes` boundary did not exist. The implementation now embeds the versioned fixture manifest and `outcomes.json`, validates their source-policy/version relationship and typed descriptors, and exposes only server-trusted outcome values. Success descriptors validate their fixture-only preview/provenance contract, but do not export provider provenance for persistence: a later success slice must derive authoritative provenance from the immutable selected-offer snapshot instead.
+
+`FixtureInvestigationProcessor` now receives that catalogue and resolves the investigation's opaque outcome ID after entering its existing acquisition transition. This narrow slice executes only a typed `NoData` descriptor: it persists the fixture safe message code and terminal timestamp, and a second sequential processor call finds no queued record. The real PostGIS test uses the checkout-shaped `outcome-no-data` ID rather than the former legacy test literal.
+
+### Evidence
+
+- Typed embedded outcome boundary: [FixtureOutcomeCatalog.cs](../../src/DarkVessels.Infrastructure/Outcomes/FixtureOutcomeCatalog.cs) and [FixtureOutcomeCatalogTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Outcomes/FixtureOutcomeCatalogTests.cs)
+- Processor boundary and opaque-ID PostGIS scenario: [FixtureInvestigationProcessor.cs](../../src/DarkVessels.Infrastructure/Workers/FixtureInvestigationProcessor.cs) and [FixtureInvestigationProcessorTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Workers/FixtureInvestigationProcessorTests.cs)
+- Initial test-first red state: `CS0234` for the absent outcome-catalogue namespace.
+- Focused offline outcome run: `4` passed, `0` failed, `1` explicit PostGIS test skipped until the deliberate profile was started.
+- Focused opaque no-data local PostGIS run: `1` passed, `0` failed, `0` skipped.
+- Full local regressions: Infrastructure/PostGIS `35` passed, `0` failed, `0` skipped; Web/PostGIS `67` passed, `0` failed, `0` skipped.
+- Final default offline solution regression: Domain `57` passed; Infrastructure `16` passed and `19` explicit PostGIS tests skipped; Web `56` passed and `11` explicit PostGIS tests skipped.
+- The loopback-only test container and network were stopped and removed after the runs.
+- AI assistance and independent review: AI assisted the test-first implementation; an independent read-only review checked the opaque-ID boundary and highlighted the selected-offer provenance requirement for the later success branch. Red/green, regression, PostGIS, teardown, and documentation-audit commands were run locally.
+
+### Observed result
+
+The processor resolved `outcome-no-data` from the embedded v1 fixture contract, persisted `NoData` with `no_matching_renderable_result`, and stored the acquisition/terminal timestamps. A repeated sequential invocation returned `false` and did not change the terminal investigation. The full local regressions remained green, and the disposable database profile was removed afterwards.
+
+### Interpretation and limitation
+
+This proves one deterministic local no-data terminal branch, not full fulfilment. The processor is not registered as a hosted worker and has no atomic/concurrent work claim. It does not yet execute successful processing, persist a result, use selected-offer provenance, normalise failed outcomes, display a protected result, render simulated markers, or provide retries. Unknown, successful, and failed descriptors remain deliberately unsupported by the executable processor and stay queued because the exception is raised before a save. This is not evidence of live Copernicus access, actual satellite downloads, imagery analysis, vessel detection, browser execution, CI/CD, deployment, performance, or Hetzner operation.
+
+### Impact and next action
+
+`DEV-06` is in progress. The next test-first slice will add the success lifecycle/result model and prove that persisted source mode, source identifier, and acquisition time come from the selected-offer snapshot—not generic outcome JSON—before a later protected result-review route. CI/CD workflow YAML, deployment configuration, secrets provisioning, and Hetzner work remain deferred to an owner-present session.
