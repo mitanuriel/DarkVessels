@@ -1188,3 +1188,23 @@ This is an ordinary HTTP and static-script contract, not a browser keyboard-navi
 ### Impact and next action
 
 `DEV-03` remains in progress. The input and review-map pages now have more accurate progressive-enhancement contracts, while real browser/accessibility evaluation remains required before treating the map journey as complete. `DEV-04` remains blocked by the approved dependency; CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-10-01 — DEV-03 functional boundary closed; browser suite deferred to Phase 3
+
+**Phase/task:** Phase 2 `DEV-03` completion decision; Phase 3/`DEV-10` browser-evidence planning\
+**Specification trace:** `US-01`; `US-02`; `FR-01`; `FR-02`; `FR-19`; `QR-01`; `QR-03`; `QR-05`; `QR-11`\
+**Thesis theme:** Scope control, test-layer sequencing, and critical reflection\
+**Environment:** Documentation and test-strategy review of the approved technical plan and completed local evidence; no browser suite, live provider, CI/CD, deployment, Hetzner, or runtime environment action\
+**Question or hypothesis:** Does requiring a standalone browser suite before fixture offers exist strengthen evidence, or does it create a low-value partial path contrary to the approved test-layer sequence?
+
+### Decision
+
+The Phase 2 `DEV-03` functional slice is complete. Its map/form/database/access behaviour has ordinary Web, real-PostGIS, static JavaScript/markup, and the earlier local input-map smoke evidence. The remaining full browser and assistive-technology journey is deliberately moved to its already approved Phase 3/`DEV-10` position, where it can cover one meaningful fixture flow: sign-in, selection, offers, simulated checkout, fulfilment, and result presentation.
+
+### Rationale and limitation
+
+Adding Playwright or a browser framework now would create test-host, browser-binary, fixture-identity, PostGIS, and Leaflet/OSM-network setup for an incomplete map-only path. That would not replace the planned end-to-end fixture browser proof and would add maintenance before the user journey exists. This decision does **not** claim that browser automation, keyboard navigation, screen-reader use, or full accessibility has passed. It preserves those as explicit Phase 3 evidence.
+
+### Impact and next action
+
+`DEV-04` is now ready: implement deterministic fixture offer discovery and the no-offer path using a semantic match from persisted selection values, not generated selection IDs. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
