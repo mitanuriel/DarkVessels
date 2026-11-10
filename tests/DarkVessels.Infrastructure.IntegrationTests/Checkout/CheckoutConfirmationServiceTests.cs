@@ -1,0 +1,188 @@
+using DarkVessels.Domain.Access;
+using DarkVessels.Domain.Checkout;
+using DarkVessels.Domain.Investigations;
+using DarkVessels.Infrastructure.Checkout;
+using DarkVessels.Infrastructure.IntegrationTests.Selections;
+using DarkVessels.Infrastructure.Offers;
+using DarkVessels.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using NetTopologySuite.Geometries;
+
+namespace DarkVessels.Infrastructure.IntegrationTests.Checkout;
+
+[Collection("PostGIS")]
+public sealed class CheckoutConfirmationServiceTests
+{
+    [PostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task ConfirmAsync_WhenBuyerRepeatsOneValidConfirmation_CreatesOneLinkedQueuedOrderAndInvestigation()
+    {
+        var options = await ResetDatabaseAsync();
+        var selectionId = Guid.Parse("94210988-e718-48fc-9db1-d5ea2a01f787");
+        await SeedSelectionAsync(options, selectionId, "selection-valid-both", "buyer-a", "org-alpha");
+        var orderId = Guid.Parse("d19a9b5b-ba65-446c-b3fa-9f9f4f36cb4a");
+        var investigationId = Guid.Parse("d325e813-0e37-4ef9-a370-3b81a9c7ac39");
+        var generatedIds = new Queue<Guid>([orderId, investigationId]);
+        var service = new CheckoutConfirmationService(
+            options,
+            FixtureOfferCatalog.LoadEmbedded(),
+            generatedIds.Dequeue);
+        var confirmation = new CheckoutConfirmation(
+            ConfirmationId: Guid.Parse("9d06a2a1-c313-4be9-91ed-f5664d7f2f79"),
+            SelectionId: selectionId,
+            SelectedOfferId: "offer-fixture-s1-002");
+        var buyer = new RequestingUser("buyer-a", "org-alpha", PlatformRole.Buyer);
+
+        var first = await service.ConfirmAsync(buyer, confirmation);
+        var repeated = await service.ConfirmAsync(buyer, confirmation);
+
+        Assert.True(first.IsConfirmed);
+        Assert.True(repeated.IsConfirmed);
+        Assert.Equal(orderId, first.OrderId);
+        Assert.Equal(first.OrderId, repeated.OrderId);
+        Assert.Empty(generatedIds);
+
+        await using var database = new DataSelectionDbContext(options);
+        var order = await database.PurchaseOrders
+            .Include(candidate => candidate.Investigation)
+            .SingleAsync();
+
+        Assert.Equal(orderId, order.Id);
+        Assert.Equal(selectionId, order.SelectionId);
+        Assert.Equal("buyer-a", order.OwnerUserId);
+        Assert.Equal("org-alpha", order.OrganisationId);
+        Assert.Equal(confirmation.ConfirmationId, order.CheckoutConfirmationId);
+        Assert.Equal("offer-fixture-s1-002", order.SelectedOffer.OfferId);
+        Assert.Equal("fixture", order.SelectedOffer.SourceMode);
+        Assert.Equal("DKK", order.SelectedOffer.SimulatedQuote.Currency);
+        Assert.Equal(1250m, order.SelectedOffer.SimulatedQuote.Amount);
+        Assert.Equal("outcome-success-s1", order.SelectedOffer.FixtureOutcomeId);
+        Assert.Equal(investigationId, order.Investigation.Id);
+        Assert.Equal(orderId, order.Investigation.PurchaseOrderId);
+        Assert.Equal(InvestigationState.Queued, order.Investigation.State);
+        Assert.Equal("fixture", order.Investigation.SourceMode);
+        Assert.Equal("outcome-success-s1", order.Investigation.FixtureOutcome);
+        Assert.Equal(1, await database.PurchaseOrders.CountAsync());
+        Assert.Equal(1, await database.Investigations.CountAsync());
+    }
+
+    [PostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task ConfirmAsync_WhenNoOfferOrUnknownOfferIsRequested_PersistsNeitherOrderNorInvestigation()
+    {
+        var options = await ResetDatabaseAsync();
+        var noOfferSelectionId = Guid.Parse("cd7f47a8-d6be-4e6e-9a8e-dc58f90156b3");
+        var validSelectionId = Guid.Parse("4a9b312f-b2d1-4327-a099-c9364a44c865");
+        await SeedSelectionAsync(options, noOfferSelectionId, "selection-no-offer", "buyer-a", "org-alpha");
+        await SeedSelectionAsync(options, validSelectionId, "selection-valid-s1", "buyer-a", "org-alpha");
+        var service = new CheckoutConfirmationService(
+            options,
+            FixtureOfferCatalog.LoadEmbedded(),
+            () => throw new InvalidOperationException("No ID must be generated for an unavailable checkout."));
+        var buyer = new RequestingUser("buyer-a", "org-alpha", PlatformRole.Buyer);
+
+        var noOffer = await service.ConfirmAsync(
+            buyer,
+            new CheckoutConfirmation(Guid.NewGuid(), noOfferSelectionId, "offer-fixture-s1-001"));
+        var unknownOffer = await service.ConfirmAsync(
+            buyer,
+            new CheckoutConfirmation(Guid.NewGuid(), validSelectionId, "offer-not-in-catalogue"));
+
+        Assert.False(noOffer.IsConfirmed);
+        Assert.False(unknownOffer.IsConfirmed);
+
+        await using var database = new DataSelectionDbContext(options);
+        Assert.Equal(0, await database.PurchaseOrders.CountAsync());
+        Assert.Equal(0, await database.Investigations.CountAsync());
+    }
+
+    [PostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task ConfirmAsync_WhenBuyerCannotSeeTheSelection_PersistsNeitherOrderNorInvestigation()
+    {
+        var options = await ResetDatabaseAsync();
+        var selectionId = Guid.Parse("734d90e8-211e-4697-890f-cc6435a2e833");
+        await SeedSelectionAsync(options, selectionId, "selection-valid-s1", "buyer-a", "org-alpha");
+        var service = new CheckoutConfirmationService(
+            options,
+            FixtureOfferCatalog.LoadEmbedded(),
+            () => throw new InvalidOperationException("No ID must be generated for an invisible selection."));
+
+        var result = await service.ConfirmAsync(
+            new RequestingUser("buyer-b", "org-alpha", PlatformRole.Buyer),
+            new CheckoutConfirmation(Guid.NewGuid(), selectionId, "offer-fixture-s1-001"));
+
+        Assert.False(result.IsConfirmed);
+
+        await using var database = new DataSelectionDbContext(options);
+        Assert.Equal(0, await database.PurchaseOrders.CountAsync());
+        Assert.Equal(0, await database.Investigations.CountAsync());
+    }
+
+    [PostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task ConfirmAsync_WhenSameOrganisationAnalystConfirmsVisibleSelection_DerivesTheNewOrderOwnerFromTheAnalyst()
+    {
+        var options = await ResetDatabaseAsync();
+        var selectionId = Guid.Parse("a2ba1d6f-9ccc-40fa-942c-2fa2dd1fde8d");
+        await SeedSelectionAsync(options, selectionId, "selection-valid-s1", "buyer-a", "org-alpha");
+        var orderId = Guid.Parse("d872609d-4532-4bc0-adc9-c66ef4bbfbc1");
+        var service = new CheckoutConfirmationService(
+            options,
+            FixtureOfferCatalog.LoadEmbedded(),
+            new Queue<Guid>([orderId, Guid.Parse("d2330bd2-ee2c-40a7-8fda-cc2a1fac40a8")]).Dequeue);
+
+        var result = await service.ConfirmAsync(
+            new RequestingUser("analyst-a", "org-alpha", PlatformRole.MaritimeAnalyst),
+            new CheckoutConfirmation(Guid.NewGuid(), selectionId, "offer-fixture-s1-001"));
+
+        Assert.True(result.IsConfirmed);
+        Assert.Equal(orderId, result.OrderId);
+
+        await using var database = new DataSelectionDbContext(options);
+        var order = await database.PurchaseOrders.SingleAsync();
+        Assert.Equal("analyst-a", order.OwnerUserId);
+        Assert.Equal("org-alpha", order.OrganisationId);
+    }
+
+    private static async Task<DbContextOptions<DataSelectionDbContext>> ResetDatabaseAsync()
+    {
+        var options = DataSelectionDbContextOptions.CreateForPostgres(
+            PostGisTestProfile.GetRequiredConnectionString());
+
+        await using var database = new DataSelectionDbContext(options);
+        await database.Database.EnsureDeletedAsync();
+        await database.Database.EnsureCreatedAsync();
+        return options;
+    }
+
+    private static async Task SeedSelectionAsync(
+        DbContextOptions<DataSelectionDbContext> options,
+        Guid id,
+        string fixtureCaseId,
+        string ownerUserId,
+        string organisationId)
+    {
+        var dates = SpatialFixtureLoader.LoadDates(fixtureCaseId);
+        var polygon = SpatialFixtureLoader.LoadStructuralPolygon(fixtureCaseId);
+        var geometryFactory = new GeometryFactory(new PrecisionModel(), srid: 4326);
+        var selection = new PersistedDataSelection
+        {
+            Id = id,
+            OwnerUserId = ownerUserId,
+            OrganisationId = organisationId,
+            SourceMode = "fixture",
+            StartDate = dates.StartDate,
+            EndDate = dates.EndDate,
+            RequestedCollections = SpatialFixtureLoader.LoadRequestedCollections(fixtureCaseId).Values.ToArray(),
+            AreaOfInterest = geometryFactory.CreatePolygon(
+                polygon.Positions
+                    .Select(position => new Coordinate(position.Longitude, position.Latitude))
+                    .ToArray())
+        };
+
+        await using var database = new DataSelectionDbContext(options);
+        database.DataSelections.Add(selection);
+        await database.SaveChangesAsync();
+    }
+}

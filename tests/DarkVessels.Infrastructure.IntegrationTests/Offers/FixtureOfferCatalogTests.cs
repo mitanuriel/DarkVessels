@@ -30,8 +30,9 @@ public sealed class FixtureOfferCatalogTests
         var catalog = FixtureOfferCatalog.LoadEmbedded();
         var selection = CreateSelection("selection-valid-both");
 
-        var offer = Assert.Single(catalog.Discover(selection).Offers.Where(
-            candidate => candidate.OfferId == "offer-fixture-s1-002"));
+        var offer = Assert.Single(
+            catalog.Discover(selection).Offers,
+            candidate => candidate.OfferId == "offer-fixture-s1-002");
 
         Assert.Equal("DKK", offer.SimulatedQuote.Currency);
         Assert.Equal(1250m, offer.SimulatedQuote.Amount);

@@ -33,6 +33,10 @@ public sealed record CheckoutConfirmation
 /// </summary>
 public sealed record SimulatedQuote
 {
+    private SimulatedQuote()
+    {
+    }
+
     public SimulatedQuote(string Currency, decimal Amount, string Label)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(Currency);
@@ -63,26 +67,59 @@ public sealed record SimulatedQuote
         this.Label = Label;
     }
 
-    public string Currency { get; }
+    public string Currency { get; private set; } = string.Empty;
 
-    public decimal Amount { get; }
+    public decimal Amount { get; private set; }
 
-    public string Label { get; }
+    public string Label { get; private set; } = string.Empty;
 }
 
 /// <summary>
 /// A server-trusted immutable copy of the single catalogue offer chosen at
 /// confirmation time. Fixture-case identity is deliberately absent.
 /// </summary>
-public sealed record SelectedOfferSnapshot(
-    string SourceMode,
-    string OfferId,
-    string Collection,
-    DateTimeOffset AcquiredAtUtc,
-    string SourceIdentifier,
-    OfferSpatialContext SpatialContext,
-    SimulatedQuote SimulatedQuote,
-    string FixtureOutcomeId);
+public sealed record SelectedOfferSnapshot
+{
+    private SelectedOfferSnapshot()
+    {
+    }
+
+    public SelectedOfferSnapshot(
+        string SourceMode,
+        string OfferId,
+        string Collection,
+        DateTimeOffset AcquiredAtUtc,
+        string SourceIdentifier,
+        OfferSpatialContext SpatialContext,
+        SimulatedQuote SimulatedQuote,
+        string FixtureOutcomeId)
+    {
+        this.SourceMode = SourceMode;
+        this.OfferId = OfferId;
+        this.Collection = Collection;
+        this.AcquiredAtUtc = AcquiredAtUtc;
+        this.SourceIdentifier = SourceIdentifier;
+        this.SpatialContext = SpatialContext;
+        this.SimulatedQuote = SimulatedQuote;
+        this.FixtureOutcomeId = FixtureOutcomeId;
+    }
+
+    public string SourceMode { get; private set; } = string.Empty;
+
+    public string OfferId { get; private set; } = string.Empty;
+
+    public string Collection { get; private set; } = string.Empty;
+
+    public DateTimeOffset AcquiredAtUtc { get; private set; }
+
+    public string SourceIdentifier { get; private set; } = string.Empty;
+
+    public OfferSpatialContext SpatialContext { get; private set; } = null!;
+
+    public SimulatedQuote SimulatedQuote { get; private set; } = null!;
+
+    public string FixtureOutcomeId { get; private set; } = string.Empty;
+}
 
 /// <summary>
 /// One simulated purchase and its only queued investigation. The aggregate is

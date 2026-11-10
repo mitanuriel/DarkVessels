@@ -25,7 +25,7 @@ public sealed class DataSelectionReadService(DbContextOptions<DataSelectionDbCon
         ArgumentNullException.ThrowIfNull(requester);
 
         await using var database = new DataSelectionDbContext(options);
-        return await VisibleSelections(database, requester)
+        return await DataSelectionVisibility.VisibleTo(database.DataSelections.AsNoTracking(), requester)
             .OrderBy(selection => selection.Id)
             .ToListAsync(cancellationToken);
     }
@@ -39,15 +39,19 @@ public sealed class DataSelectionReadService(DbContextOptions<DataSelectionDbCon
         ArgumentNullException.ThrowIfNull(requester);
 
         await using var database = new DataSelectionDbContext(options);
-        return await VisibleSelections(database, requester)
+        return await DataSelectionVisibility.VisibleTo(database.DataSelections.AsNoTracking(), requester)
             .SingleOrDefaultAsync(selection => selection.Id == selectionId, cancellationToken);
     }
+}
 
-    private static IQueryable<PersistedDataSelection> VisibleSelections(
-        DataSelectionDbContext database,
+internal static class DataSelectionVisibility
+{
+    public static IQueryable<PersistedDataSelection> VisibleTo(
+        IQueryable<PersistedDataSelection> selections,
         RequestingUser requester)
     {
-        var selections = database.DataSelections.AsNoTracking();
+        ArgumentNullException.ThrowIfNull(selections);
+        ArgumentNullException.ThrowIfNull(requester);
 
         return requester.Role switch
         {

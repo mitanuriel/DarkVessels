@@ -16,11 +16,32 @@ public sealed record FixtureOffer(
 /// A bounded, safe geographical context for a catalogue offer. It is not a
 /// fulfilled-result preview or an access-controlled stored AOI.
 /// </summary>
-public sealed record OfferSpatialContext(
-    double MinimumLongitude,
-    double MinimumLatitude,
-    double MaximumLongitude,
-    double MaximumLatitude);
+public sealed record OfferSpatialContext
+{
+    private OfferSpatialContext()
+    {
+    }
+
+    public OfferSpatialContext(
+        double MinimumLongitude,
+        double MinimumLatitude,
+        double MaximumLongitude,
+        double MaximumLatitude)
+    {
+        this.MinimumLongitude = MinimumLongitude;
+        this.MinimumLatitude = MinimumLatitude;
+        this.MaximumLongitude = MaximumLongitude;
+        this.MaximumLatitude = MaximumLatitude;
+    }
+
+    public double MinimumLongitude { get; private set; }
+
+    public double MinimumLatitude { get; private set; }
+
+    public double MaximumLongitude { get; private set; }
+
+    public double MaximumLatitude { get; private set; }
+}
 
 public sealed class FixtureOfferProvider
 {

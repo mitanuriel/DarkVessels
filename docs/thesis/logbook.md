@@ -1361,3 +1361,47 @@ This is Domain and offline fixture-catalogue evidence, not durable checkout evid
 ### Impact and next action
 
 `DEV-05` is now in progress. Next, create real PostGIS persistence mapping and a server-revalidated checkout confirmation service: it must obtain the visible selection from trusted requester context, rediscover the exact offer, snapshot it, write one order and one linked queued investigation atomically, and prove the repeat/no-offer/unowned paths. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-10-06 — Durable fixture checkout confirmation proven in local PostGIS
+
+**Phase/task:** Phase 2 `DEV-05` Infrastructure persistence/confirmation slice\
+**Specification trace:** `US-00` AC2–AC3; `US-05` AC1; `US-11` AC2–AC4; `US-12` AC3; `FR-02`; `FR-03`; `FR-04`; `FR-09`; `FR-18`; `FR-20`; `FR-22`; `QR-01`; `QR-02`; `QR-12`; `QR-14`\
+**Thesis theme:** TDD, durable idempotency boundaries, tenant isolation, real spatial persistence, and evidence limitation discipline\
+**Environment:** Fresh disposable local PostGIS profile bound to loopback only; .NET SDK `10.0.402`; xUnit, EF Core/Npgsql/PostGIS, embedded fixture catalogue; container stopped and removed after verification; no live provider, payment provider, browser, CI/CD, deployment, Hetzner, or public endpoint\
+**Question or hypothesis:** Can a fixture checkout confirmation re-authorise the persisted selection and rediscover the exact selected offer before atomically creating one durable order and one linked queued investigation, while failing closed without writes for unavailable or invisible inputs?
+
+### Method or change
+
+New model/service tests were compile-red (`CS0234`) because the Infrastructure checkout boundary did not exist. The persistence model now maps `PurchaseOrder` to `purchase_orders`, a unique checkout-confirmation key, a required selection foreign key, a required one-to-one investigation foreign key with its own unique key, and required owned selected-offer/spatial-context/simulated-quote columns. The former selection-only access predicate was extracted into `DataSelectionVisibility`, so the existing read service and checkout service use the same Buyer-own/Analyst-organisation rules.
+
+`CheckoutConfirmationService` accepts only a trusted `RequestingUser`, a typed confirmation ID/selection ID/offer ID, and an ID generator. It first returns a matching caller-owned replay when one exists; otherwise it retrieves the visible selection, invokes only the embedded fixture offer catalogue, requires an exact offer ID, snapshots the returned metadata and quote, then writes the order graph inside an explicit transaction. It derives new order owner/organisation only from the trusted requester. The safe result intentionally does not distinguish no offer, invalid offer, invisible selection, or an incompatible replay. The unique-constraint branch reloads a matching order through a new context for a future concurrent collision, but no concurrent execution was claimed in this run.
+
+Because the new required relation changes the disposable schema, the checkout integration tests deliberately recreate only `darkvessels_test`; no migration was added. Existing PostGIS cleanup now removes investigations, orders, then selections. The older fixture-worker persistence test now seeds a valid order graph rather than a detached investigation, preserving its legacy `fixture`/`no_data` processor proof without incorrectly claiming that the new opaque fixture outcome IDs are fulfilled.
+
+### Evidence
+
+- EF model test: [PurchaseOrderModelTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Persistence/PurchaseOrderModelTests.cs)
+- Local PostGIS checkout scenarios: [CheckoutConfirmationServiceTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Checkout/CheckoutConfirmationServiceTests.cs)
+- Confirmation boundary: [CheckoutConfirmationService.cs](../../src/DarkVessels.Infrastructure/Checkout/CheckoutConfirmationService.cs)
+- Persistence mapping: [DataSelectionDbContext.cs](../../src/DarkVessels.Infrastructure/Persistence/DataSelectionDbContext.cs)
+- Shared trusted selection predicate: [DataSelectionReadService.cs](../../src/DarkVessels.Infrastructure/Access/DataSelectionReadService.cs)
+- Required-order worker fixture: [FixtureInvestigationProcessorTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Workers/FixtureInvestigationProcessorTests.cs)
+- Initial focused red run: `CS0234` because `DarkVessels.Infrastructure.Checkout` was absent.
+- Offline mapping run: `1` passed and `4` explicit PostGIS checkout tests skipped until the intentional profile was started.
+- Focused local checkout/PostGIS run: `4` passed, `0` failed, `0` skipped.
+- Full local Infrastructure/PostGIS run: `14` passed, `0` failed, `0` skipped; full local Web/PostGIS regression: `7` passed, `0` failed, `0` skipped.
+- Final default offline solution regression: Domain `57` passed; Infrastructure `12` passed and `14` explicit PostGIS tests skipped; Web `46` passed and `7` explicit PostGIS tests skipped.
+- The loopback-only test container was stopped and removed after the run.
+- AI assistance and local verification: AI assisted implementation and read-only design reviews; the red/green, PostGIS, regression, and teardown commands were executed locally.
+
+### Observed result
+
+For the canonical `selection-valid-both` AOI and offered Sentinel-1 product, Buyer A receives one order with one `Queued` investigation, correct trusted owner/organisation, source mode, DKK simulated quote, opaque outcome ID, and stable order ID on sequential replay. A known no-offer fixture, an unknown offer ID, and Buyer B attempting Buyer A's selection each return the same generic unavailable result and leave both persistent counts at zero. A same-organisation analyst can confirm a visible buyer selection; the created order belongs to that analyst, not to the selection owner. All 14 Infrastructure and 7 Web tests passed against the fresh local profile after adapting the required foreign-key cleanup order.
+
+### Interpretation and limitation
+
+This is a local service/persistence proof, not an end-to-end checkout experience. It does not yet generate or protect the checkout confirmation in a Web GET, render a simulated quote, use antiforgery confirmation POST, prove user cancellation/abandonment, render an order/status page, or implement order access routes. Replay was tested sequentially; the database unique index and unique-conflict reload branch are present, but simultaneous callers were not orchestrated. The processor still recognises only its legacy `no_data` test outcome, not the opaque `outcome-no-data` from a real new checkout. The test schema is recreated with `EnsureDeletedAsync`/`EnsureCreatedAsync` on a safeguarded disposable local database, so this is not migration, CI/CD, server, load, performance, live Copernicus, payment, or deployment evidence.
+
+### Impact and next action
+
+`DEV-05` remains in progress. Next, add the protected server-rendered simulated checkout page: an authorised GET must rediscover a chosen offer, display the selection/offer/quote with a clear no-payment statement, issue a protected confirmation envelope without writing an order, and POST it through the durable service. The Web tests must prove no-offer/unavailable and abandoned GET paths create no order/job; infrastructure/deployment/Hetzner work remains deferred to an owner-present session.

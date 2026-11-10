@@ -76,6 +76,8 @@ public sealed class PersistedDataSelectionAccessTests
 
         await using var database = new DataSelectionDbContext(options);
         await database.Database.EnsureCreatedAsync();
+        await database.Investigations.ExecuteDeleteAsync();
+        await database.PurchaseOrders.ExecuteDeleteAsync();
         await database.DataSelections.ExecuteDeleteAsync();
         database.DataSelections.AddRange(
             CreateSelection(BuyerASelectionId, "buyer-a", "org-alpha"),
