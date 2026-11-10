@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using DarkVessels.Domain.Access;
 using DarkVessels.Domain.Checkout;
 using DarkVessels.Domain.Investigations;
@@ -62,6 +63,59 @@ public sealed class CheckoutConfirmationServiceTests
         Assert.Equal(InvestigationState.Queued, order.Investigation.State);
         Assert.Equal("fixture", order.Investigation.SourceMode);
         Assert.Equal("outcome-success-s1", order.Investigation.FixtureOutcome);
+        Assert.Equal(1, await database.PurchaseOrders.CountAsync());
+        Assert.Equal(1, await database.Investigations.CountAsync());
+    }
+
+    [PostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task ConfirmAsync_WhenTwoBuyersConfirmTheSameCheckoutConcurrently_ReturnsOneOrderThroughUniqueConstraintRecovery()
+    {
+        var options = await ResetDatabaseAsync();
+        var selectionId = Guid.Parse("b1bfe6c1-43b3-49c4-b86d-55d0e63b16ea");
+        await SeedSelectionAsync(options, selectionId, "selection-valid-s1", "buyer-a", "org-alpha");
+        using var discoveryBarrier = new Barrier(participantCount: 2);
+        var synchronisedDiscovery = new SynchronizedFixtureOfferDiscoveryService(
+            FixtureOfferCatalog.LoadEmbedded(),
+            discoveryBarrier);
+        var generatedIds = new ConcurrentQueue<Guid>(
+        [
+            Guid.Parse("fd41ec2e-d3cf-4714-bd99-f0a38d8383ca"),
+            Guid.Parse("c0a5f1ee-d18f-4fb2-a381-6d4ce8a61c92"),
+            Guid.Parse("16ee2a24-7a27-4328-aa9c-88c4ff1a8d64"),
+            Guid.Parse("e3e44d56-f2ed-41d9-a33c-b0f2ba5f9206")
+        ]);
+        Guid NextId() => generatedIds.TryDequeue(out var id)
+            ? id
+            : throw new InvalidOperationException("The concurrent checkout consumed too many IDs.");
+        var firstService = new CheckoutConfirmationService(options, synchronisedDiscovery, NextId);
+        var secondService = new CheckoutConfirmationService(options, synchronisedDiscovery, NextId);
+        var confirmation = new CheckoutConfirmation(
+            ConfirmationId: Guid.Parse("d6e3d042-0341-417d-8490-aa2b5e810251"),
+            SelectionId: selectionId,
+            SelectedOfferId: "offer-fixture-s1-001");
+        var buyer = new RequestingUser("buyer-a", "org-alpha", PlatformRole.Buyer);
+
+        var results = await Task.WhenAll(
+                Task.Run(() => firstService.ConfirmAsync(buyer, confirmation)),
+                Task.Run(() => secondService.ConfirmAsync(buyer, confirmation)))
+            .WaitAsync(TimeSpan.FromSeconds(30));
+
+        Assert.Equal(2, synchronisedDiscovery.CallCount);
+        Assert.All(results, result => Assert.True(result.IsConfirmed));
+        var returnedOrderId = Assert.Single(results.Select(result => result.OrderId).Distinct());
+        Assert.NotNull(returnedOrderId);
+        Assert.Empty(generatedIds);
+
+        await using var database = new DataSelectionDbContext(options);
+        var order = await database.PurchaseOrders
+            .Include(candidate => candidate.Investigation)
+            .SingleAsync();
+
+        Assert.Equal(returnedOrderId, order.Id);
+        Assert.Equal(confirmation.ConfirmationId, order.CheckoutConfirmationId);
+        Assert.Equal(selectionId, order.SelectionId);
+        Assert.Equal(InvestigationState.Queued, order.Investigation.State);
         Assert.Equal(1, await database.PurchaseOrders.CountAsync());
         Assert.Equal(1, await database.Investigations.CountAsync());
     }
@@ -184,5 +238,25 @@ public sealed class CheckoutConfirmationServiceTests
         await using var database = new DataSelectionDbContext(options);
         database.DataSelections.Add(selection);
         await database.SaveChangesAsync();
+    }
+
+    private sealed class SynchronizedFixtureOfferDiscoveryService(
+        IDataSelectionOfferDiscoveryService inner,
+        Barrier barrier) : IDataSelectionOfferDiscoveryService
+    {
+        private int _callCount;
+
+        public int CallCount => _callCount;
+
+        public FixtureOfferSearchResult Discover(PersistedDataSelection selection)
+        {
+            Interlocked.Increment(ref _callCount);
+            if (!barrier.SignalAndWait(TimeSpan.FromSeconds(15)))
+            {
+                throw new TimeoutException("The paired checkout confirmation did not reach offer discovery.");
+            }
+
+            return inner.Discover(selection);
+        }
     }
 }

@@ -12,6 +12,27 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
 {
     [PostGisWebFact]
     [Trait("Category", "PostGIS")]
+    public async Task GetCheckout_WhenVisibleOfferExists_DoesNotPersistAnOrderOrInvestigationBeforeConfirmation()
+    {
+        await factory.ResetCheckoutSelectionsAsync();
+        using var client = CreateNoRedirectClient();
+        var checkoutPath = CheckoutPath(PostGisCheckoutWebFactory.CheckoutSelectionId, "offer-fixture-s1-001");
+        await SignInAsync(client, "buyer-a", checkoutPath);
+
+        var response = await client.GetAsync(checkoutPath);
+        var html = await response.Content.ReadAsStringAsync();
+        var orders = await factory.GetPurchaseOrdersAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Empty(orders);
+        Assert.Contains("id=\"simulated-checkout\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"checkout-cancel\"", html, StringComparison.Ordinal);
+        Assert.Contains("No real payment is taken.", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"ConfirmationEnvelope\"", html, StringComparison.Ordinal);
+    }
+
+    [PostGisWebFact]
+    [Trait("Category", "PostGIS")]
     public async Task PostCheckout_WhenFixtureOfferIsVisible_PersistsOneOrderAndQueuedInvestigationThenShowsItsStatus()
     {
         await factory.ResetCheckoutSelectionsAsync();

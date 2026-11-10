@@ -1452,3 +1452,46 @@ The queued order is not yet fulfilled: the worker has not been updated for the n
 ### Impact and next action
 
 `DEV-05` remains in progress solely for an orchestrated concurrent duplicate-confirmation/collision-recovery proof and any intentionally scoped checkout hardening. The ordinary and local HTTP/PostGIS checkout/order-read paths are now evidenced. `DEV-06` remains the next functional slice for fixture fulfilment, lifecycle/provenance persistence, and safe result review; the full browser and accessibility journey remains deliberately deferred to `DEV-10`. CI/CD workflow YAML, deployment configuration, secret provisioning, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-10-08 — Concurrent checkout recovery and no-side-effect GET proven
+
+**Phase/task:** Phase 2 `DEV-05` functional completion\
+**Specification trace:** `US-05` AC1; `US-11` AC3 and AC5; `FR-03`; `FR-04`; `FR-09`; `FR-20`; `QR-01`; `QR-02`; `QR-03`; `QR-12`\
+**Thesis theme:** Controlled concurrency testing, durable exactly-once boundaries, integration-quality evidence, and limitation-aware TDD\
+**Environment:** Fresh disposable local clone; .NET SDK `10.0.402`; xUnit, EF Core/Npgsql/PostGIS, and embedded fixture catalogue; loopback-only disposable PostGIS profile; Infrastructure and Web categories run sequentially; test container/network removed after verification; no browser, payment provider, live provider, CI/CD, deployment, Hetzner, public endpoint, or production configuration\
+**Question or hypothesis:** When two valid callers miss the same checkout replay lookup before either writes, can the unique confirmation key and recovery read still return one logical queued order to both callers; and does a valid checkout GET leave the durable database unchanged before confirmation?
+
+### Method or change
+
+The recovery branch in `CheckoutConfirmationService` already existed after the durable sequential slice, but had no concurrent execution evidence. A new PostGIS-only test wraps the immutable embedded fixture catalogue in a test-local two-party `Barrier`. Each `ConfirmAsync` call completes its initial replay lookup before it can enter `Discover`; the barrier releases them only when both are at that point. The test uses two service instances and a thread-safe queue of fixed IDs, starts both confirmations concurrently, and applies explicit barrier/task time limits so a scheduling problem fails rather than hangs the suite.
+
+After the barrier, both calls can create an order graph for the same confirmation. PostgreSQL permits only one `ux_purchase_orders_checkout_confirmation_id` row. The test asserts that both calls report confirmed with the same order ID and that one order/one queued investigation is stored. Given the controlled barrier proves both earlier replay queries missed and both calls generated order/investigation IDs, the successful second result is evidence that the existing `DbUpdateException` unique-violation reload branch recovered rather than a preflight replay lookup avoiding the collision.
+
+A separate real Web/PostGIS test was added for the valid checkout GET without POST. It checks the rendered simulated checkout/cancel/envelope contract and queries the actual order collection before any confirmation; both order and investigation counts remain zero. This strengthens the earlier recording-double GET/no-call evidence with a durable no-side-effect proof, while still not claiming a human browser-cancellation observation.
+
+### Evidence
+
+- Controlled concurrency test and bounded fixture barrier: [CheckoutConfirmationServiceTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Checkout/CheckoutConfirmationServiceTests.cs)
+- Recovered service boundary and unique constraint name: [CheckoutConfirmationService.cs](../../src/DarkVessels.Infrastructure/Checkout/CheckoutConfirmationService.cs) and [DataSelectionDbContext.cs](../../src/DarkVessels.Infrastructure/Persistence/DataSelectionDbContext.cs)
+- Real valid-GET no-side-effect test: [CheckoutPostGisTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Checkout/CheckoutPostGisTests.cs)
+- New concurrency test offline compile: `0` passed, `0` failed, `1` explicit PostGIS test skipped until the deliberate profile was started.
+- Focused concurrent PostGIS run: `1` passed, `0` failed, `0` skipped.
+- Full local Infrastructure/PostGIS regression after the concurrency test: `19` passed, `0` failed, `0` skipped.
+- Focused valid-checkout-GET/PostGIS run: `1` passed, `0` failed, `0` skipped; full local Web/PostGIS regression: `11` passed, `0` failed, `0` skipped.
+- Final default offline solution regression: Domain `57` passed; Infrastructure `12` passed and `19` explicit PostGIS tests skipped; Web `56` passed and `11` explicit PostGIS tests skipped.
+- The loopback-only test container and network were stopped/removed after each verification run.
+- AI assistance and independent review: AI assisted the test-first coverage expansion and an independent read-only test-design review confirmed the barrier precondition and recovery inference; the local test/teardown commands were executed locally.
+
+### Observed result
+
+Both concurrent Buyer A confirmations reached fixture discovery, then returned the same confirmed order ID. The database contained exactly one order linked to exactly one `Queued` investigation. The test generated four unique IDs across the two concurrent attempts, establishing that the loser reached creation rather than returning from the initial replay read. A separately opened valid checkout page displayed the simulated checkout/cancel controls and protected envelope while the durable order collection remained empty.
+
+### Interpretation and limitation
+
+This is controlled local database concurrency evidence, not a load, browser, distributed-system, or production-throughput result. The collision is deliberately orchestrated inside one application process and one disposable PostgreSQL database; it does not prove resilience across process crashes, network partitions, multiple deployed application nodes, worker claim concurrency, or all database isolation modes. The recovery conclusion is an inference from the enforced two-miss barrier, unique database constraint, and identical successful results; the test does not expose an internal exception counter.
+
+The valid GET proof establishes that server-side review alone does not persist work. It does not execute a human cancel gesture or browser navigation. Confirmation envelopes still have no explicit expiry and production data-protection key persistence remains deferred. Fulfilment of the queued outcome, terminal results/provenance, imagery/markers, live Copernicus, payment, CI/CD, deployment, performance, and Hetzner work remain outside this result.
+
+### Impact and next action
+
+`DEV-05` is complete as a functional fixture checkout/order-initiation slice. `DEV-06` is now ready: implement deterministic fixture fulfilment for the new opaque outcome IDs, persist lifecycle/provenance/result information, and extend the protected owner-visible order page to terminal outcomes. Browser/accessibility evidence remains deliberately in `DEV-10`; CI/CD, deployment configuration, secrets provisioning, and Hetzner work remain deferred to an owner-present session.
