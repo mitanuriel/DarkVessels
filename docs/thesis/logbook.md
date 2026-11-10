@@ -1245,3 +1245,40 @@ This is component-level evidence for deterministic fixture metadata only. It doe
 ### Impact and next action
 
 `DEV-04` is in progress. Implement and test the Infrastructure semantic matcher/catalogue next, then call it only after the existing authorised selection read succeeds. The UI must label fixture catalogue metadata accurately and show an explicit no-offer state with no checkout control. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-10-03 — Embedded semantic fixture-offer matcher
+
+**Phase/task:** Phase 2 `DEV-04` partial Infrastructure slice\
+**Specification trace:** `US-12` AC2–AC4; `FR-05`; `FR-22`; `QR-01`; `QR-03`; `QR-05`; `QR-12`\
+**Thesis theme:** Test-driven development, deterministic reconstruction, defensive fixture validation, and access-boundary design\
+**Environment:** Fresh disposable local clone; .NET SDK `10.0.402`; xUnit offline Infrastructure component tests; embedded `fixtures/v1` resources; no PostGIS profile, browser, live provider, network client, CI/CD, deployment, Hetzner, or public endpoint\
+**Question or hypothesis:** Can a platform reconstruct deterministic fixture-offer discovery from the persisted selection semantics while keeping generated IDs and ownership values out of fixture lookup?
+
+### Method or change
+
+The initial matcher test project was compile-red (`CS0234`) because the `DarkVessels.Infrastructure.Offers` boundary did not exist. The new singleton-capable catalogue embeds the v1 manifest, selections, and offers into the Infrastructure assembly instead of reading runtime filesystem paths. At load time it validates schema version, fixture source mode, configured maximum, allowed collections, valid GeoJSON selection cases, explicit offer-set coverage, selected-collection compatibility, offer timestamps, and spatial bounding-box shape before constructing the already-tested Domain provider.
+
+Discovery accepts an already-authorised `PersistedDataSelection`, has no HTTP/database/provider operation, and fails closed unless its source mode is exactly `fixture`, AOI is valid non-empty SRID-4326 geometry, dates match exactly, requested collections form the same non-duplicate set, and the AOI is topologically equal to one trusted fixture polygon. The selection ID, owner, and organisation are intentionally absent from the predicate. The result distinguishes a semantically matched known no-offer fixture case from an unmatched selection without exposing the fixture-case ID.
+
+### Evidence
+
+- Offline matcher tests: [FixtureOfferCatalogTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Offers/FixtureOfferCatalogTests.cs)
+- Embedded catalogue implementation: [FixtureOfferCatalog.cs](../../src/DarkVessels.Infrastructure/Offers/FixtureOfferCatalog.cs)
+- Resource declaration: [DarkVessels.Infrastructure.csproj](../../src/DarkVessels.Infrastructure/DarkVessels.Infrastructure.csproj)
+- Test fixture date helper: [SpatialFixtureLoader.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Selections/SpatialFixtureLoader.cs)
+- Initial compile-red: `CS0234` because `DarkVessels.Infrastructure.Offers` was absent.
+- Focused matcher green run: `8` passed, `0` failed, `0` skipped.
+- Default offline solution regression: Domain `55` passed; Infrastructure `10` passed and `10` explicit PostGIS tests skipped; Web `42` passed and `7` explicit PostGIS tests skipped.
+- AI assistance and local verification: AI assisted implementation and read-only design/security reviews; red/green and regression commands were executed locally.
+
+### Observed result
+
+A persisted selection with a fresh GUID, reversed polygon orientation, and reversed requested-collection order resolves the expected ordered fixture offers. A semantically matching `selection-no-offer` resolves as a known fixture case with zero offers. Non-fixture source mode, an altered date, a different or duplicate collection set, invalid SRID, and changed ownership/organisation values are explicitly tested so the matcher cannot use those values as a fixture lookup shortcut.
+
+### Interpretation and limitation
+
+This is offline component evidence for fixture catalogue loading and semantic selection matching. It does **not** yet prove that the persisted selection was obtained through the production ownership filter immediately before discovery, that a Razor page renders safe offer metadata or a clear no-offer state, that checkout is prevented, that no order/job is created, or that a real PostGIS-reloaded geometry matches. It also does not prove browser automation/accessibility, live Copernicus access, CI/CD, deployment, Hetzner operation, or performance. The matcher neither contacts nor validates a live provider.
+
+### Impact and next action
+
+`DEV-04` remains in progress. Register the fixture discovery boundary in the Web composition root, call it only after the existing visible-selection lookup succeeds, and add ordinary Web tests for authorised offer rendering, the known no-offer state, and zero discovery calls for unknown/unowned requests. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.

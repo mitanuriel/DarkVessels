@@ -1,4 +1,5 @@
 using DarkVessels.Domain.Selections;
+using System.Globalization;
 using System.Text.Json;
 
 namespace DarkVessels.Infrastructure.IntegrationTests.Selections;
@@ -86,6 +87,22 @@ internal static class SpatialFixtureLoader
         return result.Value!;
     }
 
+    public static (DateOnly StartDate, DateOnly EndDate) LoadDates(string selectionId)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "selections.geojson");
+        using var document = JsonDocument.Parse(File.ReadAllText(path));
+
+        var properties = document.RootElement
+            .GetProperty("features")
+            .EnumerateArray()
+            .Single(candidate => candidate.GetProperty("id").GetString() == selectionId)
+            .GetProperty("properties");
+
+        return (
+            ParseFixtureDate(properties.GetProperty("startDate"), selectionId, "startDate"),
+            ParseFixtureDate(properties.GetProperty("endDate"), selectionId, "endDate"));
+    }
+
     private static AllowedCollections LoadAllowedCollections()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "manifest.json");
@@ -100,5 +117,22 @@ internal static class SpatialFixtureLoader
             .ToArray();
 
         return new AllowedCollections(collectionIds);
+    }
+
+    private static DateOnly ParseFixtureDate(JsonElement value, string selectionId, string propertyName)
+    {
+        var rawValue = value.GetString();
+        if (!DateOnly.TryParseExact(
+                rawValue,
+                "yyyy-MM-dd",
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out var parsed))
+        {
+            throw new InvalidOperationException(
+                $"Fixture selection '{selectionId}' must contain a {propertyName} in yyyy-MM-dd format.");
+        }
+
+        return parsed;
     }
 }

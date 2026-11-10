@@ -84,6 +84,8 @@ The approved P0 operator boundary is deliberately conservative: an operator may 
 - Any fixture behaviour change increments the fixture version or records a compatible manifest revision and updates its linked acceptance scenario.
 - Test code reads fixture IDs and configuration names rather than copying values into individual tests.
 - Runtime matching derives the trusted fixture-case ID from persisted fixture-mode selection values; it must never accept a generated selection ID or a browser-supplied fixture-case ID as an offer lookup key.
+- The embedded fixture catalogue validates v1 manifest/configuration, valid fixture AOIs, offer-set coverage, source mode, collection compatibility, dates, and safe bounding boxes at load time. A match requires exact `fixture` source mode, valid SRID-4326 AOI topology, exact inclusive dates, and the same non-duplicate collection set; it never falls back to a live provider.
+- `selection-no-offer` remains an explicit known fixture case: discovery reports that it matched while returning zero offers. A semantically unmatched selection is a separate fail-closed outcome.
 - A default test must fail if fixture mode tries to construct a live provider or make a network call.
 - Fixture timings may be absent or deterministic, but they must never be reported as measured production performance.
 - An implementation may add a small preview asset only when the result-map slice needs it; the asset remains clearly fixture/simulated.
