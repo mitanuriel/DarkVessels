@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using DarkVessels.Domain.Checkout;
 using DarkVessels.Domain.Offers;
 using DarkVessels.Domain.Selections;
 using DarkVessels.Infrastructure.Persistence;
@@ -239,7 +240,9 @@ public sealed class FixtureOfferCatalog : IDataSelectionOfferDiscoveryService
                     Collection: collection,
                     AcquiredAtUtc: RequiredUtcDateTimeOffset(offerElement, "acquiredAtUtc", offerContext),
                     SourceIdentifier: RequiredString(offerElement, "sourceIdentifier", offerContext),
-                    SpatialContext: RequiredSpatialContext(offerElement, offerContext)));
+                    SpatialContext: RequiredSpatialContext(offerElement, offerContext),
+                    SimulatedQuote: RequiredSimulatedQuote(offerElement, offerContext),
+                    FixtureOutcomeId: RequiredString(offerElement, "outcomeId", offerContext)));
             }
 
             offerSets.Add(new FixtureOfferSet(
@@ -386,6 +389,23 @@ public sealed class FixtureOfferCatalog : IDataSelectionOfferDiscoveryService
             MaximumLatitude: RequiredFiniteDouble(boundingBox[3], $"{context} maximum latitude"));
     }
 
+    private static SimulatedQuote RequiredSimulatedQuote(JsonElement offer, string context)
+    {
+        var quote = RequiredObject(offer, "simulatedQuote", context);
+
+        try
+        {
+            return new SimulatedQuote(
+                Currency: RequiredString(quote, "currency", $"{context} simulated quote"),
+                Amount: RequiredPositiveDecimal(quote, "amount", $"{context} simulated quote"),
+                Label: RequiredString(quote, "label", $"{context} simulated quote"));
+        }
+        catch (ArgumentException exception)
+        {
+            throw new InvalidOperationException($"{context} contains an invalid simulated quote.", exception);
+        }
+    }
+
     private static JsonElement RequiredObject(JsonElement parent, string propertyName, string context)
     {
         var value = RequiredProperty(parent, propertyName, context);
@@ -462,6 +482,17 @@ public sealed class FixtureOfferCatalog : IDataSelectionOfferDiscoveryService
         if (value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out var parsed) || parsed <= 0)
         {
             throw new InvalidOperationException($"{context} property '{propertyName}' must be a positive integer.");
+        }
+
+        return parsed;
+    }
+
+    private static decimal RequiredPositiveDecimal(JsonElement parent, string propertyName, string context)
+    {
+        var value = RequiredProperty(parent, propertyName, context);
+        if (value.ValueKind != JsonValueKind.Number || !value.TryGetDecimal(out var parsed) || parsed <= 0)
+        {
+            throw new InvalidOperationException($"{context} property '{propertyName}' must be a positive decimal.");
         }
 
         return parsed;

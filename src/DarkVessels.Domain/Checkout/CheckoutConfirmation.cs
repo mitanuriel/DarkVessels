@@ -1,85 +1,187 @@
 using DarkVessels.Domain.Investigations;
+using DarkVessels.Domain.Offers;
 
 namespace DarkVessels.Domain.Checkout;
 
-public sealed record CheckoutConfirmation(
-    string ConfirmationId,
-    string SelectionId,
-    string SelectedOfferId,
-    string OwnerUserId,
-    string OrganisationId);
-
-public interface ICheckoutConfirmationStore
+/// <summary>
+/// The server-issued identity for one simulated checkout confirmation. It does
+/// not carry requester identity, pricing, or fixture-case data from a browser.
+/// </summary>
+public sealed record CheckoutConfirmation
 {
-    PurchaseOrder? FindByConfirmationId(string confirmationId);
-
-    void Add(PurchaseOrder order);
-}
-
-public sealed class CheckoutConfirmationService
-{
-    private readonly ICheckoutConfirmationStore _store;
-    private readonly Func<Guid> _createOrderId;
-
-    public CheckoutConfirmationService(
-        ICheckoutConfirmationStore store,
-        Func<Guid> createOrderId)
+    public CheckoutConfirmation(Guid ConfirmationId, Guid SelectionId, string SelectedOfferId)
     {
-        ArgumentNullException.ThrowIfNull(store);
-        ArgumentNullException.ThrowIfNull(createOrderId);
+        ArgumentOutOfRangeException.ThrowIfEqual(ConfirmationId, Guid.Empty, "confirmationId");
+        ArgumentOutOfRangeException.ThrowIfEqual(SelectionId, Guid.Empty, "selectionId");
+        ArgumentException.ThrowIfNullOrWhiteSpace(SelectedOfferId);
 
-        _store = store;
-        _createOrderId = createOrderId;
+        this.ConfirmationId = ConfirmationId;
+        this.SelectionId = SelectionId;
+        this.SelectedOfferId = SelectedOfferId;
     }
 
-    public PurchaseOrder Confirm(CheckoutConfirmation confirmation)
-    {
-        ArgumentNullException.ThrowIfNull(confirmation);
+    public Guid ConfirmationId { get; }
 
-        var existingOrder = _store.FindByConfirmationId(confirmation.ConfirmationId);
-        if (existingOrder is not null)
+    public Guid SelectionId { get; }
+
+    public string SelectedOfferId { get; }
+}
+
+/// <summary>
+/// A display-only fixture quote. It deliberately has no payment-provider
+/// reference or payment state.
+/// </summary>
+public sealed record SimulatedQuote
+{
+    public SimulatedQuote(string Currency, decimal Amount, string Label)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(Currency);
+        ArgumentException.ThrowIfNullOrWhiteSpace(Label);
+
+        if (Currency.Length != 3 ||
+            Currency.Any(character => !char.IsAsciiLetter(character)) ||
+            !string.Equals(Currency, Currency.ToUpperInvariant(), StringComparison.Ordinal))
         {
-            return existingOrder;
+            throw new ArgumentException("The simulated quote currency must be an uppercase three-letter code.", nameof(Currency));
         }
 
-        var order = PurchaseOrder.Create(_createOrderId(), confirmation);
-        _store.Add(order);
+        if (Amount <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(Amount), "The simulated quote amount must be positive.");
+        }
 
-        return order;
+        if (!Label.Contains("simulated", StringComparison.OrdinalIgnoreCase) ||
+            !Label.Contains("no payment", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException(
+                "The quote must be explicitly labelled as simulated with no payment.",
+                nameof(Label));
+        }
+
+        this.Currency = Currency;
+        this.Amount = Amount;
+        this.Label = Label;
     }
+
+    public string Currency { get; }
+
+    public decimal Amount { get; }
+
+    public string Label { get; }
 }
 
+/// <summary>
+/// A server-trusted immutable copy of the single catalogue offer chosen at
+/// confirmation time. Fixture-case identity is deliberately absent.
+/// </summary>
+public sealed record SelectedOfferSnapshot(
+    string SourceMode,
+    string OfferId,
+    string Collection,
+    DateTimeOffset AcquiredAtUtc,
+    string SourceIdentifier,
+    OfferSpatialContext SpatialContext,
+    SimulatedQuote SimulatedQuote,
+    string FixtureOutcomeId);
+
+/// <summary>
+/// One simulated purchase and its only queued investigation. The aggregate is
+/// constructed from a server-authorised selection, offer, and requester.
+/// </summary>
 public sealed class PurchaseOrder
 {
-    private PurchaseOrder(Guid id, CheckoutConfirmation confirmation)
+    private PurchaseOrder()
     {
+    }
+
+    private PurchaseOrder(
+        Guid id,
+        CheckoutConfirmation confirmation,
+        string ownerUserId,
+        string organisationId,
+        SelectedOfferSnapshot selectedOffer,
+        Guid investigationId)
+    {
+        Validate(id, confirmation, ownerUserId, organisationId, selectedOffer, investigationId);
+
         Id = id;
         CheckoutConfirmationId = confirmation.ConfirmationId;
         SelectionId = confirmation.SelectionId;
-        SelectedOfferId = confirmation.SelectedOfferId;
-        OwnerUserId = confirmation.OwnerUserId;
-        OrganisationId = confirmation.OrganisationId;
-        Investigation = Investigation.CreateQueued();
+        OwnerUserId = ownerUserId;
+        OrganisationId = organisationId;
+        SelectedOffer = selectedOffer;
+        Investigation = Investigation.CreateQueued(
+            investigationId,
+            selectedOffer.SourceMode,
+            selectedOffer.FixtureOutcomeId);
+        Investigation.AttachToPurchaseOrder(id);
     }
 
-    public Guid Id { get; }
+    public Guid Id { get; private set; }
 
-    public string CheckoutConfirmationId { get; }
+    public Guid CheckoutConfirmationId { get; private set; }
 
-    public string SelectionId { get; }
+    public Guid SelectionId { get; private set; }
 
-    public string SelectedOfferId { get; }
+    public string OwnerUserId { get; private set; } = string.Empty;
 
-    public string OwnerUserId { get; }
+    public string OrganisationId { get; private set; } = string.Empty;
 
-    public string OrganisationId { get; }
+    public SelectedOfferSnapshot SelectedOffer { get; private set; } = null!;
 
-    public Investigation Investigation { get; }
+    public Investigation Investigation { get; private set; } = null!;
 
-    public static PurchaseOrder Create(Guid id, CheckoutConfirmation confirmation)
+    public static PurchaseOrder Create(
+        Guid id,
+        CheckoutConfirmation confirmation,
+        string ownerUserId,
+        string organisationId,
+        SelectedOfferSnapshot selectedOffer,
+        Guid investigationId) => new(
+            id,
+            confirmation,
+            ownerUserId,
+            organisationId,
+            selectedOffer,
+            investigationId);
+
+    private static void Validate(
+        Guid id,
+        CheckoutConfirmation confirmation,
+        string ownerUserId,
+        string organisationId,
+        SelectedOfferSnapshot selectedOffer,
+        Guid investigationId)
     {
+        ArgumentOutOfRangeException.ThrowIfEqual(id, Guid.Empty);
         ArgumentNullException.ThrowIfNull(confirmation);
+        ArgumentException.ThrowIfNullOrWhiteSpace(ownerUserId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(organisationId);
+        ArgumentNullException.ThrowIfNull(selectedOffer);
+        ArgumentOutOfRangeException.ThrowIfEqual(investigationId, Guid.Empty);
 
-        return new PurchaseOrder(id, confirmation);
+        ArgumentException.ThrowIfNullOrWhiteSpace(selectedOffer.SourceMode);
+        ArgumentException.ThrowIfNullOrWhiteSpace(selectedOffer.OfferId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(selectedOffer.Collection);
+        ArgumentException.ThrowIfNullOrWhiteSpace(selectedOffer.SourceIdentifier);
+        ArgumentNullException.ThrowIfNull(selectedOffer.SpatialContext);
+        ArgumentNullException.ThrowIfNull(selectedOffer.SimulatedQuote);
+        ArgumentException.ThrowIfNullOrWhiteSpace(selectedOffer.FixtureOutcomeId);
+
+        if (!string.Equals(
+                confirmation.SelectedOfferId,
+                selectedOffer.OfferId,
+                StringComparison.Ordinal))
+        {
+            throw new ArgumentException(
+                "The selected offer snapshot must match the checkout confirmation.",
+                nameof(selectedOffer));
+        }
+
+        if (selectedOffer.AcquiredAtUtc.Offset != TimeSpan.Zero)
+        {
+            throw new ArgumentException("The selected offer acquisition time must be UTC.", nameof(selectedOffer));
+        }
+
     }
 }

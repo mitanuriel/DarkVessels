@@ -25,6 +25,21 @@ public sealed class FixtureOfferCatalogTests
     }
 
     [Fact]
+    public void Discover_WhenFixtureOfferIsSelected_ReturnsItsServerTrustedQuoteAndFixtureOutcome()
+    {
+        var catalog = FixtureOfferCatalog.LoadEmbedded();
+        var selection = CreateSelection("selection-valid-both");
+
+        var offer = Assert.Single(catalog.Discover(selection).Offers.Where(
+            candidate => candidate.OfferId == "offer-fixture-s1-002"));
+
+        Assert.Equal("DKK", offer.SimulatedQuote.Currency);
+        Assert.Equal(1250m, offer.SimulatedQuote.Amount);
+        Assert.Equal("Simulated quote — no payment is taken", offer.SimulatedQuote.Label);
+        Assert.Equal("outcome-success-s1", offer.FixtureOutcomeId);
+    }
+
+    [Fact]
     public void Discover_WhenPersistedSelectionSemanticallyMatchesNoOfferFixtureCase_ReturnsAnEmptySet()
     {
         var catalog = FixtureOfferCatalog.LoadEmbedded();

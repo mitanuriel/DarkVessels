@@ -1,3 +1,5 @@
+using DarkVessels.Domain.Checkout;
+
 namespace DarkVessels.Domain.Offers;
 
 public sealed record FixtureOffer(
@@ -6,7 +8,9 @@ public sealed record FixtureOffer(
     string Collection,
     DateTimeOffset AcquiredAtUtc,
     string SourceIdentifier,
-    OfferSpatialContext SpatialContext);
+    OfferSpatialContext SpatialContext,
+    SimulatedQuote SimulatedQuote,
+    string FixtureOutcomeId);
 
 /// <summary>
 /// A bounded, safe geographical context for a catalogue offer. It is not a
@@ -75,6 +79,8 @@ public sealed class FixtureOfferProvider
         ArgumentException.ThrowIfNullOrWhiteSpace(offer.Collection);
         ArgumentException.ThrowIfNullOrWhiteSpace(offer.SourceIdentifier);
         ArgumentNullException.ThrowIfNull(offer.SpatialContext);
+        ArgumentNullException.ThrowIfNull(offer.SimulatedQuote);
+        ArgumentException.ThrowIfNullOrWhiteSpace(offer.FixtureOutcomeId);
 
         if (!IsValidBoundingBox(offer.SpatialContext))
         {

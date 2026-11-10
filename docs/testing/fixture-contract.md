@@ -73,7 +73,7 @@ The approved P0 operator boundary is deliberately conservative: an operator may 
 | [`organisations.json`](../../fixtures/v1/organisations.json) | Safe organisation IDs/names. |
 | [`users.json`](../../fixtures/v1/users.json) | User IDs, role memberships, and credential-injection policy only. |
 | [`selections.geojson`](../../fixtures/v1/selections.geojson) | Valid, no-offer, no-data, invalid, and over-limit AOIs. |
-| [`offers.json`](../../fixtures/v1/offers.json) | Bounded deterministic offer metadata and fixture-case mapping. The current JSON field `selectionId` identifies the versioned fixture case, never a generated persisted selection ID. |
+| [`offers.json`](../../fixtures/v1/offers.json) | Bounded deterministic offer metadata, explicit simulated quote, fixture outcome ID, and fixture-case mapping. The current JSON field `selectionId` identifies the versioned fixture case, never a generated persisted selection ID. |
 | [`outcomes.json`](../../fixtures/v1/outcomes.json) | Success, `no_data`, and normalised failure outcomes. |
 | [`markers.geojson`](../../fixtures/v1/markers.geojson) | Known simulated/demo marker coordinates. |
 | [`safe-errors.json`](../../fixtures/v1/safe-errors.json) | Public-safe messages and an inert redaction sentinel. |
@@ -85,6 +85,7 @@ The approved P0 operator boundary is deliberately conservative: an operator may 
 - Test code reads fixture IDs and configuration names rather than copying values into individual tests.
 - Runtime matching derives the trusted fixture-case ID from persisted fixture-mode selection values; it must never accept a generated selection ID or a browser-supplied fixture-case ID as an offer lookup key.
 - The embedded fixture catalogue validates v1 manifest/configuration, valid fixture AOIs, offer-set coverage, source mode, collection compatibility, dates, and safe bounding boxes at load time. A match requires exact `fixture` source mode, valid SRID-4326 AOI topology, exact inclusive dates, and the same non-duplicate collection set; it never falls back to a live provider.
+- Each selectable fixture offer includes a positive, uppercase-currency `simulatedQuote` explicitly labelled as simulated with no payment, plus an opaque fixture `outcomeId`. The catalogue constructs both only from trusted embedded JSON; a browser must never submit a price, currency, fixture outcome, or fixture-case ID.
 - `selection-no-offer` remains an explicit known fixture case: discovery reports that it matched while returning zero offers. A semantically unmatched selection is a separate fail-closed outcome.
 - A default test must fail if fixture mode tries to construct a live provider or make a network call.
 - Fixture timings may be absent or deterministic, but they must never be reported as measured production performance.

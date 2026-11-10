@@ -1,4 +1,5 @@
 using DarkVessels.Domain.Access;
+using DarkVessels.Domain.Checkout;
 using DarkVessels.Domain.Offers;
 using DarkVessels.Infrastructure.Access;
 using DarkVessels.Infrastructure.Offers;
@@ -153,6 +154,11 @@ public sealed class RecordingOfferDiscoveryService(List<string> callSequence) : 
                 Collection: "sentinel-1",
                 AcquiredAtUtc: new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
                 SourceIdentifier: "fixture-s1-dk-002",
-                SpatialContext: new OfferSpatialContext(10.02, 56, 10.03, 56.01))
+                SpatialContext: new OfferSpatialContext(10.02, 56, 10.03, 56.01),
+                SimulatedQuote: new SimulatedQuote(
+                    Currency: "DKK",
+                    Amount: 1250m,
+                    Label: "Simulated quote — no payment is taken"),
+                FixtureOutcomeId: "outcome-success-s1")
         ]);
 }

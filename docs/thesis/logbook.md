@@ -396,8 +396,8 @@ Wrote the repeated-confirmation test before the checkout namespace existed, prod
 ### Evidence
 
 - Commit: `6cd6118` — `feat: make mock checkout confirmation idempotent`
-- Test: [CheckoutConfirmationServiceTests.cs](../../tests/DarkVessels.Domain.Tests/Checkout/CheckoutConfirmationServiceTests.cs)
-- Implementation: [CheckoutConfirmation.cs](../../src/DarkVessels.Domain/Checkout/CheckoutConfirmation.cs)
+- Historical test: [CheckoutConfirmationServiceTests.cs at commit `6cd6118`](https://github.com/mitanuriel/DarkVessels/blob/6cd6118c528aca70df140990c6cc6a67f82792ec/tests/DarkVessels.Domain.Tests/Checkout/CheckoutConfirmationServiceTests.cs)
+- Historical implementation: [CheckoutConfirmation.cs at commit `6cd6118`](https://github.com/mitanuriel/DarkVessels/blob/6cd6118c528aca70df140990c6cc6a67f82792ec/src/DarkVessels.Domain/Checkout/CheckoutConfirmation.cs)
 - Targeted green run: `1` passed, `0` failed.
 - Normal domain run: `6` passed, `0` failed. The separately configured PostGIS test remained skipped without a local connection.
 - AI assistance and independent verification: AI assisted the small service/storage seam. The missing-namespace compile failure, two-order assertion failure, and green test were independently executed locally.
@@ -1321,3 +1321,43 @@ This is ordinary HTTP/WebApplicationFactory evidence with a recording discovery 
 ### Impact and next action
 
 The fixture offer-discovery/no-offer functional slice (`DEV-04`) is complete. The completed access foundation `DEV-02A` is sufficient to begin `DEV-05` while broader role coverage in `DEV-02` remains ongoing. Next, define test-first simulated checkout/order/investigation boundaries, including explicit zero-order/zero-job assertions for no-offer and abandoned paths. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-10-05 — Trusted checkout aggregate and fixture quote snapshot
+
+**Phase/task:** Phase 2 `DEV-05` foundation\
+**Specification trace:** `US-11` AC2–AC3; `US-05` AC1; `FR-03`; `FR-04`; `FR-09`; `FR-20`; `QR-01`; `QR-02`; `QR-12`\
+**Thesis theme:** Test-driven development, trusted-data boundaries, reproducible fixtures, and precise limitation tracking\
+**Environment:** Fresh disposable local clone; .NET SDK `10.0.402`; xUnit offline Domain and Infrastructure-component tests; embedded `fixtures/v1` resources; no active PostGIS profile, browser, live provider, network client, CI/CD, deployment, Hetzner, or public endpoint\
+**Question or hypothesis:** Can the checkout model create one queued investigation from only a server-issued confirmation and a server-trusted fixture offer snapshot, without accepting price, requester, fixture case, or outcome from a browser?
+
+### Method or change
+
+The first aggregate test was compile-red (`CS0246`) because `SelectedOfferSnapshot` did not yet exist. The earlier sequential in-memory checkout experiment was replaced rather than wired into production: its raw string identity fields, unmapped order, and lookup-then-add seam could not establish a durable checkout guarantee.
+
+The Domain model now has a typed `CheckoutConfirmation` containing only a non-empty server-issued confirmation GUID, a selection GUID, and an offer ID. `PurchaseOrder.Create` receives requester-derived owner/organisation and a trusted immutable `SelectedOfferSnapshot`; it creates exactly one linked queued `Investigation` with a generated investigation ID, source mode, and opaque fixture outcome ID. `SimulatedQuote` accepts only an uppercase three-letter currency, positive amount, and explicit simulated/no-payment label. The aggregate contains no payment provider, cart, browser DTO, fixture-case ID, or live-provider behaviour.
+
+A second test was compile-red (`CS1061`) because fixture offers did not expose quote or outcome values. The embedded fixture catalogue now reads and validates `simulatedQuote` and `outcomeId` from trusted local JSON, then exposes them as part of each bounded read-only `FixtureOffer`. The actual JSON remains the source of the values; tests do not hard-code a browser-originated price or outcome.
+
+### Evidence
+
+- Aggregate tests: [PurchaseOrderTests.cs](../../tests/DarkVessels.Domain.Tests/Checkout/PurchaseOrderTests.cs)
+- Checkout Domain model: [CheckoutConfirmation.cs](../../src/DarkVessels.Domain/Checkout/CheckoutConfirmation.cs)
+- Investigation order link: [Investigation.cs](../../src/DarkVessels.Domain/Investigations/Investigation.cs)
+- Fixture-offer contract tests: [FixtureOfferProviderTests.cs](../../tests/DarkVessels.Domain.Tests/Offers/FixtureOfferProviderTests.cs) and [FixtureOfferCatalogTests.cs](../../tests/DarkVessels.Infrastructure.IntegrationTests/Offers/FixtureOfferCatalogTests.cs)
+- Embedded catalogue: [FixtureOfferCatalog.cs](../../src/DarkVessels.Infrastructure/Offers/FixtureOfferCatalog.cs)
+- Initial red runs: `CS0246` for the absent selected-offer snapshot; `CS1061` for absent fixture quote/outcome properties.
+- Focused green runs: Domain checkout/offer tests `11` passed, `0` failed, `0` skipped; Infrastructure fixture-catalogue tests `9` passed, `0` failed, `0` skipped.
+- Default offline solution regression: Domain `57` passed; Infrastructure `11` passed and `10` explicit PostGIS tests skipped; Web `46` passed and `7` explicit PostGIS tests skipped.
+- AI assistance and local verification: AI assisted implementation and read-only design reviews; the red/green and regression commands were executed locally.
+
+### Observed result
+
+A valid trusted confirmation and offer snapshot produces one order object with one linked queued investigation, preserving the single selected offer, simulated DKK quote, source mode, and fixture outcome ID. Invalid empty confirmation/selection IDs and a quote that is not explicitly simulated/no-payment are rejected before an order can be constructed. A fixture selection resolves quote and outcome values only from embedded JSON.
+
+### Interpretation and limitation
+
+This is Domain and offline fixture-catalogue evidence, not durable checkout evidence. There is no `PurchaseOrder` table, transaction, unique confirmation constraint, revalidation service, protected Web checkout envelope, Razor confirmation form, order page, or proof that repeated/concurrent confirmation returns one persisted order/job. No-order/no-job assertions for unavailable offers and abandoned checkout are still absent. The fixture outcome is intentionally carried as its opaque ID (for example `outcome-no-data`); the current worker has not been changed to process it, which remains `DEV-06` work. No payment, Copernicus, image acquisition, browser execution/accessibility, CI/CD, deployment, Hetzner, or performance behaviour was exercised.
+
+### Impact and next action
+
+`DEV-05` is now in progress. Next, create real PostGIS persistence mapping and a server-revalidated checkout confirmation service: it must obtain the visible selection from trusted requester context, rediscover the exact offer, snapshot it, write one order and one linked queued investigation atomically, and prove the repeat/no-offer/unowned paths. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.

@@ -1,3 +1,4 @@
+using DarkVessels.Domain.Checkout;
 using DarkVessels.Domain.Offers;
 using System.Text.Json;
 
@@ -26,9 +27,9 @@ public sealed class FixtureOfferProviderTests
         var spatialContext = new OfferSpatialContext(10, 56, 10.01, 56.01);
         var provider = new FixtureOfferProvider(
         [
-            new FixtureOffer("fixture-case", "offer-late", "sentinel-2", new DateTimeOffset(2024, 9, 19, 10, 15, 0, TimeSpan.Zero), "fixture-s2", spatialContext),
-            new FixtureOffer("fixture-case", "offer-early-b", "sentinel-1", new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero), "fixture-s1-b", spatialContext),
-            new FixtureOffer("fixture-case", "offer-early-a", "sentinel-1", new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero), "fixture-s1-a", spatialContext)
+            new FixtureOffer("fixture-case", "offer-late", "sentinel-2", new DateTimeOffset(2024, 9, 19, 10, 15, 0, TimeSpan.Zero), "fixture-s2", spatialContext, CreateSimulatedQuote(), "outcome-success-s1"),
+            new FixtureOffer("fixture-case", "offer-early-b", "sentinel-1", new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero), "fixture-s1-b", spatialContext, CreateSimulatedQuote(), "outcome-success-s1"),
+            new FixtureOffer("fixture-case", "offer-early-a", "sentinel-1", new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero), "fixture-s1-a", spatialContext, CreateSimulatedQuote(), "outcome-success-s1")
         ],
         maximumOffersPerSelection: 2);
 
@@ -118,7 +119,9 @@ public sealed class FixtureOfferProviderTests
                         Collection: offer.GetProperty("collection").GetString()!,
                         AcquiredAtUtc: offer.GetProperty("acquiredAtUtc").GetDateTimeOffset(),
                         SourceIdentifier: offer.GetProperty("sourceIdentifier").GetString()!,
-                        SpatialContext: ReadSpatialContext(offer)));
+                        SpatialContext: ReadSpatialContext(offer),
+                        SimulatedQuote: ReadSimulatedQuote(offer),
+                        FixtureOutcomeId: offer.GetProperty("outcomeId").GetString()!));
             })
             .ToArray();
     }
@@ -139,11 +142,27 @@ public sealed class FixtureOfferProviderTests
             MaximumLatitude: boundingBox[3]);
     }
 
+    private static SimulatedQuote ReadSimulatedQuote(JsonElement offer)
+    {
+        var quote = offer.GetProperty("simulatedQuote");
+        return new SimulatedQuote(
+            Currency: quote.GetProperty("currency").GetString()!,
+            Amount: quote.GetProperty("amount").GetDecimal(),
+            Label: quote.GetProperty("label").GetString()!);
+    }
+
     private static FixtureOffer CreateOffer(string fixtureCaseId, string offerId) => new(
         FixtureCaseId: fixtureCaseId,
         OfferId: offerId,
         Collection: "sentinel-1",
         AcquiredAtUtc: new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
         SourceIdentifier: "fixture-s1",
-        SpatialContext: new OfferSpatialContext(10, 56, 10.01, 56.01));
+        SpatialContext: new OfferSpatialContext(10, 56, 10.01, 56.01),
+        SimulatedQuote: CreateSimulatedQuote(),
+        FixtureOutcomeId: "outcome-success-s1");
+
+    private static SimulatedQuote CreateSimulatedQuote() => new(
+        Currency: "DKK",
+        Amount: 1250m,
+        Label: "Simulated quote — no payment is taken");
 }

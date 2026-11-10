@@ -23,6 +23,13 @@ public sealed class Investigation
 
     public string? SafeMessageCode { get; private set; }
 
+    /// <summary>
+    /// The purchase order that created this investigation. A queued instance
+    /// used only by an isolated domain test may keep the default empty value,
+    /// but persisted checkout investigations must be linked to one order.
+    /// </summary>
+    public Guid PurchaseOrderId { get; private set; }
+
     public InvestigationState State { get; private set; }
 
     public DateTimeOffset? AcquiringAtUtc { get; private set; }
@@ -37,6 +44,18 @@ public sealed class Investigation
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceMode);
 
         return new Investigation(id, sourceMode, fixtureOutcome);
+    }
+
+    internal void AttachToPurchaseOrder(Guid purchaseOrderId)
+    {
+        ArgumentOutOfRangeException.ThrowIfEqual(purchaseOrderId, Guid.Empty);
+
+        if (PurchaseOrderId != Guid.Empty)
+        {
+            throw new InvalidOperationException("An investigation is already linked to a purchase order.");
+        }
+
+        PurchaseOrderId = purchaseOrderId;
     }
 
     public void StartAcquiring(TimeProvider timeProvider)
