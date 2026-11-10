@@ -1282,3 +1282,42 @@ This is offline component evidence for fixture catalogue loading and semantic se
 ### Impact and next action
 
 `DEV-04` remains in progress. Register the fixture discovery boundary in the Web composition root, call it only after the existing visible-selection lookup succeeds, and add ordinary Web tests for authorised offer rendering, the known no-offer state, and zero discovery calls for unknown/unowned requests. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-10-04 — Authorised fixture offer review and no-offer presentation
+
+**Phase/task:** Phase 2 `DEV-04` functional completion; `DEV-05` readiness decision\
+**Specification trace:** `US-12` AC2–AC4; `US-11` AC4; `FR-02`; `FR-05`; `FR-22`; `QR-01`; `QR-03`; `QR-05`; `QR-12`\
+**Thesis theme:** Test-driven Web composition, ownership-boundary sequencing, output encoding, and critical reflection\
+**Environment:** Fresh disposable local clone; .NET SDK `10.0.402`; xUnit/WebApplicationFactory with fixture identity, recording read/discovery boundaries, and embedded fixture catalogue; no PostGIS profile, browser, live provider, network client, CI/CD, deployment, Hetzner, or public endpoint\
+**Question or hypothesis:** Can the review route expose useful deterministic catalogue context only after the established visible-selection boundary, while making no-offer behaviour clear and keeping both implementation and output safely scoped?
+
+### Method or change
+
+New ordinary Web tests first expected the review handler to call discovery after the visible-selection read, render safe catalogue metadata, show a no-offer state with no checkout control, and never discover offers for a non-visible selection. The initial run was behaviour-red: `2` failed and `1` passed because the handler stopped after the read and did not call discovery.
+
+The Web composition root now registers one embedded fixture catalogue as the discovery service. The details handler performs the existing trusted-user/visible-selection lookup first, returns `404` for a missing result, and calls discovery only after it has a visible persisted selection. The Razor page renders only collection, UTC acquisition time, source identifier, and formatted bounding-box context under an explicit fixture-catalogue label. It deliberately does not render a fixture case ID, offer ID, owner, organisation, quote, thumbnail, preview, or checkout control. A generic no-offer message covers both known no-offer and unmatched fixture outcomes without revealing which occurred. An additional regression test verifies Razor encodes markup-like source text as text.
+
+### Evidence
+
+- Offer-review acceptance tests: [SelectionOfferReviewTests.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionOfferReviewTests.cs)
+- Recording test boundaries: [SelectionReviewWebFactory.cs](../../tests/DarkVessels.Web.IntegrationTests/Selections/SelectionReviewWebFactory.cs)
+- Handler ordering boundary: [Details.cshtml.cs](../../src/DarkVessels.Web/Pages/Selections/Details.cshtml.cs)
+- Safe offer/no-offer markup: [Details.cshtml](../../src/DarkVessels.Web/Pages/Selections/Details.cshtml)
+- Fixture discovery registration: [Program.cs](../../src/DarkVessels.Web/Program.cs)
+- Initial focused red run: `2` failed and `1` passed because discovery was not invoked after a visible read.
+- Focused green run: `4` passed, `0` failed, `0` skipped.
+- Full Web regression: `46` passed, `0` failed, `7` explicit PostGIS tests skipped.
+- Default offline solution regression: Domain `55` passed; Infrastructure `10` passed and `10` explicit PostGIS tests skipped; Web `46` passed and `7` explicit PostGIS tests skipped.
+- AI assistance and local verification: AI assisted implementation and a read-only boundary review; the failing/passing runs and documentation update were executed locally.
+
+### Observed result
+
+The handler sequence is `read → discover` for a visible selection, and a hidden/non-visible selection ends at the safe `404` with zero discovery calls. The offer page labels fixture metadata, shows the required human-readable fields, HTML-encodes source text, and does not emit the internal fixture case, ownership values, or a checkout control. A zero-offer result renders an explicit generic message and no offer list.
+
+### Interpretation and limitation
+
+This is ordinary HTTP/WebApplicationFactory evidence with a recording discovery service, not a production PostGIS offer-route run or browser-executed result. Existing real PostGIS tests remain the evidence for the persisted ownership filter; this slice proves the handler respects its `null` result, not the filter's query implementation. It does **not** create an order/job, prove a future checkout request is rejected for no offers, display a quote, fulfil data, show a preview, make a Copernicus request, execute JavaScript/browser accessibility, run CI/CD, deploy, operate Hetzner, or measure performance.
+
+### Impact and next action
+
+The fixture offer-discovery/no-offer functional slice (`DEV-04`) is complete. The completed access foundation `DEV-02A` is sufficient to begin `DEV-05` while broader role coverage in `DEV-02` remains ongoing. Next, define test-first simulated checkout/order/investigation boundaries, including explicit zero-order/zero-job assertions for no-offer and abandoned paths. CI/CD workflow YAML, deployment configuration, and Hetzner work remain deferred to an owner-present session.

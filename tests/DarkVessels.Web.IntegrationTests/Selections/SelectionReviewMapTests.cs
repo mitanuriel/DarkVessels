@@ -16,7 +16,7 @@ public sealed class SelectionReviewMapTests(SelectionReviewWebFactory factory)
     [Fact]
     public async Task GetDetails_WhenBuyerCanViewSelection_RendersReadOnlyMapWithNarrowGeoJson()
     {
-        factory.ReadService.Reset();
+        factory.ResetReviewServices();
         using var client = CreateNoRedirectClient();
         await SignInAsync(client, "buyer-a", DetailsPath(FixtureSelectionId));
 
@@ -49,7 +49,7 @@ public sealed class SelectionReviewMapTests(SelectionReviewWebFactory factory)
     [Fact]
     public async Task GetDetails_WhenStoredAoiCannotBeSafelyRendered_ShowsSafeFallbackWithoutGeoJson()
     {
-        factory.ReadService.Reset();
+        factory.ResetReviewServices();
         factory.ReadService.UseSelection(CreateSelectionWithUnsupportedSrid());
         using var client = CreateNoRedirectClient();
         await SignInAsync(client, "buyer-a", DetailsPath(FixtureSelectionId));

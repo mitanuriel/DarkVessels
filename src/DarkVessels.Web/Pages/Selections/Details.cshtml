@@ -1,5 +1,6 @@
 @page "/selections/{selectionId:guid}"
 @model DarkVessels.Web.Pages.Selections.DetailsModel
+@using System.Globalization
 
 <h1>Selection review</h1>
 
@@ -41,7 +42,43 @@ else
     <dd id="selection-end-date">@Model.Selection.EndDate.ToString("yyyy-MM-dd")</dd>
 </dl>
 
-<p>Offer review will be added in a later slice.</p>
+@if (Model.OfferSearch is { HasOffers: true })
+{
+    <section id="fixture-offers" aria-labelledby="fixture-offers-heading">
+        <h2 id="fixture-offers-heading">Fixture catalogue offers</h2>
+        <p>These are deterministic fixture catalogue offers, not fulfilled imagery or a live provider result.</p>
+        <ul>
+            @foreach (var offer in Model.OfferSearch.Offers)
+            {
+                <li class="fixture-offer">
+                    <h3>Fixture catalogue offer</h3>
+                    <dl>
+                        <dt>Collection</dt>
+                        <dd>@offer.Collection</dd>
+                        <dt>Acquired</dt>
+                        <dd>@offer.AcquiredAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)</dd>
+                        <dt>Source identifier</dt>
+                        <dd>@offer.SourceIdentifier</dd>
+                        <dt>Spatial context</dt>
+                        <dd>
+                            West @offer.SpatialContext.MinimumLongitude.ToString("F4", CultureInfo.InvariantCulture),
+                            south @offer.SpatialContext.MinimumLatitude.ToString("F4", CultureInfo.InvariantCulture),
+                            east @offer.SpatialContext.MaximumLongitude.ToString("F4", CultureInfo.InvariantCulture),
+                            north @offer.SpatialContext.MaximumLatitude.ToString("F4", CultureInfo.InvariantCulture)
+                        </dd>
+                    </dl>
+                </li>
+            }
+        </ul>
+    </section>
+}
+else
+{
+    <section id="selection-no-offers" aria-labelledby="selection-no-offers-heading">
+        <h2 id="selection-no-offers-heading">Fixture catalogue offers</h2>
+        <p>No fixture catalogue offers are available for this selection.</p>
+    </section>
+}
 
 @if (Model.AoiGeoJson is not null)
 {
