@@ -87,6 +87,8 @@ Live Copernicus remains a validated P0 requirement. Fixture mode protects the de
 
 Platform code, TDD, fixtures, and the narrow local PostGIS test profile may continue while the fixture-mode MVP is built. The project owner wants to be present for the later infrastructure work. Therefore, do **not** create or configure any CI/CD workflow YAML, deployment-specific Dockerfile/Compose file, reverse proxy/TLS configuration, secret provisioning, or Hetzner resource without an explicit owner-present session and confirmation.
 
+**Owner-approved early CI exception (11 November 2026):** In an explicit owner-present session, the owner approved a narrow GitHub Actions verification workflow before Phase 2 is complete. It runs the existing formatter, warning-free Release build, fixture-default tests, and sequential disposable PostGIS categories; it has no live credentials, deployment, image publication, or Hetzner action. This starts neither Phase 3 nor deployment work: it makes the already-implemented TDD layers regressible while the remaining Phase 2 functionality is built. The full contract and exclusions are in [the CI verification profile](../testing/ci-pipeline.md).
+
 [`compose.test.yml`](../../compose.test.yml) is an exception only in the narrow sense that it is a disposable loopback-only test harness for the current PostGIS integration test. It is not a web/worker deployment topology and must not be extended into one before the deferred infrastructure phase. See the [local PostGIS profile](../testing/postgis-integration.md).
 
 ## 4. Test-first development rules
@@ -195,6 +197,8 @@ For every row, write/extend the acceptance and automated tests first, then imple
 **Goal:** Make the fixture MVP reliable to demonstrate and easy to explain.
 
 **Owner-present condition:** Begin this phase only in a session where the project owner is present to review and approve each CI/CD, deployment-YAML, secret/configuration, and Hetzner action before it happens.
+
+The early verification workflow is intentionally an exception to timing, not a substitute for this phase's exit criteria. Phase 3 still begins only after the Phase 2 fixture-MVP exit criterion is met.
 
 - Run the default test suite in CI with no live credentials or internet dependency.
 - Run focused PostGIS integration tests and a small fixture-mode browser suite.

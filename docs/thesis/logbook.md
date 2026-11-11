@@ -1569,3 +1569,48 @@ This reconciliation preserves the original six local commits without claiming th
 ### Impact and next action
 
 Future work branches from `develop`, not `main`. After the reconciliation audit passes the normal regression set, it may be merged into `develop`; a later release PR, not this recovery, will move `develop` to `main`.
+
+## LOG-2026-11-11-07 — Owner-approved early CI verification gate configured
+
+**Phase/task:** Owner-approved early quality infrastructure — `CI-01` in progress; Phase 2 remains in progress\
+**Specification trace:** `QR-01` to `QR-05`, `QR-07`, `QR-12`, `QR-14`, and new `QR-16`\
+**Thesis theme:** TDD feedback, CI quality gates, reproducible test infrastructure, and evidence discipline\
+**Environment:** Local GitFlow feature branch `feature/ci-quality-gates`; .NET SDK `10.0.402`; GitHub Actions workflow definitions; loopback-only disposable `postgis/postgis:17-3.6` profile; no hosted workflow execution, live Copernicus credential, SonarQube token, deployment, image publication, Hetzner action, or public endpoint
+
+### Question or hypothesis
+
+Can the implemented test-first layers be guarded before the fixture MVP is complete, without making CI depend on live data, hiding incomplete browser/deployment work, or embedding a secret in source control?
+
+### Method or change
+
+In an owner-present session, the project owner explicitly approved moving a lean verification gate earlier than the original Phase 3 timing. The new [`ci.yml`](../../.github/workflows/ci.yml) runs for pull requests and pushes targeting `develop` or `main`: it restores the SDK pinned by `global.json`, verifies formatting, builds Release with warnings as errors, runs every current default suite with TRX/OpenCover output, starts the existing disposable PostGIS profile, then executes the tagged Infrastructure and Web categories sequentially before teardown. Test artifacts are retained for 14 days.
+
+The implementation does not add a deployment service, a production connection, live-provider access, an image registry, or a server action. The committed PostGIS password is the pre-existing disposable loopback test-profile value only. Browser tests are not invented or represented as passed because the intended end-to-end fixture browser suite has not yet been implemented.
+
+The separately configured [`sonarqube-cloud.yml`](../../.github/workflows/sonarqube-cloud.yml) uses SonarScanner for .NET and waits for its quality gate only after the repository has the exact `SONAR_PROJECT_KEY` and `SONAR_ORGANIZATION` variables and `SONAR_TOKEN` secret. Until those owner-supplied values exist, the Sonar job is skipped rather than made to pass or fail under fabricated configuration.
+
+The plan, product quality requirements, task backlog, test strategy, PostGIS runbook, evidence index, and README were updated to record the approved early exception. `QR-16` makes the test contract explicit: only implemented, credential-free test layers are gated now; browser, live, deployment, and performance gates join later with their own artefacts and controls.
+
+### Verification
+
+- Workflow YAML parses successfully and `git diff --check` reports no whitespace errors.
+- `dotnet restore DarkVessels.sln` completed with SDK `10.0.402`.
+- `dotnet format DarkVessels.sln --verify-no-changes --no-restore` completed without changes.
+- Release build with `--warnaserror`: `0` warnings, `0` errors.
+- Default fixture suites: Domain `57` passed; Infrastructure `16` passed and `19` explicit PostGIS tests skipped; Web `56` passed and `11` explicit PostGIS tests skipped; all had `0` failures.
+- Explicit disposable PostGIS suites, executed sequentially with `DARKVESSELS_POSTGIS_CONNECTION` set to the documented loopback profile: Infrastructure `19` passed; Web `11` passed; both had `0` failures/skips.
+- The temporary PostGIS container and network were removed after verification. An initial deliberately unconfigured tagged-test invocation skipped all `19` Infrastructure tests, confirming that the opt-in guard remains effective; the configured command then supplied the connection explicitly, exactly as the workflow does.
+
+### Observed result
+
+The repository now contains a locally preflighted CI definition that exercises every implemented automated test layer, including the real spatial/database profile, without a live provider or secret. No GitHub-hosted run has yet occurred, so no cloud-run duration, artifact, branch-protection, or SonarQube quality-gate result is claimed.
+
+### Interpretation and limitation
+
+Introducing this gate early is a lean DevOps improvement because a regression can be rejected at the feature-to-`develop` pull request rather than discovered only at release time. It does not begin Phase 3: the Phase 2 exit still requires complete fixture fulfilment, result review/map markers, diagnostics, and the missing browser evidence. CI green is evidence that the currently implemented tests pass—not that all P0 acceptance criteria, external provider behaviour, accessibility, deployment, security hardening, or performance requirements have passed.
+
+SonarQube Cloud is intentionally optional until an owner creates the project and provides its exact identifiers/token. Requiring a skipped or unverified analysis would create a misleading control. The baseline required status remains the credential-free CI job.
+
+### Impact and next action
+
+Push this feature branch, open a pull request to `develop`, and inspect the first hosted `Continuous Integration / Verify` run before requiring that status in branch protection. Then create/configure the SonarQube Cloud project, store only `SONAR_TOKEN` as a secret and the exact project/organisation identifiers as variables, inspect its first successful analysis, and only then decide whether to require its quality gate. Continue `DEV-06` through test-first slices; add browser, live, deployment, and performance gates only when their corresponding evidence exists.
