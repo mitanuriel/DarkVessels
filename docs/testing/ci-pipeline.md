@@ -8,7 +8,7 @@
 
 ## Trigger and branch policy
 
-[`ci.yml`](../../.github/workflows/ci.yml) runs on every branch push, pull requests to `develop` or `main`, and deliberate manual dispatches. This gives a feature branch fast feedback before review while the pull-request run remains the merge evidence. The job has read-only repository permission, serialises superseded runs for the same pull request or branch, and publishes its TRX and OpenCover files for 14 days.
+[`ci.yml`](../../.github/workflows/ci.yml) runs on pull requests to `develop` or `main`, pushes to those two integration/release branches, and deliberate manual dispatches. A feature branch receives its hosted verification when its pull request opens or updates, rather than once for its push and again for the same pull request. Each pull-request revision therefore has one core CI run and one separate SonarQube Cloud analysis; a merge to `develop` or `main` deliberately re-verifies the resulting branch commit. The job has read-only repository permission, serialises superseded runs for the same pull request or branch, and publishes its TRX and OpenCover files for 14 days.
 
 After the first successful hosted run, make `Continuous Integration / Verify` a required status check for both protected branches. Feature branches should target `develop`; only a release pull request may move the verified `develop` state to `main`.
 
@@ -31,7 +31,7 @@ This workflow deliberately does **not** run browser tests (no meaningful fixture
 
 ## Optional SonarQube Cloud analysis
 
-[`sonarqube-cloud.yml`](../../.github/workflows/sonarqube-cloud.yml) uses SonarScanner for .NET to analyse a full-history checkout, compile the solution, collect OpenCover from the default offline test suites, and verify that at least one OpenCover report exists before upload. SonarQube Cloud publishes the authoritative `SonarCloud Code Analysis` quality-gate check to GitHub; the scanner job deliberately does not poll for the same result after upload. It runs automatically for trusted pushes and pull requests only after all of these GitHub Actions values exist:
+[`sonarqube-cloud.yml`](../../.github/workflows/sonarqube-cloud.yml) uses SonarScanner for .NET to analyse a full-history checkout, compile the solution, collect OpenCover from the default offline test suites, and verify that at least one OpenCover report exists before upload. SonarQube Cloud publishes the authoritative `SonarCloud Code Analysis` quality-gate check to GitHub; the scanner job deliberately does not poll for the same result after upload. It runs automatically for trusted pull requests and for pushes to `develop` or `main` only after all of these GitHub Actions values exist:
 
 - Secret: `SONAR_TOKEN`
 - Repository variable: `SONAR_PROJECT_KEY`
