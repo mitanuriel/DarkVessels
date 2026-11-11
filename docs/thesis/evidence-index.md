@@ -20,6 +20,8 @@
 | Monitoring and operational visibility | Can failures and degraded dependencies be diagnosed safely? | Health/readiness checks, safe lifecycle logs, correlation identifiers, error categories, measurement gaps. | `LOG-2026-11-02-06`; implementation evidence remains planned for `DEV-08`, `DEV-10`. |
 | Critical reflection | What remains outside scope and what would be needed for production-scale use? | Rejected choices, incidents, failed experiments, limitations, security/operational trade-offs, further-work proposals. | Continuous: all log entries. |
 
+**Latest update:** [`LOG-2026-11-11-09`](logbook.md#log-2026-11-11-09--fixture-success-result-preserves-selected-offer-provenance) records the local TDD and PostGIS proof that a successful fixture result preserves provenance from the selected-offer snapshot. Protected result presentation, marker rendering, failed outcomes, browser evidence, and hosted-worker proof remain separate work.
+
 ## Evidence quality checklist
 
 Before treating an item as report evidence, confirm that it:

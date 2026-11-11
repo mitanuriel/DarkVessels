@@ -11,6 +11,8 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
 
     public DbSet<Investigation> Investigations => Set<Investigation>();
 
+    public DbSet<InvestigationResult> InvestigationResults => Set<InvestigationResult>();
+
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -115,6 +117,23 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
             .HasForeignKey<Investigation>(item => item.PurchaseOrderId)
             .HasConstraintName("fk_investigations_purchase_orders_purchase_order_id")
             .OnDelete(DeleteBehavior.Restrict)
+            .IsRequired();
+
+        var investigationResult = modelBuilder.Entity<InvestigationResult>();
+        investigationResult.ToTable("investigation_results");
+        investigationResult.HasKey(result => result.InvestigationId);
+        investigationResult.Property(result => result.ResultId).HasMaxLength(128).IsRequired();
+        investigationResult.Property(result => result.SourceMode).HasMaxLength(32).IsRequired();
+        investigationResult.Property(result => result.SourceIdentifier).HasMaxLength(256).IsRequired();
+        investigationResult.Property(result => result.AcquiredAtUtc).IsRequired();
+        investigationResult.Property(result => result.PreviewReference).HasMaxLength(512).IsRequired();
+        investigationResult.Property(result => result.ProcessingSummary).HasMaxLength(1024).IsRequired();
+        investigationResult.Property(result => result.MarkerSetId).HasMaxLength(128).IsRequired();
+        investigation.HasOne(item => item.Result)
+            .WithOne()
+            .HasForeignKey<InvestigationResult>(result => result.InvestigationId)
+            .HasConstraintName("fk_investigation_results_investigations_investigation_id")
+            .OnDelete(DeleteBehavior.Cascade)
             .IsRequired();
     }
 }

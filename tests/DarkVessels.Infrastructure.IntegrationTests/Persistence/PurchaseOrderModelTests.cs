@@ -37,4 +37,24 @@ public sealed class PurchaseOrderModelTests
         Assert.True(orderRelationship.IsRequired);
         Assert.True(orderRelationship.IsUnique);
     }
+
+    [Fact]
+    public void Investigation_HasOneRequiredResultUsingTheInvestigationIdAsItsKey()
+    {
+        var options = DataSelectionDbContextOptions.CreateForPostgres(
+            "Host=127.0.0.1;Database=not_used;Username=not_used;Password=not_used");
+
+        using var database = new DataSelectionDbContext(options);
+        var investigationType = Assert.IsAssignableFrom<IEntityType>(database.Model.FindEntityType(typeof(Investigation)));
+        var resultType = Assert.IsAssignableFrom<IEntityType>(database.Model.FindEntityType(typeof(InvestigationResult)));
+        var resultKey = Assert.IsAssignableFrom<IKey>(resultType.FindPrimaryKey());
+        var resultRelationship = Assert.Single(resultType.GetForeignKeys(), relationship =>
+            relationship.PrincipalEntityType.ClrType == typeof(Investigation));
+
+        Assert.Equal([nameof(InvestigationResult.InvestigationId)], resultKey.Properties.Select(property => property.Name));
+        Assert.Equal(nameof(Investigation.Result), resultRelationship.PrincipalToDependent?.Name);
+        Assert.True(resultRelationship.IsRequired);
+        Assert.True(resultRelationship.IsUnique);
+        Assert.Equal(DeleteBehavior.Cascade, resultRelationship.DeleteBehavior);
+    }
 }

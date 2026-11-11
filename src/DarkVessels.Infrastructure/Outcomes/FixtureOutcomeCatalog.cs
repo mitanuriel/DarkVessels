@@ -158,6 +158,9 @@ public sealed class FixtureOutcomeCatalog : IFixtureOutcomeCatalog
             throw new InvalidOperationException($"{context} must use an opaque fixture preview reference.");
         }
 
+        // Validate the fixture descriptor for contract integrity, but do not
+        // return its generic provenance. A fulfilled order must preserve the
+        // specific immutable offer snapshot selected at checkout instead.
         ValidateSucceededProvenance(item, context);
 
         return new FixtureSucceededResult(
