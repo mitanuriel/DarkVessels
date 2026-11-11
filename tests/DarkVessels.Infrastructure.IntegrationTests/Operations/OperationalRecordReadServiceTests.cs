@@ -6,6 +6,7 @@ using DarkVessels.Domain.Offers;
 using DarkVessels.Infrastructure.Operations;
 using DarkVessels.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using NetTopologySuite.Geometries;
 
 namespace DarkVessels.Infrastructure.IntegrationTests.Operations;
@@ -13,6 +14,7 @@ namespace DarkVessels.Infrastructure.IntegrationTests.Operations;
 [Collection("PostGIS")]
 public sealed class OperationalRecordReadServiceTests
 {
+    private const string RedactionSentinel = "TEST_SECRET_SENTINEL_6F2B";
     private static readonly Guid CorrelationId = Guid.Parse("84a4d8ac-0cec-4df3-97c8-7dc8eab01876");
     private static readonly Guid InvestigationId = Guid.Parse("b37a42ba-e031-43cd-a69e-4506c292b2b7");
     private static readonly Guid OrderId = Guid.Parse("b7cc0212-55c3-45a5-ae4d-9e90f32e2459");
@@ -21,7 +23,9 @@ public sealed class OperationalRecordReadServiceTests
     [Fact]
     public async Task FindForOperatorAsync_WhenCorrelationIdIsEmpty_RejectsTheRequestBeforeOpeningTheDatabase()
     {
-        var service = new OperationalRecordReadService(new DbContextOptions<DataSelectionDbContext>());
+        var service = new OperationalRecordReadService(
+            new DbContextOptions<DataSelectionDbContext>(),
+            FixtureSafeMessageCatalog.LoadEmbedded());
 
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => service.FindForOperatorAsync(
             Guid.Empty,
@@ -67,13 +71,14 @@ public sealed class OperationalRecordReadServiceTests
                 Assert.Equal("fixture", failed.SourceMode);
                 Assert.Equal("timeout", failed.FailureCategory);
                 Assert.Equal("source_request_timed_out", failed.SafeMessageCode);
+                Assert.Equal("The source request timed out.", failed.SafeMessageText);
             });
 
         Assert.Equal(
             ["CorrelationId", "Events"],
             typeof(OperationalRecordView).GetProperties().Select(property => property.Name).Order());
         Assert.Equal(
-            ["FailureCategory", "OccurredAtUtc", "SafeMessageCode", "SourceMode", "State"],
+            ["FailureCategory", "OccurredAtUtc", "SafeMessageCode", "SafeMessageText", "SourceMode", "State"],
             typeof(OperationalEventView).GetProperties().Select(property => property.Name).Order());
 
         var serializedRecord = JsonSerializer.Serialize(safeRecord);
@@ -85,6 +90,10 @@ public sealed class OperationalRecordReadServiceTests
         Assert.DoesNotContain("offer-sensitive", serializedRecord, StringComparison.Ordinal);
         Assert.DoesNotContain("fixture-outcome-sensitive", serializedRecord, StringComparison.Ordinal);
         Assert.DoesNotContain("source-identifier-sensitive", serializedRecord, StringComparison.Ordinal);
+        Assert.DoesNotContain("TEST_SECRET_SENTINEL_6F2B", serializedRecord, StringComparison.Ordinal);
+        Assert.DoesNotContain("Authorization", serializedRecord, StringComparison.Ordinal);
+        Assert.DoesNotContain("Copernicus__ClientSecret", serializedRecord, StringComparison.Ordinal);
+        Assert.DoesNotContain("ConnectionStrings__DarkVessels", serializedRecord, StringComparison.Ordinal);
     }
 
     [PostGisFact]
@@ -108,7 +117,31 @@ public sealed class OperationalRecordReadServiceTests
         Assert.Null(unknownRecord);
     }
 
-    private static async Task<OperationalRecordReadService> CreateSeededServiceAsync()
+    [PostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task FindForOperatorAsync_WhenPersistedFailureFieldsAreUntrusted_UsesOnlyTheFixedSafeFallback()
+    {
+        var service = await CreateSeededServiceAsync(useUntrustedFailureFields: true);
+
+        var record = await service.FindForOperatorAsync(
+            CorrelationId,
+            new RequestingUser("operator-a", "platform", PlatformRole.PlatformOperator));
+
+        var safeRecord = Assert.IsType<OperationalRecordView>(record);
+        var failed = Assert.Single(safeRecord.Events, item => item.State == InvestigationState.Failed);
+
+        Assert.Equal("unclassified", failed.FailureCategory);
+        Assert.Equal("diagnostic_details_unavailable", failed.SafeMessageCode);
+        Assert.Equal("A safe diagnostic detail is unavailable.", failed.SafeMessageText);
+
+        var serializedRecord = JsonSerializer.Serialize(safeRecord);
+        Assert.DoesNotContain(RedactionSentinel, serializedRecord, StringComparison.Ordinal);
+        Assert.DoesNotContain("untrusted-category", serializedRecord, StringComparison.Ordinal);
+        Assert.DoesNotContain("untrusted-code", serializedRecord, StringComparison.Ordinal);
+    }
+
+    private static async Task<OperationalRecordReadService> CreateSeededServiceAsync(
+        bool useUntrustedFailureFields = false)
     {
         var options = DataSelectionDbContextOptions.CreateForPostgres(
             PostGisTestProfile.GetRequiredConnectionString());
@@ -140,13 +173,13 @@ public sealed class OperationalRecordReadServiceTests
             ])
         });
 
-        database.PurchaseOrders.Add(CreateFailedOrder());
+        database.PurchaseOrders.Add(CreateFailedOrder(useUntrustedFailureFields));
         await database.SaveChangesAsync();
 
-        return new OperationalRecordReadService(options);
+        return new OperationalRecordReadService(options, FixtureSafeMessageCatalog.LoadEmbedded());
     }
 
-    private static PurchaseOrder CreateFailedOrder()
+    private static PurchaseOrder CreateFailedOrder(bool useUntrustedFailureFields)
     {
         var order = PurchaseOrder.Create(
             id: OrderId,
@@ -175,10 +208,26 @@ public sealed class OperationalRecordReadServiceTests
             new FixedTimeProvider(new DateTimeOffset(2026, 11, 11, 18, 0, 1, TimeSpan.Zero)));
         order.Investigation.StartProcessing(
             new FixedTimeProvider(new DateTimeOffset(2026, 11, 11, 18, 0, 2, TimeSpan.Zero)));
-        order.Investigation.MarkFailed(
+
+        if (useUntrustedFailureFields)
+        {
+            order.Investigation.MarkFailed(
+                new FixedTimeProvider(new DateTimeOffset(2026, 11, 11, 18, 0, 3, TimeSpan.Zero)),
+                $"untrusted-category-{RedactionSentinel}",
+                $"untrusted-code-{RedactionSentinel}");
+            return order;
+        }
+
+        new SafeOperationalDiagnosticRecorder(
+            FixtureSafeMessageCatalog.LoadEmbedded(),
+            NullLogger<SafeOperationalDiagnosticRecorder>.Instance)
+            .RecordFailure(
+                order.Investigation,
             new FixedTimeProvider(new DateTimeOffset(2026, 11, 11, 18, 0, 3, TimeSpan.Zero)),
-            failureCategory: "timeout",
-            safeMessageCode: "source_request_timed_out");
+            new RawDiagnosticInput(
+                DiagnosticKind.RequestTimedOut,
+                $"Authorization: Bearer {RedactionSentinel}; response body: {RedactionSentinel}",
+                $"Copernicus__ClientSecret={RedactionSentinel}; ConnectionStrings__DarkVessels=Host=localhost;Password={RedactionSentinel}"));
         return order;
     }
 

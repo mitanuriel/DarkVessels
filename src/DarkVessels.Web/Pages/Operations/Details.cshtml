@@ -18,6 +18,7 @@
                 <th scope="col">Source mode</th>
                 <th scope="col">Failure category</th>
                 <th scope="col">Safe message code</th>
+                <th scope="col">Safe message</th>
             </tr>
         </thead>
         <tbody>
@@ -29,6 +30,7 @@
                 <td>@lifecycleEvent.SourceMode</td>
                 <td>@(lifecycleEvent.FailureCategory ?? "—")</td>
                 <td>@(lifecycleEvent.SafeMessageCode ?? "—")</td>
+                <td>@(lifecycleEvent.SafeMessageText ?? "—")</td>
             </tr>
         }
         </tbody>

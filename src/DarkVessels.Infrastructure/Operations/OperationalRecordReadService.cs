@@ -18,7 +18,9 @@ public interface IOperationalRecordReadService
 /// It queries only lifecycle events; customer orders, selections, offers,
 /// results, fixture outcomes, and user identities are never materialized here.
 /// </summary>
-public sealed class OperationalRecordReadService(DbContextOptions<DataSelectionDbContext> options)
+public sealed class OperationalRecordReadService(
+    DbContextOptions<DataSelectionDbContext> options,
+    ISafeMessageCatalog safeMessageCatalog)
     : IOperationalRecordReadService
 {
     public async Task<OperationalRecordView?> FindForOperatorAsync(
@@ -35,21 +37,45 @@ public sealed class OperationalRecordReadService(DbContextOptions<DataSelectionD
         }
 
         await using var database = new DataSelectionDbContext(options);
-        var events = await database.InvestigationEvents
+        var eventRows = await database.InvestigationEvents
             .AsNoTracking()
             .Where(item => item.CorrelationId == correlationId)
             .OrderBy(item => item.Sequence)
-            .Select(item => new OperationalEventView(
+            .Select(item => new
+            {
                 item.OccurredAtUtc,
                 item.State,
                 item.SourceMode,
                 item.FailureCategory,
-                item.SafeMessageCode))
+                RawSafeMessageCode = item.SafeMessageCode
+            })
             .ToListAsync(cancellationToken);
 
-        return events.Count == 0
-            ? null
-            : new OperationalRecordView(correlationId, events);
+        if (eventRows.Count == 0)
+        {
+            return null;
+        }
+
+        var events = eventRows.Select(item =>
+        {
+            var safeFailure = item.State == InvestigationState.Failed
+                ? SafeDiagnosticDefinitions.FromPersistedSafeMessageCode(item.RawSafeMessageCode)
+                : null;
+            var safeMessageCode = safeFailure?.SafeMessageCode ?? item.RawSafeMessageCode;
+            var safeMessage = safeMessageCode is null
+                ? null
+                : safeMessageCatalog.ResolveUntrusted(safeMessageCode);
+
+            return new OperationalEventView(
+                item.OccurredAtUtc,
+                item.State,
+                item.SourceMode,
+                safeFailure?.FailureCategory,
+                safeMessage?.Code,
+                safeMessage?.Text);
+        }).ToArray();
+
+        return new OperationalRecordView(correlationId, events);
     }
 }
 
@@ -64,10 +90,12 @@ public sealed record OperationalRecordView(
 
 /// <summary>
 /// A redacted, chronologically ordered lifecycle event for operator review.
+/// Its code and text are resolved only from the safe allow-list.
 /// </summary>
 public sealed record OperationalEventView(
     DateTimeOffset OccurredAtUtc,
     InvestigationState State,
     string SourceMode,
     string? FailureCategory,
-    string? SafeMessageCode);
+    string? SafeMessageCode,
+    string? SafeMessageText);

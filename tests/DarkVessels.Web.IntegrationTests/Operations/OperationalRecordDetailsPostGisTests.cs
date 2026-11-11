@@ -33,6 +33,7 @@ public sealed class OperationalRecordDetailsPostGisTests(PostGisCheckoutWebFacto
         Assert.Contains("fixture", html, StringComparison.Ordinal);
         Assert.Contains("timeout", html, StringComparison.Ordinal);
         Assert.Contains("source_request_timed_out", html, StringComparison.Ordinal);
+        Assert.Contains("The source request timed out.", html, StringComparison.Ordinal);
         Assert.Contains("2026-11-11 17:14:00 UTC", html, StringComparison.Ordinal);
         Assert.Contains("2026-11-11 17:15:00 UTC", html, StringComparison.Ordinal);
         Assert.Contains("2026-11-11 17:15:03 UTC", html, StringComparison.Ordinal);
@@ -49,6 +50,10 @@ public sealed class OperationalRecordDetailsPostGisTests(PostGisCheckoutWebFacto
         Assert.DoesNotContain("10.00", html, StringComparison.Ordinal);
         Assert.DoesNotContain("56.00", html, StringComparison.Ordinal);
         Assert.DoesNotContain("fixture://", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("TEST_SECRET_SENTINEL_6F2B", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Authorization", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Copernicus__ClientSecret", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("ConnectionStrings__DarkVessels", html, StringComparison.Ordinal);
     }
 
     [PostGisWebFact]
