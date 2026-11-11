@@ -8,6 +8,7 @@ using DarkVessels.Infrastructure.Access;
 using DarkVessels.Infrastructure.Checkout;
 using DarkVessels.Infrastructure.Offers;
 using DarkVessels.Infrastructure.Orders;
+using DarkVessels.Infrastructure.Operations;
 using DarkVessels.Infrastructure.Persistence;
 using DarkVessels.Infrastructure.Results;
 using DarkVessels.Infrastructure.Selections;
@@ -64,6 +65,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/account/access-denied";
 });
 builder.Services.AddSingleton<FixtureUserCatalog>();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddDataProtection();
 builder.Services.AddScoped<FixtureIdentitySeeder>();
 builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, ApplicationUserClaimsPrincipalFactory>();
@@ -82,8 +84,10 @@ builder.Services.AddSingleton<ICheckoutConfirmationEnvelopeProtector, CheckoutCo
 builder.Services.AddScoped<ICheckoutConfirmationService>(serviceProvider => new CheckoutConfirmationService(
     serviceProvider.GetRequiredService<DbContextOptions<DataSelectionDbContext>>(),
     serviceProvider.GetRequiredService<IDataSelectionOfferDiscoveryService>(),
-    Guid.NewGuid));
+    Guid.NewGuid,
+    serviceProvider.GetRequiredService<TimeProvider>()));
 builder.Services.AddScoped<IPurchaseOrderReadService, PurchaseOrderReadService>();
+builder.Services.AddScoped<IOperationalRecordReadService, OperationalRecordReadService>();
 builder.Services.AddSingleton<IResultPreviewProvider, FixtureResultPreviewProvider>();
 builder.Services.AddSingleton<IFixtureResultMarkerCatalog>(FixtureResultMarkerCatalog.LoadEmbedded());
 builder.Services.AddSingleton(new PostGisAoiValidator(dataSelectionConnectionString));

@@ -137,9 +137,19 @@ public sealed class PurchaseOrder
         string ownerUserId,
         string organisationId,
         SelectedOfferSnapshot selectedOffer,
-        Guid investigationId)
+        Guid investigationId,
+        Guid correlationId,
+        TimeProvider timeProvider)
     {
-        Validate(id, confirmation, ownerUserId, organisationId, selectedOffer, investigationId);
+        Validate(
+            id,
+            confirmation,
+            ownerUserId,
+            organisationId,
+            selectedOffer,
+            investigationId,
+            correlationId,
+            timeProvider);
 
         Id = id;
         CheckoutConfirmationId = confirmation.ConfirmationId;
@@ -149,8 +159,10 @@ public sealed class PurchaseOrder
         SelectedOffer = selectedOffer;
         Investigation = Investigation.CreateQueued(
             investigationId,
+            correlationId,
             selectedOffer.SourceMode,
-            selectedOffer.FixtureOutcomeId);
+            selectedOffer.FixtureOutcomeId,
+            timeProvider);
         Investigation.AttachToPurchaseOrder(id);
     }
 
@@ -174,13 +186,17 @@ public sealed class PurchaseOrder
         string ownerUserId,
         string organisationId,
         SelectedOfferSnapshot selectedOffer,
-        Guid investigationId) => new(
+        Guid investigationId,
+        Guid correlationId,
+        TimeProvider timeProvider) => new(
             id,
             confirmation,
             ownerUserId,
             organisationId,
             selectedOffer,
-            investigationId);
+            investigationId,
+            correlationId,
+            timeProvider);
 
     private static void Validate(
         Guid id,
@@ -188,7 +204,9 @@ public sealed class PurchaseOrder
         string ownerUserId,
         string organisationId,
         SelectedOfferSnapshot selectedOffer,
-        Guid investigationId)
+        Guid investigationId,
+        Guid correlationId,
+        TimeProvider timeProvider)
     {
         ArgumentOutOfRangeException.ThrowIfEqual(id, Guid.Empty);
         ArgumentNullException.ThrowIfNull(confirmation);
@@ -196,6 +214,8 @@ public sealed class PurchaseOrder
         ArgumentException.ThrowIfNullOrWhiteSpace(organisationId);
         ArgumentNullException.ThrowIfNull(selectedOffer);
         ArgumentOutOfRangeException.ThrowIfEqual(investigationId, Guid.Empty);
+        ArgumentOutOfRangeException.ThrowIfEqual(correlationId, Guid.Empty);
+        ArgumentNullException.ThrowIfNull(timeProvider);
 
         ArgumentException.ThrowIfNullOrWhiteSpace(selectedOffer.SourceMode);
         ArgumentException.ThrowIfNullOrWhiteSpace(selectedOffer.OfferId);

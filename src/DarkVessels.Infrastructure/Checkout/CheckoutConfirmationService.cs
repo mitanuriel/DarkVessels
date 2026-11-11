@@ -40,7 +40,8 @@ public sealed record CheckoutConfirmationResult(Guid? OrderId)
 public sealed class CheckoutConfirmationService(
     DbContextOptions<DataSelectionDbContext> options,
     IDataSelectionOfferDiscoveryService offerDiscoveryService,
-    Func<Guid> createId) : ICheckoutConfirmationService
+    Func<Guid> createId,
+    TimeProvider? timeProvider = null) : ICheckoutConfirmationService
 {
     private const string CheckoutConfirmationConstraintName = "ux_purchase_orders_checkout_confirmation_id";
 
@@ -107,7 +108,9 @@ public sealed class CheckoutConfirmationService(
             requester.UserId,
             requester.OrganisationId,
             CreateSnapshot(selection.SourceMode, selectedOffer),
-            NextId());
+            NextId(),
+            NextId(),
+            Clock);
 
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         database.PurchaseOrders.Add(order);
@@ -140,6 +143,8 @@ public sealed class CheckoutConfirmationService(
         ArgumentOutOfRangeException.ThrowIfEqual(id, Guid.Empty, "createId");
         return id;
     }
+
+    private TimeProvider Clock => timeProvider ?? TimeProvider.System;
 
     private static SelectedOfferSnapshot CreateSnapshot(string sourceMode, FixtureOffer offer) => new(
         SourceMode: sourceMode,

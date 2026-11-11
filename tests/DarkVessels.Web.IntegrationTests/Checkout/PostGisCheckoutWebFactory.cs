@@ -14,6 +14,8 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
     public static readonly Guid NoOfferSelectionId = Guid.Parse("ad78907f-7b15-4bbd-8272-4e7b7596417b");
     public static readonly Guid CompletedResultOrderId = Guid.Parse("e21c8db6-2d8c-4f99-b1f0-c1a468941e82");
     public static readonly Guid FailedOrderId = Guid.Parse("261b049d-e1ac-4ed8-9417-91ccca04fddd");
+    public static readonly Guid CompletedResultCorrelationId = Guid.Parse("b2b9d048-aa11-4ee0-b979-da3e3586c710");
+    public static readonly Guid FailedOrderCorrelationId = Guid.Parse("b63c58ee-0f41-4a7d-8e27-5ebddad9d4bf");
 
     public async Task ResetCheckoutSelectionsAsync()
     {
@@ -22,6 +24,7 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
 
         await using var database = new DataSelectionDbContext(options);
         await database.Database.EnsureCreatedAsync();
+        await database.InvestigationEvents.ExecuteDeleteAsync();
         await database.Investigations.ExecuteDeleteAsync();
         await database.PurchaseOrders.ExecuteDeleteAsync();
         await database.DataSelections.ExecuteDeleteAsync();
@@ -69,6 +72,7 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
         await using var database = new DataSelectionDbContext(options);
         await database.Database.EnsureCreatedAsync();
         await database.InvestigationResults.ExecuteDeleteAsync();
+        await database.InvestigationEvents.ExecuteDeleteAsync();
         await database.Investigations.ExecuteDeleteAsync();
         await database.PurchaseOrders.ExecuteDeleteAsync();
         await database.DataSelections.ExecuteDeleteAsync();
@@ -93,6 +97,7 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
         await using var database = new DataSelectionDbContext(options);
         await database.Database.EnsureCreatedAsync();
         await database.InvestigationResults.ExecuteDeleteAsync();
+        await database.InvestigationEvents.ExecuteDeleteAsync();
         await database.Investigations.ExecuteDeleteAsync();
         await database.PurchaseOrders.ExecuteDeleteAsync();
         await database.DataSelections.ExecuteDeleteAsync();
@@ -144,10 +149,12 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
                     Amount: 1100m,
                     Label: "Simulated quote — no payment is taken"),
                 FixtureOutcomeId: "outcome-success-s1"),
-            investigationId: Guid.Parse("6b1f2ecf-fb8b-471e-8764-7a2783bb3f7d"));
+                investigationId: Guid.Parse("6b1f2ecf-fb8b-471e-8764-7a2783bb3f7d"),
+                correlationId: CompletedResultCorrelationId,
+                timeProvider: new FixedTimeProvider(new DateTimeOffset(2026, 11, 11, 14, 59, 0, TimeSpan.Zero)));
         var acquiringAtUtc = new DateTimeOffset(2026, 11, 11, 15, 0, 0, TimeSpan.Zero);
         order.Investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
-        order.Investigation.StartProcessing();
+        order.Investigation.StartProcessing(new FixedTimeProvider(acquiringAtUtc.AddSeconds(1)));
         order.Investigation.CompleteSucceeded(
             new FixedTimeProvider(acquiringAtUtc.AddSeconds(3)),
             InvestigationResult.Create(
@@ -183,7 +190,9 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
                     Amount: 1200m,
                     Label: "Simulated quote — no payment is taken"),
                 FixtureOutcomeId: "failure-timeout"),
-            investigationId: Guid.Parse("b509e2a0-e5c1-40b8-a00f-a5783c40a7c5"));
+                investigationId: Guid.Parse("b509e2a0-e5c1-40b8-a00f-a5783c40a7c5"),
+                correlationId: FailedOrderCorrelationId,
+                timeProvider: new FixedTimeProvider(new DateTimeOffset(2026, 11, 11, 17, 14, 0, TimeSpan.Zero)));
         var acquiringAtUtc = new DateTimeOffset(2026, 11, 11, 17, 15, 0, TimeSpan.Zero);
         order.Investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
         order.Investigation.MarkFailed(

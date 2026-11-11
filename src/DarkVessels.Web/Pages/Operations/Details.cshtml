@@ -1,0 +1,36 @@
+@page "/operations/{correlationId:guid}"
+@model DarkVessels.Web.Pages.Operations.DetailsModel
+@using System.Globalization
+
+<h1>Operational record</h1>
+
+<section id="operational-record" aria-label="Redacted operational lifecycle">
+    <dl>
+        <dt>Correlation ID</dt>
+        <dd id="operational-correlation-id">@Model.Record!.CorrelationId</dd>
+    </dl>
+
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Occurred (UTC)</th>
+                <th scope="col">Lifecycle state</th>
+                <th scope="col">Source mode</th>
+                <th scope="col">Failure category</th>
+                <th scope="col">Safe message code</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var lifecycleEvent in Model.Record.Events)
+        {
+            <tr>
+                <td>@lifecycleEvent.OccurredAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture)</td>
+                <td>@lifecycleEvent.State</td>
+                <td>@lifecycleEvent.SourceMode</td>
+                <td>@(lifecycleEvent.FailureCategory ?? "—")</td>
+                <td>@(lifecycleEvent.SafeMessageCode ?? "—")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</section>

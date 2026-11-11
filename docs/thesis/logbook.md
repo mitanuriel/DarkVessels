@@ -1923,3 +1923,45 @@ This is fixture-only, server/HTTP, local PostGIS, and deterministic Node client-
 ### Impact and next action
 
 `DEV-07` is complete as a functional fixture slice. Its feature PR passed the established Core CI and SonarQube Cloud checks and may move only to `develop`. The project owner retains the deliberate decision of when accumulated `develop` work is released to `main`; the next planned implementation slice is `DEV-08A` safe operator diagnostics and correlated lifecycle evidence. Health/readiness remains a later slice because a real worker heartbeat and testable dependency probe do not yet exist.
+
+## LOG-2026-11-11-16 — Correlated redacted operator lifecycle record proven
+
+**Phase/task:** Phase 2 `DEV-08A` safe correlated lifecycle evidence (first part of `DEV-08`)\
+**Specification trace:** `US-09` AC1; `FR-14`; `FR-23`; `QR-01`, `QR-10`, `QR-12`, `QR-14`\
+**Thesis theme:** TDD, observability, least-privilege access, redaction-by-projection, and integration quality\
+**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit; ASP.NET Core Identity/Razor Pages; EF Core/Npgsql/PostGIS; explicit loopback-only disposable PostGIS profile; deterministic fixture lifecycle; local Release CI-shaped checks; hosted GitHub Actions and SonarQube Cloud PR `#17` evidence at code revision `35405b5`; no live provider, raw provider diagnostic payload, credential, browser automation, hosted worker, deployment, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can a Platform Operator inspect one opaque correlated fixture investigation timeline while all customer-facing and source-internal fields remain absent, and while Buyer, Maritime Analyst, anonymous, and unknown-record requests remain safely bounded?
+
+### Method or change
+
+The first domain test was written against a missing `InvestigationEvent` type and an intended opaque correlation ID. Its deliberate compile-red state (`CS0246`) established the minimal lifecycle-event contract before implementation. A second real-PostGIS test then began compile-red because the `Operations` namespace and `OperationalRecordReadService` did not exist. The protected web-route test began red after its fixture import was corrected: the authenticated operator received `404` rather than the expected `200`, and anonymous access received `404` rather than an authentication challenge because no route existed.
+
+Checkout now creates a distinct opaque correlation ID with the investigation. Persisted checkout investigations append immutable events for queued, acquiring, processing, succeeded/no-data/failed transitions. Each event stores only its internal foreign key and sequence plus correlation ID, UTC timestamp, state, source mode, normalised failure category, and safe message code. The worker loads the event collection before changing a tracked investigation and now receives its processing timestamp through `TimeProvider`, so the added lifecycle transition remains deterministic.
+
+`OperationalRecordReadService` authorises only `PlatformOperator` and queries `InvestigationEvents` directly, projecting only correlation ID and the event fields allowed above. It does not query or materialise purchase orders, selections, offers, results, fixtures, users, or organisations. The new `/operations/{correlationId}` Razor Page repeats the role boundary, obtains a trusted requester from the existing claims factory, renders a fixed safe table, and has no browse/list route. The service and page treat an unknown correlation as a safe `404`.
+
+### Evidence
+
+- Initial domain red state: `CS0246` confirmed `InvestigationEvent` was absent. Initial service red state: `CS0234`/`CS0246` confirmed no operations read boundary existed. Initial protected-route red state: the known operator request returned `404` instead of `200` and the anonymous request did not challenge because the route was absent.
+- Focused green evidence: `OperationalRecordReadServiceTests` `2` passed against real PostGIS; `OperationalRecordDetailsPostGisTests` `2` passed against real PostGIS. They prove ordered queued/acquiring/processing/failed events, only the safe field contract, exact absent sensitive sentinels, operator `200`, anonymous login challenge, Buyer/Analyst access-denied redirect, and safe unknown-record `404`.
+- Regression finding and repair: the full real-PostGIS infrastructure suite initially found one existing successful-worker test had a two-value deterministic clock sequence although the new `Processing` event consumes a third timestamp. The test was corrected to provide the explicit processing timestamp; this was a test-fixture adaptation, not a production retry or timing change.
+- Domain suite: `62` passed, `0` failed. Additional offline boundary tests: the empty correlation is rejected before database access and malformed authenticated claims yield `Forbid` without a read-service call.
+- Release formatting verification completed without changes; the Release build with `--warnaserror` reported `0` warnings and `0` errors. `npm run test:client` passed.
+- Final default offline Release suites: Domain `62` passed; Infrastructure `40` passed and `24` explicit PostGIS tests skipped; Web `68` passed and `16` explicit PostGIS tests skipped; all had `0` failures.
+- Exact disposable PostGIS Release categories: Infrastructure `24` passed and Web `16` passed, both with `0` failures/skips. The test-only container and network were removed with `docker compose -f compose.test.yml --profile integration down -v` after verification.
+- Hosted PR evidence: PR `#17` revision `35405b5` passed `Continuous Integration / Verify`, `SonarQube Cloud / Analyze`, the published `SonarCloud Code Analysis` quality gate, and CodeRabbit. This records the first code revision; the factual-evidence documentation follow-up remains subject to the same rerun before merge.
+
+### Observed result
+
+For a failed fixture investigation, the authorised operator received the opaque correlation ID and a three-row queued/acquiring/failed UTC timeline with `fixture`, `timeout`, and `source_request_timed_out`. The response contained no order ID, internal investigation ID, selection ID, owner, organisation, offer ID, fixture outcome ID, source identifier, quote, AOI coordinate, preview reference, or result data. The event query has a correlation/sequence index and does not join customer tables.
+
+### Interpretation and limitation
+
+This is a local fixture, real-PostGIS, protected HTTP, and independently gated PR proof of the `AT-OPS-01` correlation and least-data boundary. It is not evidence that arbitrary diagnostic payloads are redacted: no raw provider payload, token-like input, application log sink, or persisted diagnostic body exists in this slice. It also does not implement `/health/live` or `/health/ready`, a database reachability probe, worker heartbeat, provider degradation signal, retry policy, concurrent worker claim, migration path, browser/accessibility proof, deployment, or Hetzner operation. The current persistence harness still uses a newly recreated disposable schema rather than migrations.
+
+### Impact and next action
+
+`DEV-08` remains **in progress**. The next scoped work is `AT-OPS-02`: introduce a deliberately narrow diagnostic/redaction seam and prove inert secret-like values cannot enter operational or user-visible output. Health/readiness (`AT-OPS-03`) follows only after a real worker heartbeat and dependency probe are designed. The factual-evidence follow-up must pass the same PR checks before this feature merges into `develop`; the project owner alone decides when accumulated `develop` work is promoted to `main`.
