@@ -39,6 +39,18 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Restore client-side test tooling
+        # The client contract test has no install-time build requirement.
+        # Disabling lifecycle scripts keeps dependency installation hermetic and
+        # satisfies the supply-chain safety check without weakening the test.
+        run: npm ci --ignore-scripts
+
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
@@ -75,6 +87,9 @@ jobs:
         # a build failure before analysis can complete.
         run: dotnet build DarkVessels.sln --configuration "$CONFIGURATION" --no-restore
 
+      - name: Test safe result-map client contract with coverage
+        run: npm run test:client:coverage
+
       - name: Test default offline suites with coverage
         run: >-
           dotnet test DarkVessels.sln --configuration "$CONFIGURATION" --no-build
@@ -110,6 +125,7 @@ jobs:
         run: |
           find TestResults -type f -name coverage.opencover.xml -print
           test -n "$(find TestResults -type f -name coverage.opencover.xml -print -quit)"
+          test -f TestResults/javascript/lcov.info
 
       # SonarQube Cloud publishes the canonical `SonarCloud Code Analysis`
       # quality-gate check to GitHub. Do not make this scanner job poll for
@@ -126,3 +142,12 @@ jobs:
       - name: Tear down disposable PostGIS profile
         if: always()
         run: docker compose -f compose.test.yml --profile integration down -v
+
+      - name: Publish Sonar coverage evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sonar-coverage-${{ github.run_id }}
+          path: TestResults
+          if-no-files-found: warn
+          retention-days: 14

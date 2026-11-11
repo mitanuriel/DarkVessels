@@ -1875,3 +1875,51 @@ This is a deterministic fixture and local PostGIS proof of normalised failure pe
 ### Impact and next action
 
 Open the feature PR to `develop`, require the existing CI and Sonar checks, and merge only when they pass. The remaining `DEV-06` terminal paths are now safe at the current fixture boundary; implement the separately scoped, clearly labelled fixture result markers as `DEV-07` next.
+
+## LOG-2026-11-11-15 — Safe simulated result-marker contract proven
+
+**Phase/task:** Phase 2 `DEV-07` clearly labelled fixture result markers\
+**Specification trace:** `US-14` AC1–3; `FR-24`; `QR-01`, `QR-11`, `QR-15`\
+**Thesis theme:** TDD, fixture integrity, safe presentation boundaries, and integration quality\
+**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit; ASP.NET Core Razor Pages; EF Core/Npgsql/PostGIS; embedded versioned GeoJSON; ordinary offline Web/test-host checks; explicit loopback-only disposable PostGIS profile; deterministic Node VM client-script execution with LCOV; GitHub Actions and SonarQube Cloud PR verification at `216321a`; no browser automation, live provider, deployment, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can an authorised successful fixture result display its known map markers through a small safe presentation model while preventing a live, unknown, mismatched, queued, failed, or unauthorised result from fabricating a vessel-detection claim or disclosing fixture internals?
+
+### Method or change
+
+The fixture-marker catalogue test was introduced first. Its initial compile-red state showed that no marker catalogue or trusted fixture-marker namespace existed. The first ordinary result-route test was then red: eligible pages contained neither a result-map data attribute nor a safe fallback. A persisted PostGIS result-map assertion also began red because the existing seed used a synthetic `fixture-result-review` ID while `markers.geojson` deliberately belongs only to `fixture-result-s1-success`.
+
+`FixtureResultMarkerCatalog` now loads `markers.geojson` as an embedded resource, validates the v1 manifest reference, a nonempty GeoJSON `FeatureCollection`, unique feature IDs, exact simulated-demo labels, `isSimulated: true`, `Point` geometry, and finite WGS84 coordinates. It resolves markers only when a persisted successful result has exact `fixture` source mode, canonical result ID, and marker-set ID values. It returns only marker ID, latitude, longitude, and label; it does not expose lookup metadata. The synthetic test seeds were corrected to use the canonical fixture result ID where they intend to represent an eligible marker result.
+
+The protected result page converts only those safe values to a data attribute for a read-only Leaflet map. The visible legend and popup label say `Simulated demo marker` and explicitly state that markers are not vessel detections. The client script revalidates JSON shape, unique IDs, fixed label, finite WGS84 values, and uses a DOM text node for the popup rather than HTML interpolation. Empty catalog results show a safe no-marker state. Result access control remains unchanged: the map is reached only after the existing protected order/result and selection reads.
+
+The first hosted quality gate found `70.3%` coverage on new code and `11.4%` duplicated lines on new code, below the established `80%`/`3%` thresholds. The repair deliberately kept those thresholds unchanged: shared embedded-fixture JSON primitives replaced copied parser code; a shared read-only Leaflet bootstrap replaced copied map setup; malformed manifest/marker cases expanded the fail-closed catalogue tests; and a locked Node VM test now executes the read-only map scripts and emits LCOV for SonarQube Cloud. This Node proof uses fake DOM/Leaflet objects and therefore remains distinct from browser acceptance evidence.
+
+The first LCOV repair generated the report but the .NET scanner could not resolve its paths when the report setting was inherited by every solution module. The final repair normalised each `SF:` entry to an absolute checkout path, attached `sonar.javascript.lcov.reportPaths` to the Web project that owns the static scripts, and used `npm ci --ignore-scripts` because the locked client-test tooling has no install-time build requirement. No quality threshold, source/coverage exclusion, or issue acceptance was used to obtain a pass.
+
+### Evidence
+
+- Initial compile-red catalogue state: `CS0234` and `CS0246` confirmed that the marker-catalogue namespace and type did not exist.
+- Initial ordinary HTTP red state: four result-map assertions failed because the page had neither `result-map` nor `result-map-unavailable` markup.
+- Initial persisted PostGIS red state: the protected result page had no marker map because the test seed's synthetic result ID did not match the trusted marker contract.
+- Initial hosted quality-gate evidence: PR `#16` passed Core CI and the scanner job, but published `SonarCloud Code Analysis` reported `70.3%` coverage on new code and `11.4%` duplicated lines on new code; no quality threshold, exclusion, or source scope was weakened.
+- Focused green evidence after the repair: fixture-marker catalogue tests `17` passed; combined ordinary result/selection map tests `12` passed; focused persisted result-map PostGIS test remained `1` passed; all had `0` failures. `npm run test:client:coverage` emitted LCOV with `23/23` lines and `3/3` branches for the shared map helper, `50/50` and `22/22` for the result-map script, and `56/56` and `27/28` for the selection-review map script.
+- Release formatting verification completed without changes; Release build with `--warnaserror` reported `0` warnings and `0` errors.
+- Final default offline suites: Domain `61` passed; Infrastructure `39` passed and `22` explicit PostGIS tests skipped; Web `66` passed and `14` explicit PostGIS tests skipped; all had `0` failures.
+- Explicit disposable PostGIS suites: Infrastructure `22` passed and Web `14` passed, both with `0` failures/skips. The disposable profile was torn down with `docker compose -f compose.test.yml --profile integration down -v` after verification.
+- Final hosted repair evidence: PR `#16` revision `216321a` passed `Continuous Integration / Verify`, `SonarQube Cloud / Analyze`, and the published `SonarCloud Code Analysis` quality gate. The scanner imported `TestResults/javascript/lcov.info` without an unresolved-path warning; the published gate reported `91.4%` coverage and `0.0%` duplication on new code with `0` security hotspots. The workflow retained its 14-day Sonar coverage artifact.
+- The passed gate still reports four visible non-gate issues (test-data typing, the Node test-file rule, a `GeneratedRegex` suggestion, and `role="img"` accessibility guidance). They were neither suppressed nor marked accepted; they remain explicit follow-up quality work.
+
+### Observed result
+
+The canonical fixture result received exactly `marker-demo-001` at latitude `56.004`, longitude `10.003` and `marker-demo-002` at latitude `56.006`, longitude `10.007`, each labelled `Simulated demo marker`. The HTML test parsed the narrow marker JSON and verified that it contained none of the result ID, marker-set ID, opaque preview reference, owner, or organisation. A live source mode, unknown result ID, or unknown marker-set ID produced no map data; queued and failed result routes remained safe non-result paths. The persisted buyer and same-organisation analyst result route retained its protected status while rendering the same safe map contract.
+
+### Interpretation and limitation
+
+This is fixture-only, server/HTTP, local PostGIS, and deterministic Node client-script evidence for a simulated-map presentation contract. It proves neither JavaScript execution in a browser, Leaflet/tile availability, popup interaction, keyboard or assistive-technology use, visual layout, live vessel detection, live provider data, real detection validation, raw-provider payload/log redaction, retry policy, operational diagnostics, migrations, deployment, or Hetzner operation. The Node script checks are defensive client-unit checks, not browser evidence.
+
+### Impact and next action
+
+`DEV-07` is complete as a functional fixture slice. Its feature PR passed the established Core CI and SonarQube Cloud checks and may move only to `develop`. The project owner retains the deliberate decision of when accumulated `develop` work is released to `main`; the next planned implementation slice is `DEV-08A` safe operator diagnostics and correlated lifecycle evidence. Health/readiness remains a later slice because a real worker heartbeat and testable dependency probe do not yet exist.

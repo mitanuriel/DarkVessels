@@ -26,6 +26,7 @@ public sealed class ResultDetailsPostGisTests(PostGisCheckoutWebFactory factory)
         var buyerResponse = await buyerClient.GetAsync(resultPath);
         var analystResponse = await analystClient.GetAsync(resultPath);
         var buyerHtml = await buyerResponse.Content.ReadAsStringAsync();
+        var analystHtml = await analystResponse.Content.ReadAsStringAsync();
         var previewResponse = await buyerClient.GetAsync(PreviewPath(PostGisCheckoutWebFactory.CompletedResultOrderId));
         var previewBody = await previewResponse.Content.ReadAsStringAsync();
         var analystPreviewResponse = await analystClient.GetAsync(
@@ -39,8 +40,22 @@ public sealed class ResultDetailsPostGisTests(PostGisCheckoutWebFactory factory)
         Assert.Contains("2024-09-09", buyerHtml, StringComparison.Ordinal);
         Assert.Contains("2024-10-09", buyerHtml, StringComparison.Ordinal);
         Assert.Contains("Simulated fixture processing; no vessel-detection model was run.", buyerHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"result-map\"", buyerHtml, StringComparison.Ordinal);
+        Assert.Contains("data-marker-json=", buyerHtml, StringComparison.Ordinal);
+        Assert.Contains("marker-demo-001", buyerHtml, StringComparison.Ordinal);
+        Assert.Contains("marker-demo-002", buyerHtml, StringComparison.Ordinal);
+        Assert.Contains("56.004", buyerHtml, StringComparison.Ordinal);
+        Assert.Contains("10.003", buyerHtml, StringComparison.Ordinal);
+        Assert.Contains("Simulated demo marker", buyerHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"result-map\"", analystHtml, StringComparison.Ordinal);
+        Assert.Contains("marker-demo-001", analystHtml, StringComparison.Ordinal);
+        Assert.Contains("marker-demo-002", analystHtml, StringComparison.Ordinal);
+        Assert.Contains("Simulated demo marker", analystHtml, StringComparison.Ordinal);
         Assert.DoesNotContain("fixture://", buyerHtml, StringComparison.Ordinal);
         Assert.DoesNotContain("markers-fixture-s1-success", buyerHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("fixture-result-s1-success", buyerHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("markers-fixture-s1-success", analystHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("fixture-result-s1-success", analystHtml, StringComparison.Ordinal);
         Assert.DoesNotContain("buyer-a", buyerHtml, StringComparison.Ordinal);
         Assert.DoesNotContain("org-alpha", buyerHtml, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.OK, previewResponse.StatusCode);

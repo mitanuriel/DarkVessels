@@ -1,9 +1,11 @@
+using System.Text.Json;
 using DarkVessels.Domain.Access;
 using DarkVessels.Domain.Checkout;
 using DarkVessels.Domain.Investigations;
 using DarkVessels.Infrastructure.Access;
 using DarkVessels.Infrastructure.Orders;
 using DarkVessels.Infrastructure.Persistence;
+using DarkVessels.Infrastructure.Results;
 using DarkVessels.Web.Identity;
 using DarkVessels.Web.Results;
 using Microsoft.AspNetCore.Authorization;
@@ -17,7 +19,8 @@ public sealed class DetailsModel(
     RequestingUserFactory requestingUserFactory,
     IPurchaseOrderReadService purchaseOrderReadService,
     IDataSelectionReadService dataSelectionReadService,
-    IResultPreviewProvider resultPreviewProvider) : PageModel
+    IResultPreviewProvider resultPreviewProvider,
+    IFixtureResultMarkerCatalog resultMarkerCatalog) : PageModel
 {
     public ResultReviewView? Result { get; private set; }
 
@@ -50,7 +53,8 @@ public sealed class DetailsModel(
                 order,
                 selection,
                 investigationResult,
-                resultPreviewProvider.Find(investigationResult.PreviewReference) is not null);
+                resultPreviewProvider.Find(investigationResult.PreviewReference) is not null,
+                resultMarkerCatalog.FindFor(investigationResult));
         }
         catch (UnauthorizedAccessException)
         {
@@ -87,17 +91,26 @@ public sealed record ResultReviewView(
     ResultAoiBounds? AoiBounds,
     string ElapsedTime,
     string ProcessingSummary,
-    bool HasPreview)
+    bool HasPreview,
+    IReadOnlyList<ResultMapMarkerView> Markers)
 {
+    private static readonly JsonSerializerOptions MarkerJsonOptions = new(JsonSerializerDefaults.Web);
+
+    public bool HasMarkers => Markers.Count > 0;
+
+    public string MarkerJson => JsonSerializer.Serialize(Markers, MarkerJsonOptions);
+
     public static ResultReviewView Create(
         PurchaseOrder order,
         PersistedDataSelection selection,
         InvestigationResult result,
-        bool hasPreview)
+        bool hasPreview,
+        IReadOnlyList<FixtureResultMarker> markers)
     {
         ArgumentNullException.ThrowIfNull(order);
         ArgumentNullException.ThrowIfNull(selection);
         ArgumentNullException.ThrowIfNull(result);
+        ArgumentNullException.ThrowIfNull(markers);
 
         return new ResultReviewView(
             order.Investigation.State,
@@ -110,7 +123,12 @@ public sealed record ResultReviewView(
             ResultAoiBounds.TryCreate(selection),
             FormatElapsedTime(order.Investigation.AcquiringAtUtc, order.Investigation.TerminalAtUtc),
             result.ProcessingSummary,
-            hasPreview);
+            hasPreview,
+            markers.Select(marker => new ResultMapMarkerView(
+                marker.Id,
+                marker.Latitude,
+                marker.Longitude,
+                marker.Label)).ToArray());
     }
 
     private static string FormatElapsedTime(DateTimeOffset? acquiringAtUtc, DateTimeOffset? terminalAtUtc)
@@ -126,6 +144,12 @@ public sealed record ResultReviewView(
             : $"{elapsed.TotalSeconds:0} seconds";
     }
 }
+
+public sealed record ResultMapMarkerView(
+    string Id,
+    double Latitude,
+    double Longitude,
+    string Label);
 
 public sealed record ResultAoiBounds(
     double MinimumLongitude,
