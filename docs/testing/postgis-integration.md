@@ -25,6 +25,8 @@ The profile proves one narrow infrastructure boundary:
 
 It does **not** prove a real-browser or external-authentication flow, browser JavaScript execution or accessibility, all date/collection/result-size bounds, a browser-executed checkout/order UI, a user cancellation journey, real-provider payload/log redaction, human-readable safe-message UI, retry policy, migrations, a hosted Worker Service, concurrent/atomic work claiming, live-provider behaviour, or full acceptance behaviour. The ordinary Web tests separately cover envelope tamper/requester/route mismatch rejection and the recording-service no-call boundary. Only the topology/geographic-area portion of request bounds has a completed real-database proof here.
 
+`DEV-08B` adds one narrower controlled-redaction proof to this profile: a test-only transient diagnostic seeded with `TEST_SECRET_SENTINEL_6F2B` and token-/configuration-like strings is classified by a closed server-side kind, persisted only as safe lifecycle data, and shown only through the protected operator page's allow-listed code/text. The captured structured logger, serialised operator record, and rendered PostGIS route omit those values. This does not prove handling of a real-provider payload, real credential, deployed log sink, ordinary end-user error screen, browser execution, or any health/readiness dependency.
+
 ## Deliberate runtime boundary
 
 - [`compose.test.yml`](../../compose.test.yml) defines one disposable `postgis` service under the explicit `integration` profile.

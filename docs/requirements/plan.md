@@ -196,6 +196,8 @@ For every row, write/extend the acceptance and automated tests first, then imple
 
 **Current execution note (11 November 2026):** `DEV-08A` is the deliberately narrow first part of slice 7: create an opaque correlation identifier at checkout, persist only redacted lifecycle evidence, and let a Platform Operator retrieve that record at an unguessable detail route. It does not create a search/list endpoint, expose customer/order/selection/result data, accept raw provider payloads, or claim health readiness. `AT-OPS-02` needs a real diagnostic redaction seam; `AT-OPS-03` needs a real database probe and worker heartbeat before a readiness endpoint would be meaningful.
 
+**`DEV-08B` update (11 November 2026):** `AT-OPS-02` now has a deliberately small controlled redaction seam. A transient test diagnostic may contain the inert sentinel and token-/configuration-like strings, but the implementation drops those fields and maps only a closed diagnostic kind to a trusted category, allow-listed code, and embedded safe text. Captured structured-log, real-PostGIS, and protected operator-page tests prove that those synthetic values do not reach the log entry, durable operator projection, serialised record, or rendered HTML. This is not a live-provider, real-secret, deployed-log, or browser claim. `AT-OPS-03` still requires a real database probe and worker heartbeat before a readiness endpoint would be meaningful.
+
 **Exit criterion:** A fixture-mode user can sign in, choose an AOI/date, receive an offer, complete the mock purchase, follow fulfilment, and view a labelled result on the map. This is the core presentation baseline.
 
 ### Phase 3 — Presentation-safe deployment and quality evidence

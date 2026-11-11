@@ -1,15 +1,18 @@
 using DarkVessels.Domain.Checkout;
 using DarkVessels.Domain.Investigations;
 using DarkVessels.Domain.Offers;
+using DarkVessels.Infrastructure.Operations;
 using DarkVessels.Infrastructure.Persistence;
 using DarkVessels.Web.IntegrationTests.Selections;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using NetTopologySuite.Geometries;
 
 namespace DarkVessels.Web.IntegrationTests.Checkout;
 
 public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
 {
+    private const string RedactionSentinel = "TEST_SECRET_SENTINEL_6F2B";
     public static readonly Guid CheckoutSelectionId = Guid.Parse("b0c826ca-46f1-4f38-8efd-9c89cdb1d125");
     public static readonly Guid NoOfferSelectionId = Guid.Parse("ad78907f-7b15-4bbd-8272-4e7b7596417b");
     public static readonly Guid CompletedResultOrderId = Guid.Parse("e21c8db6-2d8c-4f99-b1f0-c1a468941e82");
@@ -195,10 +198,16 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
                 timeProvider: new FixedTimeProvider(new DateTimeOffset(2026, 11, 11, 17, 14, 0, TimeSpan.Zero)));
         var acquiringAtUtc = new DateTimeOffset(2026, 11, 11, 17, 15, 0, TimeSpan.Zero);
         order.Investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
-        order.Investigation.MarkFailed(
+        new SafeOperationalDiagnosticRecorder(
+            FixtureSafeMessageCatalog.LoadEmbedded(),
+            NullLogger<SafeOperationalDiagnosticRecorder>.Instance)
+            .RecordFailure(
+                order.Investigation,
             new FixedTimeProvider(acquiringAtUtc.AddSeconds(3)),
-            failureCategory: "timeout",
-            safeMessageCode: "source_request_timed_out");
+            new RawDiagnosticInput(
+                DiagnosticKind.RequestTimedOut,
+                $"Authorization: Bearer {RedactionSentinel}; response body: {RedactionSentinel}",
+                $"Copernicus__ClientSecret={RedactionSentinel}; ConnectionStrings__DarkVessels=Host=localhost;Password={RedactionSentinel}"));
         return order;
     }
 

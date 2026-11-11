@@ -1965,3 +1965,44 @@ This is a local fixture, real-PostGIS, protected HTTP, and independently gated P
 ### Impact and next action
 
 `DEV-08` remains **in progress**. The next scoped work is `AT-OPS-02`: introduce a deliberately narrow diagnostic/redaction seam and prove inert secret-like values cannot enter operational or user-visible output. Health/readiness (`AT-OPS-03`) follows only after a real worker heartbeat and dependency probe are designed. The factual-evidence follow-up must pass the same PR checks before this feature merges into `develop`; the project owner alone decides when accumulated `develop` work is promoted to `main`.
+
+## LOG-2026-11-11-17 — Controlled diagnostic redaction boundary proven
+
+**Phase/task:** Phase 2 `DEV-08B` controlled `AT-OPS-02` redaction boundary (second part of `DEV-08`)\
+**Specification trace:** `US-09` AC2; `FR-15`; `QR-01`, `QR-06`, `QR-10`, `QR-14`\
+**Thesis theme:** TDD, least-data design, redaction-by-dropping, structured logging, and integration quality\
+**Environment:** Local Git feature branch `feature/redact-diagnostic-output`; .NET SDK `10.0.402`; xUnit; ASP.NET Core Identity/Razor Pages; EF Core/Npgsql/PostGIS; embedded v1 fixture safe-message catalogue; captured in-memory structured logger; explicit loopback-only disposable PostGIS profile; local Release CI-shaped checks; no live provider, real credential, deployed log sink, browser automation, hosted worker, hosted CI/Sonar result for this branch, deployment, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can a deliberately controlled diagnostic containing an inert secret-like sentinel plus token- and configuration-like values be converted to one safe failure category/code/message, while the raw values cannot enter the captured structured log, durable lifecycle event, serialised operator record, or protected operator HTML?
+
+### Method or change
+
+The first default test was written against a missing safe-message catalogue, raw diagnostic input, diagnostic-kind enum, safe diagnostic record, and recorder. It was deliberately compile-red before the boundary existed. A second red test then required an operator-record constructor with a catalogue and a public safe message text field, proving that a code-only record could not yet resolve a human-readable allow-listed message.
+
+`safe-errors.json` is now an embedded Infrastructure resource with an explicit generic `diagnostic_details_unavailable` fallback. `FixtureSafeMessageCatalog` validates the v1 manifest reference and the inert `redactionSentinel`, reads only the safe `messages` map, and never returns the sentinel. An unknown code maps to the fixed fallback rather than echoing input.
+
+`SafeOperationalDiagnosticRecorder` accepts a transient `RawDiagnosticInput`, but reads only its closed `DiagnosticKind`. It drops raw payload/configuration strings; maps the kind to a fixed normalised category and safe code; resolves allow-listed safe text; applies the existing `Investigation.MarkFailed` transition; and writes an `ILogger` warning containing only correlation ID and safe fields. It never receives an exception object or passes raw input to the logger. An invalid enum value maps to the generic fallback.
+
+The narrow operational read service still queries only lifecycle-event fields. Before it produces the public `OperationalEventView`, it resolves a non-null persisted failed code/category through the same fixed diagnostic definitions and safe-message allow-list; an untrusted stored category or code becomes the generic fallback. The operator-only Razor page now renders the safe code and safe text. Real-PostGIS test seeds use the recorder with `TEST_SECRET_SENTINEL_6F2B`, `Authorization`, `Copernicus__ClientSecret`, and `ConnectionStrings__DarkVessels`-like strings; the durable event holds only normalised fields when it enters through that recorder.
+
+### Evidence
+
+- Initial recorder red state: `CS0103` and `CS0246` confirmed that the safe-message catalogue, safe record, raw diagnostic boundary, diagnostic kind, and recorder did not exist. Initial read-projection red state: `CS1729` and `CS1061` confirmed that the service had no catalogue dependency and `OperationalEventView` had no safe text field.
+- Focused default boundary evidence: `SafeOperationalDiagnosticRecorderTests` `4` passed with `0` failures. They prove a known timeout maps to `timeout` / `source_request_timed_out` / `The source request timed out.`, an unknown code and invalid enum map to the fixed fallback, the public safe shapes expose no raw properties, and captured rendered/structured log values omit every seeded sensitive fragment.
+- Real-PostGIS and protected HTTP evidence: the Infrastructure category `25` passed and the Web category `16` passed in Release with `0` failures/skips. The persisted route test confirms the authorised operator sees only the fixed safe category/code/text and none of the raw sentinel, token header name, client-secret configuration key, or connection-string configuration key. A deliberate direct-persistence bypass test also proves an untrusted stored category/code is replaced by the generic fallback before the public projection. The disposable container, network, and volume were removed after the run.
+- Release formatting verification completed without changes; Release build with `--warnaserror` reported `0` warnings and `0` errors. `npm run test:client` passed.
+- Final default offline Release suites: Domain `62` passed; Infrastructure `44` passed and `25` explicit PostGIS tests skipped; Web `68` passed and `16` explicit PostGIS tests skipped; all had `0` failures.
+
+### Observed result
+
+For the controlled timeout input, the only persisted/visible failure fields were `timeout`, `source_request_timed_out`, and `The source request timed out.` The `InvestigationEvent` JSON, public `OperationalRecordView` JSON, captured log text/state, and operator-page HTML did not contain `TEST_SECRET_SENTINEL_6F2B`, `Authorization`, `Copernicus__ClientSecret`, or `ConnectionStrings__DarkVessels`. An invalid diagnostic kind, and a deliberately persisted untrusted category/code, both produced `unclassified` plus `diagnostic_details_unavailable` and its fixed text rather than echoing raw input.
+
+### Interpretation and limitation
+
+This is controlled local TDD, structured-log capture, real-PostGIS, and protected HTTP evidence for `AT-OPS-02`. It demonstrates redaction-by-dropping at one explicit Infrastructure boundary; it does not demonstrate a regex scrubber, full application-wide logging policy, production sink configuration, a real external-provider payload, a real credential, exception-message handling from a provider SDK, an ordinary end-user error page, browser execution, live acquisition, retry, worker heartbeat, database/dependency readiness, migration, deployment, or Hetzner operation. The fixture sentinel is intentionally inert and is not a secret.
+
+### Impact and next action
+
+`DEV-08` remains **in progress**. `AT-OPS-01` and the controlled `AT-OPS-02` boundary now have local evidence; `AT-OPS-03` remains next only after a real worker heartbeat and dependency probe are designed. Commit and push this feature branch, open its PR to `develop`, and require the established CI and SonarQube checks before merging it there. The project owner alone decides whether and when accumulated `develop` work is promoted to `main`.

@@ -332,11 +332,11 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 ### AT-OPS-02 — Redact secrets from diagnostic output
 
 **Trace:** `US-09` AC2; `FR-15`; `QR-06`\
-**Source / planned layers:** Fixture/default; redaction component and integration
+**Source / implemented layers:** Fixture/default controlled diagnostic boundary and captured structured log; real PostGIS operator-record integration; protected Razor Pages HTTP route
 
-**Given** a diagnostic/error payload with seeded secret-like token or configuration values.\
-**When** it is recorded or displayed.\
-**Then** sensitive values are redacted from logs, operational records, and user-visible messages.
+**Given** a controlled diagnostic input with the inert secret-like sentinel and token-/configuration-like values.\
+**When** it is recorded through the diagnostic boundary or displayed to an authorised operator.\
+**Then** the captured structured log, durable operator record, serialised projection, and rendered message contain only the normalised allow-listed category/code/text and omit all seeded sensitive values; unknown diagnostic kinds use a fixed generic fallback.
 
 ### AT-OPS-03 — Report application and dependency health separately
 

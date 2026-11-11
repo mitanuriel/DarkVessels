@@ -87,6 +87,7 @@ builder.Services.AddScoped<ICheckoutConfirmationService>(serviceProvider => new 
     Guid.NewGuid,
     serviceProvider.GetRequiredService<TimeProvider>()));
 builder.Services.AddScoped<IPurchaseOrderReadService, PurchaseOrderReadService>();
+builder.Services.AddSingleton<ISafeMessageCatalog>(FixtureSafeMessageCatalog.LoadEmbedded());
 builder.Services.AddScoped<IOperationalRecordReadService, OperationalRecordReadService>();
 builder.Services.AddSingleton<IResultPreviewProvider, FixtureResultPreviewProvider>();
 builder.Services.AddSingleton<IFixtureResultMarkerCatalog>(FixtureResultMarkerCatalog.LoadEmbedded());
