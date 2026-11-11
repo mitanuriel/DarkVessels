@@ -60,7 +60,7 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
             .ToListAsync();
     }
 
-    public async Task ResetCompletedResultAsync()
+    public static async Task ResetCompletedResultAsync()
     {
         var options = DataSelectionDbContextOptions.CreateForPostgres(
             WebPostGisTestProfile.GetRequiredConnectionString());

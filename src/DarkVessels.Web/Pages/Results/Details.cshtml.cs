@@ -121,7 +121,7 @@ public sealed record ResultReviewView(
         }
 
         var elapsed = terminalAtUtc.Value - acquiringAtUtc.Value;
-        return elapsed.TotalSeconds == 1d
+        return elapsed == TimeSpan.FromSeconds(1)
             ? "1 second"
             : $"{elapsed.TotalSeconds:0} seconds";
     }

@@ -16,7 +16,7 @@ public sealed class ResultDetailsPostGisTests(PostGisCheckoutWebFactory factory)
     [Trait("Category", "PostGIS")]
     public async Task GetResult_WhenBuyerOrSameOrganisationAnalystReadsCompletedOrder_RendersTheProtectedResult()
     {
-        await factory.ResetCompletedResultAsync();
+        await PostGisCheckoutWebFactory.ResetCompletedResultAsync();
         using var buyerClient = CreateNoRedirectClient();
         using var analystClient = CreateNoRedirectClient();
         var resultPath = ResultPath(PostGisCheckoutWebFactory.CompletedResultOrderId);
@@ -55,7 +55,7 @@ public sealed class ResultDetailsPostGisTests(PostGisCheckoutWebFactory factory)
     [Trait("Category", "PostGIS")]
     public async Task GetResult_WhenBuyerDoesNotOwnTheOrderOrIsCrossOrganisation_ReturnsSafeNotFound()
     {
-        await factory.ResetCompletedResultAsync();
+        await PostGisCheckoutWebFactory.ResetCompletedResultAsync();
         using var sameOrganisationBuyerClient = CreateNoRedirectClient();
         using var crossOrganisationBuyerClient = CreateNoRedirectClient();
         var resultPath = ResultPath(PostGisCheckoutWebFactory.CompletedResultOrderId);
