@@ -20,6 +20,8 @@
   <ItemGroup>
     <EmbeddedResource Include="..\..\fixtures\v1\users.json"
                       LogicalName="DarkVessels.Web.Fixtures.v1.users.json" />
+    <EmbeddedResource Include="..\..\fixtures\v1\previews\fixture-s1-demo.svg"
+                      LogicalName="DarkVessels.Web.Fixtures.v1.previews.fixture-s1-demo.svg" />
   </ItemGroup>
 
 </Project>

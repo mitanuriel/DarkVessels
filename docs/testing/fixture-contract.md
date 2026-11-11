@@ -87,10 +87,11 @@ The approved P0 operator boundary is deliberately conservative: an operator may 
 - The embedded fixture catalogue validates v1 manifest/configuration, valid fixture AOIs, offer-set coverage, source mode, collection compatibility, dates, and safe bounding boxes at load time. A match requires exact `fixture` source mode, valid SRID-4326 AOI topology, exact inclusive dates, and the same non-duplicate collection set; it never falls back to a live provider.
 - Each selectable fixture offer includes a positive, uppercase-currency `simulatedQuote` explicitly labelled as simulated with no payment, plus an opaque fixture `outcomeId`. The catalogue constructs both only from trusted embedded JSON; a browser must never submit a price, currency, fixture outcome, or fixture-case ID.
 - The fixture outcome catalogue embeds and validates the v1 manifest and `outcomes.json`, then resolves only trusted opaque outcome IDs. The executable processor handles `no_data` and successful fixture results. For a success, result metadata comes from the descriptor, while source mode, source identifier, and acquisition time come only from the immutable selected-offer snapshot; descriptor-level provenance is validated for contract integrity but is not persisted. Failure descriptors remain deliberately unsupported by the executable processor.
+- The protected fixture result route resolves only the known opaque preview reference through an application-managed endpoint after reauthorising the order. Razor output never contains the `fixture://` reference or a marker-set identifier; fixture marker rendering remains a later slice.
 - `selection-no-offer` remains an explicit known fixture case: discovery reports that it matched while returning zero offers. A semantically unmatched selection is a separate fail-closed outcome.
 - A default test must fail if fixture mode tries to construct a live provider or make a network call.
 - Fixture timings may be absent or deterministic, but they must never be reported as measured production performance.
-- An implementation may add a small preview asset only when the result-map slice needs it; the asset remains clearly fixture/simulated.
+- A protected result-review or later result-map slice may embed a small preview asset only through the reauthorised opaque-reference boundary; the asset remains clearly fixture/simulated.
 
 ## Gate A decisions
 

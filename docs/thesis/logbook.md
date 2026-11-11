@@ -1793,3 +1793,43 @@ This is a local domain and real-PostGIS proof of one successful fixture outcome,
 ### Impact and next action
 
 `DEV-06` remains in progress. The next product slice should expose the persisted result through a protected Buyer-own/Analyst-same-organisation read boundary before adding result-map marker rendering. Failed-outcome normalisation, hosted-worker claiming, browser evidence, live integration, and deployment remain separate work.
+
+## LOG-2026-11-11-13 — Protected fixture result review and preview proven
+
+**Phase/task:** Phase 2 `DEV-06C` protected fixture-result review\
+**Specification trace:** `US-07` AC1–3; `FR-08` to `FR-10`, `FR-21`; `QR-01`, `QR-03`, `QR-11`, `QR-12`, `QR-14`\
+**Thesis theme:** TDD, access control, safe result presentation, fixture evidence, and integration quality\
+**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit; Razor Pages; EF Core/Npgsql/PostGIS; embedded fixture SVG; ordinary offline regression plus an explicit loopback-only disposable PostGIS profile; no browser execution, live provider, payment provider, hosted CI result for this change, deployment, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can a completed fixture result be shown only to its owning Buyer or same-organisation Maritime Analyst, including selected AOI/date context, provenance, elapsed time, and a preview, without disclosing customer data, raw fixture storage references, or simulated marker identifiers?
+
+### Method or change
+
+The slice began with ordinary Web tests for `/results/{orderId}` and `/results/{orderId}/preview`. Before implementation, all four route tests failed because neither route existed; the new real-PostGIS materialisation test also failed because `PurchaseOrderReadService` loaded an investigation without its one-to-one result. The order query now includes the result only after its existing Buyer-own/Analyst-same-organisation predicate.
+
+The result page first reads the visible order, requires `Succeeded` plus a result, then reuses the visible-selection read boundary for AOI/date context. It renders a narrow view model containing only status, source mode, collection, source identifier, acquisition time, selection bounds/dates, elapsed time, and the safe simulated summary. The preview is served by a separate route that repeats order authorisation and resolves the one known opaque fixture reference from an embedded SVG resource. Neither page serializes the opaque `fixture://` value, result ID, marker-set identifier, order owner, organisation, or confirmation identifier.
+
+### Evidence
+
+- Initial ordinary Web red state: four result-route tests returned `404`; the expected handler/service calls did not occur.
+- Initial real-PostGIS red state: `PurchaseOrderReadServiceTests.FindVisibleAsync_WhenBuyerOrSameOrganisationAnalystReadsSucceededOrder_MaterializesItsResult` found a null result because the nested navigation was not loaded.
+- Focused ordinary Web result tests after implementation: `4` passed, `0` failed, `0` skipped; the Platform Operator is redirected to access denied for both result and preview routes before either customer-read service is called.
+- Focused real PostGIS result-route tests after implementation: `2` passed, `0` failed, `0` skipped; both the Buyer-own and same-organisation Analyst received `200` pages and SVG previews, while same-organisation unowned Buyer, cross-organisation Buyer, and unknown-order requests received the same safe `404` from both routes.
+- Release formatting verification completed without changes; Release build with `--warnaserror` reported `0` warnings and `0` errors.
+- Final default offline suites: Domain `58` passed; Infrastructure `17` passed and `21` explicit PostGIS tests skipped; Web `60` passed and `13` explicit PostGIS tests skipped; all had `0` failures.
+- Explicit disposable PostGIS suites: Infrastructure `21` passed and Web `13` passed; both had `0` failures/skips. The container, network, and test-only volume were removed after verification.
+- AI assistance and independent verification: AI assisted test/design review; an independent review prompted negative preview-route coverage, which was added and passed. Local compiler, formatter, default suite, and real PostGIS results above were run independently; no raw preview reference, marker identifier, or coverage threshold was suppressed.
+
+### Observed result
+
+The authorised result page rendered `Succeeded`, selected-offer provenance, AOI/date context, a three-second fixture processing duration, and an explicitly simulated summary. The separately authorised preview endpoint returned the embedded SVG as `image/svg+xml` to both permitted roles; the Platform Operator was redirected to access denied before any customer read. Same-organisation non-owner, cross-organisation Buyer, and unknown-order requests produced indistinguishable safe `404` responses from both routes. The response tests found no owner/organisation, `fixture://` reference, result ID, or marker-set ID.
+
+### Interpretation and limitation
+
+This is a fixture-mode, local test-host proof of one protected result-review boundary. It does not prove a browser-rendered map or accessibility experience, result-marker rendering, normalised failed outcomes, a live preview/provider, general preview storage, atomic worker claiming, migrations, performance, deployment, Hetzner operation, or hosted CI evidence for this branch. The embedded fixture SVG is a fixed safe asset, not a production image-storage design.
+
+### Impact and next action
+
+Open the feature PR to `develop`, require the existing CI and Sonar checks, and merge only when they pass. `DEV-06` remains in progress: normalise failed fixture outcomes next; keep result-map markers as the separately scoped `DEV-07` slice after the remaining terminal lifecycle path is safe.
