@@ -13,6 +13,7 @@
 4. A task may not expand the validated scope without changing [specs.md](specs.md).
 5. Each completed planning, quality, integration, CI/CD, deployment, performance, or incident task must update the [thesis evidence logbook](../thesis/logbook.md) and, where relevant, the [evidence index](../thesis/evidence-index.md).
 6. CI/CD workflow YAML, deployment-specific Docker/Compose configuration, secret provisioning, and Hetzner work require an owner-present, explicitly approved session. On 11 November 2026, the owner approved the narrow early `CI-01` verification workflow; it is not deployment configuration and does not mark Phase 2 or `DEV-10` complete. The local `compose.test.yml` PostGIS harness remains a test-only profile.
+7. Every task and vertical slice follows the mandatory [test-first delivery routine](delivery-routine.md): readiness, feature branch from `develop`, red-green-refactor, relevant local proof, factual evidence, commit/push, feature PR to `develop`, passed CI/Sonar checks, then a separate verified release PR from `develop` to `main`.
 
 ## Status legend
 
@@ -91,8 +92,8 @@ All tasks below are blocked until Gate A passes. Their ordering is intentional: 
 
 | ID | Task | Specification trace | Depends on | Status | Definition of done |
 | --- | --- | --- | --- | --- | --- |
-| CI-01 | Add the early GitHub Actions verification gate for the implemented TDD layers. | QR-01 to QR-05, QR-07, QR-12, QR-14, QR-16 | TDD-04; owner approval | In progress | `ci.yml` runs on integration/release pull requests and pushes to `develop` or `main`; it restores the pinned SDK, verifies formatting, builds Release with warnings as errors, runs all existing default fixture tests and sequential disposable PostGIS categories, and retains safe test artifacts. A first successful hosted run is inspected before the status check is made required. Browser, live, deployment, and performance checks remain explicitly excluded until their artefacts exist. |
-| SON-01 | Configure the optional SonarQube Cloud analysis and quality gate. | QR-01, QR-03, QR-07 | CI-01; owner-provided SonarQube Cloud project | Ready | GitHub Actions receives only `SONAR_TOKEN` as a secret plus exact project/organisation variables; one trusted run imports default-suite OpenCover and returns a reviewed quality-gate result. Require its status only after that observed run. |
+| CI-01 | Add the early GitHub Actions verification gate for the implemented TDD layers. | QR-01 to QR-05, QR-07, QR-12, QR-14, QR-16 | TDD-04; owner approval | In progress | `ci.yml` runs on integration/release pull requests and pushes to `develop` or `main`; it restores the pinned SDK, verifies formatting, builds Release with warnings as errors, runs all existing default fixture tests and sequential disposable PostGIS categories, and retains safe test artifacts. The first hosted push/PR runs passed on 11 November 2026. Configure the observed CI and Sonar status checks as branch-protection requirements before marking the gate complete. Browser, live, deployment, and performance checks remain explicitly excluded until their artefacts exist. |
+| SON-01 | Configure SonarQube Cloud analysis and quality gate. | QR-01, QR-03, QR-07, QR-16 | CI-01; owner-provided SonarQube Cloud project | Done | Repository `SONAR_TOKEN` secret and exact project/organisation variables enabled the trusted PR workflow; the scanner completed default-suite coverage analysis and the `SonarCloud Code Analysis` quality gate passed on 11 November 2026. Its published status is ready to require together with CI when branch protection is configured. |
 
 ## Deliberate follow-up backlog
 
