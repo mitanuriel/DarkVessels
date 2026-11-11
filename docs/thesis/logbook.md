@@ -1614,3 +1614,73 @@ SonarQube Cloud is intentionally optional until an owner creates the project and
 ### Impact and next action
 
 Push this feature branch, open a pull request to `develop`, and inspect the first hosted `Continuous Integration / Verify` run before requiring that status in branch protection. Then create/configure the SonarQube Cloud project, store only `SONAR_TOKEN` as a secret and the exact project/organisation identifiers as variables, inspect its first successful analysis, and only then decide whether to require its quality gate. Continue `DEV-06` through test-first slices; add browser, live, deployment, and performance gates only when their corresponding evidence exists.
+
+## LOG-2026-11-11-08 — First hosted CI and SonarQube Cloud quality gate passed
+
+**Phase/task:** Owner-approved quality infrastructure — `CI-01` enforcement pending; `SON-01` completed\
+**Specification trace:** `QR-01` to `QR-05`, `QR-07`, `QR-12`, `QR-14`, `QR-16`\
+**Thesis theme:** CI evidence, TDD regression protection, static analysis, quality gates, and evidence limits\
+**Environment:** GitHub feature pull request from `feature/ci-quality-gates` to `develop`; GitHub-hosted Actions; .NET SDK configured from `global.json`; disposable PostGIS CI profile; SonarQube Cloud project bound to GitHub with repository `SONAR_TOKEN` secret and project/organisation variables; no deployment, live Copernicus configuration, Hetzner action, or public endpoint
+
+### Question or hypothesis
+
+Can the newly defined CI contract and SonarQube Cloud quality gate run successfully against the actual feature pull request, independently of the local preflight result?
+
+### Method or change
+
+The feature branch was pushed and a pull request to `develop` was opened. The GitHub Actions CI workflow ran both for the feature push and for the pull request. The project owner configured the SonarQube Cloud project with `SONAR_TOKEN` as a repository secret and the exact project and organisation identifiers as repository variables. The recorded analysis route was the scanner-based GitHub Actions workflow.
+
+### Evidence
+
+- GitHub reported successful `Continuous Integration / Verify` runs for both `push` and `pull_request` events.
+- The `SonarQube Cloud / Analyze` GitHub Actions job completed successfully. Its job steps show full-history checkout, Java/.NET setup, SonarScanner for .NET installation, scanner begin/end, solution build, and default offline test coverage collection.
+- `SonarCloud Code Analysis` reported `Quality Gate passed` on the pull request.
+- The pull request showed no conflict with `develop` and all five reported checks succeeded. The owner observed these results directly in GitHub Actions and the pull-request checks view.
+
+### Observed result
+
+The first hosted runs confirm that the CI definition is executable outside the local machine and that SonarQube Cloud receives the scanner analysis, coverage input, and returns a passed quality-gate status to the pull request. The test-first delivery routine is now documented as the mandatory process for future slices.
+
+### Interpretation and limitation
+
+This is quality-infrastructure evidence, not evidence that every product acceptance scenario has passed. The CI PR itself is mainly workflow/documentation work, so it proves scanner and quality-gate integration rather than a broad new C# feature's changed-code findings. GitHub branch protection has not yet been configured to require the observed statuses; until that configuration is active, the gate is a documented manual merge rule. No CD, image publication, deployment, live-provider test, browser test, performance result, or security assessment beyond SonarQube Cloud's static analysis is claimed.
+
+### Impact and next action
+
+Merge the verified CI PR into `develop`, configure required status checks for `Continuous Integration / Verify` and `SonarCloud Code Analysis`, then start the next feature branch from updated `develop`. The next ready product slice remains the narrow success branch of `DEV-06`: derive persisted result provenance from the immutable selected-offer snapshot, prove it with test-first domain/integration coverage, and defer protected result rendering and simulated markers to later slices.
+
+## LOG-2026-11-11-09 — CI trigger policy deduplicated after observed PR feedback
+
+**Phase/task:** Owner-approved quality infrastructure — `CI-01` trigger-policy refinement; `SON-01` remains completed\
+**Specification trace:** `QR-01` to `QR-05`, `QR-07`, `QR-12`, `QR-14`, `QR-16`\
+**Thesis theme:** Lean DevOps feedback, CI evidence, quality gates, and evidence discipline\
+**Environment:** GitHub pull request #9 from `feature/ci-trigger-dedup` to `develop`; GitHub-hosted Actions; existing repository SonarQube Cloud configuration; no deployment, live Copernicus configuration, Hetzner action, or public endpoint
+
+### Question or hypothesis
+
+Can the redundant feature-push verification run be removed while preserving the independent pull-request CI and Sonar quality gates, plus verification of the resulting `develop` or `main` commit?
+
+### Method or change
+
+`ci.yml` was changed from an all-branch push trigger to pushes on `develop` and `main` only, while retaining pull requests targeting those branches and manual dispatch. SonarQube Cloud remains a separate workflow for trusted pull requests and pushes to `develop` or `main`. It must remain separate because it performs scanner-instrumented build/coverage analysis; its published `SonarCloud Code Analysis` status is the canonical quality-gate check rather than a scanner job that polls for the same result.
+
+The delivery routine and CI profile were reconciled to say that feature branches receive hosted feedback when the pull request opens or updates, not from a duplicate feature-branch push run.
+
+### Evidence
+
+- Pull request #9 reported successful `Continuous Integration / Verify` and `SonarQube Cloud / Analyze` workflow checks.
+- The same pull request reported successful `SonarCloud Code Analysis`; the quality gate passed.
+- The merge commit on `develop` ran the expected CI and SonarQube Cloud push checks, both successfully.
+- GitHub CLI read the completed PR/check state after authentication with repository and workflow access; no deployment, live-provider, or browser result was run.
+
+### Observed result
+
+One pull-request revision now has two required workflow runs: core CI and SonarQube Cloud analysis. The Sonar quality-gate status is an additional published check, not a third CI workflow. The resulting `develop` commit is independently re-verified after merge.
+
+### Interpretation and limitation
+
+This reduces avoidable hosted feedback duplication without weakening the actual test or code-quality contract. It does not reduce the inherent Sonar scanner work, make branch protection active, prove a deployment, or mean that unimplemented browser, live-provider, performance, or product acceptance work has passed.
+
+### Impact and next action
+
+Future feature work follows the revised routine: local checks, feature PR to `develop`, one CI workflow plus one Sonar workflow, then a separate verified release PR to `main`. Configure branch protection to require `Continuous Integration / Verify` and `SonarCloud Code Analysis` before marking `CI-01` complete. Continue `DEV-06` with protected result review after the successful-result persistence slice is integrated.

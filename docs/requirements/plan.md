@@ -103,6 +103,10 @@ TDD is the foundation of this plan.
 4. Refactor only while the full relevant test set remains green.
 5. Keep live Copernicus tests explicitly separate from the default offline suite.
 
+### Delivery routine for every slice
+
+The project follows the mandatory [test-first delivery routine](delivery-routine.md) for every task: confirm readiness; branch from current `develop`; make the smallest relevant test red; implement and refactor to green; verify locally; record factual evidence; commit and push; validate the feature PR through CI/SonarQube Cloud; merge to `develop`; and move only a verified release PR from `develop` to `main`. CI is the independent regression gate after local TDD work; it does not replace acceptance evidence or authorise deployment.
+
 ### Test layers
 
 | Layer | Purpose | Default data source |

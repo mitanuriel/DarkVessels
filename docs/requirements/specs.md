@@ -296,7 +296,7 @@ These are product constraints, not tool or framework choices.
 | QR-13 | The deployment documentation shall support a reproducible deployment to the designated Hetzner server, while allowing the server to be powered down outside demonstrations. |
 | QR-14 | Role and organisation-boundary tests shall prove that unauthorised users cannot access other organisations' data or privileged operational actions. |
 | QR-15 | Marker-rendering tests shall prove that known fixture coordinates appear in the expected map context and carry a simulated/demo label. |
-| QR-16 | Every change proposed for integration or release shall pass a credential-free CI verification gate for the implemented formatter, warning-free build, fixture-default tests, and explicit disposable dependency profiles. Future browser, live-provider, deployment, and performance gates shall be added only with their corresponding test artefacts and explicit controls. |
+| QR-16 | Every change proposed for integration or release shall follow the documented test-first delivery routine and pass a credential-free CI verification gate for the implemented formatter, warning-free build, fixture-default tests, and explicit disposable dependency profiles. Future browser, live-provider, deployment, and performance gates shall be added only with their corresponding test artefacts and explicit controls. |
 
 ## 7. Prioritised release boundary
 

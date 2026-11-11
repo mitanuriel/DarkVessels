@@ -94,6 +94,8 @@ The required CI path restores the SDK pinned in `global.json`, verifies formatti
 
 Browser tests join the required path only when the small fixture journey exists and is stable. Live checks, deployment, image publication, and Hetzner verification remain separate controlled work. Optional SonarQube Cloud analysis uses the same default offline tests and only begins after its exact project configuration and token are provided as repository settings; the core CI gate does not become optional when SonarQube is unconfigured. See [the CI verification profile](ci-pipeline.md).
 
+TDD remains the first feedback loop: developers make the smallest relevant test fail, implement to green, and run the affected tests locally. CI and SonarQube Cloud are the second, independent feedback loop after commits are pushed. They re-run the shared regression/quality contract and must not be used to justify skipping a local red-green-refactor cycle, a PostGIS proof where one is relevant, or the factual evidence required by the [delivery routine](../requirements/delivery-routine.md).
+
 ## Measurement and evidence policy
 
 For every completed investigation, record actual values when available for:
