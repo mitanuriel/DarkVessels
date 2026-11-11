@@ -5,6 +5,7 @@
     "source_temporarily_unavailable": "The source is temporarily unavailable. Try again later.",
     "source_rejected_request": "The source could not accept this request.",
     "source_request_timed_out": "The source request timed out.",
+    "diagnostic_details_unavailable": "A safe diagnostic detail is unavailable.",
     "live_source_not_configured": "Live acquisition is unavailable in this environment.",
     "source_rate_limited": "The source is rate-limited. Try again later.",
     "source_response_invalid": "The source returned an invalid response."

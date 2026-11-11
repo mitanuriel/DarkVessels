@@ -2,6 +2,8 @@ namespace DarkVessels.Domain.Investigations;
 
 public sealed class Investigation
 {
+    private readonly List<InvestigationEvent> _events = [];
+
     private Investigation()
     {
         State = InvestigationState.Queued;
@@ -15,7 +17,28 @@ public sealed class Investigation
         FixtureOutcome = fixtureOutcome;
     }
 
+    private Investigation(
+        Guid id,
+        Guid correlationId,
+        string sourceMode,
+        string? fixtureOutcome,
+        TimeProvider timeProvider)
+        : this(id, sourceMode, fixtureOutcome)
+    {
+        ArgumentOutOfRangeException.ThrowIfEqual(correlationId, Guid.Empty);
+        ArgumentNullException.ThrowIfNull(timeProvider);
+
+        CorrelationId = correlationId;
+        AppendEvent(timeProvider.GetUtcNow());
+    }
+
     public Guid Id { get; private set; }
+
+    /// <summary>
+    /// Stable opaque identifier for the safe operator record. It is distinct
+    /// from persistence and customer-facing identifiers.
+    /// </summary>
+    public Guid CorrelationId { get; private set; }
 
     public string SourceMode { get; private set; } = string.Empty;
 
@@ -49,6 +72,8 @@ public sealed class Investigation
     /// </summary>
     public InvestigationResult? Result { get; private set; }
 
+    public IReadOnlyList<InvestigationEvent> Events => _events;
+
     public static Investigation CreateQueued() => new();
 
     public static Investigation CreateQueued(Guid id, string sourceMode, string? fixtureOutcome = null)
@@ -57,6 +82,21 @@ public sealed class Investigation
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceMode);
 
         return new Investigation(id, sourceMode, fixtureOutcome);
+    }
+
+    public static Investigation CreateQueued(
+        Guid id,
+        Guid correlationId,
+        string sourceMode,
+        string? fixtureOutcome,
+        TimeProvider timeProvider)
+    {
+        ArgumentOutOfRangeException.ThrowIfEqual(id, Guid.Empty);
+        ArgumentOutOfRangeException.ThrowIfEqual(correlationId, Guid.Empty);
+        ArgumentException.ThrowIfNullOrWhiteSpace(sourceMode);
+        ArgumentNullException.ThrowIfNull(timeProvider);
+
+        return new Investigation(id, correlationId, sourceMode, fixtureOutcome, timeProvider);
     }
 
     internal void AttachToPurchaseOrder(Guid purchaseOrderId)
@@ -81,12 +121,15 @@ public sealed class Investigation
             throw new InvalidOperationException("Only queued investigations can start acquiring.");
         }
 
+        var occurredAtUtc = timeProvider.GetUtcNow();
         State = InvestigationState.Acquiring;
-        AcquiringAtUtc = timeProvider.GetUtcNow();
+        AcquiringAtUtc = occurredAtUtc;
+        AppendEvent(occurredAtUtc);
     }
 
-    public void StartProcessing()
+    public void StartProcessing(TimeProvider timeProvider)
     {
+        ArgumentNullException.ThrowIfNull(timeProvider);
         EnsureNotTerminal();
 
         if (State != InvestigationState.Acquiring)
@@ -94,7 +137,9 @@ public sealed class Investigation
             throw new InvalidOperationException("Only acquiring investigations can start processing.");
         }
 
+        var occurredAtUtc = timeProvider.GetUtcNow();
         State = InvestigationState.Processing;
+        AppendEvent(occurredAtUtc);
     }
 
     public void CompleteSucceeded(TimeProvider timeProvider, InvestigationResult result)
@@ -113,10 +158,12 @@ public sealed class Investigation
             throw new InvalidOperationException("An investigation already has a result.");
         }
 
+        var occurredAtUtc = timeProvider.GetUtcNow();
         result.AttachToInvestigation(Id);
         Result = result;
         State = InvestigationState.Succeeded;
-        TerminalAtUtc = timeProvider.GetUtcNow();
+        TerminalAtUtc = occurredAtUtc;
+        AppendEvent(occurredAtUtc);
     }
 
     public void MarkFailed(
@@ -134,10 +181,12 @@ public sealed class Investigation
             throw new InvalidOperationException("Only active investigations can fail.");
         }
 
+        var occurredAtUtc = timeProvider.GetUtcNow();
         State = InvestigationState.Failed;
-        TerminalAtUtc = timeProvider.GetUtcNow();
+        TerminalAtUtc = occurredAtUtc;
         FailureCategory = failureCategory;
         SafeMessageCode = safeMessageCode;
+        AppendEvent(occurredAtUtc);
     }
 
     public void MarkNoData(TimeProvider timeProvider, string? safeMessageCode = null)
@@ -150,9 +199,11 @@ public sealed class Investigation
             throw new InvalidOperationException("Only acquiring investigations can complete with no data.");
         }
 
+        var occurredAtUtc = timeProvider.GetUtcNow();
         State = InvestigationState.NoData;
-        TerminalAtUtc = timeProvider.GetUtcNow();
+        TerminalAtUtc = occurredAtUtc;
         SafeMessageCode = safeMessageCode;
+        AppendEvent(occurredAtUtc);
     }
 
     private void EnsureNotTerminal()
@@ -161,6 +212,24 @@ public sealed class Investigation
         {
             throw new InvalidOperationException("Terminal investigations cannot transition.");
         }
+    }
+
+    private void AppendEvent(DateTimeOffset occurredAtUtc)
+    {
+        if (CorrelationId == Guid.Empty)
+        {
+            return;
+        }
+
+        _events.Add(InvestigationEvent.Create(
+            Id,
+            _events.Count,
+            CorrelationId,
+            occurredAtUtc,
+            State,
+            SourceMode,
+            FailureCategory,
+            SafeMessageCode));
     }
 }
 

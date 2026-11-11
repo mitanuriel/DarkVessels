@@ -1923,3 +1923,166 @@ This is fixture-only, server/HTTP, local PostGIS, and deterministic Node client-
 ### Impact and next action
 
 `DEV-07` is complete as a functional fixture slice. Its feature PR passed the established Core CI and SonarQube Cloud checks and may move only to `develop`. The project owner retains the deliberate decision of when accumulated `develop` work is released to `main`; the next planned implementation slice is `DEV-08A` safe operator diagnostics and correlated lifecycle evidence. Health/readiness remains a later slice because a real worker heartbeat and testable dependency probe do not yet exist.
+
+## LOG-2026-11-11-16 — Correlated redacted operator lifecycle record proven
+
+**Phase/task:** Phase 2 `DEV-08A` safe correlated lifecycle evidence (first part of `DEV-08`)\
+**Specification trace:** `US-09` AC1; `FR-14`; `FR-23`; `QR-01`, `QR-10`, `QR-12`, `QR-14`\
+**Thesis theme:** TDD, observability, least-privilege access, redaction-by-projection, and integration quality\
+**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit; ASP.NET Core Identity/Razor Pages; EF Core/Npgsql/PostGIS; explicit loopback-only disposable PostGIS profile; deterministic fixture lifecycle; local Release CI-shaped checks; hosted GitHub Actions and SonarQube Cloud PR `#17` evidence at code revision `35405b5`; no live provider, raw provider diagnostic payload, credential, browser automation, hosted worker, deployment, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can a Platform Operator inspect one opaque correlated fixture investigation timeline while all customer-facing and source-internal fields remain absent, and while Buyer, Maritime Analyst, anonymous, and unknown-record requests remain safely bounded?
+
+### Method or change
+
+The first domain test was written against a missing `InvestigationEvent` type and an intended opaque correlation ID. Its deliberate compile-red state (`CS0246`) established the minimal lifecycle-event contract before implementation. A second real-PostGIS test then began compile-red because the `Operations` namespace and `OperationalRecordReadService` did not exist. The protected web-route test began red after its fixture import was corrected: the authenticated operator received `404` rather than the expected `200`, and anonymous access received `404` rather than an authentication challenge because no route existed.
+
+Checkout now creates a distinct opaque correlation ID with the investigation. Persisted checkout investigations append immutable events for queued, acquiring, processing, succeeded/no-data/failed transitions. Each event stores only its internal foreign key and sequence plus correlation ID, UTC timestamp, state, source mode, normalised failure category, and safe message code. The worker loads the event collection before changing a tracked investigation and now receives its processing timestamp through `TimeProvider`, so the added lifecycle transition remains deterministic.
+
+`OperationalRecordReadService` authorises only `PlatformOperator` and queries `InvestigationEvents` directly, projecting only correlation ID and the event fields allowed above. It does not query or materialise purchase orders, selections, offers, results, fixtures, users, or organisations. The new `/operations/{correlationId}` Razor Page repeats the role boundary, obtains a trusted requester from the existing claims factory, renders a fixed safe table, and has no browse/list route. The service and page treat an unknown correlation as a safe `404`.
+
+### Evidence
+
+- Initial domain red state: `CS0246` confirmed `InvestigationEvent` was absent. Initial service red state: `CS0234`/`CS0246` confirmed no operations read boundary existed. Initial protected-route red state: the known operator request returned `404` instead of `200` and the anonymous request did not challenge because the route was absent.
+- Focused green evidence: `OperationalRecordReadServiceTests` `2` passed against real PostGIS; `OperationalRecordDetailsPostGisTests` `2` passed against real PostGIS. They prove ordered queued/acquiring/processing/failed events, only the safe field contract, exact absent sensitive sentinels, operator `200`, anonymous login challenge, Buyer/Analyst access-denied redirect, and safe unknown-record `404`.
+- Regression finding and repair: the full real-PostGIS infrastructure suite initially found one existing successful-worker test had a two-value deterministic clock sequence although the new `Processing` event consumes a third timestamp. The test was corrected to provide the explicit processing timestamp; this was a test-fixture adaptation, not a production retry or timing change.
+- Domain suite: `62` passed, `0` failed. Additional offline boundary tests: the empty correlation is rejected before database access and malformed authenticated claims yield `Forbid` without a read-service call.
+- Release formatting verification completed without changes; the Release build with `--warnaserror` reported `0` warnings and `0` errors. `npm run test:client` passed.
+- Final default offline Release suites: Domain `62` passed; Infrastructure `40` passed and `24` explicit PostGIS tests skipped; Web `68` passed and `16` explicit PostGIS tests skipped; all had `0` failures.
+- Exact disposable PostGIS Release categories: Infrastructure `24` passed and Web `16` passed, both with `0` failures/skips. The test-only container and network were removed with `docker compose -f compose.test.yml --profile integration down -v` after verification.
+- Hosted PR evidence: PR `#17` revision `35405b5` passed `Continuous Integration / Verify`, `SonarQube Cloud / Analyze`, the published `SonarCloud Code Analysis` quality gate, and CodeRabbit. This records the first code revision; the factual-evidence documentation follow-up remains subject to the same rerun before merge.
+
+### Observed result
+
+For a failed fixture investigation, the authorised operator received the opaque correlation ID and a three-row queued/acquiring/failed UTC timeline with `fixture`, `timeout`, and `source_request_timed_out`. The response contained no order ID, internal investigation ID, selection ID, owner, organisation, offer ID, fixture outcome ID, source identifier, quote, AOI coordinate, preview reference, or result data. The event query has a correlation/sequence index and does not join customer tables.
+
+### Interpretation and limitation
+
+This is a local fixture, real-PostGIS, protected HTTP, and independently gated PR proof of the `AT-OPS-01` correlation and least-data boundary. It is not evidence that arbitrary diagnostic payloads are redacted: no raw provider payload, token-like input, application log sink, or persisted diagnostic body exists in this slice. It also does not implement `/health/live` or `/health/ready`, a database reachability probe, worker heartbeat, provider degradation signal, retry policy, concurrent worker claim, migration path, browser/accessibility proof, deployment, or Hetzner operation. The current persistence harness still uses a newly recreated disposable schema rather than migrations.
+
+### Impact and next action
+
+`DEV-08` remains **in progress**. The next scoped work is `AT-OPS-02`: introduce a deliberately narrow diagnostic/redaction seam and prove inert secret-like values cannot enter operational or user-visible output. Health/readiness (`AT-OPS-03`) follows only after a real worker heartbeat and dependency probe are designed. The factual-evidence follow-up must pass the same PR checks before this feature merges into `develop`; the project owner alone decides when accumulated `develop` work is promoted to `main`.
+
+## LOG-2026-11-11-17 — Controlled diagnostic redaction boundary proven
+
+**Phase/task:** Phase 2 `DEV-08B` controlled `AT-OPS-02` redaction boundary (second part of `DEV-08`)\
+**Specification trace:** `US-09` AC2; `FR-15`; `QR-01`, `QR-06`, `QR-10`, `QR-14`\
+**Thesis theme:** TDD, least-data design, redaction-by-dropping, structured logging, and integration quality\
+**Environment:** Local Git feature branch `feature/redact-diagnostic-output`; .NET SDK `10.0.402`; xUnit; ASP.NET Core Identity/Razor Pages; EF Core/Npgsql/PostGIS; embedded v1 fixture safe-message catalogue; captured in-memory structured logger; explicit loopback-only disposable PostGIS profile; local Release CI-shaped checks; hosted GitHub Actions and SonarQube Cloud PR `#19` evidence at revision `c74f977`; no live provider, real credential, deployed log sink, browser automation, hosted worker, deployment, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can a deliberately controlled diagnostic containing an inert secret-like sentinel plus token- and configuration-like values be converted to one safe failure category/code/message, while the raw values cannot enter the captured structured log, durable lifecycle event, serialised operator record, or protected operator HTML?
+
+### Method or change
+
+The first default test was written against a missing safe-message catalogue, raw diagnostic input, diagnostic-kind enum, safe diagnostic record, and recorder. It was deliberately compile-red before the boundary existed. A second red test then required an operator-record constructor with a catalogue and a public safe message text field, proving that a code-only record could not yet resolve a human-readable allow-listed message.
+
+`safe-errors.json` is now an embedded Infrastructure resource with an explicit generic `diagnostic_details_unavailable` fallback. `FixtureSafeMessageCatalog` validates the v1 manifest reference and the inert `redactionSentinel`, reads only the safe `messages` map, and never returns the sentinel. An unknown code maps to the fixed fallback rather than echoing input.
+
+`SafeOperationalDiagnosticRecorder` accepts a transient `RawDiagnosticInput`, but reads only its closed `DiagnosticKind`. It drops raw payload/configuration strings; maps the kind to a fixed normalised category and safe code; resolves allow-listed safe text; applies the existing `Investigation.MarkFailed` transition; and writes an `ILogger` warning containing only correlation ID and safe fields. It never receives an exception object or passes raw input to the logger. An invalid enum value maps to the generic fallback.
+
+The narrow operational read service still queries only lifecycle-event fields. Before it produces the public `OperationalEventView`, it resolves a non-null persisted failed code/category through the same fixed diagnostic definitions and safe-message allow-list; an untrusted stored category or code becomes the generic fallback. The operator-only Razor page now renders the safe code and safe text. Real-PostGIS test seeds use the recorder with `TEST_SECRET_SENTINEL_6F2B`, `Authorization`, `Copernicus__ClientSecret`, and `ConnectionStrings__DarkVessels`-like strings; the durable event holds only normalised fields when it enters through that recorder.
+
+### Evidence
+
+- Initial recorder red state: `CS0103` and `CS0246` confirmed that the safe-message catalogue, safe record, raw diagnostic boundary, diagnostic kind, and recorder did not exist. Initial read-projection red state: `CS1729` and `CS1061` confirmed that the service had no catalogue dependency and `OperationalEventView` had no safe text field.
+- Focused default boundary evidence: `SafeOperationalDiagnosticRecorderTests` `4` passed with `0` failures. They prove a known timeout maps to `timeout` / `source_request_timed_out` / `The source request timed out.`, an unknown code and invalid enum map to the fixed fallback, the public safe shapes expose no raw properties, and captured rendered/structured log values omit every seeded sensitive fragment.
+- Real-PostGIS and protected HTTP evidence: the Infrastructure category `25` passed and the Web category `16` passed in Release with `0` failures/skips. The persisted route test confirms the authorised operator sees only the fixed safe category/code/text and none of the raw sentinel, token header name, client-secret configuration key, or connection-string configuration key. A deliberate direct-persistence bypass test also proves an untrusted stored category/code is replaced by the generic fallback before the public projection. The disposable container, network, and volume were removed after the run.
+- Release formatting verification completed without changes; Release build with `--warnaserror` reported `0` warnings and `0` errors. `npm run test:client` passed.
+- Final default offline Release suites: Domain `62` passed; Infrastructure `44` passed and `25` explicit PostGIS tests skipped; Web `68` passed and `16` explicit PostGIS tests skipped; all had `0` failures.
+- Hosted PR evidence: PR `#19` revision `c74f977` passed `Continuous Integration / Verify`, `SonarQube Cloud / Analyze`, the published `SonarCloud Code Analysis` quality gate, and CodeRabbit. This records the implementation revision; the factual-evidence follow-up remains subject to the same rerun before merge.
+
+### Observed result
+
+For the controlled timeout input, the only persisted/visible failure fields were `timeout`, `source_request_timed_out`, and `The source request timed out.` The `InvestigationEvent` JSON, public `OperationalRecordView` JSON, captured log text/state, and operator-page HTML did not contain `TEST_SECRET_SENTINEL_6F2B`, `Authorization`, `Copernicus__ClientSecret`, or `ConnectionStrings__DarkVessels`. An invalid diagnostic kind, and a deliberately persisted untrusted category/code, both produced `unclassified` plus `diagnostic_details_unavailable` and its fixed text rather than echoing raw input.
+
+### Interpretation and limitation
+
+This is controlled local TDD, structured-log capture, real-PostGIS, and protected HTTP evidence for `AT-OPS-02`. It demonstrates redaction-by-dropping at one explicit Infrastructure boundary; it does not demonstrate a regex scrubber, full application-wide logging policy, production sink configuration, a real external-provider payload, a real credential, exception-message handling from a provider SDK, an ordinary end-user error page, browser execution, live acquisition, retry, worker heartbeat, database/dependency readiness, migration, deployment, or Hetzner operation. The fixture sentinel is intentionally inert and is not a secret.
+
+### Impact and next action
+
+`DEV-08` remains **in progress**. `AT-OPS-01` and the controlled `AT-OPS-02` boundary now have local and independently gated PR evidence; `AT-OPS-03` remains next only after a real worker heartbeat and dependency probe are designed. The factual-evidence follow-up must pass the same feature-to-`develop` checks before merge. The project owner alone decides whether and when accumulated `develop` work is promoted to `main`.
+
+## LOG-2026-11-11-19 — Anonymous state and record-access boundary proven
+
+**Phase/task:** Phase 2 `DEV-02` access-acceptance completion\
+**Specification trace:** `US-00` AC2; `FR-18`; `QR-12`\
+**Thesis theme:** TDD, access control, negative-path integration testing, and evidence-led scope completion\
+**Environment:** Local feature branch `feature/unauthenticated-access-matrix`; .NET SDK `10.0.402`; xUnit; ASP.NET Core Identity/Razor Pages; EF Core/Npgsql/PostGIS; explicit loopback-only disposable PostGIS profile; fixture-mode data; hosted GitHub Actions and SonarQube Cloud PR `#21` evidence at implementation revision `07ba19f`; no browser automation, live provider, deployment, public endpoint, or production credential
+
+### Question or hypothesis
+
+Can an unauthenticated visitor attempt every state-changing or record-view action named by `AT-AUTH-02` without reaching a page handler or durable service, and without changing any selection, order, investigation, or result record?
+
+### Method or change
+
+A new real-PostGIS HTTP acceptance test seeds one selection with a succeeded order, investigation, and result, then captures counts for all four persisted record types. An anonymous no-redirect client deliberately obtains a valid antiforgery token from the sign-in page before it sends a valid selection-create POST, a checkout-confirmation POST, and order/result GETs. Each response must challenge to the sign-in route, and the final four-count snapshot must equal the first.
+
+The checkout envelope is intentionally invalid because a valid envelope is requester-bound and cannot be created for an unauthenticated visitor. The valid antiforgery token is essential: it avoids treating an antiforgery `400` as evidence of authorisation. The implementation already had the required role boundaries, so this is an acceptance-coverage completion test rather than a production-code change; it passed on its first execution.
+
+### Evidence
+
+- Focused explicit PostGIS test: `UnauthenticatedAccessPostGisTests.ProtectedActions_WhenAnonymous_AreChallengedWithoutChangingPersistedRecords` passed `1`, failed `0`.
+- Release formatting verification completed without changes; the Release build with `--warnaserror` reported `0` warnings and `0` errors.
+- Final default offline Release suites: Domain `62` passed; Infrastructure `44` passed and `25` explicit PostGIS tests skipped; Web `68` passed and `17` explicit PostGIS tests skipped; all had `0` failures.
+- Exact disposable PostGIS Release categories: Infrastructure `25` passed and Web `17` passed, both with `0` failures/skips. `npm run test:client` passed.
+- The disposable loopback-only container and network were removed after verification; no deployment, live-provider, or browser result is claimed.
+- Hosted PR evidence: PR `#21` implementation revision `07ba19f` passed `Continuous Integration / Verify`, `SonarQube Cloud / Analyze`, the published `SonarCloud Code Analysis` quality gate, and CodeRabbit. The factual-evidence documentation follow-up remains subject to the same PR rerun before merge.
+- AI assistance and independent verification: AI assisted in identifying the narrow acceptance matrix and reviewing the test. The focused proof, formatter, Release build, complete default suites, explicit PostGIS categories, and client test were independently executed locally.
+
+### Observed result
+
+The anonymous selection-create POST, checkout-confirmation POST, order GET, and result GET each returned the sign-in challenge before their handlers ran. The persisted selection, purchase-order, investigation, and investigation-result counts were identical before and after the four attempts.
+
+### Interpretation and limitation
+
+This is real-PostGIS, fixture-mode HTTP evidence for `AT-AUTH-02` and closes the documented functional `DEV-02` access-acceptance gap. It proves neither browser behaviour nor production Identity/database compatibility; it does not cover registration, password recovery, lockout, migrations, live-provider access, deployment, or branch-protection enforcement. Because the existing boundary passed when the acceptance test was added, this entry is not a red-to-green implementation story; it is a truthful late acceptance-coverage completion record.
+
+### Impact and next action
+
+`DEV-02` is now recorded as **Done (functional slice)**. The implementation revision passed the feature-to-`develop` quality gates; this factual-evidence follow-up must pass the same rerun before merge. The project owner remains the only person who decides when `develop` is released to `main`.
+
+## LOG-2026-11-11-18 — Durable worker heartbeat and safe readiness boundary proven
+
+**Phase/task:** Phase 2 `DEV-08C`, `AT-OPS-03` application/dependency health boundary (third part of `DEV-08`)\
+**Specification trace:** `US-09` AC3; `FR-16`; `QR-01`, `QR-02`, `QR-06`, `QR-10`\
+**Thesis theme:** TDD, observable worker lifecycle, safe operational status, and integration quality\
+**Environment:** Local Git feature branch `feature/health-readiness-heartbeat`; .NET SDK `10.0.402`; separate .NET Worker executable; ASP.NET Core health checks/Razor Pages test host; EF Core/Npgsql/PostGIS; explicit loopback-only disposable PostGIS profile; local Release CI-shaped checks; hosted GitHub Actions and SonarQube Cloud PR `#20` evidence; no browser automation, live provider, deployment, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can a separately hosted fixture worker write a durable heartbeat only after a successful database cycle, while public-safe Web liveness and readiness endpoints distinguish a running Web process from an unavailable database or missing/stale worker?
+
+### Method or change
+
+The first focused tests were deliberately compile-red: `CS0234`/`CS0246` confirmed that the health-check namespace, worker heartbeat store, worker-cycle seam, and health-check types did not exist. The initial health route assertion then failed because the safe response correctly reported `not_ready` for the intentionally unreachable database rather than the test's incorrect `healthy` expectation.
+
+A separate `DarkVessels.Worker` executable now validates the existing fixture-only source policy and hosts `FixtureInvestigationWorker` as a sequential `BackgroundService`. Its first cycle runs immediately, then waits by the configured poll interval. `FixtureWorkerCycle` calls the existing processor once and writes a heartbeat only after it returns successfully; a processor failure reaches no heartbeat write. The persistence model stores one row keyed by configured worker name and a UTC successful-cycle timestamp, with no history, hostname, process ID, order, selection, payload, exception, credential, or configuration data.
+
+The Web host registers two built-in health checks. `/health/live` filters out dependency checks and proves only that the Web pipeline can answer. `/health/ready` uses a bounded `CanConnectAsync` database probe plus a durable named-worker heartbeat check. A fresh heartbeat is healthy; a missing, stale, or future timestamp is degraded. Both degraded and unhealthy readiness states map to `503`. The response writer serialises only fixed `status`, `database`, and `worker` strings and excludes health-check descriptions, exceptions, data, connection strings, timestamps, and configuration.
+
+### Evidence
+
+- Focused default tests: `DatabaseReadinessHealthCheckTests` `1`, `WorkerHeartbeatHealthCheckTests` `4`, `HealthEndpointTests` `1`, `FixtureWorkerCycleTests` failure path `1`, and `FixtureInvestigationWorkerTests` `4` passed. They cover bounded fail-closed database/heartbeat probes, fresh/missing/stale/future heartbeat classification, separate anonymous liveness versus unavailable readiness, safe failure-body absence checks, no heartbeat after a controlled processor failure, immediate hosted-worker cycle invocation before its long polling wait, and fixed-warning/retry behaviour for known database, persistence, and processing failures.
+- Real PostGIS checks: `FixtureWorkerCycleTests` persisted a known UTC heartbeat after a successful idle database cycle; `HealthEndpointPostGisTests` proved `200` for fresh database/heartbeat readiness and `503` for both missing and stale heartbeat while the database component remained healthy. The full tagged Release categories then passed: Infrastructure `26` and Web `17`, both with `0` failures/skips.
+- The separately executable Worker host was briefly started against the disposable profile with only fixture-mode configuration. A direct read of the test-only `worker_heartbeats` table observed the expected worker name with a fresh UTC timestamp; it was stopped cleanly. This proves the local host composition, not a deployed process.
+- Release formatting verification completed without changes; the full Release build with `--warnaserror` reported `0` warnings and `0` errors. `npm run test:client` passed.
+- Final default offline Release suites before the focused gate repair: Domain `62` passed; Infrastructure `49` passed and `26` explicit PostGIS tests skipped; Web `74` passed and `17` explicit PostGIS tests skipped; all had `0` failures.
+- Quality-gate follow-up: the first hosted PR `#20` scan passed Core CI and scanner upload but the published SonarCloud gate reported `79.2%` coverage on new code against the required `80%`. The threshold was retained. Focused tests now prove invalid worker/readiness-policy rejection, a cancelled heartbeat probe failing closed, cancellation-aware worker shutdown without a false failure warning, and an existing durable heartbeat being updated rather than duplicated. The focused default tests and the real-PostGIS durable-update test passed locally; Release formatting and the warnings-as-errors build remained clean. Repair revision `d7e6be5` then passed `Continuous Integration / Verify`, `SonarQube Cloud / Analyze`, the published `SonarCloud Code Analysis` quality gate, and CodeRabbit before PR `#20` merged to `develop` as `0204ea4`.
+
+### Observed result
+
+When the Web test host used its intentionally unusable data connection, `/health/live` returned `200` with `healthy`, while `/health/ready` returned `503` with `not_ready`, `database: unhealthy`, and `worker: unhealthy`; its body contained none of the host name, connection configuration key, or test user value. Against the real disposable database, a fresh worker heartbeat changed readiness to `200`; removing or ageing that same durable row changed only readiness back to `503` while liveness stayed independent.
+
+### Interpretation and limitation
+
+This is local fixture, hosted-worker seam, real-PostGIS, and Web test-host evidence for the application-versus-dependency portion of `AT-OPS-03`. It does not prove a Docker Compose or Hetzner web/worker deployment, migrations, restart recovery, external-provider availability, a live Copernicus probe, browser/operator dashboard, production monitoring sink, metrics/queue age/duration measurement, retry policy, atomic or multi-worker claiming, or a public endpoint. The one-worker heartbeat deliberately reports only successful completed cycles; its maximum age must be configured to tolerate the valid processing duration for the target environment.
+
+### Impact and next action
+
+`AT-OPS-03` now has local implementation evidence, but `DEV-08` remains **in progress** because the planned QR-10 measurements and later operational/deployment evidence have not been added. The focused coverage repair preserves the `80%` new-code gate rather than weakening it. The feature passed the feature-to-`develop` CI/SonarQube Cloud checks and is merged to `develop`; the project owner alone decides if and when `develop` is promoted to `main`.

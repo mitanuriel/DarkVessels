@@ -41,7 +41,7 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 ### AT-AUTH-02 — Deny unauthenticated state-changing and record-view actions
 
 **Trace:** `US-00` AC2; `FR-18`; `QR-12`\
-**Source / planned layers:** Fixture/default; browser and integration
+**Source / planned layers:** Fixture mode; disposable-PostGIS integration; browser acceptance remains `DEV-10`
 
 **Given** an unauthenticated visitor.\
 **When** the visitor attempts to create a selection, confirm checkout, or view an order or result.\
@@ -323,29 +323,29 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 ### AT-OPS-01 — Expose correlated operational information only to an authorised operator
 
 **Trace:** `US-09` AC1; `FR-14`; `QR-10`; `QR-14`\
-**Source / planned layers:** Fixture/default; operational-record integration
+**Source / implemented layers:** Fixture lifecycle/domain; real PostGIS operational-record integration; protected Razor Pages HTTP route
 
 **Given** an investigation with lifecycle activity and an operator-authorised user.\
 **When** the operator reviews its operational record.\
-**Then** the correlated investigation/job identifier, lifecycle timestamps, source mode, outcome, and relevant failure category are visible; an unauthorised requester is denied.
+**Then** the opaque correlation identifier, lifecycle timestamps/state, source mode, and relevant failure category/code are visible; an unauthorised requester is denied and customer/order/selection/result data is absent.
 
 ### AT-OPS-02 — Redact secrets from diagnostic output
 
 **Trace:** `US-09` AC2; `FR-15`; `QR-06`\
-**Source / planned layers:** Fixture/default; redaction component and integration
+**Source / implemented layers:** Fixture/default controlled diagnostic boundary and captured structured log; real PostGIS operator-record integration; protected Razor Pages HTTP route
 
-**Given** a diagnostic/error payload with seeded secret-like token or configuration values.\
-**When** it is recorded or displayed.\
-**Then** sensitive values are redacted from logs, operational records, and user-visible messages.
+**Given** a controlled diagnostic input with the inert secret-like sentinel and token-/configuration-like values.\
+**When** it is recorded through the diagnostic boundary or displayed to an authorised operator.\
+**Then** the captured structured log, durable operator record, serialised projection, and rendered message contain only the normalised allow-listed category/code/text and omit all seeded sensitive values; unknown diagnostic kinds use a fixed generic fallback.
 
 ### AT-OPS-03 — Report application and dependency health separately
 
 **Trace:** `US-09` AC3; `FR-16`\
-**Source / planned layers:** Fixture/default; health/readiness integration
+**Source / implemented local layers:** Worker-host fixture/default; real PostGIS heartbeat/readiness integration; anonymous safe Web health routes
 
-**Given** a running application and an unavailable worker or external-provider dependency.\
+**Given** a running application with a missing, stale, or unavailable worker dependency.\
 **When** health or readiness is requested.\
-**Then** application-process health and dependency degradation are reported separately.
+**Then** `/health/live` remains a successful Web-process response while `/health/ready` reports the `database` and `worker` dependency status separately and returns `503` until both are healthy. The response contains only fixed status strings. Fixture/live-disabled mode does not contact a provider; live-provider availability remains `DEV-09` work.
 
 ### AT-CTL-01 — Keep core behaviour controllable and bounded in offline tests
 

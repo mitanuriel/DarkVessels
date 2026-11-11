@@ -13,7 +13,11 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
 
     public DbSet<InvestigationResult> InvestigationResults => Set<InvestigationResult>();
 
+    public DbSet<InvestigationEvent> InvestigationEvents => Set<InvestigationEvent>();
+
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+
+    public DbSet<WorkerHeartbeat> WorkerHeartbeats => Set<WorkerHeartbeat>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -105,6 +109,10 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
         var investigation = modelBuilder.Entity<Investigation>();
         investigation.ToTable("investigations");
         investigation.HasKey(item => item.Id);
+        investigation.Property(item => item.CorrelationId).IsRequired();
+        investigation.HasIndex(item => item.CorrelationId)
+            .IsUnique()
+            .HasDatabaseName("ux_investigations_correlation_id");
         investigation.Property(item => item.SourceMode).HasMaxLength(32).IsRequired();
         investigation.Property(item => item.FixtureOutcome).HasMaxLength(64);
         investigation.Property(item => item.SafeMessageCode).HasMaxLength(128);
@@ -119,6 +127,30 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
             .HasConstraintName("fk_investigations_purchase_orders_purchase_order_id")
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired();
+
+        var investigationEvent = modelBuilder.Entity<InvestigationEvent>();
+        investigationEvent.ToTable("investigation_events");
+        investigationEvent.HasKey(item => new { item.InvestigationId, item.Sequence });
+        investigationEvent.Property(item => item.CorrelationId).IsRequired();
+        investigationEvent.Property(item => item.OccurredAtUtc).IsRequired();
+        investigationEvent.Property(item => item.State)
+            .HasConversion<string>()
+            .HasMaxLength(32)
+            .IsRequired();
+        investigationEvent.Property(item => item.SourceMode).HasMaxLength(32).IsRequired();
+        investigationEvent.Property(item => item.FailureCategory).HasMaxLength(128);
+        investigationEvent.Property(item => item.SafeMessageCode).HasMaxLength(128);
+        investigationEvent.HasIndex(item => new { item.CorrelationId, item.Sequence })
+            .HasDatabaseName("ix_investigation_events_correlation_id_sequence");
+        investigationEvent.HasIndex(item => new { item.InvestigationId, item.OccurredAtUtc })
+            .HasDatabaseName("ix_investigation_events_investigation_occurred_at_utc");
+        investigation.HasMany(item => item.Events)
+            .WithOne()
+            .HasForeignKey(item => item.InvestigationId)
+            .HasConstraintName("fk_investigation_events_investigations_investigation_id")
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
+        investigation.Navigation(item => item.Events).UsePropertyAccessMode(PropertyAccessMode.Field);
 
         var investigationResult = modelBuilder.Entity<InvestigationResult>();
         investigationResult.ToTable("investigation_results");
@@ -135,6 +167,15 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
             .HasForeignKey<InvestigationResult>(result => result.InvestigationId)
             .HasConstraintName("fk_investigation_results_investigations_investigation_id")
             .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
+
+        var workerHeartbeat = modelBuilder.Entity<WorkerHeartbeat>();
+        workerHeartbeat.ToTable("worker_heartbeats");
+        workerHeartbeat.HasKey(heartbeat => heartbeat.WorkerName);
+        workerHeartbeat.Property(heartbeat => heartbeat.WorkerName)
+            .HasMaxLength(128)
+            .IsRequired();
+        workerHeartbeat.Property(heartbeat => heartbeat.LastSuccessfulCycleAtUtc)
             .IsRequired();
     }
 }
@@ -168,4 +209,11 @@ public sealed class PersistedDataSelection
     public string[] RequestedCollections { get; set; } = [];
 
     public Polygon AreaOfInterest { get; set; } = null!;
+}
+
+public sealed class WorkerHeartbeat
+{
+    public string WorkerName { get; set; } = string.Empty;
+
+    public DateTimeOffset LastSuccessfulCycleAtUtc { get; set; }
 }

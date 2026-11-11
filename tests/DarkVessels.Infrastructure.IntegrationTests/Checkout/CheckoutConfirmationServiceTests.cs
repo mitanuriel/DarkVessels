@@ -23,7 +23,8 @@ public sealed class CheckoutConfirmationServiceTests
         await SeedSelectionAsync(options, selectionId, "selection-valid-both", "buyer-a", "org-alpha");
         var orderId = Guid.Parse("d19a9b5b-ba65-446c-b3fa-9f9f4f36cb4a");
         var investigationId = Guid.Parse("d325e813-0e37-4ef9-a370-3b81a9c7ac39");
-        var generatedIds = new Queue<Guid>([orderId, investigationId]);
+        var correlationId = Guid.Parse("55b9953b-29ae-43eb-b7da-dc07d2e4107b");
+        var generatedIds = new Queue<Guid>([orderId, investigationId, correlationId]);
         var service = new CheckoutConfirmationService(
             options,
             FixtureOfferCatalog.LoadEmbedded(),
@@ -59,6 +60,7 @@ public sealed class CheckoutConfirmationServiceTests
         Assert.Equal(1250m, order.SelectedOffer.SimulatedQuote.Amount);
         Assert.Equal("outcome-success-s1", order.SelectedOffer.FixtureOutcomeId);
         Assert.Equal(investigationId, order.Investigation.Id);
+        Assert.Equal(correlationId, order.Investigation.CorrelationId);
         Assert.Equal(orderId, order.Investigation.PurchaseOrderId);
         Assert.Equal(InvestigationState.Queued, order.Investigation.State);
         Assert.Equal("fixture", order.Investigation.SourceMode);
@@ -83,7 +85,9 @@ public sealed class CheckoutConfirmationServiceTests
             Guid.Parse("fd41ec2e-d3cf-4714-bd99-f0a38d8383ca"),
             Guid.Parse("c0a5f1ee-d18f-4fb2-a381-6d4ce8a61c92"),
             Guid.Parse("16ee2a24-7a27-4328-aa9c-88c4ff1a8d64"),
-            Guid.Parse("e3e44d56-f2ed-41d9-a33c-b0f2ba5f9206")
+            Guid.Parse("e3e44d56-f2ed-41d9-a33c-b0f2ba5f9206"),
+            Guid.Parse("34a857cd-0a6b-4b7a-a51c-67c9b02bcaae"),
+            Guid.Parse("b28b1c93-6534-4e5c-bb31-da08eff8c3a8")
         ]);
         Guid NextId() => generatedIds.TryDequeue(out var id)
             ? id
@@ -184,7 +188,12 @@ public sealed class CheckoutConfirmationServiceTests
         var service = new CheckoutConfirmationService(
             options,
             FixtureOfferCatalog.LoadEmbedded(),
-            new Queue<Guid>([orderId, Guid.Parse("d2330bd2-ee2c-40a7-8fda-cc2a1fac40a8")]).Dequeue);
+            new Queue<Guid>(
+            [
+                orderId,
+                Guid.Parse("d2330bd2-ee2c-40a7-8fda-cc2a1fac40a8"),
+                Guid.Parse("4cb4e74c-a541-42f6-8df3-11c2a3d5340b")
+            ]).Dequeue);
 
         var result = await service.ConfirmAsync(
             new RequestingUser("analyst-a", "org-alpha", PlatformRole.MaritimeAnalyst),

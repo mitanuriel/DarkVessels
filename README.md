@@ -4,7 +4,7 @@ DarkVessels is a controlled mock/test platform for the final Datamatiker project
 
 ## Current status
 
-Gate A and the .NET foundation safety gate have passed. The fixture-mode MVP is in Phase 2: authentication, selection, offers, simulated checkout, and one persisted `no_data` fulfilment path are implemented and evidenced; success results, markers, diagnostics, browser acceptance, live Copernicus, and deployment remain incomplete. An owner-approved CI verification gate now protects the implemented test layers without claiming Phase 3 or deployment readiness.
+Gate A and the .NET foundation safety gate have passed. The fixture-mode MVP is in Phase 2: authentication, selection, offers, simulated checkout, fixture fulfilment/results, redacted operations diagnostics, and a local worker-heartbeat/readiness boundary are implemented and evidenced. Browser acceptance, live Copernicus, deployment, and performance measurement remain incomplete. An owner-approved CI verification gate now protects the implemented test layers without claiming Phase 3 or deployment readiness.
 
 ## Project documentation
 

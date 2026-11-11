@@ -26,6 +26,8 @@
                       LogicalName="DarkVessels.Infrastructure.Fixtures.v1.offers.json" />
     <EmbeddedResource Include="..\..\fixtures\v1\outcomes.json"
                       LogicalName="DarkVessels.Infrastructure.Fixtures.v1.outcomes.json" />
+    <EmbeddedResource Include="..\..\fixtures\v1\safe-errors.json"
+                      LogicalName="DarkVessels.Infrastructure.Fixtures.v1.safe-errors.json" />
     <EmbeddedResource Include="..\..\fixtures\v1\markers.geojson"
                       LogicalName="DarkVessels.Infrastructure.Fixtures.v1.markers.geojson" />
   </ItemGroup>

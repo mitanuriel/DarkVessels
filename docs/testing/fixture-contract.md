@@ -29,6 +29,8 @@ These values are deliberately small and configurable. They were approved at Gate
 | `Preview:MaxWidthPixels` / `MaxHeightPixels` | `1024` / `1024` | Human-readable, presentation-safe preview boundary. |
 | `Preview:MaxBytes` | `2 MiB` | Limits mock result storage and transfer. |
 | `Worker:MaxConcurrentInvestigations` | `1` | Appropriate initial bound for one worker and a solo project. |
+| `Worker:Name` / `Worker:PollIntervalSeconds` | `fixture-investigation-worker` / `10` | Stable one-row heartbeat key and sequential fixture-worker poll cadence. |
+| `Readiness:WorkerHeartbeatMaximumAgeSeconds` / `Readiness:DatabaseProbeTimeoutSeconds` | `60` / `2` | A worker heartbeat must be newer than the configured age, and the local database readiness probe remains bounded. |
 | `Provider:OfferSearchTimeoutSeconds` | `20` | Bounds a catalogue request. |
 | `Provider:LiveAcquisitionTimeoutSeconds` | `90` | Conservative on-demand preview limit. |
 
@@ -76,7 +78,7 @@ The approved P0 operator boundary is deliberately conservative: an operator may 
 | [`offers.json`](../../fixtures/v1/offers.json) | Bounded deterministic offer metadata, explicit simulated quote, fixture outcome ID, and fixture-case mapping. The current JSON field `selectionId` identifies the versioned fixture case, never a generated persisted selection ID. |
 | [`outcomes.json`](../../fixtures/v1/outcomes.json) | Success, `no_data`, and normalised failure outcomes. |
 | [`markers.geojson`](../../fixtures/v1/markers.geojson) | Known simulated/demo marker coordinates. |
-| [`safe-errors.json`](../../fixtures/v1/safe-errors.json) | Public-safe messages and an inert redaction sentinel. |
+| [`safe-errors.json`](../../fixtures/v1/safe-errors.json) | Embedded public-safe message catalogue, fixed generic diagnostic fallback, and an inert redaction sentinel. |
 | [`previews/fixture-s1-demo.svg`](../../fixtures/v1/previews/fixture-s1-demo.svg) | A deliberately simulated, human-readable preview asset. |
 
 ## Change and use policy
@@ -87,6 +89,7 @@ The approved P0 operator boundary is deliberately conservative: an operator may 
 - The embedded fixture catalogue validates v1 manifest/configuration, valid fixture AOIs, offer-set coverage, source mode, collection compatibility, dates, and safe bounding boxes at load time. A match requires exact `fixture` source mode, valid SRID-4326 AOI topology, exact inclusive dates, and the same non-duplicate collection set; it never falls back to a live provider.
 - Each selectable fixture offer includes a positive, uppercase-currency `simulatedQuote` explicitly labelled as simulated with no payment, plus an opaque fixture `outcomeId`. The catalogue constructs both only from trusted embedded JSON; a browser must never submit a price, currency, fixture outcome, or fixture-case ID.
 - The fixture outcome catalogue embeds and validates the v1 manifest and `outcomes.json`, then resolves only trusted opaque outcome IDs. The executable processor handles `no_data`, successful fixture results, and the six supported normalised failure descriptors. For a success, result metadata comes from the descriptor, while source mode, source identifier, and acquisition time come only from the immutable selected-offer snapshot; descriptor-level provenance is validated for contract integrity but is not persisted. A failure persists only its required category and safe message code, creates no result, and cannot be reprocessed once terminal. Fixture descriptors contain no raw provider payload, credential, or exception text; proving redaction of those live inputs remains later controlled-provider and operations work.
+- The embedded safe-message catalogue validates the manifest's `safeErrors` reference and reads only the `messages` map. Its fixture `redactionSentinel` is validated but never returned. A controlled diagnostic boundary accepts transient raw input only to classify its closed diagnostic kind, drops the raw fields, resolves allow-listed code/text, and returns the fixed `diagnostic_details_unavailable` fallback for an unknown code or kind. Its local tests use the sentinel; this does not turn synthetic fixture input into a real-provider or real-secret claim.
 - The protected fixture result route resolves only the known opaque preview reference through an application-managed endpoint after reauthorising the order. The separately embedded marker catalogue validates `markers.geojson` and resolves a marker only for an exact persisted `fixture` source mode, result ID, and marker-set ID match. The Razor marker data attribute emits only the safe marker ID, WGS84 latitude/longitude, and fixed simulated-demo label; the page never renders a `fixture://` reference, marker-set ID, result ID, owner, organisation, or raw fixture path. Live, unknown, and mismatched results receive no markers.
 - `selection-no-offer` remains an explicit known fixture case: discovery reports that it matched while returning zero offers. A semantically unmatched selection is a separate fail-closed outcome.
 - A default test must fail if fixture mode tries to construct a live provider or make a network call.

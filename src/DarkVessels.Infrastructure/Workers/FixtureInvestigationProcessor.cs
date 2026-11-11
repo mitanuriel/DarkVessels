@@ -5,10 +5,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DarkVessels.Infrastructure.Workers;
 
+public interface IFixtureInvestigationProcessor
+{
+    Task<bool> ProcessOneAsync(CancellationToken cancellationToken = default);
+}
+
 public sealed class FixtureInvestigationProcessor(
     DbContextOptions<DataSelectionDbContext> options,
     TimeProvider timeProvider,
-    IFixtureOutcomeCatalog outcomeCatalog)
+    IFixtureOutcomeCatalog outcomeCatalog) : IFixtureInvestigationProcessor
 {
     private const string FixtureSourceMode = "fixture";
 
@@ -16,6 +21,7 @@ public sealed class FixtureInvestigationProcessor(
     {
         await using var database = new DataSelectionDbContext(options);
         var queuedInvestigation = await database.Investigations
+            .Include(investigation => investigation.Events)
             .Where(investigation =>
                 investigation.State == InvestigationState.Queued &&
                 investigation.SourceMode == FixtureSourceMode)
@@ -63,7 +69,7 @@ public sealed class FixtureInvestigationProcessor(
             }
 
             var selectedOffer = purchaseOrder.SelectedOffer;
-            queuedInvestigation.StartProcessing();
+            queuedInvestigation.StartProcessing(timeProvider);
             queuedInvestigation.CompleteSucceeded(
                 timeProvider,
                 InvestigationResult.Create(

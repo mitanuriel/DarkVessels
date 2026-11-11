@@ -11,6 +11,7 @@ public sealed class PurchaseOrderTests
     {
         var orderId = Guid.Parse("2a78b03d-2141-4316-a1db-296c9ed2a010");
         var investigationId = Guid.Parse("03897653-1836-4cf3-b770-a8ed9d13d280");
+        var correlationId = Guid.Parse("ab447c1c-5d0d-45f7-8ae3-78036be3542b");
         var confirmation = new CheckoutConfirmation(
             ConfirmationId: Guid.Parse("13d29f41-24a8-4c81-a460-6e1c032290c6"),
             SelectionId: Guid.Parse("a3770d98-0a2b-41aa-a79d-03c4e1ef571f"),
@@ -23,7 +24,9 @@ public sealed class PurchaseOrderTests
             ownerUserId: "buyer-a",
             organisationId: "org-alpha",
             selectedOffer,
-            investigationId);
+            investigationId,
+            correlationId,
+            new FixedTimeProvider(new DateTimeOffset(2026, 11, 11, 19, 20, 0, TimeSpan.Zero)));
 
         Assert.Equal(orderId, order.Id);
         Assert.Equal(confirmation.ConfirmationId, order.CheckoutConfirmationId);
@@ -36,6 +39,7 @@ public sealed class PurchaseOrderTests
         Assert.Equal(1250m, order.SelectedOffer.SimulatedQuote.Amount);
         Assert.Equal("outcome-success-s1", order.SelectedOffer.FixtureOutcomeId);
         Assert.Equal(investigationId, order.Investigation.Id);
+        Assert.Equal(correlationId, order.Investigation.CorrelationId);
         Assert.Equal(orderId, order.Investigation.PurchaseOrderId);
         Assert.Equal("fixture", order.Investigation.SourceMode);
         Assert.Equal("outcome-success-s1", order.Investigation.FixtureOutcome);
@@ -80,4 +84,9 @@ public sealed class PurchaseOrderTests
             Amount: 1250m,
             Label: "Simulated quote — no payment is taken"),
         FixtureOutcomeId: "outcome-success-s1");
+
+    private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => utcNow;
+    }
 }
