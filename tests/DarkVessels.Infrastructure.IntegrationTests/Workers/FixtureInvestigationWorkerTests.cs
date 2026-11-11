@@ -50,6 +50,24 @@ public sealed class FixtureInvestigationWorkerTests
         Assert.True(cycle.RunCount >= 2);
     }
 
+    [Fact]
+    public async Task StopAsync_WhenCycleIsCancelledDuringWork_StopsWithoutLoggingAFailure()
+    {
+        var cycle = new CancellationAwareFixtureWorkerCycle();
+        var logger = new RecordingLogger<FixtureInvestigationWorker>();
+        using var worker = new FixtureInvestigationWorker(
+            cycle,
+            new WorkerExecutionPolicy("fixture-investigation-worker", TimeSpan.FromDays(1)),
+            logger);
+
+        await worker.StartAsync(CancellationToken.None);
+        await cycle.Started.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        await worker.StopAsync(CancellationToken.None);
+
+        Assert.Equal(1, cycle.RunCount);
+        Assert.Empty(logger.Entries);
+    }
+
     private static Exception CreateKnownFailure(string failureKind) => failureKind switch
     {
         "database" => new NpgsqlException("Controlled database failure."),
@@ -91,6 +109,23 @@ public sealed class FixtureInvestigationWorkerTests
 
             SuccessfulRetry.TrySetResult();
             return Task.FromResult(false);
+        }
+    }
+
+    private sealed class CancellationAwareFixtureWorkerCycle : IFixtureWorkerCycle
+    {
+        private int _runCount;
+
+        public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public int RunCount => _runCount;
+
+        public async Task<bool> RunOnceAsync(CancellationToken cancellationToken = default)
+        {
+            Interlocked.Increment(ref _runCount);
+            Started.TrySetResult();
+            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+            return false;
         }
     }
 

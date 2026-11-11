@@ -39,6 +39,33 @@ public sealed class FixtureWorkerCycleTests
         Assert.Equal(CycleCompletedAtUtc, persistedHeartbeat);
     }
 
+    [PostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task RecordSuccessfulCycleAsync_WhenWorkerHeartbeatAlreadyExists_UpdatesTheSingleDurableRecord()
+    {
+        var options = DataSelectionDbContextOptions.CreateForPostgres(
+            PostGisTestProfile.GetRequiredConnectionString());
+
+        await using (var setupDatabase = new DataSelectionDbContext(options))
+        {
+            await setupDatabase.Database.EnsureDeletedAsync();
+            await setupDatabase.Database.EnsureCreatedAsync();
+        }
+
+        var initialStore = new WorkerHeartbeatStore(options, new FixedTimeProvider(CycleCompletedAtUtc));
+        await initialStore.RecordSuccessfulCycleAsync(WorkerName);
+
+        var updatedAtUtc = CycleCompletedAtUtc.AddMinutes(1);
+        var updatedStore = new WorkerHeartbeatStore(options, new FixedTimeProvider(updatedAtUtc));
+        await updatedStore.RecordSuccessfulCycleAsync(WorkerName);
+
+        await using var verificationDatabase = new DataSelectionDbContext(options);
+        var persistedHeartbeat = await verificationDatabase.WorkerHeartbeats.SingleAsync();
+
+        Assert.Equal(WorkerName, persistedHeartbeat.WorkerName);
+        Assert.Equal(updatedAtUtc, persistedHeartbeat.LastSuccessfulCycleAtUtc);
+    }
+
     [Fact]
     public async Task RunOnceAsync_WhenProcessorFails_DoesNotRecordHeartbeat()
     {

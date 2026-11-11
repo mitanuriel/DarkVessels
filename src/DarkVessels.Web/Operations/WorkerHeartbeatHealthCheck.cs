@@ -11,7 +11,7 @@ public sealed class WorkerHeartbeatHealthCheck(
     TimeProvider timeProvider) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(
-        HealthCheckContext _,
+        HealthCheckContext context,
         CancellationToken cancellationToken = default)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);

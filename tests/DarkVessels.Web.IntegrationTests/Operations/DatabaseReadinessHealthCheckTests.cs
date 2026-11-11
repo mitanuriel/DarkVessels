@@ -8,6 +8,12 @@ namespace DarkVessels.Web.IntegrationTests.Operations;
 public sealed class DatabaseReadinessHealthCheckTests
 {
     [Fact]
+    public void CreatePolicy_WhenProbeTimeoutIsNotPositive_RejectsTheUnsafeConfiguration()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new DatabaseReadinessPolicy(TimeSpan.Zero));
+    }
+
+    [Fact]
     public async Task CheckHealthAsync_WhenDatabaseConfigurationCannotCreateAProbe_ReturnsUnhealthyWithoutPropagatingTheFailure()
     {
         var check = new DatabaseReadinessHealthCheck(

@@ -46,7 +46,7 @@ public sealed class HealthEndpointPostGisTests
     public async Task GetReady_WhenDatabaseAndWorkerHeartbeatAreHealthy_ReturnsReadyThenDegradesForStaleWorker()
     {
         using var factory = new HealthPostGisWebFactory();
-        await factory.SetWorkerHeartbeatAsync(DateTimeOffset.UtcNow);
+        await HealthPostGisWebFactory.SetWorkerHeartbeatAsync(DateTimeOffset.UtcNow);
         using var client = factory.CreateClient();
 
         var liveResponse = await client.GetAsync("/health/live");
@@ -60,7 +60,7 @@ public sealed class HealthEndpointPostGisTests
         Assert.Equal("healthy", readyJson.RootElement.GetProperty("components").GetProperty("database").GetString());
         Assert.Equal("healthy", readyJson.RootElement.GetProperty("components").GetProperty("worker").GetString());
 
-        await factory.SetWorkerHeartbeatAsync(null);
+        await HealthPostGisWebFactory.SetWorkerHeartbeatAsync(null);
 
         var missingReadyResponse = await client.GetAsync("/health/ready");
         var missingReadyBody = await missingReadyResponse.Content.ReadAsStringAsync();
@@ -71,7 +71,7 @@ public sealed class HealthEndpointPostGisTests
         Assert.Equal("healthy", missingReadyJson.RootElement.GetProperty("components").GetProperty("database").GetString());
         Assert.Equal("degraded", missingReadyJson.RootElement.GetProperty("components").GetProperty("worker").GetString());
 
-        await factory.SetWorkerHeartbeatAsync(DateTimeOffset.UtcNow.AddMinutes(-2));
+        await HealthPostGisWebFactory.SetWorkerHeartbeatAsync(DateTimeOffset.UtcNow.AddMinutes(-2));
 
         var staleReadyResponse = await client.GetAsync("/health/ready");
         var staleReadyBody = await staleReadyResponse.Content.ReadAsStringAsync();
@@ -90,7 +90,7 @@ public sealed class HealthPostGisWebFactory : PostGisSelectionWebFactory
 {
     private const string WorkerName = "fixture-investigation-worker";
 
-    public async Task SetWorkerHeartbeatAsync(DateTimeOffset? lastSuccessfulCycleAtUtc)
+    public static async Task SetWorkerHeartbeatAsync(DateTimeOffset? lastSuccessfulCycleAtUtc)
     {
         var options = DataSelectionDbContextOptions.CreateForPostgres(
             WebPostGisTestProfile.GetRequiredConnectionString());

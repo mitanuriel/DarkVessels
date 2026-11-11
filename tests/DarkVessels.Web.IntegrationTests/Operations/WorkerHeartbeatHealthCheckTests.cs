@@ -51,6 +51,20 @@ public sealed class WorkerHeartbeatHealthCheckTests
         Assert.Equal(HealthStatus.Unhealthy, result.Status);
     }
 
+    [Fact]
+    public async Task CheckHealthAsync_WhenHeartbeatStoreCancelsItsOwnProbe_ReturnsUnhealthy()
+    {
+        var check = new WorkerHeartbeatHealthCheck(
+            new CancellingWorkerHeartbeatStore(),
+            new WorkerHeartbeatPolicy(WorkerName, MaximumHeartbeatAge),
+            new DatabaseReadinessPolicy(TimeSpan.FromSeconds(1)),
+            new FixedTimeProvider(ReferenceTime));
+
+        var result = await check.CheckHealthAsync(new HealthCheckContext());
+
+        Assert.Equal(HealthStatus.Unhealthy, result.Status);
+    }
+
     private static WorkerHeartbeatHealthCheck CreateCheck(DateTimeOffset? lastSuccessfulCycleAtUtc) => new(
         new StubWorkerHeartbeatStore(lastSuccessfulCycleAtUtc),
         new WorkerHeartbeatPolicy(WorkerName, MaximumHeartbeatAge),
@@ -82,5 +96,16 @@ public sealed class WorkerHeartbeatHealthCheckTests
             string workerName,
             CancellationToken cancellationToken = default) =>
             throw new InvalidOperationException("Controlled heartbeat-store failure.");
+    }
+
+    private sealed class CancellingWorkerHeartbeatStore : IWorkerHeartbeatStore
+    {
+        public Task RecordSuccessfulCycleAsync(string workerName, CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
+
+        public Task<DateTimeOffset?> GetLastSuccessfulCycleAtUtcAsync(
+            string workerName,
+            CancellationToken cancellationToken = default) =>
+            Task.FromCanceled<DateTimeOffset?>(new CancellationToken(canceled: true));
     }
 }

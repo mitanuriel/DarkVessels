@@ -2013,7 +2013,7 @@ This is controlled local TDD, structured-log capture, real-PostGIS, and protecte
 **Phase/task:** Phase 2 `DEV-08C`, `AT-OPS-03` application/dependency health boundary (third part of `DEV-08`)\
 **Specification trace:** `US-09` AC3; `FR-16`; `QR-01`, `QR-02`, `QR-06`, `QR-10`\
 **Thesis theme:** TDD, observable worker lifecycle, safe operational status, and integration quality\
-**Environment:** Local Git feature branch `feature/health-readiness-heartbeat`; .NET SDK `10.0.402`; separate .NET Worker executable; ASP.NET Core health checks/Razor Pages test host; EF Core/Npgsql/PostGIS; explicit loopback-only disposable PostGIS profile; local Release CI-shaped checks; no hosted PR result, browser automation, live provider, deployment, Hetzner action, public endpoint, or production configuration
+**Environment:** Local Git feature branch `feature/health-readiness-heartbeat`; .NET SDK `10.0.402`; separate .NET Worker executable; ASP.NET Core health checks/Razor Pages test host; EF Core/Npgsql/PostGIS; explicit loopback-only disposable PostGIS profile; local Release CI-shaped checks; hosted PR `#20` Core CI and scanner evidence; no browser automation, live provider, deployment, Hetzner action, public endpoint, or production configuration
 
 ### Question or hypothesis
 
@@ -2034,6 +2034,7 @@ The Web host registers two built-in health checks. `/health/live` filters out de
 - The separately executable Worker host was briefly started against the disposable profile with only fixture-mode configuration. A direct read of the test-only `worker_heartbeats` table observed the expected worker name with a fresh UTC timestamp; it was stopped cleanly. This proves the local host composition, not a deployed process.
 - Release formatting verification completed without changes; the full Release build with `--warnaserror` reported `0` warnings and `0` errors. `npm run test:client` passed.
 - Final default offline Release suites: Domain `62` passed; Infrastructure `49` passed and `26` explicit PostGIS tests skipped; Web `74` passed and `17` explicit PostGIS tests skipped; all had `0` failures. Hosted CI/SonarQube Cloud evidence has not yet been observed for this feature revision.
+- Quality-gate follow-up: the first hosted PR `#20` scan passed Core CI and scanner upload but the published SonarCloud gate reported `79.2%` coverage on new code against the required `80%`. The threshold was retained. Focused tests now prove invalid worker/readiness-policy rejection, a cancelled heartbeat probe failing closed, cancellation-aware worker shutdown without a false failure warning, and an existing durable heartbeat being updated rather than duplicated. The focused default tests and the real-PostGIS durable-update test passed locally; Release formatting and the warnings-as-errors build remained clean. A fresh hosted gate result is still required before merge.
 
 ### Observed result
 
@@ -2045,4 +2046,4 @@ This is local fixture, hosted-worker seam, real-PostGIS, and Web test-host evide
 
 ### Impact and next action
 
-`AT-OPS-03` now has local implementation evidence, but `DEV-08` remains **in progress** because the planned QR-10 measurements and later operational/deployment evidence have not been added. The feature must still receive a passed feature-to-`develop` CI/SonarQube Cloud PR result before it is merged; the project owner alone decides if and when `develop` is promoted to `main`.
+`AT-OPS-03` now has local implementation evidence, but `DEV-08` remains **in progress** because the planned QR-10 measurements and later operational/deployment evidence have not been added. The focused coverage repair preserves the `80%` new-code gate rather than weakening it. The feature must still receive a passed feature-to-`develop` CI/SonarQube Cloud PR result before it is merged; the project owner alone decides if and when `develop` is promoted to `main`.
