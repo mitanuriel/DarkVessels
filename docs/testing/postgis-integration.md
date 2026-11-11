@@ -26,6 +26,7 @@ It does **not** prove a real-browser or external-authentication flow, browser Ja
 
 - [`compose.test.yml`](../../compose.test.yml) defines one disposable `postgis` service under the explicit `integration` profile.
 - The service binds only to `127.0.0.1:54329`; it is not a public or server deployment profile.
+- Its health check probes PostgreSQL over TCP at `127.0.0.1:5432`, so `docker compose ... up --wait` does not report ready during the image's earlier Unix-socket-only bootstrap phase.
 - It uses the official `postgis/postgis:17-3.6` image. The locally verified image resolved to `sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095` on the first proof run.
 - The image currently needs `linux/amd64`. `compose.test.yml` declares that platform so Apple Silicon/Colima can use local emulation. The run proves correctness only; it is not performance evidence.
 - The database name and host are checked by the test before connecting. It refuses any database other than `darkvessels_test` and any host other than `127.0.0.1` or `localhost`.
