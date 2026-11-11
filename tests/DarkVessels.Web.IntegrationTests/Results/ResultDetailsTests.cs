@@ -43,6 +43,7 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
         Assert.Contains($"src=\"{PreviewPath()}\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"result-map\"", html, StringComparison.Ordinal);
         Assert.Contains("data-marker-json=", html, StringComparison.Ordinal);
+        Assert.Contains("read-only-leaflet-map.js", html, StringComparison.Ordinal);
         Assert.Contains("marker-demo-001", html, StringComparison.Ordinal);
         Assert.Contains("marker-demo-002", html, StringComparison.Ordinal);
         Assert.Contains("56.004", html, StringComparison.Ordinal);
@@ -179,9 +180,12 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
         using var client = CreateNoRedirectClient();
 
         var response = await client.GetAsync("/js/result-map.js");
+        var sharedMapResponse = await client.GetAsync("/js/read-only-leaflet-map.js");
         var script = await response.Content.ReadAsStringAsync();
+        var sharedMapScript = await sharedMapResponse.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, sharedMapResponse.StatusCode);
         Assert.Contains("simulatedDemoLabel", script, StringComparison.Ordinal);
         Assert.Contains("Number.isFinite", script, StringComparison.Ordinal);
         Assert.Matches("marker\\.longitude\\s*>=\\s*-180", script);
@@ -191,6 +195,8 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
         Assert.Contains("new Set(", script, StringComparison.Ordinal);
         Assert.Contains("popupContent.textContent = marker.label", script, StringComparison.Ordinal);
         Assert.DoesNotContain("innerHTML", script, StringComparison.Ordinal);
+        Assert.Contains("createReadOnlyMap", sharedMapScript, StringComparison.Ordinal);
+        Assert.Contains("keyboard: false", sharedMapScript, StringComparison.Ordinal);
     }
 
     private HttpClient CreateNoRedirectClient() => factory.CreateClient(new WebApplicationFactoryClientOptions

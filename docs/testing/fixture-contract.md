@@ -91,7 +91,7 @@ The approved P0 operator boundary is deliberately conservative: an operator may 
 - `selection-no-offer` remains an explicit known fixture case: discovery reports that it matched while returning zero offers. A semantically unmatched selection is a separate fail-closed outcome.
 - A default test must fail if fixture mode tries to construct a live provider or make a network call.
 - Fixture timings may be absent or deterministic, but they must never be reported as measured production performance.
-- The protected result-map slice uses the same reauthorised result boundary and a read-only Leaflet contract. It proves server/HTTP marker data and static client guards, not a browser-executed map or accessibility experience.
+- The protected result-map slice uses the same reauthorised result boundary and a read-only Leaflet contract. Its deterministic Node test executes the narrow client guards and safe fallback paths with fake DOM/Leaflet objects; it does not prove a browser-executed map, tile availability, or accessibility experience.
 
 ## Gate A decisions
 

@@ -5,7 +5,8 @@
     const mapElement = document.getElementById("result-map");
     const status = document.getElementById("result-map-status");
 
-    if (!mapElement || !status || !window.L) {
+    if (!mapElement || !status || !window.L ||
+        typeof window.DarkVesselsMaps?.createReadOnlyMap !== "function") {
         if (status) {
             status.textContent = "The simulated marker map is unavailable.";
         }
@@ -35,19 +36,7 @@
         return;
     }
 
-    const map = window.L.map(mapElement, {
-        zoomControl: false,
-        dragging: false,
-        scrollWheelZoom: false,
-        doubleClickZoom: false,
-        boxZoom: false,
-        keyboard: false,
-        touchZoom: false
-    });
-    window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
-    }).addTo(map);
+    const map = window.DarkVesselsMaps.createReadOnlyMap(mapElement);
 
     const markerLayer = window.L.featureGroup(markers.map(marker => {
         const popupContent = document.createElement("span");

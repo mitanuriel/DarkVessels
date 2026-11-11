@@ -5,6 +5,7 @@ using DarkVessels.Domain.Offers;
 using DarkVessels.Domain.Selections;
 using DarkVessels.Infrastructure.Persistence;
 using NetTopologySuite.Geometries;
+using static DarkVessels.Infrastructure.Fixtures.FixtureContractJson;
 
 namespace DarkVessels.Infrastructure.Offers;
 
@@ -493,16 +494,6 @@ public sealed class FixtureOfferCatalog : IDataSelectionOfferDiscoveryService
         if (value.ValueKind != JsonValueKind.Number || !value.TryGetDecimal(out var parsed) || parsed <= 0)
         {
             throw new InvalidOperationException($"{context} property '{propertyName}' must be a positive decimal.");
-        }
-
-        return parsed;
-    }
-
-    private static double RequiredFiniteDouble(JsonElement value, string context)
-    {
-        if (value.ValueKind != JsonValueKind.Number || !value.TryGetDouble(out var parsed) || !double.IsFinite(parsed))
-        {
-            throw new InvalidOperationException($"{context} must be a finite number.");
         }
 
         return parsed;

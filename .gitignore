@@ -3,6 +3,7 @@
 [Oo]bj/
 [Tt]est[Rr]esult*/
 [Cc]overage*/
+node_modules/
 
 # IDE and operating-system files
 .vs/

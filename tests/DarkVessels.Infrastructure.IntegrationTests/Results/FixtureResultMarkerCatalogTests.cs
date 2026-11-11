@@ -6,6 +6,86 @@ namespace DarkVessels.Infrastructure.IntegrationTests.Results;
 
 public sealed class FixtureResultMarkerCatalogTests
 {
+    public static IEnumerable<object[]> InvalidFixtureContracts()
+    {
+        yield return
+        [
+            CanonicalMarkerJson,
+            CanonicalManifestJson.Replace("\"schemaVersion\": 1", "\"schemaVersion\": 2", StringComparison.Ordinal),
+            "schema version 1"
+        ];
+        yield return
+        [
+            CanonicalMarkerJson,
+            CanonicalManifestJson.Replace("\"defaultSourceMode\": \"fixture\"", "\"defaultSourceMode\": \"live\"", StringComparison.Ordinal),
+            "default source mode"
+        ];
+        yield return
+        [
+            CanonicalMarkerJson,
+            CanonicalManifestJson.Replace("\"markers.geojson\"", "\"other.geojson\"", StringComparison.Ordinal),
+            "markers.geojson"
+        ];
+        yield return
+        [
+            """
+            {
+              "type": "Feature",
+              "features": []
+            }
+            """,
+            CanonicalManifestJson,
+            "FeatureCollection"
+        ];
+        yield return
+        [
+            """
+            {
+              "type": "FeatureCollection",
+              "features": []
+            }
+            """,
+            CanonicalManifestJson,
+            "at least one feature"
+        ];
+        yield return
+        [
+            FeatureCollection(CanonicalFeatureJson, CanonicalFeatureJson),
+            CanonicalManifestJson,
+            "duplicated"
+        ];
+        yield return
+        [
+            FeatureCollection(CanonicalFeatureJson.Replace("\"type\": \"Feature\"", "\"type\": \"Point\"", StringComparison.Ordinal)),
+            CanonicalManifestJson,
+            "GeoJSON Feature"
+        ];
+        yield return
+        [
+            FeatureCollection(CanonicalFeatureJson.Replace("Simulated demo marker", "Unlabelled marker", StringComparison.Ordinal)),
+            CanonicalManifestJson,
+            "simulated demo marker label"
+        ];
+        yield return
+        [
+            FeatureCollection(CanonicalFeatureJson.Replace("\"type\": \"Point\"", "\"type\": \"LineString\"", StringComparison.Ordinal)),
+            CanonicalManifestJson,
+            "GeoJSON Point"
+        ];
+        yield return
+        [
+            FeatureCollection(CanonicalFeatureJson.Replace("[10.003, 56.004]", "[10.003]", StringComparison.Ordinal)),
+            CanonicalManifestJson,
+            "longitude and latitude"
+        ];
+        yield return
+        [
+            FeatureCollection(CanonicalFeatureJson.Replace("[10.003, 56.004]", "[\"not-a-number\", 56.004]", StringComparison.Ordinal)),
+            CanonicalManifestJson,
+            "finite number"
+        ];
+    }
+
     [Fact]
     public void FindFor_WhenCanonicalFixtureResultIsRequested_ReturnsOnlyTheKnownSafeDemoMarkers()
     {
@@ -45,6 +125,18 @@ public sealed class FixtureResultMarkerCatalogTests
         var markers = catalog.FindFor(CreateResult(sourceMode, resultId, markerSetId));
 
         Assert.Empty(markers);
+    }
+
+    [Theory]
+    [MemberData(nameof(InvalidFixtureContracts))]
+    public void Load_WhenFixtureContractViolatesItsNarrowMarkerSchema_RejectsIt(
+        string markerJson,
+        string manifestJson,
+        string expectedMessageFragment)
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => Load(markerJson, manifestJson));
+
+        Assert.Contains(expectedMessageFragment, exception.Message, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -119,22 +211,69 @@ public sealed class FixtureResultMarkerCatalogTests
         processingSummary: "Simulated fixture processing; no vessel-detection model was run.",
         markerSetId);
 
-    private static FixtureResultMarkerCatalog Load(string markerJson)
-    {
-        using var manifestStream = Utf8Stream(
-            """
+    private const string CanonicalManifestJson = """
+        {
+          "schemaVersion": 1,
+          "defaultSourceMode": "fixture",
+          "files": {
+            "markers": "markers.geojson"
+          }
+        }
+        """;
+
+    private const string CanonicalFeatureJson = """
+        {
+          "type": "Feature",
+          "id": "marker-demo-001",
+          "properties": {
+            "markerSetId": "markers-fixture-s1-success",
+            "resultId": "fixture-result-s1-success",
+            "label": "Simulated demo marker",
+            "isSimulated": true
+          },
+          "geometry": {
+            "type": "Point",
+            "coordinates": [10.003, 56.004]
+          }
+        }
+        """;
+
+    private const string CanonicalMarkerJson = """
+        {
+          "type": "FeatureCollection",
+          "features": [
             {
-              "schemaVersion": 1,
-              "defaultSourceMode": "fixture",
-              "files": {
-                "markers": "markers.geojson"
+              "type": "Feature",
+              "id": "marker-demo-001",
+              "properties": {
+                "markerSetId": "markers-fixture-s1-success",
+                "resultId": "fixture-result-s1-success",
+                "label": "Simulated demo marker",
+                "isSimulated": true
+              },
+              "geometry": {
+                "type": "Point",
+                "coordinates": [10.003, 56.004]
               }
             }
-            """);
+          ]
+        }
+        """;
+
+    private static FixtureResultMarkerCatalog Load(string markerJson, string manifestJson = CanonicalManifestJson)
+    {
+        using var manifestStream = Utf8Stream(manifestJson);
         using var markersStream = Utf8Stream(markerJson);
 
         return FixtureResultMarkerCatalog.Load(manifestStream, markersStream);
     }
+
+    private static string FeatureCollection(params string[] features) => $$"""
+        {
+          "type": "FeatureCollection",
+          "features": [{{string.Join(',', features)}}]
+        }
+        """;
 
     private static MemoryStream Utf8Stream(string value) => new(Encoding.UTF8.GetBytes(value));
 }

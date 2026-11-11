@@ -39,6 +39,15 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Restore client-side test tooling
+        run: npm ci
+
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
@@ -63,6 +72,7 @@ jobs:
           /o:"${{ vars.SONAR_ORGANIZATION }}"
           /d:sonar.token="$SONAR_TOKEN"
           /d:sonar.cs.opencover.reportsPaths="TestResults/**/coverage.opencover.xml"
+          /d:sonar.javascript.lcov.reportPaths="TestResults/javascript/lcov.info"
 
       - name: Restore
         run: dotnet restore DarkVessels.sln
@@ -74,6 +84,9 @@ jobs:
         # quality gate instead of converting its existing issue backlog into
         # a build failure before analysis can complete.
         run: dotnet build DarkVessels.sln --configuration "$CONFIGURATION" --no-restore
+
+      - name: Test safe result-map client contract with coverage
+        run: npm run test:client:coverage
 
       - name: Test default offline suites with coverage
         run: >-
@@ -110,6 +123,7 @@ jobs:
         run: |
           find TestResults -type f -name coverage.opencover.xml -print
           test -n "$(find TestResults -type f -name coverage.opencover.xml -print -quit)"
+          test -f TestResults/javascript/lcov.info
 
       # SonarQube Cloud publishes the canonical `SonarCloud Code Analysis`
       # quality-gate check to GitHub. Do not make this scanner job poll for
@@ -126,3 +140,12 @@ jobs:
       - name: Tear down disposable PostGIS profile
         if: always()
         run: docker compose -f compose.test.yml --profile integration down -v
+
+      - name: Publish Sonar coverage evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sonar-coverage-${{ github.run_id }}
+          path: TestResults
+          if-no-files-found: warn
+          retention-days: 14

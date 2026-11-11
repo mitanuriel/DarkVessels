@@ -16,22 +16,24 @@ The first hosted push and pull-request CI runs passed on 11 November 2026; the S
 
 | CI step | What it proves | Source / isolation |
 | --- | --- | --- |
+| Locked Node client-map contract test | The deterministic read-only Leaflet bootstrap and the result/selection-map safe-rendering and fallback paths execute with trusted narrow data. | Node VM with fake DOM/Leaflet objects; no browser, tile fetch, credential, or external service. |
 | Restore the SDK from `global.json` | The declared .NET SDK can resolve the solution dependencies. | Public package restore only. |
 | `dotnet format --verify-no-changes` | C# formatting has not drifted from repository conventions. | No code mutation. |
 | Release build with `--warnaserror` | Production and test code compiles without warnings. | No runtime dependency. |
 | Domain, fixture-infrastructure, and fixture-web suites | The fast default regression stays green and fixture-first. | No Docker, credentials, or live provider. |
 | Disposable PostGIS profile and tagged Infrastructure/Web suites | Real spatial mapping, persistence, access, checkout, and HTTP boundaries keep working. | The loopback-only `compose.test.yml` database; test assemblies run sequentially. |
-| TRX/OpenCover artifact | A failed or passed run remains inspectable as CI evidence. | Contains no live credential or deployment configuration. |
+| Core CI TRX/OpenCover artifact | A failed or passed core run remains inspectable as .NET test evidence. | Contains no live credential or deployment configuration. |
+| Sonar OpenCover/LCOV artifact | A failed or passed Sonar run retains the imported .NET and client-map coverage evidence. | Contains no live credential or deployment configuration. |
 
 The PostGIS password is the existing, committed disposable test-harness value. It only addresses `127.0.0.1:54329` and `darkvessels_test`; it is not a user, deployment, or Copernicus secret.
 
 ## Explicit exclusions
 
-This workflow deliberately does **not** run browser tests (no meaningful fixture browser suite exists yet), live Copernicus checks, deployment, image publishing, Hetzner actions, or performance measurements. Their acceptance artefacts and explicit controlled triggers must be added before they become CI gates. A passing run therefore validates the implemented test layers, not Phase 2 completion, Phase 3 completion, or production readiness.
+This workflow deliberately does **not** run browser tests (no meaningful fixture browser suite exists yet), live Copernicus checks, deployment, image publishing, Hetzner actions, or performance measurements. The Node client-map unit test executes scripts against fakes; it is not browser rendering, tile availability, keyboard, assistive-technology, or end-to-end evidence. Their acceptance artefacts and explicit controlled triggers must be added before they become CI gates. A passing run therefore validates the implemented test layers, not Phase 2 completion, Phase 3 completion, or production readiness.
 
 ## SonarQube Cloud analysis
 
-[`sonarqube-cloud.yml`](../../.github/workflows/sonarqube-cloud.yml) uses SonarScanner for .NET to analyse a full-history checkout, compile the solution, collect OpenCover from both the default offline suites and the explicit real-PostGIS Infrastructure/Web categories, and verify that coverage reports exist before upload. The scanner uses the same disposable loopback-only PostGIS profile and teardown discipline as core CI; it does not enable live-provider mode or use a deployment credential. This keeps the quality gate's new-code coverage aligned with the implemented test layers rather than treating database-covered production code as untested. SonarQube Cloud publishes the authoritative `SonarCloud Code Analysis` quality-gate check to GitHub; the scanner job deliberately does not poll for the same result after upload. It runs automatically for trusted pull requests and for pushes to `develop` or `main` only after all of these GitHub Actions values exist:
+[`sonarqube-cloud.yml`](../../.github/workflows/sonarqube-cloud.yml) uses SonarScanner for .NET to analyse a full-history checkout, compile the solution, collect OpenCover from both the default offline suites and the explicit real-PostGIS Infrastructure/Web categories, and verify that coverage reports exist before upload. It also restores the locked Node tooling, executes the deterministic client-map test, and imports its LCOV report for the three read-only map scripts. The scanner uses the same disposable loopback-only PostGIS profile and teardown discipline as core CI; it does not enable live-provider mode or use a deployment credential. This keeps the quality gate's new-code coverage aligned with the implemented test layers rather than treating database-covered or client-script code as untested. SonarQube Cloud publishes the authoritative `SonarCloud Code Analysis` quality-gate check to GitHub; the scanner job deliberately does not poll for the same result after upload. It runs automatically for trusted pull requests and for pushes to `develop` or `main` only after all of these GitHub Actions values exist:
 
 - Secret: `SONAR_TOKEN`
 - Repository variable: `SONAR_PROJECT_KEY`

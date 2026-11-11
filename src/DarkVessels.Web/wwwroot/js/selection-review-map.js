@@ -4,7 +4,8 @@
     const mapElement = document.getElementById("selection-review-map");
     const status = document.getElementById("selection-review-map-status");
 
-    if (!mapElement || !status || !window.L) {
+    if (!mapElement || !status || !window.L ||
+        typeof window.DarkVesselsMaps?.createReadOnlyMap !== "function") {
         if (status) {
             status.textContent = "The selected area map is unavailable.";
         }
@@ -44,19 +45,7 @@
         return;
     }
 
-    const map = window.L.map(mapElement, {
-        zoomControl: false,
-        dragging: false,
-        scrollWheelZoom: false,
-        doubleClickZoom: false,
-        boxZoom: false,
-        keyboard: false,
-        touchZoom: false
-    });
-    window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
-    }).addTo(map);
+    const map = window.DarkVesselsMaps.createReadOnlyMap(mapElement);
 
     const polygon = window.L.polygon(
         ring.map(coordinate => [coordinate[1], coordinate[0]]),

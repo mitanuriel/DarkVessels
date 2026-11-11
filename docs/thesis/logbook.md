@@ -1881,7 +1881,7 @@ Open the feature PR to `develop`, require the existing CI and Sonar checks, and 
 **Phase/task:** Phase 2 `DEV-07` clearly labelled fixture result markers\
 **Specification trace:** `US-14` AC1–3; `FR-24`; `QR-01`, `QR-11`, `QR-15`\
 **Thesis theme:** TDD, fixture integrity, safe presentation boundaries, and integration quality\
-**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit; ASP.NET Core Razor Pages; EF Core/Npgsql/PostGIS; embedded versioned GeoJSON; ordinary offline Web/test-host checks; explicit loopback-only disposable PostGIS profile; Node JavaScript syntax check; no browser automation or JavaScript execution, live provider, hosted CI result for this branch, deployment, Hetzner action, public endpoint, or production configuration
+**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit; ASP.NET Core Razor Pages; EF Core/Npgsql/PostGIS; embedded versioned GeoJSON; ordinary offline Web/test-host checks; explicit loopback-only disposable PostGIS profile; deterministic Node VM client-script execution with LCOV; an initial hosted quality-gate failure but no successful hosted repair result yet; no browser automation, live provider, deployment, Hetzner action, public endpoint, or production configuration
 
 ### Question or hypothesis
 
@@ -1895,14 +1895,17 @@ The fixture-marker catalogue test was introduced first. Its initial compile-red 
 
 The protected result page converts only those safe values to a data attribute for a read-only Leaflet map. The visible legend and popup label say `Simulated demo marker` and explicitly state that markers are not vessel detections. The client script revalidates JSON shape, unique IDs, fixed label, finite WGS84 values, and uses a DOM text node for the popup rather than HTML interpolation. Empty catalog results show a safe no-marker state. Result access control remains unchanged: the map is reached only after the existing protected order/result and selection reads.
 
+The first hosted quality gate found `70.3%` coverage on new code and `11.4%` duplicated lines on new code, below the established `80%`/`3%` thresholds. The repair deliberately kept those thresholds unchanged: shared embedded-fixture JSON primitives replaced copied parser code; a shared read-only Leaflet bootstrap replaced copied map setup; malformed manifest/marker cases expanded the fail-closed catalogue tests; and a locked Node VM test now executes the read-only map scripts and emits LCOV for SonarQube Cloud. This Node proof uses fake DOM/Leaflet objects and therefore remains distinct from browser acceptance evidence.
+
 ### Evidence
 
 - Initial compile-red catalogue state: `CS0234` and `CS0246` confirmed that the marker-catalogue namespace and type did not exist.
 - Initial ordinary HTTP red state: four result-map assertions failed because the page had neither `result-map` nor `result-map-unavailable` markup.
 - Initial persisted PostGIS red state: the protected result page had no marker map because the test seed's synthetic result ID did not match the trusted marker contract.
-- Focused green evidence: fixture-marker catalogue tests `6` passed; ordinary result-page and static-script contract tests `9` passed; focused persisted result-map PostGIS test `1` passed; all had `0` failures. `node --check src/DarkVessels.Web/wwwroot/js/result-map.js` passed.
+- Initial hosted quality-gate evidence: PR `#16` passed Core CI and the scanner job, but published `SonarCloud Code Analysis` reported `70.3%` coverage on new code and `11.4%` duplicated lines on new code; no quality threshold, exclusion, or source scope was weakened.
+- Focused green evidence after the repair: fixture-marker catalogue tests `17` passed; combined ordinary result/selection map tests `12` passed; focused persisted result-map PostGIS test remained `1` passed; all had `0` failures. `npm run test:client:coverage` emitted LCOV with `23/23` lines and `3/3` branches for the shared map helper, `50/50` and `22/22` for the result-map script, and `56/56` and `27/28` for the selection-review map script.
 - Release formatting verification completed without changes; Release build with `--warnaserror` reported `0` warnings and `0` errors.
-- Final default offline suites: Domain `61` passed; Infrastructure `28` passed and `22` explicit PostGIS tests skipped; Web `66` passed and `14` explicit PostGIS tests skipped; all had `0` failures.
+- Final default offline suites: Domain `61` passed; Infrastructure `39` passed and `22` explicit PostGIS tests skipped; Web `66` passed and `14` explicit PostGIS tests skipped; all had `0` failures.
 - Explicit disposable PostGIS suites: Infrastructure `22` passed and Web `14` passed, both with `0` failures/skips. The disposable profile was torn down with `docker compose -f compose.test.yml --profile integration down -v` after verification.
 
 ### Observed result
@@ -1911,7 +1914,7 @@ The canonical fixture result received exactly `marker-demo-001` at latitude `56.
 
 ### Interpretation and limitation
 
-This is fixture-only, server/HTTP, and local PostGIS evidence for a simulated-map presentation contract. It proves neither JavaScript execution in a browser, Leaflet/tile availability, popup interaction, keyboard or assistive-technology use, visual layout, live vessel detection, live provider data, real detection validation, raw-provider payload/log redaction, retry policy, operational diagnostics, migrations, deployment, or Hetzner operation. The static script checks are defensive source/HTTP contract checks, not browser evidence.
+This is fixture-only, server/HTTP, local PostGIS, and deterministic Node client-script evidence for a simulated-map presentation contract. It proves neither JavaScript execution in a browser, Leaflet/tile availability, popup interaction, keyboard or assistive-technology use, visual layout, live vessel detection, live provider data, real detection validation, raw-provider payload/log redaction, retry policy, operational diagnostics, migrations, deployment, or Hetzner operation. The Node script checks are defensive client-unit checks, not browser evidence.
 
 ### Impact and next action
 

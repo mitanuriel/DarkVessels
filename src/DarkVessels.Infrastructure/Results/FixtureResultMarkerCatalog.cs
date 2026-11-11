@@ -1,5 +1,6 @@
 using System.Text.Json;
 using DarkVessels.Domain.Investigations;
+using static DarkVessels.Infrastructure.Fixtures.FixtureContractJson;
 
 namespace DarkVessels.Infrastructure.Results;
 
@@ -25,7 +26,6 @@ public sealed record FixtureResultMarker(
 
 public sealed class FixtureResultMarkerCatalog : IFixtureResultMarkerCatalog
 {
-    private const string FixtureSourceMode = "fixture";
     private const string SimulatedDemoLabel = "Simulated demo marker";
     private const string ManifestResourceName = "DarkVessels.Infrastructure.Fixtures.v1.manifest.json";
     private const string MarkersResourceName = "DarkVessels.Infrastructure.Fixtures.v1.markers.geojson";
@@ -40,8 +40,8 @@ public sealed class FixtureResultMarkerCatalog : IFixtureResultMarkerCatalog
 
     public static FixtureResultMarkerCatalog LoadEmbedded()
     {
-        using var manifestStream = OpenEmbeddedFixture(ManifestResourceName);
-        using var markersStream = OpenEmbeddedFixture(MarkersResourceName);
+        using var manifestStream = OpenEmbeddedResource(ManifestResourceName);
+        using var markersStream = OpenEmbeddedResource(MarkersResourceName);
 
         return Load(manifestStream, markersStream);
     }
@@ -59,7 +59,7 @@ public sealed class FixtureResultMarkerCatalog : IFixtureResultMarkerCatalog
         using var manifest = JsonDocument.Parse(manifestStream);
         using var markers = JsonDocument.Parse(markersStream);
 
-        EnsureManifestIsFixtureContractV1(manifest.RootElement);
+        EnsureV1FixtureManifest(manifest.RootElement, "markers", "markers.geojson", "marker");
         return new FixtureResultMarkerCatalog(ReadMarkers(markers.RootElement));
     }
 
@@ -76,37 +76,7 @@ public sealed class FixtureResultMarkerCatalog : IFixtureResultMarkerCatalog
         return _markers.GetValueOrDefault(key, NoMarkers);
     }
 
-    private static Stream OpenEmbeddedFixture(string resourceName) =>
-        typeof(FixtureResultMarkerCatalog).Assembly.GetManifestResourceStream(resourceName)
-        ?? throw new InvalidOperationException($"Embedded fixture resource '{resourceName}' was not found.");
-
-    private static void EnsureManifestIsFixtureContractV1(JsonElement manifest)
-    {
-        if (RequiredPositiveInt(manifest, "schemaVersion", "fixture manifest") != 1)
-        {
-            throw new InvalidOperationException("Only fixture manifest schema version 1 is supported.");
-        }
-
-        if (!string.Equals(
-                RequiredString(manifest, "defaultSourceMode", "fixture manifest"),
-                FixtureSourceMode,
-                StringComparison.Ordinal))
-        {
-            throw new InvalidOperationException(
-                $"Fixture manifest must use default source mode '{FixtureSourceMode}'.");
-        }
-
-        var files = RequiredObject(manifest, "files", "fixture manifest");
-        if (!string.Equals(
-                RequiredString(files, "markers", "fixture manifest files"),
-                "markers.geojson",
-                StringComparison.Ordinal))
-        {
-            throw new InvalidOperationException("Fixture manifest must identify markers.geojson as its marker contract.");
-        }
-    }
-
-    private static IReadOnlyDictionary<MarkerLookupKey, IReadOnlyList<FixtureResultMarker>> ReadMarkers(
+    private static Dictionary<MarkerLookupKey, IReadOnlyList<FixtureResultMarker>> ReadMarkers(
         JsonElement root)
     {
         if (!string.Equals(
@@ -198,63 +168,6 @@ public sealed class FixtureResultMarkerCatalog : IFixtureResultMarkerCatalog
         }
 
         return new FixtureResultMarker(id, latitude, longitude, label);
-    }
-
-    private static JsonElement RequiredObject(JsonElement parent, string propertyName, string context)
-    {
-        if (!parent.TryGetProperty(propertyName, out var value) || value.ValueKind != JsonValueKind.Object)
-        {
-            throw new InvalidOperationException($"{context} requires object property '{propertyName}'.");
-        }
-
-        return value;
-    }
-
-    private static JsonElement RequiredArray(JsonElement parent, string propertyName, string context)
-    {
-        if (!parent.TryGetProperty(propertyName, out var value) || value.ValueKind != JsonValueKind.Array)
-        {
-            throw new InvalidOperationException($"{context} requires array property '{propertyName}'.");
-        }
-
-        return value;
-    }
-
-    private static string RequiredString(JsonElement parent, string propertyName, string context)
-    {
-        if (!parent.TryGetProperty(propertyName, out var value) ||
-            value.ValueKind != JsonValueKind.String ||
-            string.IsNullOrWhiteSpace(value.GetString()))
-        {
-            throw new InvalidOperationException($"{context} requires nonblank string property '{propertyName}'.");
-        }
-
-        return value.GetString()!;
-    }
-
-    private static int RequiredPositiveInt(JsonElement parent, string propertyName, string context)
-    {
-        if (!parent.TryGetProperty(propertyName, out var value) ||
-            value.ValueKind != JsonValueKind.Number ||
-            !value.TryGetInt32(out var parsed) ||
-            parsed <= 0)
-        {
-            throw new InvalidOperationException($"{context} requires positive integer property '{propertyName}'.");
-        }
-
-        return parsed;
-    }
-
-    private static double RequiredFiniteDouble(JsonElement value, string context)
-    {
-        if (value.ValueKind != JsonValueKind.Number ||
-            !value.TryGetDouble(out var parsed) ||
-            !double.IsFinite(parsed))
-        {
-            throw new InvalidOperationException($"{context} must be a finite number.");
-        }
-
-        return parsed;
     }
 
     private sealed record MarkerLookupKey(string ResultId, string MarkerSetId);

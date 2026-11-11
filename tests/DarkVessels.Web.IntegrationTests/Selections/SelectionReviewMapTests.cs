@@ -23,7 +23,9 @@ public sealed class SelectionReviewMapTests(SelectionReviewWebFactory factory)
         var pageResponse = await client.GetAsync(DetailsPath(FixtureSelectionId));
         var html = await pageResponse.Content.ReadAsStringAsync();
         var scriptResponse = await client.GetAsync("/js/selection-review-map.js");
+        var sharedMapResponse = await client.GetAsync("/js/read-only-leaflet-map.js");
         var script = await scriptResponse.Content.ReadAsStringAsync();
+        var sharedMapScript = await sharedMapResponse.Content.ReadAsStringAsync();
         var geoJson = ExtractAoiGeoJson(html);
         using var geometry = JsonDocument.Parse(geoJson);
         var requester = Assert.Single(factory.ReadService.FindRequesters);
@@ -35,9 +37,12 @@ public sealed class SelectionReviewMapTests(SelectionReviewWebFactory factory)
         Assert.Contains("JavaScript is required to display the selected area map.", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Loading selected area map.", html, StringComparison.Ordinal);
         Assert.Contains("leaflet@1.9.4", html, StringComparison.Ordinal);
+        Assert.Contains("read-only-leaflet-map.js", html, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.OK, scriptResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, sharedMapResponse.StatusCode);
         Assert.Contains("fitBounds", script, StringComparison.Ordinal);
         Assert.DoesNotContain(".on(\"click\"", script, StringComparison.Ordinal);
+        Assert.Contains("createReadOnlyMap", sharedMapScript, StringComparison.Ordinal);
         Assert.Equal("Polygon", geometry.RootElement.GetProperty("type").GetString());
         Assert.Equal(10d, geometry.RootElement.GetProperty("coordinates")[0][0][0].GetDouble());
         Assert.Equal(56d, geometry.RootElement.GetProperty("coordinates")[0][0][1].GetDouble());
