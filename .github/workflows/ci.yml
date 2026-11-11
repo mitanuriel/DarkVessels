@@ -36,7 +36,10 @@ jobs:
           cache: npm
 
       - name: Restore client-side test tooling
-        run: npm ci
+        # The client contract test has no install-time build requirement.
+        # Disabling lifecycle scripts keeps dependency installation hermetic and
+        # satisfies the supply-chain safety check without weakening the test.
+        run: npm ci --ignore-scripts
 
       - name: Test safe result-map client contract
         run: npm run test:client
