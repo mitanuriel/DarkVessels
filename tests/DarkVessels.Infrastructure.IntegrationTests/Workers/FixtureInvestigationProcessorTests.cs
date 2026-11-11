@@ -54,7 +54,9 @@ public sealed class FixtureInvestigationProcessorTests
                         Amount: 1200m,
                         Label: "Simulated quote — no payment is taken"),
                     FixtureOutcomeId: "outcome-no-data"),
-                investigationId: InvestigationId));
+                investigationId: InvestigationId,
+                correlationId: Guid.Parse("ebd35d3a-6fe8-42e6-bce8-9d5749bd1d3f"),
+                timeProvider: new FixedTimeProvider(acquiringAtUtc.AddSeconds(-1))));
             await setupDatabase.SaveChangesAsync();
         }
 
@@ -91,6 +93,7 @@ public sealed class FixtureInvestigationProcessorTests
         var investigationId = Guid.Parse("5d13b0d5-014e-4ff7-a520-0cd158551d71");
         var purchaseOrderId = Guid.Parse("1c0bb4e4-caa1-48a9-92e8-9c37834c7a72");
         var acquiringAtUtc = new DateTimeOffset(2026, 11, 11, 15, 15, 0, TimeSpan.Zero);
+        var processingAtUtc = acquiringAtUtc.AddSeconds(1);
         var terminalAtUtc = acquiringAtUtc.AddSeconds(3);
 
         await using (var setupDatabase = new DataSelectionDbContext(options))
@@ -119,13 +122,15 @@ public sealed class FixtureInvestigationProcessorTests
                         Amount: 1100m,
                         Label: "Simulated quote — no payment is taken"),
                     FixtureOutcomeId: "outcome-success-s1"),
-                investigationId: investigationId));
+                investigationId: investigationId,
+                correlationId: Guid.Parse("8bbff41d-cb2e-4db9-a2be-c2221011d80b"),
+                timeProvider: new FixedTimeProvider(acquiringAtUtc.AddSeconds(-1))));
             await setupDatabase.SaveChangesAsync();
         }
 
         var processor = new FixtureInvestigationProcessor(
             options,
-            new SequenceTimeProvider(acquiringAtUtc, terminalAtUtc),
+            new SequenceTimeProvider(acquiringAtUtc, processingAtUtc, terminalAtUtc),
             FixtureOutcomeCatalog.LoadEmbedded());
 
         var firstDeliveryProcessed = await processor.ProcessOneAsync();
@@ -191,7 +196,9 @@ public sealed class FixtureInvestigationProcessorTests
                         Amount: 1200m,
                         Label: "Simulated quote — no payment is taken"),
                     FixtureOutcomeId: "failure-timeout"),
-                investigationId: FailedInvestigationId));
+                investigationId: FailedInvestigationId,
+                correlationId: Guid.Parse("eb8b9a86-8c6e-4341-95ba-5367e6d4636c"),
+                timeProvider: new FixedTimeProvider(acquiringAtUtc.AddSeconds(-1))));
             await setupDatabase.SaveChangesAsync();
         }
 
@@ -244,5 +251,10 @@ public sealed class FixtureInvestigationProcessorTests
         private readonly Queue<DateTimeOffset> _remainingUtcTimes = new(utcTimes);
 
         public override DateTimeOffset GetUtcNow() => _remainingUtcTimes.Dequeue();
+    }
+
+    private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => utcNow;
     }
 }

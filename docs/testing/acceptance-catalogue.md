@@ -323,11 +323,11 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 ### AT-OPS-01 — Expose correlated operational information only to an authorised operator
 
 **Trace:** `US-09` AC1; `FR-14`; `QR-10`; `QR-14`\
-**Source / planned layers:** Fixture/default; operational-record integration
+**Source / implemented layers:** Fixture lifecycle/domain; real PostGIS operational-record integration; protected Razor Pages HTTP route
 
 **Given** an investigation with lifecycle activity and an operator-authorised user.\
 **When** the operator reviews its operational record.\
-**Then** the correlated investigation/job identifier, lifecycle timestamps, source mode, outcome, and relevant failure category are visible; an unauthorised requester is denied.
+**Then** the opaque correlation identifier, lifecycle timestamps/state, source mode, and relevant failure category/code are visible; an unauthorised requester is denied and customer/order/selection/result data is absent.
 
 ### AT-OPS-02 — Redact secrets from diagnostic output
 

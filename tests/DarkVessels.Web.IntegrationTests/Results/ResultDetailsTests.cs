@@ -231,7 +231,9 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
         ownerUserId: "buyer-a",
         organisationId: "org-alpha",
         selectedOffer: CreateSelectedOffer(),
-        investigationId: Guid.Parse("a032a2a3-14c6-4f78-bf70-b5c46d6bb23e"));
+        investigationId: Guid.Parse("a032a2a3-14c6-4f78-bf70-b5c46d6bb23e"),
+        correlationId: Guid.Parse("8c7dfc91-5af9-466c-89ef-34b3a680b205"),
+        timeProvider: new FixedTimeProvider(new DateTimeOffset(2026, 11, 11, 14, 59, 0, TimeSpan.Zero)));
 
     private static PurchaseOrder CreateSucceededOrder(
         string sourceMode = "fixture",
@@ -241,7 +243,7 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
         var order = CreateQueuedOrder();
         var acquiringAtUtc = new DateTimeOffset(2026, 11, 11, 15, 0, 0, TimeSpan.Zero);
         order.Investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
-        order.Investigation.StartProcessing();
+        order.Investigation.StartProcessing(new FixedTimeProvider(acquiringAtUtc.AddSeconds(1)));
         order.Investigation.CompleteSucceeded(
             new FixedTimeProvider(acquiringAtUtc.AddSeconds(3)),
             InvestigationResult.Create(

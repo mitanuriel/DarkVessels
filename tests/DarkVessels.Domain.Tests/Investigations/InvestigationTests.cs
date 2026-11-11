@@ -5,6 +5,67 @@ namespace DarkVessels.Domain.Tests.Investigations;
 public sealed class InvestigationTests
 {
     [Fact]
+    public void LifecycleTransitions_EmitChronologicallyOrderedSafeEventsWithOneOpaqueCorrelationId()
+    {
+        var investigationId = Guid.Parse("4dd5b383-c7f0-4f1e-83a7-9e4a45d8aeb3");
+        var correlationId = Guid.Parse("6c45a9af-305f-49e7-a95e-8108b468e13c");
+        var queuedAtUtc = new DateTimeOffset(2026, 11, 11, 19, 10, 0, TimeSpan.Zero);
+        var acquiringAtUtc = queuedAtUtc.AddSeconds(2);
+        var processingAtUtc = acquiringAtUtc.AddSeconds(3);
+        var failedAtUtc = processingAtUtc.AddSeconds(5);
+        var investigation = Investigation.CreateQueued(
+            investigationId,
+            correlationId,
+            "fixture",
+            "failure-timeout",
+            new FixedTimeProvider(queuedAtUtc));
+
+        investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
+        investigation.StartProcessing(new FixedTimeProvider(processingAtUtc));
+        investigation.MarkFailed(
+            new FixedTimeProvider(failedAtUtc),
+            failureCategory: "timeout",
+            safeMessageCode: "source_request_timed_out");
+
+        Assert.NotEqual(investigation.Id, investigation.CorrelationId);
+        Assert.Equal(correlationId, investigation.CorrelationId);
+        Assert.Collection(
+            investigation.Events,
+            queued => AssertEvent(
+                queued,
+                sequence: 0,
+                correlationId,
+                queuedAtUtc,
+                InvestigationState.Queued,
+                failureCategory: null,
+                safeMessageCode: null),
+            acquiring => AssertEvent(
+                acquiring,
+                sequence: 1,
+                correlationId,
+                acquiringAtUtc,
+                InvestigationState.Acquiring,
+                failureCategory: null,
+                safeMessageCode: null),
+            processing => AssertEvent(
+                processing,
+                sequence: 2,
+                correlationId,
+                processingAtUtc,
+                InvestigationState.Processing,
+                failureCategory: null,
+                safeMessageCode: null),
+            failed => AssertEvent(
+                failed,
+                sequence: 3,
+                correlationId,
+                failedAtUtc,
+                InvestigationState.Failed,
+                failureCategory: "timeout",
+                safeMessageCode: "source_request_timed_out"));
+    }
+
+    [Fact]
     public void StartAcquiring_WhenQueued_TransitionsAndRecordsTimestamp()
     {
         var expectedTimestamp = new DateTimeOffset(2026, 11, 2, 12, 0, 0, TimeSpan.Zero);
@@ -44,7 +105,7 @@ public sealed class InvestigationTests
         var investigation = Investigation.CreateQueued();
 
         investigation.StartAcquiring(new FixedTimeProvider(acquiringTimestamp));
-        investigation.StartProcessing();
+        investigation.StartProcessing(new FixedTimeProvider(acquiringTimestamp.AddSeconds(1)));
         investigation.MarkFailed(
             new FixedTimeProvider(terminalTimestamp),
             failureCategory: "malformed_response",
@@ -90,7 +151,7 @@ public sealed class InvestigationTests
             "outcome-success-s1");
 
         investigation.StartAcquiring(new FixedTimeProvider(acquiringTimestamp));
-        investigation.StartProcessing();
+        investigation.StartProcessing(new FixedTimeProvider(acquiringTimestamp.AddSeconds(1)));
         investigation.CompleteSucceeded(new FixedTimeProvider(terminalTimestamp), result);
 
         Assert.Equal(InvestigationState.Succeeded, investigation.State);
@@ -136,5 +197,23 @@ public sealed class InvestigationTests
     private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => utcNow;
+    }
+
+    private static void AssertEvent(
+        InvestigationEvent @event,
+        int sequence,
+        Guid correlationId,
+        DateTimeOffset occurredAtUtc,
+        InvestigationState state,
+        string? failureCategory,
+        string? safeMessageCode)
+    {
+        Assert.Equal(sequence, @event.Sequence);
+        Assert.Equal(correlationId, @event.CorrelationId);
+        Assert.Equal(occurredAtUtc, @event.OccurredAtUtc);
+        Assert.Equal(state, @event.State);
+        Assert.Equal("fixture", @event.SourceMode);
+        Assert.Equal(failureCategory, @event.FailureCategory);
+        Assert.Equal(safeMessageCode, @event.SafeMessageCode);
     }
 }

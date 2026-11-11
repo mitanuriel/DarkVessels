@@ -115,7 +115,9 @@ public sealed class OrderDetailsTests(CheckoutWebFactory factory) : IClassFixtur
                 Amount: 1250m,
                 Label: "Simulated quote — no payment is taken"),
             FixtureOutcomeId: "outcome-success-s1"),
-        investigationId: Guid.Parse("b8b99257-429c-4ccc-a1bc-ae3d83779ebc"));
+        investigationId: Guid.Parse("b8b99257-429c-4ccc-a1bc-ae3d83779ebc"),
+        correlationId: Guid.Parse("c4c3b3d5-0f96-49da-9cc0-181a4f97d194"),
+        timeProvider: new FixedTimeProvider(new DateTimeOffset(2026, 11, 11, 17, 14, 0, TimeSpan.Zero)));
 
     private static PurchaseOrder CreateFailedOrder()
     {

@@ -24,11 +24,11 @@ Maritime analyst -> record.OrganisationId == currentUser.OrganisationId
 Platform operator -> safe operations/health projection only
 ```
 
-The operator projection exposes only correlation ID, lifecycle timestamp/state, source mode, outcome/error category, configured limits, and safe message. This conservative operator boundary was approved at Gate A and still requires implementation and access tests.
+The operator projection exposes only correlation ID, lifecycle timestamp/state, source mode, outcome/error category, configured limits, and safe message. The first correlation/lifecycle portion is implemented as `DEV-08A`; raw diagnostic redaction and health/readiness remain separate work.
 
 ### Current implementation evidence
 
-The first web slice now uses ASP.NET Core Identity with a cookie session, fixture-role seeding in the test host, and an antiforgery-protected sign-in form. Buyer and maritime-analyst sessions may reach the protected selection form; an operator is redirected to a safe access-denied page. A server-side factory translates exactly one authenticated identity and its single required user, organisation, and canonical role claims into the domain `RequestingUser`; the form and creation boundary derive ownership from that context rather than request input or raw page-level values. The composition root also accepts only `SourcePolicy:Mode=Fixture` with `SourcePolicy:LiveEnabled=false` and snapshots the canonical `fixture` label server-side; it does not expose a browser toggle or enable a live path. Ordinary Web tests replace the write service with a recording double: they prove invalid posts make zero creation calls and valid Buyer/Analyst posts carry trusted ownership before redirect. The protected `/selections/{id}` review route passes that context to the persisted server-side filter before a read-only AOI-map serializer receives the selection; no map-data endpoint accepts a selection ID. An ordinary test double proves the trusted requester and narrow map contract. A fresh opt-in Web/PostGIS run now proves valid Buyer creation, safe no-write results for self-intersecting and over-area AOIs, Buyer-own and same-organisation analyst persisted review renders, and indistinguishable bare `404` responses for unknown/unowned records. The checkout link appears only after authorised offer discovery; its GET revalidates selection and offer before data-protecting a server-generated confirmation bound to the trusted user/organisation/role. Its antiforgery POST must unprotect and route-match that confirmation before the durable service reauthorises it again. The protected order route applies the Buyer-own/Analyst-same-organisation rule and rejects platform-operator customer access. These are local Web/test-host and PostGIS proofs, not a deployed identity configuration, a browser test, or broad result/operations authorisation; see the [web authentication test runbook](../testing/web-authentication.md).
+The first web slice now uses ASP.NET Core Identity with a cookie session, fixture-role seeding in the test host, and an antiforgery-protected sign-in form. Buyer and maritime-analyst sessions may reach the protected selection form; an operator is redirected to a safe access-denied page. A server-side factory translates exactly one authenticated identity and its single required user, organisation, and canonical role claims into the domain `RequestingUser`; the form and creation boundary derive ownership from that context rather than request input or raw page-level values. The composition root also accepts only `SourcePolicy:Mode=Fixture` with `SourcePolicy:LiveEnabled=false` and snapshots the canonical `fixture` label server-side; it does not expose a browser toggle or enable a live path. Ordinary Web tests replace the write service with a recording double: they prove invalid posts make zero creation calls and valid Buyer/Analyst posts carry trusted ownership before redirect. The protected `/selections/{id}` review route passes that context to the persisted server-side filter before a read-only AOI-map serializer receives the selection; no map-data endpoint accepts a selection ID. An ordinary test double proves the trusted requester and narrow map contract. A fresh opt-in Web/PostGIS run now proves valid Buyer creation, safe no-write results for self-intersecting and over-area AOIs, Buyer-own and same-organisation analyst persisted review renders, and indistinguishable bare `404` responses for unknown/unowned records. The checkout link appears only after authorised offer discovery; its GET revalidates selection and offer before data-protecting a server-generated confirmation bound to the trusted user/organisation/role. Its antiforgery POST must unprotect and route-match that confirmation before the durable service reauthorises it again. The protected order route applies the Buyer-own/Analyst-same-organisation rule and rejects platform-operator customer access. `DEV-08A` additionally gives only a Platform Operator an opaque `/operations/{correlationId}` detail route. It reads directly from a narrow event projection and renders correlation ID, UTC lifecycle timestamps/state, source mode, failure category, and safe message code; it has no browse/list route and does not materialize a purchase order, selection, offer, result, owner, or organisation. These are local Web/test-host and PostGIS proofs, not a deployed identity configuration, a browser test, raw-diagnostic redaction, health/readiness evidence, or broad operations authorisation; see the [web authentication test runbook](../testing/web-authentication.md).
 
 ## Configuration and secret policy
 
@@ -58,7 +58,7 @@ Sign in
   → /checkout/{id}        simulated quote and confirm
   → /orders/{id}          queued, progress, or terminal outcome
   → /results/{id}         preview, provenance, simulated markers
-  → /operations           operator-only safe diagnostics
+  → /operations/{correlationId}  operator-only safe diagnostics for one opaque record
 ```
 
 | Step | Server responsibility | Map/client responsibility |
@@ -76,21 +76,19 @@ For stable browser tests, the result page exposes fixture marker coordinates and
 
 ## Operational record, health, and measurement model
 
-Each lifecycle change writes a safe `InvestigationEvent`/operational record with:
+For a persisted checkout investigation, each lifecycle change writes a safe `InvestigationEvent`. The persistence row uses `InvestigationId` only as an internal foreign key and `Sequence` only for stable lifecycle order. The operator projection contains only:
 
 ```text
-InvestigationId, OrderId, CorrelationId, Timestamp, State,
-SourceMode, OutcomeOrFailureCategory, SafeMessageCode,
-QueueAge, CatalogueDuration, AcquisitionDuration,
-ProcessingDuration, TotalDuration, ProductCount, PreviewBytes
+CorrelationId, Timestamp, State, SourceMode,
+FailureCategory, SafeMessageCode
 ```
 
-Values are recorded only when actually available. Missing values are `unavailable`, never estimated or invented from fixture timings.
+It deliberately excludes the internal investigation ID, order ID, owner, organisation, selection/AOI, offer, fixture outcome, result, preview, payload, exception, and credential/configuration values. Duration/size/product-count metrics remain future evidence fields: they will be added only when a real measurement source exists, never estimated from fixture timings.
 
 | Endpoint / check | Meaning |
 | --- | --- |
-| `/health/live` | Web process is running. |
-| `/health/ready` | Database is reachable and a worker heartbeat is recent enough for the configured environment. |
+| `/health/live` | Planned: web process is running. |
+| `/health/ready` | Planned: database is reachable and a worker heartbeat is recent enough for the configured environment. |
 | Provider status | Separate from web liveness: `fixture`, `live-disabled`, `not-configured`, or `degraded`. Copernicus downtime must not make a fixture demonstration look broken. |
 
 ## Deployment and CI evidence shape
@@ -102,7 +100,7 @@ Docker Compose
   optional reverse proxy/TLS only if a public demonstration endpoint is needed
 ```
 
-Initial CI is deliberately small: restore, build, and default offline fixture tests. Explicit jobs later run PostGIS integration, browser tests, image build, deployment checks, and live provider checks. A live provider must never become an implicit push-CI dependency.
+Current CI restores, formats, builds with warnings as errors, runs default offline fixture suites, and runs explicit disposable PostGIS categories; its separate trusted SonarQube Cloud workflow imports coverage from the same layers. Browser tests, image build, deployment checks, and live-provider checks remain later work. A live provider must never become an implicit push-CI dependency.
 
 The initial Hetzner recommendation is a private or temporarily exposed presentation environment. If public exposure is chosen, reverse proxy/TLS becomes mandatory before sharing the URL. This deployment-exposure choice is reserved for Gate A.
 

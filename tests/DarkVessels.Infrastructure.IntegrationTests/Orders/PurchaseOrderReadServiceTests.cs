@@ -111,6 +111,7 @@ public sealed class PurchaseOrderReadServiceTests
 
         await using var database = new DataSelectionDbContext(options);
         await database.Database.EnsureCreatedAsync();
+        await database.InvestigationEvents.ExecuteDeleteAsync();
         await database.Investigations.ExecuteDeleteAsync();
         await database.PurchaseOrders.ExecuteDeleteAsync();
         await database.DataSelections.ExecuteDeleteAsync();
@@ -172,7 +173,9 @@ public sealed class PurchaseOrderReadServiceTests
                 Amount: 1250m,
                 Label: "Simulated quote — no payment is taken"),
             FixtureOutcomeId: "outcome-success-s1"),
-        investigationId: Guid.NewGuid());
+        investigationId: Guid.NewGuid(),
+        correlationId: Guid.NewGuid(),
+        timeProvider: new FixedTimeProvider(new DateTimeOffset(2026, 11, 11, 14, 59, 0, TimeSpan.Zero)));
 
     private static PurchaseOrder CreateSucceededOrder(
         Guid orderId,
@@ -183,7 +186,7 @@ public sealed class PurchaseOrderReadServiceTests
         var order = CreateOrder(orderId, selectionId, ownerUserId, organisationId);
         var acquiringAtUtc = new DateTimeOffset(2026, 11, 11, 15, 0, 0, TimeSpan.Zero);
         order.Investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
-        order.Investigation.StartProcessing();
+        order.Investigation.StartProcessing(new FixedTimeProvider(acquiringAtUtc.AddSeconds(1)));
         order.Investigation.CompleteSucceeded(
             new FixedTimeProvider(acquiringAtUtc.AddSeconds(3)),
             InvestigationResult.Create(

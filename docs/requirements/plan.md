@@ -194,6 +194,8 @@ For every row, write/extend the acceptance and automated tests first, then imple
 | 6 | Result-map preview overlay and clearly labelled simulated markers. | US-07, US-14, FR-21, FR-24, QR-11, QR-15 |
 | 7 | Safe diagnostics, health/readiness, and lifecycle evidence. | US-09, FR-14 to FR-16, QR-10 |
 
+**Current execution note (11 November 2026):** `DEV-08A` is the deliberately narrow first part of slice 7: create an opaque correlation identifier at checkout, persist only redacted lifecycle evidence, and let a Platform Operator retrieve that record at an unguessable detail route. It does not create a search/list endpoint, expose customer/order/selection/result data, accept raw provider payloads, or claim health readiness. `AT-OPS-02` needs a real diagnostic redaction seam; `AT-OPS-03` needs a real database probe and worker heartbeat before a readiness endpoint would be meaningful.
+
 **Exit criterion:** A fixture-mode user can sign in, choose an AOI/date, receive an offer, complete the mock purchase, follow fulfilment, and view a labelled result on the map. This is the core presentation baseline.
 
 ### Phase 3 — Presentation-safe deployment and quality evidence
