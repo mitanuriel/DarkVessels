@@ -1533,3 +1533,39 @@ This proves one deterministic local no-data terminal branch, not full fulfilment
 ### Impact and next action
 
 `DEV-06` is in progress. The next test-first slice will add the success lifecycle/result model and prove that persisted source mode, source identifier, and acquisition time come from the selected-offer snapshot—not generic outcome JSON—before a later protected result-review route. CI/CD workflow YAML, deployment configuration, secrets provisioning, and Hetzner work remain deferred to an owner-present session.
+
+## LOG-2026-11-11-06 — GitFlow reconciliation preserves divergent local work
+
+**Phase/task:** Repository-recovery and integration-branch setup; no product-scope change\
+**Environment:** Local Git workspace and configured GitHub `origin`; no force push, deployment, CI/CD, workflow YAML, Hetzner, or production-environment action\
+**Question or hypothesis:** Can a divergent local `main` be recovered without overwriting newer remote work, while preserving every local commit for audit and moving future integration to `develop`?
+
+### Method or change
+
+The repository began with local `main` six commits ahead and twenty commits behind `origin/main`. After fetching and comparing both histories, the divergent local branch was renamed to `recovery/local-main-before-reconciliation`; it retains all six original local-only commits unchanged. A new local `main` was created directly at `origin/main`, then `develop` was created from that verified remote baseline and published as its own upstream branch.
+
+`feature/reconcile-local-work` was created from the recovery branch and rebased onto `develop`. Each replay conflict was inspected against the newer remote implementation before resolution. No local code was silently discarded: every local commit was explicitly skipped only after confirming that the remote sequence implemented the same behaviour or a broader successor. This log records that mapping; the immutable recovery branch remains the source for the original patches and evidence.
+
+| Preserved local commit | Reconciliation result | Remote replacement/successor |
+| --- | --- | --- |
+| `b3f55f5` — requested collection sets | Superseded: remote retains canonical allowed/requested collection handling and its test coverage. | `974ac37` plus the validated-selection series. |
+| `0b3f1da` — collection evidence | Superseded: remote task, traceability, and logbook evidence is broader and matches the retained implementation. | `LOG-2026-11-09-01` and current task/evidence records. |
+| `520e78d` — validated selection persistence | Superseded: remote adds structural validation, trusted source-policy snapshotting, durable creation, and fresh-PostGIS no-write coverage. | `0d7e6ad`, `f815d2c`, `260d38a`, `d5caf2c`. |
+| `384b336` — selection evidence | Superseded: remote records the broader map/create/review evidence for the retained path. | `LOG-2026-11-09-01` and related remote map commits. |
+| `8e812a0` — fixture offer review | Superseded: remote has bounded catalogue loading, semantic persisted-selection matching, and authorised review. | `34d3095`, `13fe721`, `681cea9`. |
+| `98422f0` — simulated checkout and order initiation | Superseded: remote has typed offer snapshots, requester-bound confirmation protection, durable order persistence, protected route tests, controlled two-caller recovery, and opaque outcome handling. | `ff82cc6`, `96cfd6f`, `f8115df`, `53b7566`, `2c1a435`. |
+
+### Verification
+
+- Full solution build: `0` warnings, `0` errors.
+- Default offline suites: Domain `57` passed; Infrastructure `16` passed and `19` explicit PostGIS tests skipped; Web `56` passed and `11` explicit PostGIS tests skipped; all had `0` failures.
+- Explicit disposable PostGIS suites, run sequentially: Infrastructure `19` passed and Web `11` passed; both had `0` failures/skips.
+- The local PostGIS container and network were removed after the explicit checks.
+
+### Interpretation and limitation
+
+This reconciliation preserves the original six local commits without claiming that their alternative implementation was merged into the remote design. The feature branch contains only this audit record because no unique production or test change remained after the comparison. The remote checkout implementation is intentionally retained over the local alternative. This is Git-history and local verification work, not a new product acceptance result; the existing task and test evidence continues to describe the actual retained implementation.
+
+### Impact and next action
+
+Future work branches from `develop`, not `main`. After the reconciliation audit passes the normal regression set, it may be merged into `develop`; a later release PR, not this recovery, will move `develop` to `main`.
