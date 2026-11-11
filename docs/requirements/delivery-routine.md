@@ -21,6 +21,6 @@
 
 ## Current enforcement and limits
 
-GitHub Actions executes the CI and SonarQube Cloud checks for pull requests and for pushes to `develop` or `main`. The first hosted CI and quality-gate runs passed on 11 November 2026. GitHub branch-protection/ruleset configuration is the remaining enforcement step; until it is enabled, steps 8–10 are a mandatory manual rule rather than a platform-enforced block.
+GitHub Actions executes the CI and SonarQube Cloud checks for pull requests and for pushes to `develop` or `main`. The first hosted CI and quality-gate runs passed on 11 November 2026. A read-only branch-protection check found that the current private-repository plan requires GitHub Pro or a public repository to enable branch protection, so the remaining enforcement step is an owner account/repository decision. Until that decision is made and protection can be enabled, steps 8–10 are a mandatory manual rule rather than a platform-enforced block.
 
 The routine evolves only when a new test layer exists and is documented. Browser, live-provider, deployment, performance, and security checks must not be claimed or required merely because the pipeline is green. Add them to the routine and CI only with their bounded test artefacts, safe configuration, and observed evidence.

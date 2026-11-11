@@ -2086,3 +2086,37 @@ This is local fixture, hosted-worker seam, real-PostGIS, and Web test-host evide
 ### Impact and next action
 
 `AT-OPS-03` now has local implementation evidence, but `DEV-08` remains **in progress** because the planned QR-10 measurements and later operational/deployment evidence have not been added. The focused coverage repair preserves the `80%` new-code gate rather than weakening it. The feature passed the feature-to-`develop` CI/SonarQube Cloud checks and is merged to `develop`; the project owner alone decides if and when `develop` is promoted to `main`.
+
+## LOG-2026-11-11-20 — Post-merge quality evidence reconciled
+
+**Phase/task:** Continuous evidence maintenance `THS-02`; early CI enforcement `CI-01`\
+**Specification trace:** `QR-01`, `QR-02`, `QR-07`, `QR-12`, `QR-14`, `QR-16`\
+**Thesis theme:** TDD delivery discipline, quality-gate evidence, and explicit operational limitations\
+**Environment:** Local clean `develop` checkout; read-only Git/GitHub metadata inspection; GitHub Actions and SonarQube Cloud evidence for PRs `#20` and `#21`; no repository-setting mutation, live provider, credential, deployment, browser automation, public endpoint, or Hetzner action
+
+### Question or hypothesis
+
+After the worker/readiness and anonymous-access slices are merged, can the evidence record distinguish successful manual quality-gate delivery from platform-enforced branch protection, without overstating the current repository capability?
+
+### Method or change
+
+The final status of the two feature PRs was reconciled against their GitHub check records and merge commits. The current `develop` and `main` ancestry was inspected without changing either branch. A read-only GitHub branch-protection request was used to identify the remaining `CI-01` enforcement constraint; no rule, secret, workflow, visibility, or account setting was changed.
+
+### Evidence
+
+- PR `#20` repair revision `d7e6be5` passed `Continuous Integration / Verify`, `SonarQube Cloud / Analyze`, the published `SonarCloud Code Analysis` quality gate, and CodeRabbit before merging to `develop` as `0204ea4`.
+- PR `#21` reconciliation revision `9dba9b8` passed the same Core CI, scanner, published quality-gate, and CodeRabbit checks before merging to `develop` as `5c63be5`.
+- At inspection, `origin/develop` was an ancestor of `origin/main`; the independent release merge was `c87323d` (`Merge pull request #22 from mitanuriel/develop`). This records repository history only, not a deployment or live-service result.
+- A read-only request for `develop` branch protection returned GitHub `403` with the platform message that this private repository requires GitHub Pro or a public repository to enable the feature. No branch-protection configuration was attempted or altered.
+
+### Observed result
+
+The established feature-to-`develop` routine produced two independently passing, merged PRs. The release branch contains their integration history, but the required-check policy remains manually enforced because branch protection is unavailable under the current repository plan.
+
+### Interpretation and limitation
+
+This is factual Git/GitHub quality-process evidence, not evidence of a deployment, an image, a live Copernicus request, browser execution, performance, or a platform-enforced merge block. Changing account tier or repository visibility is an owner decision with security and project implications; it must not be inferred from a green workflow.
+
+### Impact and next action
+
+`CI-01` remains **in progress** with a documented platform constraint, while its manual feature/PR verification routine remains mandatory. No further implementation slice is unblocked: `DEV-09` requires explicit owner approval for the live-provider scope, account, credential, and opt-in test gate; later browser, performance, deployment, and Sentinel-2 decisions remain blocked or parked.

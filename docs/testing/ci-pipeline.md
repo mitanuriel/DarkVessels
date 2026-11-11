@@ -1,6 +1,6 @@
 # DarkVessels — Continuous-Integration Verification Profile
 
-**Status:** Owner-approved early quality gate; first hosted push/PR CI and SonarQube quality-gate results passed on 11 November 2026; branch protection pending\
+**Status:** Owner-approved early quality gate; first hosted push/PR CI and SonarQube quality-gate results passed on 11 November 2026; branch protection awaits an owner account/repository decision\
 **Tasks:** `CI-01`; `SON-01` complete\
 **Purpose:** Keep the existing test-first feedback loop enforceable in every pull request without turning incomplete browser, deployment, live-provider, or performance work into a false passing claim.
 
@@ -11,6 +11,10 @@
 [`ci.yml`](../../.github/workflows/ci.yml) runs on pull requests to `develop` or `main`, pushes to those two integration/release branches, and deliberate manual dispatches. A feature branch receives its hosted verification when its pull request opens or updates, rather than once for its push and again for the same pull request. Each pull-request revision therefore has one core CI run and one separate SonarQube Cloud analysis; a merge to `develop` or `main` deliberately re-verifies the resulting branch commit. The job has read-only repository permission, serialises superseded runs for the same pull request or branch, and publishes its TRX and OpenCover files for 14 days.
 
 The first hosted push and pull-request CI runs passed on 11 November 2026; the SonarQube Cloud scanner and its `SonarCloud Code Analysis` quality gate also passed. Configure `Continuous Integration / Verify` and `SonarCloud Code Analysis` as required status checks for both protected branches before treating the process as enforced. Feature branches target `develop`; only a release pull request may move verified `develop` to `main`. See the [delivery routine](../requirements/delivery-routine.md).
+
+## Enforcement constraint
+
+On 11 November 2026, a read-only GitHub branch-protection request for this private repository returned `403` with the platform message that branch protection requires GitHub Pro or a public repository. No repository setting was changed. The workflow therefore remains an owner-approved manual rule until the owner makes an account/repository-visibility decision; passing CI and Sonar checks must still be reviewed before every merge.
 
 ## Verification contract
 
