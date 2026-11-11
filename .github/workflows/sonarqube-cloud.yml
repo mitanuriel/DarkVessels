@@ -1,0 +1,82 @@
+name: SonarQube Cloud
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sonarqube-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CONFIGURATION: Release
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "true"
+
+jobs:
+  analyze:
+    name: Analyze
+    # Fork pull requests cannot receive SONAR_TOKEN. The main CI workflow still
+    # validates them without secrets; this job analyzes only trusted source.
+    if: >-
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+      && vars.SONAR_PROJECT_KEY != ''
+      && vars.SONAR_ORGANIZATION != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+    steps:
+      - name: Check out source with history for analysis
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Verify SonarQube Cloud configuration
+        run: test -n "$SONAR_TOKEN"
+
+      - name: Install SonarScanner for .NET
+        run: dotnet tool install dotnet-sonarscanner --tool-path .sonar/scanner
+
+      - name: Begin analysis
+        run: >-
+          .sonar/scanner/dotnet-sonarscanner begin
+          /k:"${{ vars.SONAR_PROJECT_KEY }}"
+          /o:"${{ vars.SONAR_ORGANIZATION }}"
+          /d:sonar.token="$SONAR_TOKEN"
+          /d:sonar.qualitygate.wait=true
+          /d:sonar.qualitygate.timeout=300
+          /d:sonar.cs.opencover.reportsPaths="TestResults/**/coverage.opencover.xml"
+
+      - name: Restore
+        run: dotnet restore DarkVessels.sln
+
+      - name: Build
+        run: dotnet build DarkVessels.sln --configuration "$CONFIGURATION" --no-restore --warnaserror
+
+      - name: Test default offline suites with coverage
+        run: >-
+          dotnet test DarkVessels.sln --configuration "$CONFIGURATION" --no-build
+          --results-directory TestResults/sonarqube
+          --collect "XPlat Code Coverage;Format=opencover"
+
+      - name: Complete analysis and wait for the quality gate
+        run: .sonar/scanner/dotnet-sonarscanner end /d:sonar.token="$SONAR_TOKEN"

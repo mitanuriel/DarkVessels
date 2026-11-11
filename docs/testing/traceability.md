@@ -63,6 +63,7 @@
 | `QR-13` | `DV-DEP-01` planned deployment verification |
 | `QR-14` | `AT-AUTH-03..04`, `AT-LIFE-03`, `AT-OPS-01` |
 | `QR-15` | `AT-MAP-01..02` |
+| `QR-16` | `CI-01` workflow: formatter, warning-free Release build, default fixture suites, and explicit disposable PostGIS categories; future browser/live/deployment gates remain separate until their artefacts exist. |
 
 ## Coverage result
 

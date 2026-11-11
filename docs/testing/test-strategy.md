@@ -86,6 +86,14 @@ If any condition is absent, the check is skipped or fails with a clear configura
 - The small browser suite is deferred to Phase 3/`DEV-10`, once the meaningful fixture journey spans sign-in, selection, offers, simulated checkout, and result presentation. It does not block an otherwise-complete Phase 2 functional slice.
 - This keeps local feedback fast while still providing genuine spatial/database and end-to-end evidence when deliberately requested.
 
+## Early continuous-integration policy
+
+The owner approved a narrow verification workflow on 11 November 2026 while Phase 2 remains in progress. It is a feedback mechanism for the already-implemented TDD layers, not evidence that the P0 fixture journey, Phase 3, deployment, or live integration is complete.
+
+The required CI path restores the SDK pinned in `global.json`, verifies formatting, builds Release with warnings as errors, runs every default test project with coverage, starts the existing disposable PostGIS profile, and then runs the tagged Infrastructure and Web categories sequentially. It publishes test/coverage artifacts. It must never enable live mode or accept live credentials.
+
+Browser tests join the required path only when the small fixture journey exists and is stable. Live checks, deployment, image publication, and Hetzner verification remain separate controlled work. Optional SonarQube Cloud analysis uses the same default offline tests and only begins after its exact project configuration and token are provided as repository settings; the core CI gate does not become optional when SonarQube is unconfigured. See [the CI verification profile](ci-pipeline.md).
+
 ## Measurement and evidence policy
 
 For every completed investigation, record actual values when available for:
