@@ -62,15 +62,18 @@ jobs:
           /k:"${{ vars.SONAR_PROJECT_KEY }}"
           /o:"${{ vars.SONAR_ORGANIZATION }}"
           /d:sonar.token="$SONAR_TOKEN"
-          /d:sonar.qualitygate.wait=true
-          /d:sonar.qualitygate.timeout=300
           /d:sonar.cs.opencover.reportsPaths="TestResults/**/coverage.opencover.xml"
 
       - name: Restore
         run: dotnet restore DarkVessels.sln
 
-      - name: Build
-        run: dotnet build DarkVessels.sln --configuration "$CONFIGURATION" --no-restore --warnaserror
+      - name: Build for SonarQube Cloud analysis
+        # SonarScanner injects its own warning-level analyzers into this build.
+        # The ordinary CI workflow retains --warnaserror for compiler warnings;
+        # here SonarQube Cloud must receive analyzer findings and apply its
+        # quality gate instead of converting its existing issue backlog into
+        # a build failure before analysis can complete.
+        run: dotnet build DarkVessels.sln --configuration "$CONFIGURATION" --no-restore
 
       - name: Test default offline suites with coverage
         run: >-
@@ -78,5 +81,14 @@ jobs:
           --results-directory TestResults/sonarqube
           --collect "XPlat Code Coverage;Format=opencover"
 
-      - name: Complete analysis and wait for the quality gate
+      - name: Verify OpenCover reports for SonarQube Cloud
+        run: |
+          find TestResults/sonarqube -type f -name coverage.opencover.xml -print
+          test -n "$(find TestResults/sonarqube -type f -name coverage.opencover.xml -print -quit)"
+
+      # SonarQube Cloud publishes the canonical `SonarCloud Code Analysis`
+      # quality-gate check to GitHub. Do not make this scanner job poll for
+      # that same result: it would duplicate the gate and can fail separately
+      # after a successful upload. Branch protection uses the published check.
+      - name: Complete analysis
         run: .sonar/scanner/dotnet-sonarscanner end /d:sonar.token="$SONAR_TOKEN"
