@@ -41,7 +41,7 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 ### AT-AUTH-02 — Deny unauthenticated state-changing and record-view actions
 
 **Trace:** `US-00` AC2; `FR-18`; `QR-12`\
-**Source / planned layers:** Fixture/default; browser and integration
+**Source / planned layers:** Fixture mode; disposable-PostGIS integration; browser acceptance remains `DEV-10`
 
 **Given** an unauthenticated visitor.\
 **When** the visitor attempts to create a selection, confirm checkout, or view an order or result.\

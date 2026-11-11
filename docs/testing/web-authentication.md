@@ -1,6 +1,6 @@
 # DarkVessels — Fixture Identity Web-Integration Profile
 
-**Status:** Local Identity/session, claims-to-access-context, and protected persisted-selection-read proof completed on 3 November 2026; not a deployment or external-authentication configuration\
+**Status:** Fixture Identity/session, claims-to-access-context, protected persisted-resource, and anonymous-denial proof completed locally; not a deployment or external-authentication configuration\
 **Trace:** Partial `AT-AUTH-01` to `AT-AUTH-04`; `DEV-02`\
 **Purpose:** Keep the first sign-in and role boundary testable without a real user account, deployed database, or public network.
 
@@ -26,6 +26,10 @@ The fixture identities come from the embedded committed [`users.json`](../../fix
 
 The same guarded PostGIS profile also now proves a narrow authenticated checkout path: Buyer A's fixture cookie is converted into the trusted requester context; the checkout GET re-reads the persisted selection, rediscovers the fixture offer, and emits a requester-bound protected confirmation envelope without writing an order. Its antiforgery POST crosses the actual durable checkout service and redirects to the resulting queued order. A repeated POST returns that same order. The no-offer and unowned selection paths return a safe `404` with no order/investigation. The persisted order-read service separately proves Buyer-own, same-organisation Analyst, cross-organisation, and Platform Operator outcomes; the HTTP order page shows only safe queued/fixture/quote data for the authorised buyer.
 
+## Opt-in anonymous state and record-view proof
+
+The same guarded PostGIS profile seeds one selection, succeeded order, investigation, and result. An anonymous no-redirect client obtains a valid antiforgery token from the sign-in page, then attempts a valid selection-create POST, a checkout-confirmation POST, and order/result GETs. Each request is challenged to the sign-in route before a page handler or durable service can act. A before/after snapshot proves that the selection, order, investigation, and result counts are identical. The valid token is intentional: it prevents antiforgery rejection from masking an authorisation regression. The anonymous checkout body uses an invalid confirmation envelope because a requester-bound valid envelope cannot exist for an unauthenticated visitor; the observed sign-in challenge confirms the envelope is not evaluated.
+
 ## Deliberate test boundary
 
 - Production composition defaults to the PostgreSQL Identity provider and requires explicit `ConnectionStrings:Identity` and `ConnectionStrings:DarkVessels` values; no production runtime environment is configured or tested here.
@@ -45,4 +49,4 @@ The ordinary command stays offline and does not start Docker. The separate PostG
 
 ## Remaining work
 
-This proof now uses the authenticated session context to retrieve one persisted selection safely and to complete one simulated fixture checkout/order read. It does not cover registration, password recovery, lockout, a real browser, full selection creation/listing/update, general result access, PostgreSQL Identity round trips, or production Identity migrations. `DEV-02` remains in progress until its broader role/ownership acceptance work is complete.
+This proof uses the authenticated session context to retrieve persisted selections, orders, and results safely, and it separately proves anonymous state-changing/record-view attempts have no durable effect. It does not cover registration, password recovery, lockout, a real browser, full selection listing/update, PostgreSQL Identity round trips, or production Identity migrations. `DEV-02` is complete as a fixture-mode functional slice; those remaining items belong to later browser, production-hardening, or deployment work.

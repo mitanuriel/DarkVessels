@@ -2008,12 +2008,51 @@ This is controlled local TDD, structured-log capture, real-PostGIS, and protecte
 
 `DEV-08` remains **in progress**. `AT-OPS-01` and the controlled `AT-OPS-02` boundary now have local and independently gated PR evidence; `AT-OPS-03` remains next only after a real worker heartbeat and dependency probe are designed. The factual-evidence follow-up must pass the same feature-to-`develop` checks before merge. The project owner alone decides whether and when accumulated `develop` work is promoted to `main`.
 
+## LOG-2026-11-11-19 — Anonymous state and record-access boundary proven
+
+**Phase/task:** Phase 2 `DEV-02` access-acceptance completion\
+**Specification trace:** `US-00` AC2; `FR-18`; `QR-12`\
+**Thesis theme:** TDD, access control, negative-path integration testing, and evidence-led scope completion\
+**Environment:** Local feature branch `feature/unauthenticated-access-matrix`; .NET SDK `10.0.402`; xUnit; ASP.NET Core Identity/Razor Pages; EF Core/Npgsql/PostGIS; explicit loopback-only disposable PostGIS profile; fixture-mode data; hosted GitHub Actions and SonarQube Cloud PR `#21` evidence at implementation revision `07ba19f`; no browser automation, live provider, deployment, public endpoint, or production credential
+
+### Question or hypothesis
+
+Can an unauthenticated visitor attempt every state-changing or record-view action named by `AT-AUTH-02` without reaching a page handler or durable service, and without changing any selection, order, investigation, or result record?
+
+### Method or change
+
+A new real-PostGIS HTTP acceptance test seeds one selection with a succeeded order, investigation, and result, then captures counts for all four persisted record types. An anonymous no-redirect client deliberately obtains a valid antiforgery token from the sign-in page before it sends a valid selection-create POST, a checkout-confirmation POST, and order/result GETs. Each response must challenge to the sign-in route, and the final four-count snapshot must equal the first.
+
+The checkout envelope is intentionally invalid because a valid envelope is requester-bound and cannot be created for an unauthenticated visitor. The valid antiforgery token is essential: it avoids treating an antiforgery `400` as evidence of authorisation. The implementation already had the required role boundaries, so this is an acceptance-coverage completion test rather than a production-code change; it passed on its first execution.
+
+### Evidence
+
+- Focused explicit PostGIS test: `UnauthenticatedAccessPostGisTests.ProtectedActions_WhenAnonymous_AreChallengedWithoutChangingPersistedRecords` passed `1`, failed `0`.
+- Release formatting verification completed without changes; the Release build with `--warnaserror` reported `0` warnings and `0` errors.
+- Final default offline Release suites: Domain `62` passed; Infrastructure `44` passed and `25` explicit PostGIS tests skipped; Web `68` passed and `17` explicit PostGIS tests skipped; all had `0` failures.
+- Exact disposable PostGIS Release categories: Infrastructure `25` passed and Web `17` passed, both with `0` failures/skips. `npm run test:client` passed.
+- The disposable loopback-only container and network were removed after verification; no deployment, live-provider, or browser result is claimed.
+- Hosted PR evidence: PR `#21` implementation revision `07ba19f` passed `Continuous Integration / Verify`, `SonarQube Cloud / Analyze`, the published `SonarCloud Code Analysis` quality gate, and CodeRabbit. The factual-evidence documentation follow-up remains subject to the same PR rerun before merge.
+- AI assistance and independent verification: AI assisted in identifying the narrow acceptance matrix and reviewing the test. The focused proof, formatter, Release build, complete default suites, explicit PostGIS categories, and client test were independently executed locally.
+
+### Observed result
+
+The anonymous selection-create POST, checkout-confirmation POST, order GET, and result GET each returned the sign-in challenge before their handlers ran. The persisted selection, purchase-order, investigation, and investigation-result counts were identical before and after the four attempts.
+
+### Interpretation and limitation
+
+This is real-PostGIS, fixture-mode HTTP evidence for `AT-AUTH-02` and closes the documented functional `DEV-02` access-acceptance gap. It proves neither browser behaviour nor production Identity/database compatibility; it does not cover registration, password recovery, lockout, migrations, live-provider access, deployment, or branch-protection enforcement. Because the existing boundary passed when the acceptance test was added, this entry is not a red-to-green implementation story; it is a truthful late acceptance-coverage completion record.
+
+### Impact and next action
+
+`DEV-02` is now recorded as **Done (functional slice)**. The implementation revision passed the feature-to-`develop` quality gates; this factual-evidence follow-up must pass the same rerun before merge. The project owner remains the only person who decides when `develop` is released to `main`.
+
 ## LOG-2026-11-11-18 — Durable worker heartbeat and safe readiness boundary proven
 
 **Phase/task:** Phase 2 `DEV-08C`, `AT-OPS-03` application/dependency health boundary (third part of `DEV-08`)\
 **Specification trace:** `US-09` AC3; `FR-16`; `QR-01`, `QR-02`, `QR-06`, `QR-10`\
 **Thesis theme:** TDD, observable worker lifecycle, safe operational status, and integration quality\
-**Environment:** Local Git feature branch `feature/health-readiness-heartbeat`; .NET SDK `10.0.402`; separate .NET Worker executable; ASP.NET Core health checks/Razor Pages test host; EF Core/Npgsql/PostGIS; explicit loopback-only disposable PostGIS profile; local Release CI-shaped checks; hosted PR `#20` Core CI and scanner evidence; no browser automation, live provider, deployment, Hetzner action, public endpoint, or production configuration
+**Environment:** Local Git feature branch `feature/health-readiness-heartbeat`; .NET SDK `10.0.402`; separate .NET Worker executable; ASP.NET Core health checks/Razor Pages test host; EF Core/Npgsql/PostGIS; explicit loopback-only disposable PostGIS profile; local Release CI-shaped checks; hosted GitHub Actions and SonarQube Cloud PR `#20` evidence; no browser automation, live provider, deployment, Hetzner action, public endpoint, or production configuration
 
 ### Question or hypothesis
 
@@ -2033,8 +2072,8 @@ The Web host registers two built-in health checks. `/health/live` filters out de
 - Real PostGIS checks: `FixtureWorkerCycleTests` persisted a known UTC heartbeat after a successful idle database cycle; `HealthEndpointPostGisTests` proved `200` for fresh database/heartbeat readiness and `503` for both missing and stale heartbeat while the database component remained healthy. The full tagged Release categories then passed: Infrastructure `26` and Web `17`, both with `0` failures/skips.
 - The separately executable Worker host was briefly started against the disposable profile with only fixture-mode configuration. A direct read of the test-only `worker_heartbeats` table observed the expected worker name with a fresh UTC timestamp; it was stopped cleanly. This proves the local host composition, not a deployed process.
 - Release formatting verification completed without changes; the full Release build with `--warnaserror` reported `0` warnings and `0` errors. `npm run test:client` passed.
-- Final default offline Release suites: Domain `62` passed; Infrastructure `49` passed and `26` explicit PostGIS tests skipped; Web `74` passed and `17` explicit PostGIS tests skipped; all had `0` failures. Hosted CI/SonarQube Cloud evidence has not yet been observed for this feature revision.
-- Quality-gate follow-up: the first hosted PR `#20` scan passed Core CI and scanner upload but the published SonarCloud gate reported `79.2%` coverage on new code against the required `80%`. The threshold was retained. Focused tests now prove invalid worker/readiness-policy rejection, a cancelled heartbeat probe failing closed, cancellation-aware worker shutdown without a false failure warning, and an existing durable heartbeat being updated rather than duplicated. The focused default tests and the real-PostGIS durable-update test passed locally; Release formatting and the warnings-as-errors build remained clean. A fresh hosted gate result is still required before merge.
+- Final default offline Release suites before the focused gate repair: Domain `62` passed; Infrastructure `49` passed and `26` explicit PostGIS tests skipped; Web `74` passed and `17` explicit PostGIS tests skipped; all had `0` failures.
+- Quality-gate follow-up: the first hosted PR `#20` scan passed Core CI and scanner upload but the published SonarCloud gate reported `79.2%` coverage on new code against the required `80%`. The threshold was retained. Focused tests now prove invalid worker/readiness-policy rejection, a cancelled heartbeat probe failing closed, cancellation-aware worker shutdown without a false failure warning, and an existing durable heartbeat being updated rather than duplicated. The focused default tests and the real-PostGIS durable-update test passed locally; Release formatting and the warnings-as-errors build remained clean. Repair revision `d7e6be5` then passed `Continuous Integration / Verify`, `SonarQube Cloud / Analyze`, the published `SonarCloud Code Analysis` quality gate, and CodeRabbit before PR `#20` merged to `develop` as `0204ea4`.
 
 ### Observed result
 
@@ -2046,4 +2085,4 @@ This is local fixture, hosted-worker seam, real-PostGIS, and Web test-host evide
 
 ### Impact and next action
 
-`AT-OPS-03` now has local implementation evidence, but `DEV-08` remains **in progress** because the planned QR-10 measurements and later operational/deployment evidence have not been added. The focused coverage repair preserves the `80%` new-code gate rather than weakening it. The feature must still receive a passed feature-to-`develop` CI/SonarQube Cloud PR result before it is merged; the project owner alone decides if and when `develop` is promoted to `main`.
+`AT-OPS-03` now has local implementation evidence, but `DEV-08` remains **in progress** because the planned QR-10 measurements and later operational/deployment evidence have not been added. The focused coverage repair preserves the `80%` new-code gate rather than weakening it. The feature passed the feature-to-`develop` CI/SonarQube Cloud checks and is merged to `develop`; the project owner alone decides if and when `develop` is promoted to `main`.
