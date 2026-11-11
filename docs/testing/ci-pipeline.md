@@ -31,10 +31,10 @@ This workflow deliberately does **not** run browser tests (no meaningful fixture
 
 ## Optional SonarQube Cloud analysis
 
-[`sonarqube-cloud.yml`](../../.github/workflows/sonarqube-cloud.yml) uses SonarScanner for .NET to analyse a full-history checkout, compile the solution, collect OpenCover from the default offline test suites, and wait for the SonarQube quality gate. It runs automatically for trusted pushes and pull requests only after all of these GitHub Actions values exist:
+[`sonarqube-cloud.yml`](../../.github/workflows/sonarqube-cloud.yml) uses SonarScanner for .NET to analyse a full-history checkout, compile the solution, collect OpenCover from the default offline test suites, and verify that at least one OpenCover report exists before upload. SonarQube Cloud publishes the authoritative `SonarCloud Code Analysis` quality-gate check to GitHub; the scanner job deliberately does not poll for the same result after upload. It runs automatically for trusted pushes and pull requests only after all of these GitHub Actions values exist:
 
 - Secret: `SONAR_TOKEN`
 - Repository variable: `SONAR_PROJECT_KEY`
 - Repository variable: `SONAR_ORGANIZATION`
 
-Create the SonarQube Cloud project and use the exact organisation/project identifiers supplied by its setup screen; do not commit a token or guessed project key. A fork pull request still receives the normal credential-free CI result, while the Sonar job is skipped because GitHub does not expose repository secrets to forks. Before requiring the Sonar status in branch protection, inspect one successful analysis and its quality-gate settings. Until then, the mandatory quality gate is `Continuous Integration / Verify`.
+Create the SonarQube Cloud project and use the exact organisation/project identifiers supplied by its setup screen; do not commit a token or guessed project key. A fork pull request still receives the normal credential-free CI result, while the Sonar job is skipped because GitHub does not expose repository secrets to forks. Before requiring the Sonar status in branch protection, inspect one successful analysis, confirm the OpenCover import appears in its scanner log/dashboard, and review its quality-gate settings. Until then, the mandatory quality gate is `Continuous Integration / Verify`.

@@ -62,8 +62,6 @@ jobs:
           /k:"${{ vars.SONAR_PROJECT_KEY }}"
           /o:"${{ vars.SONAR_ORGANIZATION }}"
           /d:sonar.token="$SONAR_TOKEN"
-          /d:sonar.qualitygate.wait=true
-          /d:sonar.qualitygate.timeout=300
           /d:sonar.cs.opencover.reportsPaths="TestResults/**/coverage.opencover.xml"
 
       - name: Restore
@@ -83,5 +81,14 @@ jobs:
           --results-directory TestResults/sonarqube
           --collect "XPlat Code Coverage;Format=opencover"
 
-      - name: Complete analysis and wait for the quality gate
+      - name: Verify OpenCover reports for SonarQube Cloud
+        run: |
+          find TestResults/sonarqube -type f -name coverage.opencover.xml -print
+          test -n "$(find TestResults/sonarqube -type f -name coverage.opencover.xml -print -quit)"
+
+      # SonarQube Cloud publishes the canonical `SonarCloud Code Analysis`
+      # quality-gate check to GitHub. Do not make this scanner job poll for
+      # that same result: it would duplicate the gate and can fail separately
+      # after a successful upload. Branch protection uses the published check.
+      - name: Complete analysis
         run: .sonar/scanner/dotnet-sonarscanner end /d:sonar.token="$SONAR_TOKEN"
