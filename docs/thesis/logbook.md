@@ -2013,7 +2013,7 @@ This is controlled local TDD, structured-log capture, real-PostGIS, and protecte
 **Phase/task:** Phase 2 `DEV-02` access-acceptance completion\
 **Specification trace:** `US-00` AC2; `FR-18`; `QR-12`\
 **Thesis theme:** TDD, access control, negative-path integration testing, and evidence-led scope completion\
-**Environment:** Local feature branch `feature/unauthenticated-access-matrix`; .NET SDK `10.0.402`; xUnit; ASP.NET Core Identity/Razor Pages; EF Core/Npgsql/PostGIS; explicit loopback-only disposable PostGIS profile; fixture-mode data; no browser automation, live provider, deployment, public endpoint, production credential, or hosted CI/Sonar result for this change
+**Environment:** Local feature branch `feature/unauthenticated-access-matrix`; .NET SDK `10.0.402`; xUnit; ASP.NET Core Identity/Razor Pages; EF Core/Npgsql/PostGIS; explicit loopback-only disposable PostGIS profile; fixture-mode data; hosted GitHub Actions and SonarQube Cloud PR `#21` evidence at implementation revision `07ba19f`; no browser automation, live provider, deployment, public endpoint, or production credential
 
 ### Question or hypothesis
 
@@ -2031,7 +2031,8 @@ The checkout envelope is intentionally invalid because a valid envelope is reque
 - Release formatting verification completed without changes; the Release build with `--warnaserror` reported `0` warnings and `0` errors.
 - Final default offline Release suites: Domain `62` passed; Infrastructure `44` passed and `25` explicit PostGIS tests skipped; Web `68` passed and `17` explicit PostGIS tests skipped; all had `0` failures.
 - Exact disposable PostGIS Release categories: Infrastructure `25` passed and Web `17` passed, both with `0` failures/skips. `npm run test:client` passed.
-- The disposable loopback-only container and network were removed after verification; no deployment, live-provider, browser, or hosted CI/Sonar result is claimed.
+- The disposable loopback-only container and network were removed after verification; no deployment, live-provider, or browser result is claimed.
+- Hosted PR evidence: PR `#21` implementation revision `07ba19f` passed `Continuous Integration / Verify`, `SonarQube Cloud / Analyze`, the published `SonarCloud Code Analysis` quality gate, and CodeRabbit. The factual-evidence documentation follow-up remains subject to the same PR rerun before merge.
 - AI assistance and independent verification: AI assisted in identifying the narrow acceptance matrix and reviewing the test. The focused proof, formatter, Release build, complete default suites, explicit PostGIS categories, and client test were independently executed locally.
 
 ### Observed result
@@ -2044,4 +2045,4 @@ This is real-PostGIS, fixture-mode HTTP evidence for `AT-AUTH-02` and closes the
 
 ### Impact and next action
 
-`DEV-02` is now recorded as **Done (functional slice)**. Commit the test and factual documentation, open the feature-to-`develop` PR, and require the established Core CI, Sonar analysis, and published quality-gate evidence before merge. The project owner remains the only person who decides when `develop` is released to `main`.
+`DEV-02` is now recorded as **Done (functional slice)**. The implementation revision passed the feature-to-`develop` quality gates; this factual-evidence follow-up must pass the same rerun before merge. The project owner remains the only person who decides when `develop` is released to `main`.
