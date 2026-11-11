@@ -19,9 +19,9 @@ The first hosted push and pull-request CI runs passed on 11 November 2026; the S
 | Locked Node client-map contract test | The deterministic read-only Leaflet bootstrap and the result/selection-map safe-rendering and fallback paths execute with trusted narrow data. | Node VM with fake DOM/Leaflet objects; no browser, tile fetch, credential, or external service. |
 | Restore the SDK from `global.json` | The declared .NET SDK can resolve the solution dependencies. | Public package restore only. |
 | `dotnet format --verify-no-changes` | C# formatting has not drifted from repository conventions. | No code mutation. |
-| Release build with `--warnaserror` | Production and test code compiles without warnings. | No runtime dependency. |
-| Domain, fixture-infrastructure, and fixture-web suites | The fast default regression stays green and fixture-first. | No Docker, credentials, or live provider. |
-| Disposable PostGIS profile and tagged Infrastructure/Web suites | Real spatial mapping, persistence, access, checkout, and HTTP boundaries keep working. | The loopback-only `compose.test.yml` database; test assemblies run sequentially. |
+| Release build with `--warnaserror` | Production and test code, including the separate Worker executable, compiles without warnings. | No runtime dependency. |
+| Domain, fixture-infrastructure, and fixture-web suites | The fast default regression stays green and fixture-first, including the hosted-worker and safe health-check seams. | No Docker, credentials, or live provider. |
+| Disposable PostGIS profile and tagged Infrastructure/Web suites | Real spatial mapping, persistence, access, checkout, worker-heartbeat, and HTTP readiness boundaries keep working. | The loopback-only `compose.test.yml` database; test assemblies run sequentially. |
 | Core CI TRX/OpenCover artifact | A failed or passed core run remains inspectable as .NET test evidence. | Contains no live credential or deployment configuration. |
 | Sonar OpenCover/LCOV artifact | A failed or passed Sonar run retains the imported .NET and client-map coverage evidence. | Contains no live credential or deployment configuration. |
 

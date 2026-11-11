@@ -5,10 +5,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DarkVessels.Infrastructure.Workers;
 
+public interface IFixtureInvestigationProcessor
+{
+    Task<bool> ProcessOneAsync(CancellationToken cancellationToken = default);
+}
+
 public sealed class FixtureInvestigationProcessor(
     DbContextOptions<DataSelectionDbContext> options,
     TimeProvider timeProvider,
-    IFixtureOutcomeCatalog outcomeCatalog)
+    IFixtureOutcomeCatalog outcomeCatalog) : IFixtureInvestigationProcessor
 {
     private const string FixtureSourceMode = "fixture";
 
