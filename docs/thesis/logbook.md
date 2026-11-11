@@ -1583,7 +1583,7 @@ Can the implemented test-first layers be guarded before the fixture MVP is compl
 
 ### Method or change
 
-In an owner-present session, the project owner explicitly approved moving a lean verification gate earlier than the original Phase 3 timing. The new [`ci.yml`](../../.github/workflows/ci.yml) runs for pull requests and pushes targeting `develop` or `main`: it restores the SDK pinned by `global.json`, verifies formatting, builds Release with warnings as errors, runs every current default suite with TRX/OpenCover output, starts the existing disposable PostGIS profile, then executes the tagged Infrastructure and Web categories sequentially before teardown. Test artifacts are retained for 14 days.
+In an owner-present session, the project owner explicitly approved moving a lean verification gate earlier than the original Phase 3 timing. The new [`ci.yml`](../../.github/workflows/ci.yml) runs for every branch push and for pull requests targeting `develop` or `main`: it restores the SDK pinned by `global.json`, verifies formatting, builds Release with warnings as errors, runs every current default suite with TRX/OpenCover output, starts the existing disposable PostGIS profile, then executes the tagged Infrastructure and Web categories sequentially before teardown. Test artifacts are retained for 14 days.
 
 The implementation does not add a deployment service, a production connection, live-provider access, an image registry, or a server action. The committed PostGIS password is the pre-existing disposable loopback test-profile value only. Browser tests are not invented or represented as passed because the intended end-to-end fixture browser suite has not yet been implemented.
 

@@ -8,7 +8,7 @@
 
 ## Trigger and branch policy
 
-[`ci.yml`](../../.github/workflows/ci.yml) runs on pull requests to `develop` or `main`, pushes to either integration/release branch, and deliberate manual dispatches. The job has read-only repository permission, serialises superseded runs for the same pull request or branch, and publishes its TRX and OpenCover files for 14 days.
+[`ci.yml`](../../.github/workflows/ci.yml) runs on every branch push, pull requests to `develop` or `main`, and deliberate manual dispatches. This gives a feature branch fast feedback before review while the pull-request run remains the merge evidence. The job has read-only repository permission, serialises superseded runs for the same pull request or branch, and publishes its TRX and OpenCover files for 14 days.
 
 After the first successful hosted run, make `Continuous Integration / Verify` a required status check for both protected branches. Feature branches should target `develop`; only a release pull request may move the verified `develop` state to `main`.
 
