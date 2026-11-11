@@ -63,7 +63,7 @@ The approved P0 operator boundary is deliberately conservative: an operator may 
 | `selection-over-area` | Polygon exceeding the configured area limit | Bounds rejection; no offer search, order, or job. |
 | `date-reversed` | End before start | Field-level date rejection. |
 | `date-over-limit` | Inclusive date length over configured limit | Bounds rejection. |
-| `failure-*` | Controlled provider outcome | Safe terminal failure category and redacted message. |
+| `failure-*` | Controlled provider outcome | Normalised terminal failure category and safe message code; no raw provider payload. |
 
 ## Required fixture contents
 
@@ -86,11 +86,12 @@ The approved P0 operator boundary is deliberately conservative: an operator may 
 - Runtime matching derives the trusted fixture-case ID from persisted fixture-mode selection values; it must never accept a generated selection ID or a browser-supplied fixture-case ID as an offer lookup key.
 - The embedded fixture catalogue validates v1 manifest/configuration, valid fixture AOIs, offer-set coverage, source mode, collection compatibility, dates, and safe bounding boxes at load time. A match requires exact `fixture` source mode, valid SRID-4326 AOI topology, exact inclusive dates, and the same non-duplicate collection set; it never falls back to a live provider.
 - Each selectable fixture offer includes a positive, uppercase-currency `simulatedQuote` explicitly labelled as simulated with no payment, plus an opaque fixture `outcomeId`. The catalogue constructs both only from trusted embedded JSON; a browser must never submit a price, currency, fixture outcome, or fixture-case ID.
-- The fixture outcome catalogue embeds and validates the v1 manifest and `outcomes.json`, then resolves only trusted opaque outcome IDs. The executable processor handles `no_data` and successful fixture results. For a success, result metadata comes from the descriptor, while source mode, source identifier, and acquisition time come only from the immutable selected-offer snapshot; descriptor-level provenance is validated for contract integrity but is not persisted. Failure descriptors remain deliberately unsupported by the executable processor.
+- The fixture outcome catalogue embeds and validates the v1 manifest and `outcomes.json`, then resolves only trusted opaque outcome IDs. The executable processor handles `no_data`, successful fixture results, and the six supported normalised failure descriptors. For a success, result metadata comes from the descriptor, while source mode, source identifier, and acquisition time come only from the immutable selected-offer snapshot; descriptor-level provenance is validated for contract integrity but is not persisted. A failure persists only its required category and safe message code, creates no result, and cannot be reprocessed once terminal. Fixture descriptors contain no raw provider payload, credential, or exception text; proving redaction of those live inputs remains later controlled-provider and operations work.
+- The protected fixture result route resolves only the known opaque preview reference through an application-managed endpoint after reauthorising the order. The separately embedded marker catalogue validates `markers.geojson` and resolves a marker only for an exact persisted `fixture` source mode, result ID, and marker-set ID match. The Razor marker data attribute emits only the safe marker ID, WGS84 latitude/longitude, and fixed simulated-demo label; the page never renders a `fixture://` reference, marker-set ID, result ID, owner, organisation, or raw fixture path. Live, unknown, and mismatched results receive no markers.
 - `selection-no-offer` remains an explicit known fixture case: discovery reports that it matched while returning zero offers. A semantically unmatched selection is a separate fail-closed outcome.
 - A default test must fail if fixture mode tries to construct a live provider or make a network call.
 - Fixture timings may be absent or deterministic, but they must never be reported as measured production performance.
-- An implementation may add a small preview asset only when the result-map slice needs it; the asset remains clearly fixture/simulated.
+- The protected result-map slice uses the same reauthorised result boundary and a read-only Leaflet contract. Its deterministic Node test executes the narrow client guards and safe fallback paths with fake DOM/Leaflet objects; it does not prove a browser-executed map, tile availability, or accessibility experience.
 
 ## Gate A decisions
 

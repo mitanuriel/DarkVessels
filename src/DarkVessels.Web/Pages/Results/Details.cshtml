@@ -1,0 +1,95 @@
+@page "/results/{orderId:guid}"
+@model DarkVessels.Web.Pages.Results.DetailsModel
+@using System.Globalization
+
+<h1>Fixture investigation result</h1>
+<p id="result-simulation-notice">This is a simulated fixture result, not a vessel-detection conclusion.</p>
+
+@if (Model.Result!.HasMarkers)
+{
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin="anonymous" />
+    <style>
+        #result-map { height: 360px; max-width: 760px; }
+        #result-map-status { min-height: 1.5rem; }
+    </style>
+}
+
+<dl>
+    <dt>Fulfilment status</dt>
+    <dd id="result-fulfilment-status">@Model.Result!.State</dd>
+    <dt>Source mode</dt>
+    <dd id="result-source-mode">@Model.Result.SourceMode</dd>
+    <dt>Collection</dt>
+    <dd id="result-collection">@Model.Result.Collection</dd>
+    <dt>Source identifier</dt>
+    <dd id="result-source-identifier">@Model.Result.SourceIdentifier</dd>
+    <dt>Acquired</dt>
+    <dd id="result-acquired-at">@Model.Result.AcquiredAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)</dd>
+    <dt>Selection start date</dt>
+    <dd id="result-start-date">@Model.Result.StartDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</dd>
+    <dt>Selection end date</dt>
+    <dd id="result-end-date">@Model.Result.EndDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</dd>
+    <dt>Area of interest</dt>
+    <dd id="result-aoi-context">
+        @if (Model.Result.AoiBounds is { } bounds)
+        {
+            @:West @bounds.MinimumLongitude.ToString("F4", CultureInfo.InvariantCulture), south @bounds.MinimumLatitude.ToString("F4", CultureInfo.InvariantCulture), east @bounds.MaximumLongitude.ToString("F4", CultureInfo.InvariantCulture), north @bounds.MaximumLatitude.ToString("F4", CultureInfo.InvariantCulture)
+        }
+        else
+        {
+            @:Unavailable
+        }
+    </dd>
+    <dt>Elapsed processing time</dt>
+    <dd id="result-elapsed-time">@Model.Result.ElapsedTime</dd>
+</dl>
+
+<section aria-labelledby="result-preview-heading">
+    <h2 id="result-preview-heading">Fixture preview</h2>
+    @if (Model.Result.HasPreview)
+    {
+        <img id="result-preview"
+             src="/results/@RouteData.Values["orderId"]/preview"
+             alt="Simulated fixture preview; not a vessel-detection result" />
+    }
+    else
+    {
+        <p id="result-preview-unavailable">No safe preview is available for this result.</p>
+    }
+</section>
+
+<section aria-labelledby="result-map-heading">
+    <h2 id="result-map-heading">Simulated result markers</h2>
+    @if (Model.Result.HasMarkers)
+    {
+        <p id="result-map-legend">Each marker is a Simulated demo marker; markers are not vessel detections.</p>
+        <div id="result-map"
+             role="img"
+             aria-label="Read-only map of simulated demo markers"
+             aria-describedby="result-map-description result-map-status"
+             data-marker-json="@Model.Result.MarkerJson"></div>
+        <p id="result-map-status" aria-live="polite">JavaScript is required to display the simulated marker map. The result details remain available above.</p>
+        <p id="result-map-description">This map presents deterministic fixture demonstration markers, not real vessel detections.</p>
+    }
+    else
+    {
+        <p id="result-map-unavailable">No simulated markers are available for this result.</p>
+    }
+</section>
+
+<section aria-labelledby="result-summary-heading">
+    <h2 id="result-summary-heading">Simulated processing summary</h2>
+    <p id="result-simulated-summary">@Model.Result.ProcessingSummary</p>
+</section>
+
+@if (Model.Result.HasMarkers)
+{
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin="anonymous"></script>
+    <script src="~/js/read-only-leaflet-map.js" asp-append-version="true"></script>
+    <script src="~/js/result-map.js" asp-append-version="true"></script>
+}

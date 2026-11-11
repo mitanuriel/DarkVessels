@@ -30,7 +30,7 @@ public sealed class PurchaseOrderReadService(DbContextOptions<DataSelectionDbCon
         await using var database = new DataSelectionDbContext(options);
         var orders = database.PurchaseOrders
             .AsNoTracking()
-            .Include(order => order.Investigation);
+            .Include(order => order.Investigation.Result);
 
         return requester.Role switch
         {

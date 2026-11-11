@@ -17,9 +17,20 @@
     <ProjectReference Include="..\DarkVessels.Infrastructure\DarkVessels.Infrastructure.csproj" />
   </ItemGroup>
 
+  <!-- The SonarScanner for .NET analyses each project as a module. Keep the
+       client coverage setting on the Web module so its wwwroot scripts and
+       the generated LCOV source paths resolve against the same project. -->
+  <ItemGroup>
+    <SonarQubeSetting Include="sonar.javascript.lcov.reportPaths">
+      <Value>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../TestResults/javascript/lcov.info'))</Value>
+    </SonarQubeSetting>
+  </ItemGroup>
+
   <ItemGroup>
     <EmbeddedResource Include="..\..\fixtures\v1\users.json"
                       LogicalName="DarkVessels.Web.Fixtures.v1.users.json" />
+    <EmbeddedResource Include="..\..\fixtures\v1\previews\fixture-s1-demo.svg"
+                      LogicalName="DarkVessels.Web.Fixtures.v1.previews.fixture-s1-demo.svg" />
   </ItemGroup>
 
 </Project>

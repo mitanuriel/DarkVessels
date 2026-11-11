@@ -1,4 +1,5 @@
 using DarkVessels.Web.Identity;
+using DarkVessels.Web.Results;
 using DarkVessels.Web.Selections;
 using DarkVessels.Web.Checkout;
 using DarkVessels.Domain.Selections;
@@ -8,6 +9,7 @@ using DarkVessels.Infrastructure.Checkout;
 using DarkVessels.Infrastructure.Offers;
 using DarkVessels.Infrastructure.Orders;
 using DarkVessels.Infrastructure.Persistence;
+using DarkVessels.Infrastructure.Results;
 using DarkVessels.Infrastructure.Selections;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -82,6 +84,8 @@ builder.Services.AddScoped<ICheckoutConfirmationService>(serviceProvider => new 
     serviceProvider.GetRequiredService<IDataSelectionOfferDiscoveryService>(),
     Guid.NewGuid));
 builder.Services.AddScoped<IPurchaseOrderReadService, PurchaseOrderReadService>();
+builder.Services.AddSingleton<IResultPreviewProvider, FixtureResultPreviewProvider>();
+builder.Services.AddSingleton<IFixtureResultMarkerCatalog>(FixtureResultMarkerCatalog.LoadEmbedded());
 builder.Services.AddSingleton(new PostGisAoiValidator(dataSelectionConnectionString));
 builder.Services.AddScoped<IDataSelectionCreationService, DataSelectionCreationService>();
 builder.Services.AddSingleton<SelectionReviewAoiGeoJsonSerializer>();

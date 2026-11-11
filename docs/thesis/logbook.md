@@ -1793,3 +1793,133 @@ This is a local domain and real-PostGIS proof of one successful fixture outcome,
 ### Impact and next action
 
 `DEV-06` remains in progress. The next product slice should expose the persisted result through a protected Buyer-own/Analyst-same-organisation read boundary before adding result-map marker rendering. Failed-outcome normalisation, hosted-worker claiming, browser evidence, live integration, and deployment remain separate work.
+
+## LOG-2026-11-11-13 — Protected fixture result review and preview proven
+
+**Phase/task:** Phase 2 `DEV-06C` protected fixture-result review\
+**Specification trace:** `US-07` AC1–3; `FR-08` to `FR-10`, `FR-21`; `QR-01`, `QR-03`, `QR-11`, `QR-12`, `QR-14`\
+**Thesis theme:** TDD, access control, safe result presentation, fixture evidence, and integration quality\
+**Environment:** Local Git feature branch and GitHub PR `#14`; .NET SDK `10.0.402`; xUnit; Razor Pages; EF Core/Npgsql/PostGIS; embedded fixture SVG; ordinary offline regression plus an explicit loopback-only disposable PostGIS profile; hosted Core CI and SonarQube Cloud analysis/quality-gate runs; no browser execution, live provider, payment provider, deployment, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can a completed fixture result be shown only to its owning Buyer or same-organisation Maritime Analyst, including selected AOI/date context, provenance, elapsed time, and a preview, without disclosing customer data, raw fixture storage references, or simulated marker identifiers?
+
+### Method or change
+
+The slice began with ordinary Web tests for `/results/{orderId}` and `/results/{orderId}/preview`. Before implementation, all four route tests failed because neither route existed; the new real-PostGIS materialisation test also failed because `PurchaseOrderReadService` loaded an investigation without its one-to-one result. The order query now includes the result only after its existing Buyer-own/Analyst-same-organisation predicate.
+
+The result page first reads the visible order, requires `Succeeded` plus a result, then reuses the visible-selection read boundary for AOI/date context. It renders a narrow view model containing only status, source mode, collection, source identifier, acquisition time, selection bounds/dates, elapsed time, and the safe simulated summary. The preview is served by a separate route that repeats order authorisation and resolves the one known opaque fixture reference from an embedded SVG resource. Neither page serializes the opaque `fixture://` value, result ID, marker-set identifier, order owner, organisation, or confirmation identifier.
+
+### Evidence
+
+- Initial ordinary Web red state: four result-route tests returned `404`; the expected handler/service calls did not occur.
+- Initial real-PostGIS red state: `PurchaseOrderReadServiceTests.FindVisibleAsync_WhenBuyerOrSameOrganisationAnalystReadsSucceededOrder_MaterializesItsResult` found a null result because the nested navigation was not loaded.
+- Focused ordinary Web result tests after implementation: `4` passed, `0` failed, `0` skipped; the Platform Operator is redirected to access denied for both result and preview routes before either customer-read service is called.
+- Focused real PostGIS result-route tests after implementation: `2` passed, `0` failed, `0` skipped; both the Buyer-own and same-organisation Analyst received `200` pages and SVG previews, while same-organisation unowned Buyer, cross-organisation Buyer, and unknown-order requests received the same safe `404` from both routes.
+- Release formatting verification completed without changes; Release build with `--warnaserror` reported `0` warnings and `0` errors.
+- Final default offline suites: Domain `58` passed; Infrastructure `17` passed and `21` explicit PostGIS tests skipped; Web `60` passed and `13` explicit PostGIS tests skipped; all had `0` failures.
+- Explicit disposable PostGIS suites: Infrastructure `21` passed and Web `13` passed; both had `0` failures/skips. The container, network, and test-only volume were removed after verification.
+- AI assistance and independent verification: AI assisted test/design review; an independent review prompted negative preview-route coverage, which was added and passed. Local compiler, formatter, default suite, and real PostGIS results above were run independently; no raw preview reference, marker identifier, or coverage threshold was suppressed.
+- Hosted PR evidence: the first `SonarCloud Code Analysis` publication found an exact floating-point comparison and gave new code a `C` reliability rating even though Core CI and the scanner workflow passed. The branch replaced that comparison with exact `TimeSpan` equality and resolved two accompanying maintainability findings; the rerun passed Core CI, Sonar analysis, and the published SonarCloud quality gate before PR `#14` merged to `develop`.
+
+### Observed result
+
+The authorised result page rendered `Succeeded`, selected-offer provenance, AOI/date context, a three-second fixture processing duration, and an explicitly simulated summary. The separately authorised preview endpoint returned the embedded SVG as `image/svg+xml` to both permitted roles; the Platform Operator was redirected to access denied before any customer read. Same-organisation non-owner, cross-organisation Buyer, and unknown-order requests produced indistinguishable safe `404` responses from both routes. The response tests found no owner/organisation, `fixture://` reference, result ID, or marker-set ID.
+
+### Interpretation and limitation
+
+This is a fixture-mode, local test-host proof of one protected result-review boundary, independently gated by the recorded hosted PR checks. It does not prove a browser-rendered map or accessibility experience, result-marker rendering, normalised failed outcomes, a live preview/provider, general preview storage, atomic worker claiming, migrations, performance, deployment, or Hetzner operation. The embedded fixture SVG is a fixed safe asset, not a production image-storage design.
+
+### Impact and next action
+
+PR `#14` passed Core CI and the SonarQube Cloud quality gate, then merged to `develop`. `DEV-06` remains in progress while fixture failures are normalised; keep result-map markers as the separately scoped `DEV-07` slice after the remaining terminal lifecycle path is safe.
+
+## LOG-2026-11-11-14 — Fixture failure normalisation proven without result leakage
+
+**Phase/task:** Phase 2 `DEV-06D` normalised fixture-failure lifecycle\
+**Specification trace:** fixture-only terminal-classification portions of `US-04` AC4 and `US-05` AC1–2; `FR-04`, safe-classification portion of `FR-11`, `FR-09`; `QR-01`, `QR-03`, `QR-05`, `QR-08`, `QR-12`, `QR-14`, `QR-16`\
+**Thesis theme:** TDD, safe failure classification, lifecycle persistence, ownership, and integration quality\
+**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit; EF Core/Npgsql/PostGIS; embedded versioned fixture outcomes; ordinary offline regression plus an explicit loopback-only disposable PostGIS profile; no real provider payload, credential, browser execution, hosted CI result for this branch, deployment, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can each supported deterministic fixture failure be classified before persistence so an investigation reaches a terminal `Failed` state with only a normalised category and safe message code, creates no result or preview, and cannot leak a successful-result route to an authorised owner?
+
+### Method or change
+
+The domain test was written first against a missing `FailureCategory` and an intended `MarkFailed` overload. The first run was deliberately compile-red. `Investigation` now requires nonblank category and safe-code values before an active investigation can become `Failed`, and records both alongside its terminal timestamp. The persistence mapping bounds the category to the same limited shape as the existing safe code.
+
+The existing embedded outcome catalogue already validates the six fixture failure descriptors. Its test coverage now names all six category/code pairs. The processor resolves a trusted `Failed` descriptor only after entering `Acquiring`, records its category/code, saves no `InvestigationResult`, and sees no queued work on a repeat delivery. The focused real-PostGIS test began red because `failure-timeout` was intentionally unsupported; it then passed after the narrow processor branch was added.
+
+The protected order page continues to render an authorised terminal `Failed` status. Result and preview routes remain success-only: a failed order receives the same safe `404` boundary and does not invoke selection or preview resolution. This is verified both with ordinary recording doubles and a persisted PostGIS order.
+
+### Evidence
+
+- Initial domain red state: `CS1739`, `CS1061`, and `CS1501` showed that neither a failure category nor the required failure-details transition existed.
+- Initial real-PostGIS worker red state: `FixtureInvestigationProcessor` threw `InvalidOperationException: Unsupported fixture outcome 'failure-timeout'`.
+- Focused green evidence: Domain lifecycle tests `8` passed; outcome-catalogue tests `9` passed; fixture-worker PostGIS tests `3` passed; ordinary result/order-route tests `8` passed; persisted PostGIS result-route tests `3` passed. All had `0` failures.
+- Release formatting verification completed without changes; Release build with `--warnaserror` reported `0` warnings and `0` errors.
+- Final default offline suites: Domain `61` passed; Infrastructure `22` passed and `22` explicit PostGIS tests skipped; Web `62` passed and `14` explicit PostGIS tests skipped; all had `0` failures.
+- Explicit disposable PostGIS suites: Infrastructure `22` passed and Web `14` passed; both had `0` failures/skips. The container, network, and test-only volume were removed after verification.
+- Independent review found no functional or privacy blocker and confirmed the scope distinction between fixture-safe normalisation and still-deferred raw-provider redaction, retries, human-readable message UI, operations, live acquisition, and markers.
+
+### Observed result
+
+The `failure-timeout` fixture persisted `Failed`, `timeout`, and `source_request_timed_out` with deterministic acquiring and terminal timestamps, while `InvestigationResults` remained empty. A second delivery returned `false`. The catalogue test verified equivalent typed normalisation for provider-unavailable, request-rejected, timeout, authentication/configuration, rate-limited, and malformed-response descriptors. A visible failed order rendered `Failed`, while its result and preview URLs returned safe `404` responses with no preview, result, category, or code.
+
+### Interpretation and limitation
+
+This is a deterministic fixture and local PostGIS proof of normalised failure persistence and non-disclosure. The fixture descriptors themselves contain no raw provider payload or secret-like input, so it does **not** prove full provider/log redaction required by `AT-LIVE-04`; it also does not implement retry policy, a human-readable safe-message catalogue/UI, correlated operator records, live acquisition, atomic worker claiming, browser evidence, migrations, deployment, or Hetzner operation.
+
+### Impact and next action
+
+Open the feature PR to `develop`, require the existing CI and Sonar checks, and merge only when they pass. The remaining `DEV-06` terminal paths are now safe at the current fixture boundary; implement the separately scoped, clearly labelled fixture result markers as `DEV-07` next.
+
+## LOG-2026-11-11-15 — Safe simulated result-marker contract proven
+
+**Phase/task:** Phase 2 `DEV-07` clearly labelled fixture result markers\
+**Specification trace:** `US-14` AC1–3; `FR-24`; `QR-01`, `QR-11`, `QR-15`\
+**Thesis theme:** TDD, fixture integrity, safe presentation boundaries, and integration quality\
+**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit; ASP.NET Core Razor Pages; EF Core/Npgsql/PostGIS; embedded versioned GeoJSON; ordinary offline Web/test-host checks; explicit loopback-only disposable PostGIS profile; deterministic Node VM client-script execution with LCOV; GitHub Actions and SonarQube Cloud PR verification at `216321a`; no browser automation, live provider, deployment, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can an authorised successful fixture result display its known map markers through a small safe presentation model while preventing a live, unknown, mismatched, queued, failed, or unauthorised result from fabricating a vessel-detection claim or disclosing fixture internals?
+
+### Method or change
+
+The fixture-marker catalogue test was introduced first. Its initial compile-red state showed that no marker catalogue or trusted fixture-marker namespace existed. The first ordinary result-route test was then red: eligible pages contained neither a result-map data attribute nor a safe fallback. A persisted PostGIS result-map assertion also began red because the existing seed used a synthetic `fixture-result-review` ID while `markers.geojson` deliberately belongs only to `fixture-result-s1-success`.
+
+`FixtureResultMarkerCatalog` now loads `markers.geojson` as an embedded resource, validates the v1 manifest reference, a nonempty GeoJSON `FeatureCollection`, unique feature IDs, exact simulated-demo labels, `isSimulated: true`, `Point` geometry, and finite WGS84 coordinates. It resolves markers only when a persisted successful result has exact `fixture` source mode, canonical result ID, and marker-set ID values. It returns only marker ID, latitude, longitude, and label; it does not expose lookup metadata. The synthetic test seeds were corrected to use the canonical fixture result ID where they intend to represent an eligible marker result.
+
+The protected result page converts only those safe values to a data attribute for a read-only Leaflet map. The visible legend and popup label say `Simulated demo marker` and explicitly state that markers are not vessel detections. The client script revalidates JSON shape, unique IDs, fixed label, finite WGS84 values, and uses a DOM text node for the popup rather than HTML interpolation. Empty catalog results show a safe no-marker state. Result access control remains unchanged: the map is reached only after the existing protected order/result and selection reads.
+
+The first hosted quality gate found `70.3%` coverage on new code and `11.4%` duplicated lines on new code, below the established `80%`/`3%` thresholds. The repair deliberately kept those thresholds unchanged: shared embedded-fixture JSON primitives replaced copied parser code; a shared read-only Leaflet bootstrap replaced copied map setup; malformed manifest/marker cases expanded the fail-closed catalogue tests; and a locked Node VM test now executes the read-only map scripts and emits LCOV for SonarQube Cloud. This Node proof uses fake DOM/Leaflet objects and therefore remains distinct from browser acceptance evidence.
+
+The first LCOV repair generated the report but the .NET scanner could not resolve its paths when the report setting was inherited by every solution module. The final repair normalised each `SF:` entry to an absolute checkout path, attached `sonar.javascript.lcov.reportPaths` to the Web project that owns the static scripts, and used `npm ci --ignore-scripts` because the locked client-test tooling has no install-time build requirement. No quality threshold, source/coverage exclusion, or issue acceptance was used to obtain a pass.
+
+### Evidence
+
+- Initial compile-red catalogue state: `CS0234` and `CS0246` confirmed that the marker-catalogue namespace and type did not exist.
+- Initial ordinary HTTP red state: four result-map assertions failed because the page had neither `result-map` nor `result-map-unavailable` markup.
+- Initial persisted PostGIS red state: the protected result page had no marker map because the test seed's synthetic result ID did not match the trusted marker contract.
+- Initial hosted quality-gate evidence: PR `#16` passed Core CI and the scanner job, but published `SonarCloud Code Analysis` reported `70.3%` coverage on new code and `11.4%` duplicated lines on new code; no quality threshold, exclusion, or source scope was weakened.
+- Focused green evidence after the repair: fixture-marker catalogue tests `17` passed; combined ordinary result/selection map tests `12` passed; focused persisted result-map PostGIS test remained `1` passed; all had `0` failures. `npm run test:client:coverage` emitted LCOV with `23/23` lines and `3/3` branches for the shared map helper, `50/50` and `22/22` for the result-map script, and `56/56` and `27/28` for the selection-review map script.
+- Release formatting verification completed without changes; Release build with `--warnaserror` reported `0` warnings and `0` errors.
+- Final default offline suites: Domain `61` passed; Infrastructure `39` passed and `22` explicit PostGIS tests skipped; Web `66` passed and `14` explicit PostGIS tests skipped; all had `0` failures.
+- Explicit disposable PostGIS suites: Infrastructure `22` passed and Web `14` passed, both with `0` failures/skips. The disposable profile was torn down with `docker compose -f compose.test.yml --profile integration down -v` after verification.
+- Final hosted repair evidence: PR `#16` revision `216321a` passed `Continuous Integration / Verify`, `SonarQube Cloud / Analyze`, and the published `SonarCloud Code Analysis` quality gate. The scanner imported `TestResults/javascript/lcov.info` without an unresolved-path warning; the published gate reported `91.4%` coverage and `0.0%` duplication on new code with `0` security hotspots. The workflow retained its 14-day Sonar coverage artifact.
+- The passed gate still reports four visible non-gate issues (test-data typing, the Node test-file rule, a `GeneratedRegex` suggestion, and `role="img"` accessibility guidance). They were neither suppressed nor marked accepted; they remain explicit follow-up quality work.
+
+### Observed result
+
+The canonical fixture result received exactly `marker-demo-001` at latitude `56.004`, longitude `10.003` and `marker-demo-002` at latitude `56.006`, longitude `10.007`, each labelled `Simulated demo marker`. The HTML test parsed the narrow marker JSON and verified that it contained none of the result ID, marker-set ID, opaque preview reference, owner, or organisation. A live source mode, unknown result ID, or unknown marker-set ID produced no map data; queued and failed result routes remained safe non-result paths. The persisted buyer and same-organisation analyst result route retained its protected status while rendering the same safe map contract.
+
+### Interpretation and limitation
+
+This is fixture-only, server/HTTP, local PostGIS, and deterministic Node client-script evidence for a simulated-map presentation contract. It proves neither JavaScript execution in a browser, Leaflet/tile availability, popup interaction, keyboard or assistive-technology use, visual layout, live vessel detection, live provider data, real detection validation, raw-provider payload/log redaction, retry policy, operational diagnostics, migrations, deployment, or Hetzner operation. The Node script checks are defensive client-unit checks, not browser evidence.
+
+### Impact and next action
+
+`DEV-07` is complete as a functional fixture slice. Its feature PR passed the established Core CI and SonarQube Cloud checks and may move only to `develop`. The project owner retains the deliberate decision of when accumulated `develop` work is released to `main`; the next planned implementation slice is `DEV-08A` safe operator diagnostics and correlated lifecycle evidence. Health/readiness remains a later slice because a real worker heartbeat and testable dependency probe do not yet exist.

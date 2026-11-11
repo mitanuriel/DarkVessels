@@ -29,6 +29,21 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Restore client-side test tooling
+        # The client contract test has no install-time build requirement.
+        # Disabling lifecycle scripts keeps dependency installation hermetic and
+        # satisfies the supply-chain safety check without weakening the test.
+        run: npm ci --ignore-scripts
+
+      - name: Test safe result-map client contract
+        run: npm run test:client
+
       - name: Set up .NET SDK
         uses: actions/setup-dotnet@v6
         with:

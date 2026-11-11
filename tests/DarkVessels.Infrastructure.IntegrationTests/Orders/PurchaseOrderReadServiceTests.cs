@@ -18,6 +18,7 @@ public sealed class PurchaseOrderReadServiceTests
     private static readonly Guid BuyerAOrderId = Guid.Parse("a5f7e20a-3da0-4aa4-864f-ec1271f4467c");
     private static readonly Guid BuyerBOrderId = Guid.Parse("7a93d9c0-7e02-45a1-b4ed-71a5e17dc52f");
     private static readonly Guid BuyerCOrderId = Guid.Parse("d077d5c1-0c5e-49e2-a3ba-9bb7778396f6");
+    private static readonly Guid SucceededOrderId = Guid.Parse("6e55d43e-ef5f-49b1-9568-f422361eaa60");
 
     [PostGisFact]
     [Trait("Category", "PostGIS")]
@@ -81,6 +82,28 @@ public sealed class PurchaseOrderReadServiceTests
         Assert.Null(operatorOrder);
     }
 
+    [PostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task FindVisibleAsync_WhenBuyerOrSameOrganisationAnalystReadsSucceededOrder_MaterializesItsResult()
+    {
+        var service = await CreateSeededServiceAsync();
+
+        var buyerOrder = await service.FindVisibleAsync(
+            SucceededOrderId,
+            new RequestingUser("buyer-a", "org-alpha", PlatformRole.Buyer));
+        var analystOrder = await service.FindVisibleAsync(
+            SucceededOrderId,
+            new RequestingUser("analyst-a", "org-alpha", PlatformRole.MaritimeAnalyst));
+
+        var buyerResult = Assert.IsType<InvestigationResult>(buyerOrder?.Investigation.Result);
+        var analystResult = Assert.IsType<InvestigationResult>(analystOrder?.Investigation.Result);
+
+        Assert.Equal(InvestigationState.Succeeded, buyerOrder!.Investigation.State);
+        Assert.Equal("fixture-s2-result-review", buyerResult.SourceIdentifier);
+        Assert.Equal("fixture://v1/previews/fixture-s1-demo.svg", buyerResult.PreviewReference);
+        Assert.Equal("fixture-s2-result-review", analystResult.SourceIdentifier);
+    }
+
     private static async Task<PurchaseOrderReadService> CreateSeededServiceAsync()
     {
         var options = DataSelectionDbContextOptions.CreateForPostgres(
@@ -99,7 +122,8 @@ public sealed class PurchaseOrderReadServiceTests
         database.PurchaseOrders.AddRange(
             CreateOrder(BuyerAOrderId, BuyerASelectionId, "buyer-a", "org-alpha"),
             CreateOrder(BuyerBOrderId, BuyerBSelectionId, "buyer-b", "org-alpha"),
-            CreateOrder(BuyerCOrderId, BuyerCSelectionId, "buyer-c", "org-beta"));
+            CreateOrder(BuyerCOrderId, BuyerCSelectionId, "buyer-c", "org-beta"),
+            CreateSucceededOrder(SucceededOrderId, BuyerASelectionId, "buyer-a", "org-alpha"));
         await database.SaveChangesAsync();
 
         return new PurchaseOrderReadService(options);
@@ -149,4 +173,32 @@ public sealed class PurchaseOrderReadServiceTests
                 Label: "Simulated quote — no payment is taken"),
             FixtureOutcomeId: "outcome-success-s1"),
         investigationId: Guid.NewGuid());
+
+    private static PurchaseOrder CreateSucceededOrder(
+        Guid orderId,
+        Guid selectionId,
+        string ownerUserId,
+        string organisationId)
+    {
+        var order = CreateOrder(orderId, selectionId, ownerUserId, organisationId);
+        var acquiringAtUtc = new DateTimeOffset(2026, 11, 11, 15, 0, 0, TimeSpan.Zero);
+        order.Investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
+        order.Investigation.StartProcessing();
+        order.Investigation.CompleteSucceeded(
+            new FixedTimeProvider(acquiringAtUtc.AddSeconds(3)),
+            InvestigationResult.Create(
+                resultId: "fixture-result-review",
+                sourceMode: "fixture",
+                sourceIdentifier: "fixture-s2-result-review",
+                acquiredAtUtc: new DateTimeOffset(2024, 9, 19, 10, 15, 0, TimeSpan.Zero),
+                previewReference: "fixture://v1/previews/fixture-s1-demo.svg",
+                processingSummary: "Simulated fixture processing; no vessel-detection model was run.",
+                markerSetId: "markers-fixture-s1-success"));
+        return order;
+    }
+
+    private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => utcNow;
+    }
 }
