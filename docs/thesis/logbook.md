@@ -1971,7 +1971,7 @@ This is a local fixture, real-PostGIS, protected HTTP, and independently gated P
 **Phase/task:** Phase 2 `DEV-08B` controlled `AT-OPS-02` redaction boundary (second part of `DEV-08`)\
 **Specification trace:** `US-09` AC2; `FR-15`; `QR-01`, `QR-06`, `QR-10`, `QR-14`\
 **Thesis theme:** TDD, least-data design, redaction-by-dropping, structured logging, and integration quality\
-**Environment:** Local Git feature branch `feature/redact-diagnostic-output`; .NET SDK `10.0.402`; xUnit; ASP.NET Core Identity/Razor Pages; EF Core/Npgsql/PostGIS; embedded v1 fixture safe-message catalogue; captured in-memory structured logger; explicit loopback-only disposable PostGIS profile; local Release CI-shaped checks; no live provider, real credential, deployed log sink, browser automation, hosted worker, hosted CI/Sonar result for this branch, deployment, Hetzner action, public endpoint, or production configuration
+**Environment:** Local Git feature branch `feature/redact-diagnostic-output`; .NET SDK `10.0.402`; xUnit; ASP.NET Core Identity/Razor Pages; EF Core/Npgsql/PostGIS; embedded v1 fixture safe-message catalogue; captured in-memory structured logger; explicit loopback-only disposable PostGIS profile; local Release CI-shaped checks; hosted GitHub Actions and SonarQube Cloud PR `#19` evidence at revision `c74f977`; no live provider, real credential, deployed log sink, browser automation, hosted worker, deployment, Hetzner action, public endpoint, or production configuration
 
 ### Question or hypothesis
 
@@ -1994,6 +1994,7 @@ The narrow operational read service still queries only lifecycle-event fields. B
 - Real-PostGIS and protected HTTP evidence: the Infrastructure category `25` passed and the Web category `16` passed in Release with `0` failures/skips. The persisted route test confirms the authorised operator sees only the fixed safe category/code/text and none of the raw sentinel, token header name, client-secret configuration key, or connection-string configuration key. A deliberate direct-persistence bypass test also proves an untrusted stored category/code is replaced by the generic fallback before the public projection. The disposable container, network, and volume were removed after the run.
 - Release formatting verification completed without changes; Release build with `--warnaserror` reported `0` warnings and `0` errors. `npm run test:client` passed.
 - Final default offline Release suites: Domain `62` passed; Infrastructure `44` passed and `25` explicit PostGIS tests skipped; Web `68` passed and `16` explicit PostGIS tests skipped; all had `0` failures.
+- Hosted PR evidence: PR `#19` revision `c74f977` passed `Continuous Integration / Verify`, `SonarQube Cloud / Analyze`, the published `SonarCloud Code Analysis` quality gate, and CodeRabbit. This records the implementation revision; the factual-evidence follow-up remains subject to the same rerun before merge.
 
 ### Observed result
 
@@ -2005,4 +2006,4 @@ This is controlled local TDD, structured-log capture, real-PostGIS, and protecte
 
 ### Impact and next action
 
-`DEV-08` remains **in progress**. `AT-OPS-01` and the controlled `AT-OPS-02` boundary now have local evidence; `AT-OPS-03` remains next only after a real worker heartbeat and dependency probe are designed. Commit and push this feature branch, open its PR to `develop`, and require the established CI and SonarQube checks before merging it there. The project owner alone decides whether and when accumulated `develop` work is promoted to `main`.
+`DEV-08` remains **in progress**. `AT-OPS-01` and the controlled `AT-OPS-02` boundary now have local and independently gated PR evidence; `AT-OPS-03` remains next only after a real worker heartbeat and dependency probe are designed. The factual-evidence follow-up must pass the same feature-to-`develop` checks before merge. The project owner alone decides whether and when accumulated `develop` work is promoted to `main`.
