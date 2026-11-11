@@ -1,4 +1,5 @@
 using DarkVessels.Web.Identity;
+using DarkVessels.Web.Operations;
 using DarkVessels.Web.Results;
 using DarkVessels.Web.Selections;
 using DarkVessels.Web.Checkout;
@@ -12,8 +13,11 @@ using DarkVessels.Infrastructure.Operations;
 using DarkVessels.Infrastructure.Persistence;
 using DarkVessels.Infrastructure.Results;
 using DarkVessels.Infrastructure.Selections;
+using DarkVessels.Infrastructure.Workers;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,6 +43,17 @@ var sourcePolicyLiveEnabled = sourcePolicySection.GetValue<bool?>("LiveEnabled")
 var sourcePolicySnapshot = SourcePolicySnapshot.CreateFixtureOnly(
     sourcePolicySection["Mode"],
     sourcePolicyLiveEnabled);
+var workerHeartbeatMaximumAgeSeconds = builder.Configuration.GetValue<int?>(
+    "Readiness:WorkerHeartbeatMaximumAgeSeconds")
+    ?? throw new InvalidOperationException("Readiness:WorkerHeartbeatMaximumAgeSeconds must be configured.");
+var databaseProbeTimeoutSeconds = builder.Configuration.GetValue<int?>("Readiness:DatabaseProbeTimeoutSeconds")
+    ?? throw new InvalidOperationException("Readiness:DatabaseProbeTimeoutSeconds must be configured.");
+var workerHeartbeatPolicy = new WorkerHeartbeatPolicy(
+    builder.Configuration["Worker:Name"]
+        ?? throw new InvalidOperationException("Worker:Name must be configured."),
+    TimeSpan.FromSeconds(workerHeartbeatMaximumAgeSeconds));
+var databaseReadinessPolicy = new DatabaseReadinessPolicy(
+    TimeSpan.FromSeconds(databaseProbeTimeoutSeconds));
 
 builder.Services.AddDbContext<ApplicationIdentityDbContext>(options =>
 {
@@ -75,9 +90,22 @@ builder.Services.AddSingleton(new SelectionValidationPolicy(
     new AllowedCollections(allowedCollectionIds)));
 builder.Services.AddSingleton(new AoiAreaLimit(maximumAoiAreaSquareKilometres));
 builder.Services.AddSingleton(sourcePolicySnapshot);
+builder.Services.AddSingleton(workerHeartbeatPolicy);
+builder.Services.AddSingleton(databaseReadinessPolicy);
 builder.Services.AddSingleton<GeoJsonPolygonInputParser>();
 builder.Services.AddScoped<SelectionDraftValidator>();
 builder.Services.AddSingleton(DataSelectionDbContextOptions.CreateForPostgres(dataSelectionConnectionString));
+builder.Services.AddSingleton<IWorkerHeartbeatStore, WorkerHeartbeatStore>();
+builder.Services
+    .AddHealthChecks()
+    .AddCheck<DatabaseReadinessHealthCheck>(
+        "database",
+        tags: ["ready"],
+        timeout: databaseReadinessPolicy.ProbeTimeout)
+    .AddCheck<WorkerHeartbeatHealthCheck>(
+        "worker",
+        tags: ["ready"],
+        timeout: databaseReadinessPolicy.ProbeTimeout);
 builder.Services.AddScoped<IDataSelectionReadService, DataSelectionReadService>();
 builder.Services.AddSingleton<IDataSelectionOfferDiscoveryService>(FixtureOfferCatalog.LoadEmbedded());
 builder.Services.AddSingleton<ICheckoutConfirmationEnvelopeProtector, CheckoutConfirmationEnvelopeProtector>();
@@ -108,6 +136,22 @@ if (builder.Configuration.GetValue<bool>("FixtureIdentity:SeedEnabled"))
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = static _ => false,
+    ResponseWriter = SafeHealthResponseWriter.WriteAsync
+}).AllowAnonymous();
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = registration => registration.Tags.Contains("ready", StringComparer.Ordinal),
+    ResponseWriter = SafeHealthResponseWriter.WriteAsync,
+    ResultStatusCodes = new Dictionary<HealthStatus, int>
+    {
+        [HealthStatus.Healthy] = StatusCodes.Status200OK,
+        [HealthStatus.Degraded] = StatusCodes.Status503ServiceUnavailable,
+        [HealthStatus.Unhealthy] = StatusCodes.Status503ServiceUnavailable
+    }
+}).AllowAnonymous();
 app.MapRazorPages();
 
 app.Run();

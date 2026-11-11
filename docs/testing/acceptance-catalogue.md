@@ -341,11 +341,11 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 ### AT-OPS-03 — Report application and dependency health separately
 
 **Trace:** `US-09` AC3; `FR-16`\
-**Source / planned layers:** Fixture/default; health/readiness integration
+**Source / implemented local layers:** Worker-host fixture/default; real PostGIS heartbeat/readiness integration; anonymous safe Web health routes
 
-**Given** a running application and an unavailable worker or external-provider dependency.\
+**Given** a running application with a missing, stale, or unavailable worker dependency.\
 **When** health or readiness is requested.\
-**Then** application-process health and dependency degradation are reported separately.
+**Then** `/health/live` remains a successful Web-process response while `/health/ready` reports the `database` and `worker` dependency status separately and returns `503` until both are healthy. The response contains only fixed status strings. Fixture/live-disabled mode does not contact a provider; live-provider availability remains `DEV-09` work.
 
 ### AT-CTL-01 — Keep core behaviour controllable and bounded in offline tests
 

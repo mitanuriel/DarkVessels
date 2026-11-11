@@ -2007,3 +2007,43 @@ This is controlled local TDD, structured-log capture, real-PostGIS, and protecte
 ### Impact and next action
 
 `DEV-08` remains **in progress**. `AT-OPS-01` and the controlled `AT-OPS-02` boundary now have local and independently gated PR evidence; `AT-OPS-03` remains next only after a real worker heartbeat and dependency probe are designed. The factual-evidence follow-up must pass the same feature-to-`develop` checks before merge. The project owner alone decides whether and when accumulated `develop` work is promoted to `main`.
+
+## LOG-2026-11-11-18 — Durable worker heartbeat and safe readiness boundary proven
+
+**Phase/task:** Phase 2 `DEV-08C`, `AT-OPS-03` application/dependency health boundary (third part of `DEV-08`)\
+**Specification trace:** `US-09` AC3; `FR-16`; `QR-01`, `QR-02`, `QR-06`, `QR-10`\
+**Thesis theme:** TDD, observable worker lifecycle, safe operational status, and integration quality\
+**Environment:** Local Git feature branch `feature/health-readiness-heartbeat`; .NET SDK `10.0.402`; separate .NET Worker executable; ASP.NET Core health checks/Razor Pages test host; EF Core/Npgsql/PostGIS; explicit loopback-only disposable PostGIS profile; local Release CI-shaped checks; hosted PR `#20` Core CI and scanner evidence; no browser automation, live provider, deployment, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can a separately hosted fixture worker write a durable heartbeat only after a successful database cycle, while public-safe Web liveness and readiness endpoints distinguish a running Web process from an unavailable database or missing/stale worker?
+
+### Method or change
+
+The first focused tests were deliberately compile-red: `CS0234`/`CS0246` confirmed that the health-check namespace, worker heartbeat store, worker-cycle seam, and health-check types did not exist. The initial health route assertion then failed because the safe response correctly reported `not_ready` for the intentionally unreachable database rather than the test's incorrect `healthy` expectation.
+
+A separate `DarkVessels.Worker` executable now validates the existing fixture-only source policy and hosts `FixtureInvestigationWorker` as a sequential `BackgroundService`. Its first cycle runs immediately, then waits by the configured poll interval. `FixtureWorkerCycle` calls the existing processor once and writes a heartbeat only after it returns successfully; a processor failure reaches no heartbeat write. The persistence model stores one row keyed by configured worker name and a UTC successful-cycle timestamp, with no history, hostname, process ID, order, selection, payload, exception, credential, or configuration data.
+
+The Web host registers two built-in health checks. `/health/live` filters out dependency checks and proves only that the Web pipeline can answer. `/health/ready` uses a bounded `CanConnectAsync` database probe plus a durable named-worker heartbeat check. A fresh heartbeat is healthy; a missing, stale, or future timestamp is degraded. Both degraded and unhealthy readiness states map to `503`. The response writer serialises only fixed `status`, `database`, and `worker` strings and excludes health-check descriptions, exceptions, data, connection strings, timestamps, and configuration.
+
+### Evidence
+
+- Focused default tests: `DatabaseReadinessHealthCheckTests` `1`, `WorkerHeartbeatHealthCheckTests` `4`, `HealthEndpointTests` `1`, `FixtureWorkerCycleTests` failure path `1`, and `FixtureInvestigationWorkerTests` `4` passed. They cover bounded fail-closed database/heartbeat probes, fresh/missing/stale/future heartbeat classification, separate anonymous liveness versus unavailable readiness, safe failure-body absence checks, no heartbeat after a controlled processor failure, immediate hosted-worker cycle invocation before its long polling wait, and fixed-warning/retry behaviour for known database, persistence, and processing failures.
+- Real PostGIS checks: `FixtureWorkerCycleTests` persisted a known UTC heartbeat after a successful idle database cycle; `HealthEndpointPostGisTests` proved `200` for fresh database/heartbeat readiness and `503` for both missing and stale heartbeat while the database component remained healthy. The full tagged Release categories then passed: Infrastructure `26` and Web `17`, both with `0` failures/skips.
+- The separately executable Worker host was briefly started against the disposable profile with only fixture-mode configuration. A direct read of the test-only `worker_heartbeats` table observed the expected worker name with a fresh UTC timestamp; it was stopped cleanly. This proves the local host composition, not a deployed process.
+- Release formatting verification completed without changes; the full Release build with `--warnaserror` reported `0` warnings and `0` errors. `npm run test:client` passed.
+- Final default offline Release suites: Domain `62` passed; Infrastructure `49` passed and `26` explicit PostGIS tests skipped; Web `74` passed and `17` explicit PostGIS tests skipped; all had `0` failures. Hosted CI/SonarQube Cloud evidence has not yet been observed for this feature revision.
+- Quality-gate follow-up: the first hosted PR `#20` scan passed Core CI and scanner upload but the published SonarCloud gate reported `79.2%` coverage on new code against the required `80%`. The threshold was retained. Focused tests now prove invalid worker/readiness-policy rejection, a cancelled heartbeat probe failing closed, cancellation-aware worker shutdown without a false failure warning, and an existing durable heartbeat being updated rather than duplicated. The focused default tests and the real-PostGIS durable-update test passed locally; Release formatting and the warnings-as-errors build remained clean. A fresh hosted gate result is still required before merge.
+
+### Observed result
+
+When the Web test host used its intentionally unusable data connection, `/health/live` returned `200` with `healthy`, while `/health/ready` returned `503` with `not_ready`, `database: unhealthy`, and `worker: unhealthy`; its body contained none of the host name, connection configuration key, or test user value. Against the real disposable database, a fresh worker heartbeat changed readiness to `200`; removing or ageing that same durable row changed only readiness back to `503` while liveness stayed independent.
+
+### Interpretation and limitation
+
+This is local fixture, hosted-worker seam, real-PostGIS, and Web test-host evidence for the application-versus-dependency portion of `AT-OPS-03`. It does not prove a Docker Compose or Hetzner web/worker deployment, migrations, restart recovery, external-provider availability, a live Copernicus probe, browser/operator dashboard, production monitoring sink, metrics/queue age/duration measurement, retry policy, atomic or multi-worker claiming, or a public endpoint. The one-worker heartbeat deliberately reports only successful completed cycles; its maximum age must be configured to tolerate the valid processing duration for the target environment.
+
+### Impact and next action
+
+`AT-OPS-03` now has local implementation evidence, but `DEV-08` remains **in progress** because the planned QR-10 measurements and later operational/deployment evidence have not been added. The focused coverage repair preserves the `80%` new-code gate rather than weakening it. The feature must still receive a passed feature-to-`develop` CI/SonarQube Cloud PR result before it is merged; the project owner alone decides if and when `develop` is promoted to `main`.

@@ -29,6 +29,8 @@ These values are deliberately small and configurable. They were approved at Gate
 | `Preview:MaxWidthPixels` / `MaxHeightPixels` | `1024` / `1024` | Human-readable, presentation-safe preview boundary. |
 | `Preview:MaxBytes` | `2 MiB` | Limits mock result storage and transfer. |
 | `Worker:MaxConcurrentInvestigations` | `1` | Appropriate initial bound for one worker and a solo project. |
+| `Worker:Name` / `Worker:PollIntervalSeconds` | `fixture-investigation-worker` / `10` | Stable one-row heartbeat key and sequential fixture-worker poll cadence. |
+| `Readiness:WorkerHeartbeatMaximumAgeSeconds` / `Readiness:DatabaseProbeTimeoutSeconds` | `60` / `2` | A worker heartbeat must be newer than the configured age, and the local database readiness probe remains bounded. |
 | `Provider:OfferSearchTimeoutSeconds` | `20` | Bounds a catalogue request. |
 | `Provider:LiveAcquisitionTimeoutSeconds` | `90` | Conservative on-demand preview limit. |
 

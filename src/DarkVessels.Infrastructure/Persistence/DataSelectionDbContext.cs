@@ -17,6 +17,8 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
 
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
 
+    public DbSet<WorkerHeartbeat> WorkerHeartbeats => Set<WorkerHeartbeat>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasPostgresExtension("postgis");
@@ -166,6 +168,15 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
             .HasConstraintName("fk_investigation_results_investigations_investigation_id")
             .OnDelete(DeleteBehavior.Cascade)
             .IsRequired();
+
+        var workerHeartbeat = modelBuilder.Entity<WorkerHeartbeat>();
+        workerHeartbeat.ToTable("worker_heartbeats");
+        workerHeartbeat.HasKey(heartbeat => heartbeat.WorkerName);
+        workerHeartbeat.Property(heartbeat => heartbeat.WorkerName)
+            .HasMaxLength(128)
+            .IsRequired();
+        workerHeartbeat.Property(heartbeat => heartbeat.LastSuccessfulCycleAtUtc)
+            .IsRequired();
     }
 }
 
@@ -198,4 +209,11 @@ public sealed class PersistedDataSelection
     public string[] RequestedCollections { get; set; } = [];
 
     public Polygon AreaOfInterest { get; set; } = null!;
+}
+
+public sealed class WorkerHeartbeat
+{
+    public string WorkerName { get; set; } = string.Empty;
+
+    public DateTimeOffset LastSuccessfulCycleAtUtc { get; set; }
 }

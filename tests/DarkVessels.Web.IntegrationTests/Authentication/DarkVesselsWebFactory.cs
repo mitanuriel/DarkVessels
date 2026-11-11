@@ -41,7 +41,10 @@ public class DarkVesselsWebFactory : WebApplicationFactory<Program>
                 new KeyValuePair<string, string?>("SelectionValidation:AllowedCollections:1", "sentinel-2"),
                 new KeyValuePair<string, string?>("RequestBounds:MaxAoiAreaKm2", "25"),
                 new KeyValuePair<string, string?>("SourcePolicy:Mode", "Fixture"),
-                new KeyValuePair<string, string?>("SourcePolicy:LiveEnabled", "false")
+                new KeyValuePair<string, string?>("SourcePolicy:LiveEnabled", "false"),
+                new KeyValuePair<string, string?>("Worker:Name", "fixture-investigation-worker"),
+                new KeyValuePair<string, string?>("Readiness:WorkerHeartbeatMaximumAgeSeconds", "60"),
+                new KeyValuePair<string, string?>("Readiness:DatabaseProbeTimeoutSeconds", "1")
             ]));
 
         return base.CreateHost(builder);

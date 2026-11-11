@@ -24,13 +24,15 @@ Maritime analyst -> record.OrganisationId == currentUser.OrganisationId
 Platform operator -> safe operations/health projection only
 ```
 
-The operator projection exposes only correlation ID, lifecycle timestamp/state, source mode, outcome/error category, configured limits, and safe message. `DEV-08A` implements the correlated lifecycle portion. `DEV-08B` adds a controlled diagnostic-redaction boundary: transient raw input is dropped, a closed server-side diagnostic kind maps to an allow-listed category/code/message, and an unknown kind receives one fixed fallback. Health/readiness remains separate work.
+The operator projection exposes only correlation ID, lifecycle timestamp/state, source mode, outcome/error category, configured limits, and safe message. `DEV-08A` implements the correlated lifecycle portion. `DEV-08B` adds a controlled diagnostic-redaction boundary: transient raw input is dropped, a closed server-side diagnostic kind maps to an allow-listed category/code/message, and an unknown kind receives one fixed fallback. `DEV-08C` adds a separate Worker heartbeat plus safe Web liveness/readiness routes; it does not expand operator data access or make a provider/deployment claim.
 
 ### Current implementation evidence
 
 The first web slice now uses ASP.NET Core Identity with a cookie session, fixture-role seeding in the test host, and an antiforgery-protected sign-in form. Buyer and maritime-analyst sessions may reach the protected selection form; an operator is redirected to a safe access-denied page. A server-side factory translates exactly one authenticated identity and its single required user, organisation, and canonical role claims into the domain `RequestingUser`; the form and creation boundary derive ownership from that context rather than request input or raw page-level values. The composition root also accepts only `SourcePolicy:Mode=Fixture` with `SourcePolicy:LiveEnabled=false` and snapshots the canonical `fixture` label server-side; it does not expose a browser toggle or enable a live path. Ordinary Web tests replace the write service with a recording double: they prove invalid posts make zero creation calls and valid Buyer/Analyst posts carry trusted ownership before redirect. The protected `/selections/{id}` review route passes that context to the persisted server-side filter before a read-only AOI-map serializer receives the selection; no map-data endpoint accepts a selection ID. An ordinary test double proves the trusted requester and narrow map contract. A fresh opt-in Web/PostGIS run now proves valid Buyer creation, safe no-write results for self-intersecting and over-area AOIs, Buyer-own and same-organisation analyst persisted review renders, and indistinguishable bare `404` responses for unknown/unowned records. The checkout link appears only after authorised offer discovery; its GET revalidates selection and offer before data-protecting a server-generated confirmation bound to the trusted user/organisation/role. Its antiforgery POST must unprotect and route-match that confirmation before the durable service reauthorises it again. The protected order route applies the Buyer-own/Analyst-same-organisation rule and rejects platform-operator customer access. `DEV-08A` additionally gives only a Platform Operator an opaque `/operations/{correlationId}` detail route. It reads directly from a narrow event projection and renders correlation ID, UTC lifecycle timestamps/state, source mode, failure category, and safe message code; it has no browse/list route and does not materialize a purchase order, selection, offer, result, owner, or organisation. These are local Web/test-host and PostGIS proofs, not a deployed identity configuration, a browser test, raw-diagnostic redaction, health/readiness evidence, or broad operations authorisation; see the [web authentication test runbook](../testing/web-authentication.md).
 
 `DEV-08B` adds an Infrastructure-only `RawDiagnosticInput` boundary for controlled test input. The recorder reads only its closed `DiagnosticKind`, drops raw payload/configuration text rather than attempting to preserve a scrubbed version, maps to an allow-listed failure category/code, resolves a public-safe message from embedded `safe-errors.json`, persists only the safe category/code through the existing lifecycle event, and writes a structured `ILogger` entry with only correlation ID and safe fields. Unknown input uses `diagnostic_details_unavailable`; it is never echoed. The read service resolves any persisted failed category/code through the same fixed diagnostic definitions and catalogue before the operator DTO is produced, so an untrusted stored category or code also becomes the generic fallback. Default tests capture the structured log; real-PostGIS and protected HTTP tests use `TEST_SECRET_SENTINEL_6F2B` plus token-/configuration-like strings and prove their absence from serialised operator data and rendered HTML. This remains controlled local evidence, not a live-provider payload, real credential, deployed log sink, browser, or health/readiness proof.
+
+`DEV-08C` now adds the separate `DarkVessels.Worker` executable and one durable `worker_heartbeats` record per configured worker name. Its `BackgroundService` starts one sequential fixture cycle, refreshes that timestamp only after a completed cycle, and emits a fixed safe warning rather than an exception object if a known database or processing failure prevents the cycle. The Web host uses built-in health checks: liveness filters out all dependencies, while readiness runs a bounded PostGIS connection check and reads the durable heartbeat. The safe response writer publishes only overall plus `database`/`worker` states; default tests prove liveness stays healthy when the intentionally unusable test database makes readiness unavailable, and opt-in PostGIS tests prove fresh, missing, and stale records. This is local test-host/local Worker evidence, not an external-provider, deployed-health, migration, browser, or multi-worker claim.
 
 ## Configuration and secret policy
 
@@ -40,6 +42,10 @@ Bind validated options once at application startup; application/domain code rece
 SourcePolicy__Mode=Fixture
 SourcePolicy__LiveEnabled=false
 ConnectionStrings__DarkVessels=...
+Worker__Name=fixture-investigation-worker
+Worker__PollIntervalSeconds=10
+Readiness__WorkerHeartbeatMaximumAgeSeconds=60
+Readiness__DatabaseProbeTimeoutSeconds=2
 Copernicus__ClientId=...
 Copernicus__ClientSecret=...
 ```
@@ -50,6 +56,8 @@ Copernicus__ClientSecret=...
 - Never log request headers, credential values, raw provider payloads, full connection strings, or local preview paths.
 - Every error becomes a normalised category plus safe message code before it reaches a user or durable event record.
 - Redaction tests use the inert fixture sentinel `TEST_SECRET_SENTINEL_6F2B`, never a real secret.
+
+The separate Worker executable validates the same fixture-only source policy as the Web host. It records one durable `worker_heartbeats` row per configured worker name only after a processor cycle has contacted and completed its database work; an idle successful cycle is a valid heartbeat, while a failed cycle writes no new timestamp. The configured maximum heartbeat age must be longer than the expected normal poll/processing duration. No hostname, process ID, customer data, payload, exception, configuration value, or unbounded heartbeat history is persisted.
 
 ## Lean Razor Pages workflow
 
@@ -91,9 +99,11 @@ It deliberately excludes the internal investigation ID, order ID, owner, organis
 
 | Endpoint / check | Meaning |
 | --- | --- |
-| `/health/live` | Planned: web process is running. |
-| `/health/ready` | Planned: database is reachable and a worker heartbeat is recent enough for the configured environment. |
+| `/health/live` | Implemented local boundary: an anonymous Web-process response with no dependency probe. |
+| `/health/ready` | Implemented local boundary: `200` only when a bounded real PostGIS connection probe succeeds and the named worker's durable heartbeat is fresh; database failure, a missing heartbeat, or a stale/future heartbeat returns `503`. The body contains only fixed overall and `database`/`worker` status strings. |
 | Provider status | Separate from web liveness: `fixture`, `live-disabled`, `not-configured`, or `degraded`. Copernicus downtime must not make a fixture demonstration look broken. |
+
+The health endpoints are intentionally anonymous so an orchestrator can use them, but they are not an operator dashboard and disclose no exception, description, connection string, timestamp, configuration, provider credential, or customer data. Fixture/live-disabled mode does not probe Copernicus or block local readiness; a controlled provider availability check belongs to `DEV-09`.
 
 ## Deployment and CI evidence shape
 
