@@ -1684,3 +1684,38 @@ This reduces avoidable hosted feedback duplication without weakening the actual 
 ### Impact and next action
 
 Future feature work follows the revised routine: local checks, feature PR to `develop`, one CI workflow plus one Sonar workflow, then a separate verified release PR to `main`. Configure branch protection to require `Continuous Integration / Verify` and `SonarCloud Code Analysis` before marking `CI-01` complete. Continue `DEV-06` with protected result review after the successful-result persistence slice is integrated.
+
+## LOG-2026-11-11-10 — PostGIS TCP readiness removes bootstrap race
+
+**Phase/task:** Owner-approved quality infrastructure — `CI-01` test-profile reliability refinement\
+**Specification trace:** `QR-01` to `QR-05`, `QR-07`, `QR-16`\
+**Thesis theme:** Reproducible integration testing, CI reliability, and evidence-led defect correction\
+**Environment:** Local macOS workspace; Docker Compose disposable `postgis/postgis:17-3.6` profile; .NET SDK `10.0.402`; loopback-only test connection; no deployment, live provider, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can the test profile's readiness probe be made to wait for the final TCP PostgreSQL listener, rather than an earlier Unix-socket bootstrap server, so an immediate PostGIS integration run is reliable?
+
+### Method or change
+
+The original `pg_isready` health check used the container's default Unix socket. During image initialisation, that socket accepted connections before the entrypoint completed PostGIS setup and restarted the final TCP server; an immediate host-side Npgsql connection then received an `EndOfStreamException`. The health check now explicitly probes `127.0.0.1:5432` over TCP. The public binding remains the isolated `127.0.0.1:54329` test port.
+
+### Evidence
+
+- A clean profile startup previously reported healthy while Npgsql opened the host connection too early; all `20` tagged Infrastructure tests failed before assertions with a transient stream-read error.
+- Container logs showed the health probe accepting the Unix socket during the bootstrap phase and a subsequent PostgreSQL restart.
+- From a clean `down -v`, the TCP probe caused `docker compose ... up --wait` to wait for final network readiness.
+- The immediately following tagged suites passed: Infrastructure `20` passed, `0` failed, `0` skipped; Web `11` passed, `0` failed, `0` skipped.
+- The disposable container, network, and test-only volume were removed after verification.
+
+### Observed result
+
+The PostGIS profile now treats readiness as host-relevant TCP availability. The documented CI `up --wait` step can start its tagged integration suites without relying on an accidental delay after container creation.
+
+### Interpretation and limitation
+
+This is a test-harness/CI reliability correction, not production database, deployment, load, high-availability, performance, or security evidence. It proves one local clean-start sequence and preserves the test-only loopback boundary; hosted CI remains the independent next verification layer.
+
+### Impact and next action
+
+Merge the small readiness correction through the normal feature PR and inspect its CI/Sonar results. Rebase the pending `DEV-06` successful-result feature onto that updated `develop`, then open it for the next product review. Continue with protected result review only after the successful-result persistence slice is integrated.
