@@ -11,6 +11,7 @@ Gate A and the .NET foundation safety gate have passed. The fixture-mode MVP is 
 - [Product specification](docs/requirements/specs.md)
 - [Progressive .NET technical plan](docs/requirements/plan.md)
 - [TDD-first task backlog](docs/requirements/tasks.md)
+- [Test-first delivery routine](docs/requirements/delivery-routine.md)
 - [P0 traceability matrix](docs/testing/traceability.md)
 - [P0 acceptance-test catalogue](docs/testing/acceptance-catalogue.md)
 - [Fixture contract v1](docs/testing/fixture-contract.md)

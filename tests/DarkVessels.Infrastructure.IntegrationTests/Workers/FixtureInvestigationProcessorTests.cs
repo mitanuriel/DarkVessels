@@ -79,7 +79,80 @@ public sealed class FixtureInvestigationProcessorTests
         Assert.Equal(terminalAtUtc, reloaded.TerminalAtUtc);
     }
 
-    private static PersistedDataSelection CreateSelection() => new()
+    [PostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task ProcessOneAsync_WhenQueuedSuccessFixtureOutcomeExists_PersistsOneResultWithSelectedOfferProvenance()
+    {
+        var connectionString = PostGisTestProfile.GetRequiredConnectionString();
+        var options = DataSelectionDbContextOptions.CreateForPostgres(connectionString);
+        var investigationId = Guid.Parse("5d13b0d5-014e-4ff7-a520-0cd158551d71");
+        var purchaseOrderId = Guid.Parse("1c0bb4e4-caa1-48a9-92e8-9c37834c7a72");
+        var acquiringAtUtc = new DateTimeOffset(2026, 11, 11, 15, 15, 0, TimeSpan.Zero);
+        var terminalAtUtc = acquiringAtUtc.AddSeconds(3);
+
+        await using (var setupDatabase = new DataSelectionDbContext(options))
+        {
+            await setupDatabase.Database.EnsureDeletedAsync();
+            await setupDatabase.Database.EnsureCreatedAsync();
+
+            setupDatabase.DataSelections.Add(CreateSelection(["sentinel-2"]));
+            setupDatabase.PurchaseOrders.Add(PurchaseOrder.Create(
+                id: purchaseOrderId,
+                confirmation: new CheckoutConfirmation(
+                    ConfirmationId: Guid.Parse("de2fbc27-b347-4db3-abaf-9f476bf03710"),
+                    SelectionId: SelectionId,
+                    SelectedOfferId: "offer-fixture-s2-001"),
+                ownerUserId: "buyer-a",
+                organisationId: "org-alpha",
+                selectedOffer: new SelectedOfferSnapshot(
+                    SourceMode: "fixture",
+                    OfferId: "offer-fixture-s2-001",
+                    Collection: "sentinel-2",
+                    AcquiredAtUtc: new DateTimeOffset(2024, 9, 19, 10, 15, 0, TimeSpan.Zero),
+                    SourceIdentifier: "fixture-s2-dk-001",
+                    SpatialContext: new OfferSpatialContext(10.02, 56, 10.03, 56.01),
+                    SimulatedQuote: new SimulatedQuote(
+                        Currency: "DKK",
+                        Amount: 1100m,
+                        Label: "Simulated quote — no payment is taken"),
+                    FixtureOutcomeId: "outcome-success-s1"),
+                investigationId: investigationId));
+            await setupDatabase.SaveChangesAsync();
+        }
+
+        var processor = new FixtureInvestigationProcessor(
+            options,
+            new SequenceTimeProvider(acquiringAtUtc, terminalAtUtc),
+            FixtureOutcomeCatalog.LoadEmbedded());
+
+        var firstDeliveryProcessed = await processor.ProcessOneAsync();
+        var repeatedDeliveryProcessed = await processor.ProcessOneAsync();
+
+        await using var verificationDatabase = new DataSelectionDbContext(options);
+        var reloaded = await verificationDatabase.Investigations
+            .Include(investigation => investigation.Result)
+            .SingleAsync(investigation => investigation.Id == investigationId);
+        var result = Assert.IsType<InvestigationResult>(reloaded.Result);
+
+        Assert.True(firstDeliveryProcessed);
+        Assert.False(repeatedDeliveryProcessed);
+        Assert.Equal(InvestigationState.Succeeded, reloaded.State);
+        Assert.Equal(purchaseOrderId, reloaded.PurchaseOrderId);
+        Assert.Equal(acquiringAtUtc, reloaded.AcquiringAtUtc);
+        Assert.Equal(terminalAtUtc, reloaded.TerminalAtUtc);
+        Assert.Null(reloaded.SafeMessageCode);
+        Assert.Equal(investigationId, result.InvestigationId);
+        Assert.Equal("fixture-result-s1-success", result.ResultId);
+        Assert.Equal("fixture", result.SourceMode);
+        Assert.Equal("fixture-s2-dk-001", result.SourceIdentifier);
+        Assert.Equal(new DateTimeOffset(2024, 9, 19, 10, 15, 0, TimeSpan.Zero), result.AcquiredAtUtc);
+        Assert.Equal("fixture://v1/previews/fixture-s1-demo.svg", result.PreviewReference);
+        Assert.Equal("Simulated fixture processing; no vessel-detection model was run.", result.ProcessingSummary);
+        Assert.Equal("markers-fixture-s1-success", result.MarkerSetId);
+        Assert.Equal(1, await verificationDatabase.InvestigationResults.CountAsync());
+    }
+
+    private static PersistedDataSelection CreateSelection(string[]? requestedCollections = null) => new()
     {
         Id = SelectionId,
         OwnerUserId = "buyer-a",
@@ -87,7 +160,7 @@ public sealed class FixtureInvestigationProcessorTests
         SourceMode = "fixture",
         StartDate = new DateOnly(2024, 9, 9),
         EndDate = new DateOnly(2024, 10, 9),
-        RequestedCollections = ["sentinel-1"],
+        RequestedCollections = requestedCollections ?? ["sentinel-1"],
         AreaOfInterest = new GeometryFactory(new PrecisionModel(), srid: 4326).CreatePolygon(
         [
             new Coordinate(10.06, 56),

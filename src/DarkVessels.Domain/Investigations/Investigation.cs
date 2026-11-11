@@ -36,6 +36,12 @@ public sealed class Investigation
 
     public DateTimeOffset? TerminalAtUtc { get; private set; }
 
+    /// <summary>
+    /// The single persisted result of a successful investigation. A result is
+    /// deliberately absent for queued, active, no-data, and failed states.
+    /// </summary>
+    public InvestigationResult? Result { get; private set; }
+
     public static Investigation CreateQueued() => new();
 
     public static Investigation CreateQueued(Guid id, string sourceMode, string? fixtureOutcome = null)
@@ -70,6 +76,40 @@ public sealed class Investigation
 
         State = InvestigationState.Acquiring;
         AcquiringAtUtc = timeProvider.GetUtcNow();
+    }
+
+    public void StartProcessing()
+    {
+        EnsureNotTerminal();
+
+        if (State != InvestigationState.Acquiring)
+        {
+            throw new InvalidOperationException("Only acquiring investigations can start processing.");
+        }
+
+        State = InvestigationState.Processing;
+    }
+
+    public void CompleteSucceeded(TimeProvider timeProvider, InvestigationResult result)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        ArgumentNullException.ThrowIfNull(result);
+        EnsureNotTerminal();
+
+        if (State != InvestigationState.Processing)
+        {
+            throw new InvalidOperationException("Only processing investigations can complete successfully.");
+        }
+
+        if (Result is not null)
+        {
+            throw new InvalidOperationException("An investigation already has a result.");
+        }
+
+        result.AttachToInvestigation(Id);
+        Result = result;
+        State = InvestigationState.Succeeded;
+        TerminalAtUtc = timeProvider.GetUtcNow();
     }
 
     public void MarkFailed(TimeProvider timeProvider)

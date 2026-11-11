@@ -81,10 +81,35 @@ jobs:
           --results-directory TestResults/sonarqube
           --collect "XPlat Code Coverage;Format=opencover"
 
+      # The default suite deliberately skips tests marked Category=PostGIS.
+      # Include that real persistence boundary in Sonar's coverage input too,
+      # so the quality gate measures all implemented production paths rather
+      # than only the fixture/offline subset.
+      - name: Start disposable PostGIS profile for Sonar coverage
+        run: docker compose -f compose.test.yml --profile integration up -d --wait
+
+      - name: Test real PostGIS infrastructure boundary with coverage
+        env:
+          DARKVESSELS_POSTGIS_CONNECTION: Host=127.0.0.1;Port=54329;Database=darkvessels_test;Username=darkvessels_test;Password=darkvessels-test-only
+        run: >-
+          dotnet test tests/DarkVessels.Infrastructure.IntegrationTests/DarkVessels.Infrastructure.IntegrationTests.csproj
+          --configuration "$CONFIGURATION" --no-build --filter "Category=PostGIS"
+          --results-directory TestResults/sonarqube-infrastructure-postgis
+          --collect "XPlat Code Coverage;Format=opencover"
+
+      - name: Test real PostGIS web boundary with coverage
+        env:
+          DARKVESSELS_POSTGIS_CONNECTION: Host=127.0.0.1;Port=54329;Database=darkvessels_test;Username=darkvessels_test;Password=darkvessels-test-only
+        run: >-
+          dotnet test tests/DarkVessels.Web.IntegrationTests/DarkVessels.Web.IntegrationTests.csproj
+          --configuration "$CONFIGURATION" --no-build --filter "Category=PostGIS"
+          --results-directory TestResults/sonarqube-web-postgis
+          --collect "XPlat Code Coverage;Format=opencover"
+
       - name: Verify OpenCover reports for SonarQube Cloud
         run: |
-          find TestResults/sonarqube -type f -name coverage.opencover.xml -print
-          test -n "$(find TestResults/sonarqube -type f -name coverage.opencover.xml -print -quit)"
+          find TestResults -type f -name coverage.opencover.xml -print
+          test -n "$(find TestResults -type f -name coverage.opencover.xml -print -quit)"
 
       # SonarQube Cloud publishes the canonical `SonarCloud Code Analysis`
       # quality-gate check to GitHub. Do not make this scanner job poll for
@@ -92,3 +117,12 @@ jobs:
       # after a successful upload. Branch protection uses the published check.
       - name: Complete analysis
         run: .sonar/scanner/dotnet-sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+
+      - name: Collect PostGIS diagnostics after a failure
+        if: failure()
+        continue-on-error: true
+        run: docker compose -f compose.test.yml --profile integration logs --no-color
+
+      - name: Tear down disposable PostGIS profile
+        if: always()
+        run: docker compose -f compose.test.yml --profile integration down -v

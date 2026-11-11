@@ -1,0 +1,26 @@
+# DarkVessels — Test-First Delivery Routine
+
+**Status:** Mandatory owner-approved working routine from 11 November 2026\
+**Applies to:** Every planning, production-code, test, quality, and operational slice\
+**Purpose:** Turn the test-first plan, GitFlow branches, CI evidence, and release discipline into one repeatable way of completing work without treating a green pipeline as a substitute for an acceptance result.
+
+**Related documents:** [product specification](specs.md) · [technical plan](plan.md) · [task backlog](tasks.md) · [test strategy](../testing/test-strategy.md) · [CI verification profile](../testing/ci-pipeline.md) · [thesis evidence logbook](../thesis/logbook.md)
+
+## The routine for one task or vertical slice
+
+1. **Confirm readiness.** Start from a task/acceptance-scenario link, its fixtures and limits, the intended test layer, and its security/source-policy constraints. Do not start work whose required behaviour or evidence is unknown.
+2. **Synchronise and branch.** Update local `develop`, then create one short-lived `feature/<purpose>` branch. A branch contains one coherent slice; it is never created from `main` for ordinary feature work.
+3. **Make the test red.** Add or extend the smallest relevant automated test before production code. Link it to the applicable `AT-*`, `US-*`, `FR-*`, or `QR-*` identifier where practical. A red/compile-red state is recorded when it is meaningful evidence, not manufactured for ceremony.
+4. **Make it green and refactor.** Implement only the behaviour needed to pass, then improve the code while all relevant tests remain green. Default work stays fixture-first and offline; live Copernicus remains an explicit controlled check.
+5. **Verify locally.** Run formatting, a Release build with warnings as errors, and the affected default tests. Run the disposable PostGIS categories sequentially whenever persistence, spatial validation, resource access, checkout, or another real-database boundary changes. Do not treat an explicitly skipped PostGIS test as that boundary having passed.
+6. **Record factual evidence.** Update the task status, traceability where needed, and the logbook/evidence index with commands, observed results, limitations, and safe artefact links. Never record a planned action, an assumed cloud result, or a secret as an observation.
+7. **Commit and push.** Create small, descriptive commits on the feature branch and push them. Feature branches do not run a duplicate push CI job; opening or updating the pull request provides the shared hosted feedback. Resolve a red result before merging.
+8. **Open one pull request to `develop`.** The PR describes the scope, relevant tests, limitations, and documentation changes. A feature branch must never be merged separately into both `develop` and `main`. Inspect the pull-request results: `Continuous Integration / Verify` must pass, and `SonarCloud Code Analysis` must report a passed quality gate. Branch protection makes this rule platform-enforced; until then, it remains a mandatory manual rule.
+9. **Merge only verified work.** Merge the feature PR into `develop` only after the required checks, review appropriate to the project, and documented task evidence are complete. Delete the merged feature branch when no longer needed.
+10. **Release deliberately.** Move `develop` to `main` only through a release PR after the same verification gates pass. A `main` merge means a verified release candidate; it does not itself deploy, publish an image, contact Copernicus, or alter Hetzner.
+
+## Current enforcement and limits
+
+GitHub Actions executes the CI and SonarQube Cloud checks for pull requests and for pushes to `develop` or `main`. The first hosted CI and quality-gate runs passed on 11 November 2026. GitHub branch-protection/ruleset configuration is the remaining enforcement step; until it is enabled, steps 8–10 are a mandatory manual rule rather than a platform-enforced block.
+
+The routine evolves only when a new test layer exists and is documented. Browser, live-provider, deployment, performance, and security checks must not be claimed or required merely because the pipeline is green. Add them to the routine and CI only with their bounded test artefacts, safe configuration, and observed evidence.

@@ -1614,3 +1614,182 @@ SonarQube Cloud is intentionally optional until an owner creates the project and
 ### Impact and next action
 
 Push this feature branch, open a pull request to `develop`, and inspect the first hosted `Continuous Integration / Verify` run before requiring that status in branch protection. Then create/configure the SonarQube Cloud project, store only `SONAR_TOKEN` as a secret and the exact project/organisation identifiers as variables, inspect its first successful analysis, and only then decide whether to require its quality gate. Continue `DEV-06` through test-first slices; add browser, live, deployment, and performance gates only when their corresponding evidence exists.
+
+## LOG-2026-11-11-08 — First hosted CI and SonarQube Cloud quality gate passed
+
+**Phase/task:** Owner-approved quality infrastructure — `CI-01` enforcement pending; `SON-01` completed\
+**Specification trace:** `QR-01` to `QR-05`, `QR-07`, `QR-12`, `QR-14`, `QR-16`\
+**Thesis theme:** CI evidence, TDD regression protection, static analysis, quality gates, and evidence limits\
+**Environment:** GitHub feature pull request from `feature/ci-quality-gates` to `develop`; GitHub-hosted Actions; .NET SDK configured from `global.json`; disposable PostGIS CI profile; SonarQube Cloud project bound to GitHub with repository `SONAR_TOKEN` secret and project/organisation variables; no deployment, live Copernicus configuration, Hetzner action, or public endpoint
+
+### Question or hypothesis
+
+Can the newly defined CI contract and SonarQube Cloud quality gate run successfully against the actual feature pull request, independently of the local preflight result?
+
+### Method or change
+
+The feature branch was pushed and a pull request to `develop` was opened. The GitHub Actions CI workflow ran both for the feature push and for the pull request. The project owner configured the SonarQube Cloud project with `SONAR_TOKEN` as a repository secret and the exact project and organisation identifiers as repository variables. The recorded analysis route was the scanner-based GitHub Actions workflow.
+
+### Evidence
+
+- GitHub reported successful `Continuous Integration / Verify` runs for both `push` and `pull_request` events.
+- The `SonarQube Cloud / Analyze` GitHub Actions job completed successfully. Its job steps show full-history checkout, Java/.NET setup, SonarScanner for .NET installation, scanner begin/end, solution build, and default offline test coverage collection.
+- `SonarCloud Code Analysis` reported `Quality Gate passed` on the pull request.
+- The pull request showed no conflict with `develop` and all five reported checks succeeded. The owner observed these results directly in GitHub Actions and the pull-request checks view.
+
+### Observed result
+
+The first hosted runs confirm that the CI definition is executable outside the local machine and that SonarQube Cloud receives the scanner analysis, coverage input, and returns a passed quality-gate status to the pull request. The test-first delivery routine is now documented as the mandatory process for future slices.
+
+### Interpretation and limitation
+
+This is quality-infrastructure evidence, not evidence that every product acceptance scenario has passed. The CI PR itself is mainly workflow/documentation work, so it proves scanner and quality-gate integration rather than a broad new C# feature's changed-code findings. GitHub branch protection has not yet been configured to require the observed statuses; until that configuration is active, the gate is a documented manual merge rule. No CD, image publication, deployment, live-provider test, browser test, performance result, or security assessment beyond SonarQube Cloud's static analysis is claimed.
+
+### Impact and next action
+
+Merge the verified CI PR into `develop`, configure required status checks for `Continuous Integration / Verify` and `SonarCloud Code Analysis`, then start the next feature branch from updated `develop`. The next ready product slice remains the narrow success branch of `DEV-06`: derive persisted result provenance from the immutable selected-offer snapshot, prove it with test-first domain/integration coverage, and defer protected result rendering and simulated markers to later slices.
+
+## LOG-2026-11-11-09 — CI trigger policy deduplicated after observed PR feedback
+
+**Phase/task:** Owner-approved quality infrastructure — `CI-01` trigger-policy refinement; `SON-01` remains completed\
+**Specification trace:** `QR-01` to `QR-05`, `QR-07`, `QR-12`, `QR-14`, `QR-16`\
+**Thesis theme:** Lean DevOps feedback, CI evidence, quality gates, and evidence discipline\
+**Environment:** GitHub pull request #9 from `feature/ci-trigger-dedup` to `develop`; GitHub-hosted Actions; existing repository SonarQube Cloud configuration; no deployment, live Copernicus configuration, Hetzner action, or public endpoint
+
+### Question or hypothesis
+
+Can the redundant feature-push verification run be removed while preserving the independent pull-request CI and Sonar quality gates, plus verification of the resulting `develop` or `main` commit?
+
+### Method or change
+
+`ci.yml` was changed from an all-branch push trigger to pushes on `develop` and `main` only, while retaining pull requests targeting those branches and manual dispatch. SonarQube Cloud remains a separate workflow for trusted pull requests and pushes to `develop` or `main`. It must remain separate because it performs scanner-instrumented build/coverage analysis; its published `SonarCloud Code Analysis` status is the canonical quality-gate check rather than a scanner job that polls for the same result.
+
+The delivery routine and CI profile were reconciled to say that feature branches receive hosted feedback when the pull request opens or updates, not from a duplicate feature-branch push run.
+
+### Evidence
+
+- Pull request #9 reported successful `Continuous Integration / Verify` and `SonarQube Cloud / Analyze` workflow checks.
+- The same pull request reported successful `SonarCloud Code Analysis`; the quality gate passed.
+- The merge commit on `develop` ran the expected CI and SonarQube Cloud push checks, both successfully.
+- GitHub CLI read the completed PR/check state after authentication with repository and workflow access; no deployment, live-provider, or browser result was run.
+
+### Observed result
+
+One pull-request revision now has two required workflow runs: core CI and SonarQube Cloud analysis. The Sonar quality-gate status is an additional published check, not a third CI workflow. The resulting `develop` commit is independently re-verified after merge.
+
+### Interpretation and limitation
+
+This reduces avoidable hosted feedback duplication without weakening the actual test or code-quality contract. It does not reduce the inherent Sonar scanner work, make branch protection active, prove a deployment, or mean that unimplemented browser, live-provider, performance, or product acceptance work has passed.
+
+### Impact and next action
+
+Future feature work follows the revised routine: local checks, feature PR to `develop`, one CI workflow plus one Sonar workflow, then a separate verified release PR to `main`. Configure branch protection to require `Continuous Integration / Verify` and `SonarCloud Code Analysis` before marking `CI-01` complete. Continue `DEV-06` with protected result review after the successful-result persistence slice is integrated.
+
+## LOG-2026-11-11-10 — PostGIS TCP readiness removes bootstrap race
+
+**Phase/task:** Owner-approved quality infrastructure — `CI-01` test-profile reliability refinement\
+**Specification trace:** `QR-01` to `QR-05`, `QR-07`, `QR-16`\
+**Thesis theme:** Reproducible integration testing, CI reliability, and evidence-led defect correction\
+**Environment:** Local macOS workspace; Docker Compose disposable `postgis/postgis:17-3.6` profile; .NET SDK `10.0.402`; loopback-only test connection; no deployment, live provider, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can the test profile's readiness probe be made to wait for the final TCP PostgreSQL listener, rather than an earlier Unix-socket bootstrap server, so an immediate PostGIS integration run is reliable?
+
+### Method or change
+
+The original `pg_isready` health check used the container's default Unix socket. During image initialisation, that socket accepted connections before the entrypoint completed PostGIS setup and restarted the final TCP server; an immediate host-side Npgsql connection then received an `EndOfStreamException`. The health check now explicitly probes `127.0.0.1:5432` over TCP. The public binding remains the isolated `127.0.0.1:54329` test port.
+
+### Evidence
+
+- A clean profile startup previously reported healthy while Npgsql opened the host connection too early; all `20` tagged Infrastructure tests failed before assertions with a transient stream-read error.
+- Container logs showed the health probe accepting the Unix socket during the bootstrap phase and a subsequent PostgreSQL restart.
+- From a clean `down -v`, the TCP probe caused `docker compose ... up --wait` to wait for final network readiness.
+- The immediately following tagged suites passed: Infrastructure `20` passed, `0` failed, `0` skipped; Web `11` passed, `0` failed, `0` skipped.
+- The disposable container, network, and test-only volume were removed after verification.
+
+### Observed result
+
+The PostGIS profile now treats readiness as host-relevant TCP availability. The documented CI `up --wait` step can start its tagged integration suites without relying on an accidental delay after container creation.
+
+### Interpretation and limitation
+
+This is a test-harness/CI reliability correction, not production database, deployment, load, high-availability, performance, or security evidence. It proves one local clean-start sequence and preserves the test-only loopback boundary; hosted CI remains the independent next verification layer.
+
+### Impact and next action
+
+Merge the small readiness correction through the normal feature PR and inspect its CI/Sonar results. Rebase the pending `DEV-06` successful-result feature onto that updated `develop`, then open it for the next product review. Continue with protected result review only after the successful-result persistence slice is integrated.
+
+## LOG-2026-11-11-11 — Sonar coverage contract includes real PostGIS tests
+
+**Phase/task:** Owner-approved quality infrastructure — `CI-01`, `SON-01` coverage-contract correction\
+**Specification trace:** `QR-01` to `QR-05`, `QR-07`, `QR-16`\
+**Thesis theme:** Test coverage, CI reliability, and evidence-led quality-gate correction\
+**Environment:** GitHub feature pull request #11 and local macOS workspace; GitHub-hosted Actions configuration; .NET SDK `10.0.402`; loopback-only disposable `postgis/postgis:17-3.6` profile; no live provider, deployment, Hetzner action, public endpoint, or production credential
+
+### Question or hypothesis
+
+Does the SonarQube Cloud quality gate measure all currently implemented production paths when some of their meaningful tests are intentionally tagged for the explicit PostGIS profile?
+
+### Method or change
+
+The successful-result feature's ordinary CI job ran the default suite and the tagged Infrastructure/Web PostGIS categories, but the Sonar scanner workflow collected OpenCover only from the default suite. The quality gate therefore received no coverage for production lines proven only by tagged database tests. The Sonar workflow was changed to start the same disposable profile after its offline coverage run, execute the two tagged categories with OpenCover collection, verify reports across `TestResults`, collect safe diagnostics on failure, and always tear the disposable profile down. The quality-gate threshold and production-code scope were not weakened.
+
+### Evidence
+
+- Existing feature PR #11: core CI passed while `SonarCloud Code Analysis` reported `64.2%` coverage on new code against the configured `80%` requirement.
+- Cause inspection: [`sonarqube-cloud.yml`](../../.github/workflows/sonarqube-cloud.yml) originally collected only `TestResults/sonarqube`; the relevant successful-result tests use `Category=PostGIS`.
+- Correction: [`sonarqube-cloud.yml`](../../.github/workflows/sonarqube-cloud.yml), [CI verification profile](../testing/ci-pipeline.md), and [test strategy](../testing/test-strategy.md).
+- Local workflow-equivalent verification: formatting and a Release `--warnaserror` build passed; the default coverage run passed (Domain `57`, Infrastructure `16` with `19` expected PostGIS skips, Web `56` with `11` expected PostGIS skips); the explicit tagged runs then passed (Infrastructure `19`, Web `11`) and produced OpenCover reports in all three Sonar result roots.
+- AI assistance and independent verification: AI identified the coverage-path discrepancy; the workflow commands were independently run locally against the disposable profile before the hosted PR. No threshold reduction, source exclusion, or fabricated coverage result was used.
+
+### Observed result
+
+The cause of the failed gate is a coverage-collection gap, not a failed product test or compiler error. The revised local commands complete successfully and emit the reports matched by the scanner's existing glob. Its final hosted quality-gate result is not claimed by this entry.
+
+### Interpretation and limitation
+
+This preserves the test-first contract: fixture tests remain fast and default, while the explicit persistence boundary supplies coverage where it is the only meaningful proof. The scanner still performs necessary work separate from core CI, so the correction does not restore duplicate feature-push triggers. It does not prove browser, live-provider, deployment, performance, or branch-protection enforcement.
+
+### Impact and next action
+
+Run the correction through its own feature PR. If core CI, the scanner, and the published quality gate pass, merge it into `develop`, rebase PR #11 onto that commit, and use its rerun to verify the successful-result slice before beginning protected result review.
+## LOG-2026-11-11-12 — Fixture success result preserves selected-offer provenance
+
+**Phase/task:** Phase 2 `DEV-06B` fixture success/result-persistence slice\
+**Specification trace:** `US-03` AC1; `US-05` AC2; `US-07` AC1; `FR-04`, `FR-05`, `FR-08` to `FR-10`; `QR-01`, `QR-02`, `QR-03`, `QR-07`\
+**Thesis theme:** TDD, safe fixture contracts, provenance integrity, integration-quality evidence, and limitation-aware delivery\
+**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit, EF Core/Npgsql/PostGIS, and embedded versioned fixtures; ordinary offline regression plus an explicit loopback-only disposable PostGIS profile; no browser, live provider, satellite imagery, payment provider, GitHub-hosted run for this change, deployment, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can one queued fixture investigation complete through `Acquiring -> Processing -> Succeeded`, persist exactly one safe result, and preserve source mode, source identifier, and acquisition time from the immutable offer selected at checkout rather than from generic success-outcome JSON?
+
+### Method or change
+
+The slice began with a domain test referring to the missing result type and success-transition methods. Its intentional compile-red state established the new lifecycle contract before implementation. The domain model then gained a guarded `Processing` transition and a single `InvestigationResult` attached only when processing completes successfully. The result is keyed by its investigation ID, so one deterministic fixture result ID is not incorrectly treated as globally unique across separate orders.
+
+The processor resolves trusted `outcome-success-s1` metadata for the opaque result ID, preview reference, simulated summary, and marker-set ID. Its PostGIS test intentionally links that outcome to the distinct `offer-fixture-s2-001` snapshot. The outcome JSON describes `fixture-s1-dk-001` at `2024-09-17T05:43:21Z`; the selected offer instead records `fixture-s2-dk-001` at `2024-09-19T10:15:00Z`. The processor loads the purchase order, takes provenance only from its selected-offer snapshot, saves one result, and ignores a repeated sequential delivery.
+
+### Evidence
+
+- Initial domain red state: `CS0103`/`CS1061` for the absent result type, success transition, and result navigation.
+- Fast domain suite after implementation: `58` passed, `0` failed, `0` skipped.
+- Focused result-model and worker/PostGIS tests: `4` passed, `0` failed, `0` skipped.
+- `dotnet format DarkVessels.sln --verify-no-changes --no-restore` completed without changes.
+- Release build with `--warnaserror`: `0` warnings, `0` errors.
+- Final default offline suites: Domain `58` passed; Infrastructure `17` passed and `20` explicit PostGIS tests skipped; Web `56` passed and `11` explicit PostGIS tests skipped; all had `0` failures.
+- Explicit disposable PostGIS suites, run sequentially: Infrastructure `20` passed and Web `11` passed; both had `0` failures/skips.
+- The loopback-only PostGIS container, network, and disposable test volume were removed after verification.
+
+### Observed result
+
+The success processor persisted one `Succeeded` investigation result with the trusted fixture preview and simulated metadata. Its source mode, source identifier, and acquisition time matched the selected Sentinel-2 offer snapshot rather than the intentionally different Sentinel-1 values in the shared outcome descriptor. A second sequential delivery found no queued investigation and created no second result.
+
+### Interpretation and limitation
+
+This is a local domain and real-PostGIS proof of one successful fixture outcome, not a user-visible result journey. The processor is not a hosted worker and does not claim work atomically or prove concurrent delivery. It does not execute failed outcomes, expose a protected result route/page, render a preview or simulated markers, measure performance, contact Copernicus, or prove a browser, hosted CI result for this branch, deployment, or Hetzner operation. The persistence profile still uses `EnsureCreatedAsync`; no migration is claimed.
+
+### Impact and next action
+
+`DEV-06` remains in progress. The next product slice should expose the persisted result through a protected Buyer-own/Analyst-same-organisation read boundary before adding result-map marker rendering. Failed-outcome normalisation, hosted-worker claiming, browser evidence, live integration, and deployment remain separate work.
