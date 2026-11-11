@@ -20,7 +20,7 @@
 | Monitoring and operational visibility | Can failures and degraded dependencies be diagnosed safely? | Health/readiness checks, safe lifecycle logs, correlation identifiers, error categories, measurement gaps. | `LOG-2026-11-02-06` and `LOG-2026-11-11-16`: local fixture/PostGIS proof now covers a correlation ID and redacted lifecycle timeline only. Raw diagnostic redaction, worker heartbeat, dependency checks, and health/readiness evidence remain planned in `DEV-08`/`DEV-10`. |
 | Critical reflection | What remains outside scope and what would be needed for production-scale use? | Rejected choices, incidents, failed experiments, limitations, security/operational trade-offs, further-work proposals. | Continuous: all log entries. |
 
-**Latest update:** [`LOG-2026-11-11-16`](logbook.md#log-2026-11-11-16--correlated-redacted-operator-lifecycle-record-proven) records the local TDD, protected HTTP, and PostGIS proof for the first safe operator lifecycle record. It does not claim raw-provider redaction, health/readiness, browser execution, hosted CI, or hosted-worker proof.
+**Latest update:** [`LOG-2026-11-11-16`](logbook.md#log-2026-11-11-16--correlated-redacted-operator-lifecycle-record-proven) records local TDD, protected HTTP, PostGIS proof, and passed PR `#17` quality gates for the first safe operator lifecycle record. It does not claim raw-provider redaction, health/readiness, browser execution, hosted-worker proof, or a release to `main`.
 
 ## Evidence quality checklist
 

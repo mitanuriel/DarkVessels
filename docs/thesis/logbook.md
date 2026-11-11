@@ -1929,7 +1929,7 @@ This is fixture-only, server/HTTP, local PostGIS, and deterministic Node client-
 **Phase/task:** Phase 2 `DEV-08A` safe correlated lifecycle evidence (first part of `DEV-08`)\
 **Specification trace:** `US-09` AC1; `FR-14`; `FR-23`; `QR-01`, `QR-10`, `QR-12`, `QR-14`\
 **Thesis theme:** TDD, observability, least-privilege access, redaction-by-projection, and integration quality\
-**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit; ASP.NET Core Identity/Razor Pages; EF Core/Npgsql/PostGIS; explicit loopback-only disposable PostGIS profile; deterministic fixture lifecycle; local Release CI-shaped checks; no live provider, raw provider diagnostic payload, credential, browser automation, hosted CI/Sonar result for this branch, hosted worker, deployment, Hetzner action, public endpoint, or production configuration
+**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit; ASP.NET Core Identity/Razor Pages; EF Core/Npgsql/PostGIS; explicit loopback-only disposable PostGIS profile; deterministic fixture lifecycle; local Release CI-shaped checks; hosted GitHub Actions and SonarQube Cloud PR `#17` evidence at code revision `35405b5`; no live provider, raw provider diagnostic payload, credential, browser automation, hosted worker, deployment, Hetzner action, public endpoint, or production configuration
 
 ### Question or hypothesis
 
@@ -1952,6 +1952,7 @@ Checkout now creates a distinct opaque correlation ID with the investigation. Pe
 - Release formatting verification completed without changes; the Release build with `--warnaserror` reported `0` warnings and `0` errors. `npm run test:client` passed.
 - Final default offline Release suites: Domain `62` passed; Infrastructure `40` passed and `24` explicit PostGIS tests skipped; Web `68` passed and `16` explicit PostGIS tests skipped; all had `0` failures.
 - Exact disposable PostGIS Release categories: Infrastructure `24` passed and Web `16` passed, both with `0` failures/skips. The test-only container and network were removed with `docker compose -f compose.test.yml --profile integration down -v` after verification.
+- Hosted PR evidence: PR `#17` revision `35405b5` passed `Continuous Integration / Verify`, `SonarQube Cloud / Analyze`, the published `SonarCloud Code Analysis` quality gate, and CodeRabbit. This records the first code revision; the factual-evidence documentation follow-up remains subject to the same rerun before merge.
 
 ### Observed result
 
@@ -1959,8 +1960,8 @@ For a failed fixture investigation, the authorised operator received the opaque 
 
 ### Interpretation and limitation
 
-This is a local fixture, real-PostGIS, and protected HTTP proof of the `AT-OPS-01` correlation and least-data boundary. It is not evidence that arbitrary diagnostic payloads are redacted: no raw provider payload, token-like input, application log sink, or persisted diagnostic body exists in this slice. It also does not implement `/health/live` or `/health/ready`, a database reachability probe, worker heartbeat, provider degradation signal, retry policy, concurrent worker claim, migration path, browser/accessibility proof, deployment, or Hetzner operation. The current persistence harness still uses a newly recreated disposable schema rather than migrations.
+This is a local fixture, real-PostGIS, protected HTTP, and independently gated PR proof of the `AT-OPS-01` correlation and least-data boundary. It is not evidence that arbitrary diagnostic payloads are redacted: no raw provider payload, token-like input, application log sink, or persisted diagnostic body exists in this slice. It also does not implement `/health/live` or `/health/ready`, a database reachability probe, worker heartbeat, provider degradation signal, retry policy, concurrent worker claim, migration path, browser/accessibility proof, deployment, or Hetzner operation. The current persistence harness still uses a newly recreated disposable schema rather than migrations.
 
 ### Impact and next action
 
-`DEV-08` remains **in progress**. The next scoped work is `AT-OPS-02`: introduce a deliberately narrow diagnostic/redaction seam and prove inert secret-like values cannot enter operational or user-visible output. Health/readiness (`AT-OPS-03`) follows only after a real worker heartbeat and dependency probe are designed. Before either slice is considered integrated, this feature branch must be committed and pushed, a feature PR must pass the existing CI and SonarQube Cloud checks, and it may then merge into `develop`; the project owner alone decides when accumulated `develop` work is promoted to `main`.
+`DEV-08` remains **in progress**. The next scoped work is `AT-OPS-02`: introduce a deliberately narrow diagnostic/redaction seam and prove inert secret-like values cannot enter operational or user-visible output. Health/readiness (`AT-OPS-03`) follows only after a real worker heartbeat and dependency probe are designed. The factual-evidence follow-up must pass the same PR checks before this feature merges into `develop`; the project owner alone decides when accumulated `develop` work is promoted to `main`.
