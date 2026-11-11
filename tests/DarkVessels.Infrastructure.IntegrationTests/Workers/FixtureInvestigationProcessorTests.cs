@@ -16,6 +16,8 @@ public sealed class FixtureInvestigationProcessorTests
     private static readonly Guid InvestigationId = Guid.Parse("b4e13f66-24f0-4dc4-bdcf-42db967a1126");
     private static readonly Guid PurchaseOrderId = Guid.Parse("78a0bc0e-d211-464b-8e88-2e5c846f4a67");
     private static readonly Guid SelectionId = Guid.Parse("855de89f-7941-4abd-8f01-4292f5b1112b");
+    private static readonly Guid FailedInvestigationId = Guid.Parse("20383a59-3878-4936-ab5e-71aee5d6ed78");
+    private static readonly Guid FailedPurchaseOrderId = Guid.Parse("71365b7d-b171-4d48-a7c4-bbd86cf5518f");
 
     [PostGisFact]
     [Trait("Category", "PostGIS")]
@@ -75,6 +77,7 @@ public sealed class FixtureInvestigationProcessorTests
         Assert.Equal("fixture", reloaded.SourceMode);
         Assert.Equal("outcome-no-data", reloaded.FixtureOutcome);
         Assert.Equal("no_matching_renderable_result", reloaded.SafeMessageCode);
+        Assert.Null(reloaded.FailureCategory);
         Assert.Equal(acquiringAtUtc, reloaded.AcquiringAtUtc);
         Assert.Equal(terminalAtUtc, reloaded.TerminalAtUtc);
     }
@@ -141,6 +144,7 @@ public sealed class FixtureInvestigationProcessorTests
         Assert.Equal(acquiringAtUtc, reloaded.AcquiringAtUtc);
         Assert.Equal(terminalAtUtc, reloaded.TerminalAtUtc);
         Assert.Null(reloaded.SafeMessageCode);
+        Assert.Null(reloaded.FailureCategory);
         Assert.Equal(investigationId, result.InvestigationId);
         Assert.Equal("fixture-result-s1-success", result.ResultId);
         Assert.Equal("fixture", result.SourceMode);
@@ -150,6 +154,70 @@ public sealed class FixtureInvestigationProcessorTests
         Assert.Equal("Simulated fixture processing; no vessel-detection model was run.", result.ProcessingSummary);
         Assert.Equal("markers-fixture-s1-success", result.MarkerSetId);
         Assert.Equal(1, await verificationDatabase.InvestigationResults.CountAsync());
+    }
+
+    [PostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task ProcessOneAsync_WhenQueuedOpaqueFailureOutcomeExists_PersistsNormalisedTerminalFailureAndNoResult()
+    {
+        var connectionString = PostGisTestProfile.GetRequiredConnectionString();
+        var options = DataSelectionDbContextOptions.CreateForPostgres(connectionString);
+        var acquiringAtUtc = new DateTimeOffset(2026, 11, 11, 17, 15, 0, TimeSpan.Zero);
+        var terminalAtUtc = acquiringAtUtc.AddSeconds(3);
+
+        await using (var setupDatabase = new DataSelectionDbContext(options))
+        {
+            await setupDatabase.Database.EnsureDeletedAsync();
+            await setupDatabase.Database.EnsureCreatedAsync();
+
+            setupDatabase.DataSelections.Add(CreateSelection());
+            setupDatabase.PurchaseOrders.Add(PurchaseOrder.Create(
+                id: FailedPurchaseOrderId,
+                confirmation: new CheckoutConfirmation(
+                    ConfirmationId: Guid.Parse("de2b6536-cf21-4c79-a23f-c6eeaea5553b"),
+                    SelectionId: SelectionId,
+                    SelectedOfferId: "offer-fixture-s1-failure-timeout"),
+                ownerUserId: "buyer-a",
+                organisationId: "org-alpha",
+                selectedOffer: new SelectedOfferSnapshot(
+                    SourceMode: "fixture",
+                    OfferId: "offer-fixture-s1-failure-timeout",
+                    Collection: "sentinel-1",
+                    AcquiredAtUtc: new DateTimeOffset(2024, 9, 22, 5, 43, 21, TimeSpan.Zero),
+                    SourceIdentifier: "fixture-s1-failure-timeout",
+                    SpatialContext: new OfferSpatialContext(10.06, 56, 10.07, 56.01),
+                    SimulatedQuote: new SimulatedQuote(
+                        Currency: "DKK",
+                        Amount: 1200m,
+                        Label: "Simulated quote — no payment is taken"),
+                    FixtureOutcomeId: "failure-timeout"),
+                investigationId: FailedInvestigationId));
+            await setupDatabase.SaveChangesAsync();
+        }
+
+        var processor = new FixtureInvestigationProcessor(
+            options,
+            new SequenceTimeProvider(acquiringAtUtc, terminalAtUtc),
+            FixtureOutcomeCatalog.LoadEmbedded());
+
+        var firstDeliveryProcessed = await processor.ProcessOneAsync();
+        var repeatedDeliveryProcessed = await processor.ProcessOneAsync();
+
+        await using var verificationDatabase = new DataSelectionDbContext(options);
+        var reloaded = await verificationDatabase.Investigations
+            .SingleAsync(investigation => investigation.Id == FailedInvestigationId);
+
+        Assert.True(firstDeliveryProcessed);
+        Assert.False(repeatedDeliveryProcessed);
+        Assert.Equal(InvestigationState.Failed, reloaded.State);
+        Assert.Equal(FailedPurchaseOrderId, reloaded.PurchaseOrderId);
+        Assert.Equal("fixture", reloaded.SourceMode);
+        Assert.Equal("failure-timeout", reloaded.FixtureOutcome);
+        Assert.Equal("timeout", reloaded.FailureCategory);
+        Assert.Equal("source_request_timed_out", reloaded.SafeMessageCode);
+        Assert.Equal(acquiringAtUtc, reloaded.AcquiringAtUtc);
+        Assert.Equal(terminalAtUtc, reloaded.TerminalAtUtc);
+        Assert.Equal(0, await verificationDatabase.InvestigationResults.CountAsync());
     }
 
     private static PersistedDataSelection CreateSelection(string[]? requestedCollections = null) => new()

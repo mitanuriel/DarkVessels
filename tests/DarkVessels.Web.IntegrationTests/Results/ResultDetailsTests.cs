@@ -64,6 +64,30 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
     }
 
     [Fact]
+    public async Task GetResultOrPreview_WhenVisibleOrderFailed_ReturnsSafeNotFoundWithoutReadingTheSelection()
+    {
+        factory.ResetCheckoutServices();
+        factory.OrderReadService.Result = CreateFailedOrder();
+        using var client = CreateNoRedirectClient();
+        await SignInAsync(client, "buyer-a", ResultPath());
+
+        var resultResponse = await client.GetAsync(ResultPath());
+        var previewResponse = await client.GetAsync(PreviewPath());
+        var resultHtml = await resultResponse.Content.ReadAsStringAsync();
+        var previewBody = await previewResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.NotFound, resultResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, previewResponse.StatusCode);
+        Assert.Equal(["order-read", "order-read"], factory.CallSequence);
+        Assert.DoesNotContain("source_request_timed_out", resultHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("timeout", resultHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("fixture://", resultHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("result-preview", resultHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("source_request_timed_out", previewBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("fixture://", previewBody, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task GetPreview_WhenVisibleSucceededOrderExists_ReturnsFixtureAssetThroughProtectedRoute()
     {
         factory.ResetCheckoutServices();
@@ -149,6 +173,18 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
                 previewReference: "fixture://v1/previews/fixture-s1-demo.svg",
                 processingSummary: "Simulated fixture processing; no vessel-detection model was run.",
                 markerSetId: "markers-fixture-s1-success"));
+        return order;
+    }
+
+    private static PurchaseOrder CreateFailedOrder()
+    {
+        var order = CreateQueuedOrder();
+        var acquiringAtUtc = new DateTimeOffset(2026, 11, 11, 17, 15, 0, TimeSpan.Zero);
+        order.Investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
+        order.Investigation.MarkFailed(
+            new FixedTimeProvider(acquiringAtUtc.AddSeconds(3)),
+            failureCategory: "timeout",
+            safeMessageCode: "source_request_timed_out");
         return order;
     }
 

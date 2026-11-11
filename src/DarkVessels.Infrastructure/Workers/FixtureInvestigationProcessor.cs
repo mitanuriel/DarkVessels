@@ -37,6 +37,18 @@ public sealed class FixtureInvestigationProcessor(
             return true;
         }
 
+        if (outcome is
+            {
+                Kind: FixtureOutcomeKind.Failed,
+                FailureCategory: { } failureCategory,
+                SafeMessageCode: { } failureSafeMessageCode
+            })
+        {
+            queuedInvestigation.MarkFailed(timeProvider, failureCategory, failureSafeMessageCode);
+            await database.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+
         if (outcome is { Kind: FixtureOutcomeKind.Succeeded, SuccessResult: { } successResult })
         {
             var purchaseOrder = await database.PurchaseOrders

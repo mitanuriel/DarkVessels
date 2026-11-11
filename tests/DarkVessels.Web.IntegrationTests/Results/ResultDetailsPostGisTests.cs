@@ -83,6 +83,33 @@ public sealed class ResultDetailsPostGisTests(PostGisCheckoutWebFactory factory)
         Assert.Equal(unownedPreviewBody, crossOrganisationPreviewBody);
     }
 
+    [PostGisWebFact]
+    [Trait("Category", "PostGIS")]
+    public async Task GetResultOrPreview_WhenVisibleOrderFailed_ReturnsSafeNotFoundWhileOrderShowsTerminalState()
+    {
+        await PostGisCheckoutWebFactory.ResetFailedOrderAsync();
+        using var client = CreateNoRedirectClient();
+        var resultPath = ResultPath(PostGisCheckoutWebFactory.FailedOrderId);
+        await SignInAsync(client, "buyer-a", resultPath);
+
+        var resultResponse = await client.GetAsync(resultPath);
+        var previewResponse = await client.GetAsync(PreviewPath(PostGisCheckoutWebFactory.FailedOrderId));
+        var orderResponse = await client.GetAsync(OrderPath(PostGisCheckoutWebFactory.FailedOrderId));
+        var resultBody = await AssertSafeNotFoundAsync(resultResponse);
+        var previewBody = await AssertSafeNotFoundAsync(previewResponse);
+        var orderHtml = await orderResponse.Content.ReadAsStringAsync();
+
+        Assert.DoesNotContain("source_request_timed_out", resultBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("timeout", resultBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("source_request_timed_out", previewBody, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.OK, orderResponse.StatusCode);
+        Assert.Contains("id=\"order-fulfilment-status\">Failed", orderHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"order-fulfilment-status\">Queued", orderHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("source_request_timed_out", orderHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("buyer-a", orderHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("org-alpha", orderHtml, StringComparison.Ordinal);
+    }
+
     private HttpClient CreateNoRedirectClient() => factory.CreateClient(new WebApplicationFactoryClientOptions
     {
         AllowAutoRedirect = false
@@ -123,6 +150,8 @@ public sealed class ResultDetailsPostGisTests(PostGisCheckoutWebFactory factory)
     private static string ResultPath(Guid orderId) => $"/results/{orderId:D}";
 
     private static string PreviewPath(Guid orderId) => $"{ResultPath(orderId)}/preview";
+
+    private static string OrderPath(Guid orderId) => $"/orders/{orderId:D}";
 
     private static string ExtractHiddenInput(string html, string inputName)
     {

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using DarkVessels.Domain.Checkout;
+using DarkVessels.Domain.Investigations;
 using DarkVessels.Domain.Offers;
 using Microsoft.AspNetCore.Mvc.Testing;
 
@@ -51,6 +52,26 @@ public sealed class OrderDetailsTests(CheckoutWebFactory factory) : IClassFixtur
         Assert.DoesNotContain("buyer-a", html, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task GetOrder_WhenReadServiceReturnsVisibleFailedOrder_RendersTerminalFailedStatus()
+    {
+        factory.ResetCheckoutServices();
+        factory.OrderReadService.Result = CreateFailedOrder();
+        using var client = CreateNoRedirectClient();
+        await SignInAsync(client, "buyer-a", OrderPath());
+
+        var response = await client.GetAsync(OrderPath());
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(["order-read"], factory.CallSequence);
+        Assert.Contains("id=\"order-fulfilment-status\">Failed", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"order-fulfilment-status\">Queued", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("source_request_timed_out", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("buyer-a", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("org-alpha", html, StringComparison.Ordinal);
+    }
+
     private HttpClient CreateNoRedirectClient() => factory.CreateClient(new WebApplicationFactoryClientOptions
     {
         AllowAutoRedirect = false
@@ -96,6 +117,18 @@ public sealed class OrderDetailsTests(CheckoutWebFactory factory) : IClassFixtur
             FixtureOutcomeId: "outcome-success-s1"),
         investigationId: Guid.Parse("b8b99257-429c-4ccc-a1bc-ae3d83779ebc"));
 
+    private static PurchaseOrder CreateFailedOrder()
+    {
+        var order = CreateOrder();
+        var acquiringAtUtc = new DateTimeOffset(2026, 11, 11, 17, 15, 0, TimeSpan.Zero);
+        order.Investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
+        order.Investigation.MarkFailed(
+            new FixedTimeProvider(acquiringAtUtc.AddSeconds(3)),
+            failureCategory: "timeout",
+            safeMessageCode: "source_request_timed_out");
+        return order;
+    }
+
     private static string OrderPath() => $"/orders/{OrderId:D}";
 
     private static string ExtractHiddenInput(string html, string inputName)
@@ -107,5 +140,10 @@ public sealed class OrderDetailsTests(CheckoutWebFactory factory) : IClassFixtur
 
         Assert.True(match.Success, $"Expected a hidden '{inputName}' input.");
         return WebUtility.HtmlDecode(match.Groups["value"].Value);
+    }
+
+    private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => utcNow;
     }
 }
