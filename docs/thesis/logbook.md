@@ -1719,3 +1719,38 @@ This is a test-harness/CI reliability correction, not production database, deplo
 ### Impact and next action
 
 Merge the small readiness correction through the normal feature PR and inspect its CI/Sonar results. Rebase the pending `DEV-06` successful-result feature onto that updated `develop`, then open it for the next product review. Continue with protected result review only after the successful-result persistence slice is integrated.
+
+## LOG-2026-11-11-11 — Sonar coverage contract includes real PostGIS tests
+
+**Phase/task:** Owner-approved quality infrastructure — `CI-01`, `SON-01` coverage-contract correction\
+**Specification trace:** `QR-01` to `QR-05`, `QR-07`, `QR-16`\
+**Thesis theme:** Test coverage, CI reliability, and evidence-led quality-gate correction\
+**Environment:** GitHub feature pull request #11 and local macOS workspace; GitHub-hosted Actions configuration; .NET SDK `10.0.402`; loopback-only disposable `postgis/postgis:17-3.6` profile; no live provider, deployment, Hetzner action, public endpoint, or production credential
+
+### Question or hypothesis
+
+Does the SonarQube Cloud quality gate measure all currently implemented production paths when some of their meaningful tests are intentionally tagged for the explicit PostGIS profile?
+
+### Method or change
+
+The successful-result feature's ordinary CI job ran the default suite and the tagged Infrastructure/Web PostGIS categories, but the Sonar scanner workflow collected OpenCover only from the default suite. The quality gate therefore received no coverage for production lines proven only by tagged database tests. The Sonar workflow was changed to start the same disposable profile after its offline coverage run, execute the two tagged categories with OpenCover collection, verify reports across `TestResults`, collect safe diagnostics on failure, and always tear the disposable profile down. The quality-gate threshold and production-code scope were not weakened.
+
+### Evidence
+
+- Existing feature PR #11: core CI passed while `SonarCloud Code Analysis` reported `64.2%` coverage on new code against the configured `80%` requirement.
+- Cause inspection: [`sonarqube-cloud.yml`](../../.github/workflows/sonarqube-cloud.yml) originally collected only `TestResults/sonarqube`; the relevant successful-result tests use `Category=PostGIS`.
+- Correction: [`sonarqube-cloud.yml`](../../.github/workflows/sonarqube-cloud.yml), [CI verification profile](../testing/ci-pipeline.md), and [test strategy](../testing/test-strategy.md).
+- Local workflow-equivalent verification: formatting and a Release `--warnaserror` build passed; the default coverage run passed (Domain `57`, Infrastructure `16` with `19` expected PostGIS skips, Web `56` with `11` expected PostGIS skips); the explicit tagged runs then passed (Infrastructure `19`, Web `11`) and produced OpenCover reports in all three Sonar result roots.
+- AI assistance and independent verification: AI identified the coverage-path discrepancy; the workflow commands were independently run locally against the disposable profile before the hosted PR. No threshold reduction, source exclusion, or fabricated coverage result was used.
+
+### Observed result
+
+The cause of the failed gate is a coverage-collection gap, not a failed product test or compiler error. The revised local commands complete successfully and emit the reports matched by the scanner's existing glob. Its final hosted quality-gate result is not claimed by this entry.
+
+### Interpretation and limitation
+
+This preserves the test-first contract: fixture tests remain fast and default, while the explicit persistence boundary supplies coverage where it is the only meaningful proof. The scanner still performs necessary work separate from core CI, so the correction does not restore duplicate feature-push triggers. It does not prove browser, live-provider, deployment, performance, or branch-protection enforcement.
+
+### Impact and next action
+
+Run the correction through its own feature PR. If core CI, the scanner, and the published quality gate pass, merge it into `develop`, rebase PR #11 onto that commit, and use its rerun to verify the successful-result slice before beginning protected result review.

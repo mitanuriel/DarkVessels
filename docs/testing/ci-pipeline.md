@@ -31,7 +31,7 @@ This workflow deliberately does **not** run browser tests (no meaningful fixture
 
 ## SonarQube Cloud analysis
 
-[`sonarqube-cloud.yml`](../../.github/workflows/sonarqube-cloud.yml) uses SonarScanner for .NET to analyse a full-history checkout, compile the solution, collect OpenCover from the default offline test suites, and verify that at least one OpenCover report exists before upload. SonarQube Cloud publishes the authoritative `SonarCloud Code Analysis` quality-gate check to GitHub; the scanner job deliberately does not poll for the same result after upload. It runs automatically for trusted pull requests and for pushes to `develop` or `main` only after all of these GitHub Actions values exist:
+[`sonarqube-cloud.yml`](../../.github/workflows/sonarqube-cloud.yml) uses SonarScanner for .NET to analyse a full-history checkout, compile the solution, collect OpenCover from both the default offline suites and the explicit real-PostGIS Infrastructure/Web categories, and verify that coverage reports exist before upload. The scanner uses the same disposable loopback-only PostGIS profile and teardown discipline as core CI; it does not enable live-provider mode or use a deployment credential. This keeps the quality gate's new-code coverage aligned with the implemented test layers rather than treating database-covered production code as untested. SonarQube Cloud publishes the authoritative `SonarCloud Code Analysis` quality-gate check to GitHub; the scanner job deliberately does not poll for the same result after upload. It runs automatically for trusted pull requests and for pushes to `develop` or `main` only after all of these GitHub Actions values exist:
 
 - Secret: `SONAR_TOKEN`
 - Repository variable: `SONAR_PROJECT_KEY`
