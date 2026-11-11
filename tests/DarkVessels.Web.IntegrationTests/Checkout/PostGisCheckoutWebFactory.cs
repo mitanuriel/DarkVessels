@@ -67,6 +67,19 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
             .ToListAsync();
     }
 
+    public async Task<PersistedRecordCounts> GetPersistedRecordCountsAsync()
+    {
+        var options = DataSelectionDbContextOptions.CreateForPostgres(
+            WebPostGisTestProfile.GetRequiredConnectionString());
+
+        await using var database = new DataSelectionDbContext(options);
+        return new PersistedRecordCounts(
+            await database.DataSelections.CountAsync(),
+            await database.PurchaseOrders.CountAsync(),
+            await database.Investigations.CountAsync(),
+            await database.InvestigationResults.CountAsync());
+    }
+
     public static async Task ResetCompletedResultAsync()
     {
         var options = DataSelectionDbContextOptions.CreateForPostgres(
@@ -216,3 +229,9 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
         public override DateTimeOffset GetUtcNow() => utcNow;
     }
 }
+
+public sealed record PersistedRecordCounts(
+    int Selections,
+    int Orders,
+    int Investigations,
+    int Results);
