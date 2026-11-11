@@ -24,6 +24,13 @@ public sealed class Investigation
     public string? SafeMessageCode { get; private set; }
 
     /// <summary>
+    /// A normalised, non-sensitive category for a terminal failed outcome.
+    /// It is intentionally absent for queued, active, successful, and
+    /// no-data investigations.
+    /// </summary>
+    public string? FailureCategory { get; private set; }
+
+    /// <summary>
     /// The purchase order that created this investigation. A queued instance
     /// used only by an isolated domain test may keep the default empty value,
     /// but persisted checkout investigations must be linked to one order.
@@ -112,9 +119,14 @@ public sealed class Investigation
         TerminalAtUtc = timeProvider.GetUtcNow();
     }
 
-    public void MarkFailed(TimeProvider timeProvider)
+    public void MarkFailed(
+        TimeProvider timeProvider,
+        string failureCategory,
+        string safeMessageCode)
     {
         ArgumentNullException.ThrowIfNull(timeProvider);
+        ArgumentException.ThrowIfNullOrWhiteSpace(failureCategory);
+        ArgumentException.ThrowIfNullOrWhiteSpace(safeMessageCode);
         EnsureNotTerminal();
 
         if (State is not (InvestigationState.Acquiring or InvestigationState.Processing))
@@ -124,6 +136,8 @@ public sealed class Investigation
 
         State = InvestigationState.Failed;
         TerminalAtUtc = timeProvider.GetUtcNow();
+        FailureCategory = failureCategory;
+        SafeMessageCode = safeMessageCode;
     }
 
     public void MarkNoData(TimeProvider timeProvider, string? safeMessageCode = null)

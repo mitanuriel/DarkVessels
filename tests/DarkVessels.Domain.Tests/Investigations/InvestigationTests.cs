@@ -17,17 +17,44 @@ public sealed class InvestigationTests
     }
 
     [Fact]
-    public void MarkFailed_WhenAcquiring_TransitionsToFailedAndRecordsTerminalTimestamp()
+    public void MarkFailed_WhenAcquiring_TransitionsToFailedAndRecordsOnlyNormalisedSafeDetails()
     {
         var acquiringTimestamp = new DateTimeOffset(2026, 11, 2, 12, 0, 0, TimeSpan.Zero);
         var terminalTimestamp = acquiringTimestamp.AddMinutes(2);
         var investigation = Investigation.CreateQueued();
 
         investigation.StartAcquiring(new FixedTimeProvider(acquiringTimestamp));
-        investigation.MarkFailed(new FixedTimeProvider(terminalTimestamp));
+        investigation.MarkFailed(
+            new FixedTimeProvider(terminalTimestamp),
+            failureCategory: "timeout",
+            safeMessageCode: "source_request_timed_out");
 
         Assert.Equal(InvestigationState.Failed, investigation.State);
         Assert.Equal(terminalTimestamp, investigation.TerminalAtUtc);
+        Assert.Equal("timeout", investigation.FailureCategory);
+        Assert.Equal("source_request_timed_out", investigation.SafeMessageCode);
+        Assert.Null(investigation.Result);
+    }
+
+    [Fact]
+    public void MarkFailed_WhenProcessing_TransitionsToFailedAndRecordsOnlyNormalisedSafeDetails()
+    {
+        var acquiringTimestamp = new DateTimeOffset(2026, 11, 11, 17, 20, 0, TimeSpan.Zero);
+        var terminalTimestamp = acquiringTimestamp.AddSeconds(3);
+        var investigation = Investigation.CreateQueued();
+
+        investigation.StartAcquiring(new FixedTimeProvider(acquiringTimestamp));
+        investigation.StartProcessing();
+        investigation.MarkFailed(
+            new FixedTimeProvider(terminalTimestamp),
+            failureCategory: "malformed_response",
+            safeMessageCode: "source_response_invalid");
+
+        Assert.Equal(InvestigationState.Failed, investigation.State);
+        Assert.Equal(terminalTimestamp, investigation.TerminalAtUtc);
+        Assert.Equal("malformed_response", investigation.FailureCategory);
+        Assert.Equal("source_response_invalid", investigation.SafeMessageCode);
+        Assert.Null(investigation.Result);
     }
 
     [Fact]
@@ -80,11 +107,30 @@ public sealed class InvestigationTests
         var clock = new FixedTimeProvider(new DateTimeOffset(2026, 11, 2, 12, 0, 0, TimeSpan.Zero));
         var investigation = Investigation.CreateQueued();
         investigation.StartAcquiring(clock);
-        investigation.MarkFailed(clock);
+        investigation.MarkFailed(clock, "timeout", "source_request_timed_out");
 
         var exception = Assert.Throws<InvalidOperationException>(() => investigation.StartAcquiring(clock));
 
         Assert.Equal("Terminal investigations cannot transition.", exception.Message);
+    }
+
+    [Theory]
+    [InlineData("", "source_request_timed_out")]
+    [InlineData("timeout", "")]
+    public void MarkFailed_WhenNormalisedFailureDetailsAreBlank_RejectsTheTransition(
+        string failureCategory,
+        string safeMessageCode)
+    {
+        var clock = new FixedTimeProvider(new DateTimeOffset(2026, 11, 11, 17, 10, 0, TimeSpan.Zero));
+        var investigation = Investigation.CreateQueued();
+        investigation.StartAcquiring(clock);
+
+        Assert.Throws<ArgumentException>(() => investigation.MarkFailed(clock, failureCategory, safeMessageCode));
+
+        Assert.Equal(InvestigationState.Acquiring, investigation.State);
+        Assert.Null(investigation.FailureCategory);
+        Assert.Null(investigation.SafeMessageCode);
+        Assert.Null(investigation.TerminalAtUtc);
     }
 
     private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider

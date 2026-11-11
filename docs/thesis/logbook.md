@@ -1799,7 +1799,7 @@ This is a local domain and real-PostGIS proof of one successful fixture outcome,
 **Phase/task:** Phase 2 `DEV-06C` protected fixture-result review\
 **Specification trace:** `US-07` AC1–3; `FR-08` to `FR-10`, `FR-21`; `QR-01`, `QR-03`, `QR-11`, `QR-12`, `QR-14`\
 **Thesis theme:** TDD, access control, safe result presentation, fixture evidence, and integration quality\
-**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit; Razor Pages; EF Core/Npgsql/PostGIS; embedded fixture SVG; ordinary offline regression plus an explicit loopback-only disposable PostGIS profile; no browser execution, live provider, payment provider, hosted CI result for this change, deployment, Hetzner action, public endpoint, or production configuration
+**Environment:** Local Git feature branch and GitHub PR `#14`; .NET SDK `10.0.402`; xUnit; Razor Pages; EF Core/Npgsql/PostGIS; embedded fixture SVG; ordinary offline regression plus an explicit loopback-only disposable PostGIS profile; hosted Core CI and SonarQube Cloud analysis/quality-gate runs; no browser execution, live provider, payment provider, deployment, Hetzner action, public endpoint, or production configuration
 
 ### Question or hypothesis
 
@@ -1821,6 +1821,7 @@ The result page first reads the visible order, requires `Succeeded` plus a resul
 - Final default offline suites: Domain `58` passed; Infrastructure `17` passed and `21` explicit PostGIS tests skipped; Web `60` passed and `13` explicit PostGIS tests skipped; all had `0` failures.
 - Explicit disposable PostGIS suites: Infrastructure `21` passed and Web `13` passed; both had `0` failures/skips. The container, network, and test-only volume were removed after verification.
 - AI assistance and independent verification: AI assisted test/design review; an independent review prompted negative preview-route coverage, which was added and passed. Local compiler, formatter, default suite, and real PostGIS results above were run independently; no raw preview reference, marker identifier, or coverage threshold was suppressed.
+- Hosted PR evidence: the first `SonarCloud Code Analysis` publication found an exact floating-point comparison and gave new code a `C` reliability rating even though Core CI and the scanner workflow passed. The branch replaced that comparison with exact `TimeSpan` equality and resolved two accompanying maintainability findings; the rerun passed Core CI, Sonar analysis, and the published SonarCloud quality gate before PR `#14` merged to `develop`.
 
 ### Observed result
 
@@ -1828,8 +1829,49 @@ The authorised result page rendered `Succeeded`, selected-offer provenance, AOI/
 
 ### Interpretation and limitation
 
-This is a fixture-mode, local test-host proof of one protected result-review boundary. It does not prove a browser-rendered map or accessibility experience, result-marker rendering, normalised failed outcomes, a live preview/provider, general preview storage, atomic worker claiming, migrations, performance, deployment, Hetzner operation, or hosted CI evidence for this branch. The embedded fixture SVG is a fixed safe asset, not a production image-storage design.
+This is a fixture-mode, local test-host proof of one protected result-review boundary, independently gated by the recorded hosted PR checks. It does not prove a browser-rendered map or accessibility experience, result-marker rendering, normalised failed outcomes, a live preview/provider, general preview storage, atomic worker claiming, migrations, performance, deployment, or Hetzner operation. The embedded fixture SVG is a fixed safe asset, not a production image-storage design.
 
 ### Impact and next action
 
-Open the feature PR to `develop`, require the existing CI and Sonar checks, and merge only when they pass. `DEV-06` remains in progress: normalise failed fixture outcomes next; keep result-map markers as the separately scoped `DEV-07` slice after the remaining terminal lifecycle path is safe.
+PR `#14` passed Core CI and the SonarQube Cloud quality gate, then merged to `develop`. `DEV-06` remains in progress while fixture failures are normalised; keep result-map markers as the separately scoped `DEV-07` slice after the remaining terminal lifecycle path is safe.
+
+## LOG-2026-11-11-14 — Fixture failure normalisation proven without result leakage
+
+**Phase/task:** Phase 2 `DEV-06D` normalised fixture-failure lifecycle\
+**Specification trace:** fixture-only terminal-classification portions of `US-04` AC4 and `US-05` AC1–2; `FR-04`, safe-classification portion of `FR-11`, `FR-09`; `QR-01`, `QR-03`, `QR-05`, `QR-08`, `QR-12`, `QR-14`, `QR-16`\
+**Thesis theme:** TDD, safe failure classification, lifecycle persistence, ownership, and integration quality\
+**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit; EF Core/Npgsql/PostGIS; embedded versioned fixture outcomes; ordinary offline regression plus an explicit loopback-only disposable PostGIS profile; no real provider payload, credential, browser execution, hosted CI result for this branch, deployment, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can each supported deterministic fixture failure be classified before persistence so an investigation reaches a terminal `Failed` state with only a normalised category and safe message code, creates no result or preview, and cannot leak a successful-result route to an authorised owner?
+
+### Method or change
+
+The domain test was written first against a missing `FailureCategory` and an intended `MarkFailed` overload. The first run was deliberately compile-red. `Investigation` now requires nonblank category and safe-code values before an active investigation can become `Failed`, and records both alongside its terminal timestamp. The persistence mapping bounds the category to the same limited shape as the existing safe code.
+
+The existing embedded outcome catalogue already validates the six fixture failure descriptors. Its test coverage now names all six category/code pairs. The processor resolves a trusted `Failed` descriptor only after entering `Acquiring`, records its category/code, saves no `InvestigationResult`, and sees no queued work on a repeat delivery. The focused real-PostGIS test began red because `failure-timeout` was intentionally unsupported; it then passed after the narrow processor branch was added.
+
+The protected order page continues to render an authorised terminal `Failed` status. Result and preview routes remain success-only: a failed order receives the same safe `404` boundary and does not invoke selection or preview resolution. This is verified both with ordinary recording doubles and a persisted PostGIS order.
+
+### Evidence
+
+- Initial domain red state: `CS1739`, `CS1061`, and `CS1501` showed that neither a failure category nor the required failure-details transition existed.
+- Initial real-PostGIS worker red state: `FixtureInvestigationProcessor` threw `InvalidOperationException: Unsupported fixture outcome 'failure-timeout'`.
+- Focused green evidence: Domain lifecycle tests `8` passed; outcome-catalogue tests `9` passed; fixture-worker PostGIS tests `3` passed; ordinary result/order-route tests `8` passed; persisted PostGIS result-route tests `3` passed. All had `0` failures.
+- Release formatting verification completed without changes; Release build with `--warnaserror` reported `0` warnings and `0` errors.
+- Final default offline suites: Domain `61` passed; Infrastructure `22` passed and `22` explicit PostGIS tests skipped; Web `62` passed and `14` explicit PostGIS tests skipped; all had `0` failures.
+- Explicit disposable PostGIS suites: Infrastructure `22` passed and Web `14` passed; both had `0` failures/skips. The container, network, and test-only volume were removed after verification.
+- Independent review found no functional or privacy blocker and confirmed the scope distinction between fixture-safe normalisation and still-deferred raw-provider redaction, retries, human-readable message UI, operations, live acquisition, and markers.
+
+### Observed result
+
+The `failure-timeout` fixture persisted `Failed`, `timeout`, and `source_request_timed_out` with deterministic acquiring and terminal timestamps, while `InvestigationResults` remained empty. A second delivery returned `false`. The catalogue test verified equivalent typed normalisation for provider-unavailable, request-rejected, timeout, authentication/configuration, rate-limited, and malformed-response descriptors. A visible failed order rendered `Failed`, while its result and preview URLs returned safe `404` responses with no preview, result, category, or code.
+
+### Interpretation and limitation
+
+This is a deterministic fixture and local PostGIS proof of normalised failure persistence and non-disclosure. The fixture descriptors themselves contain no raw provider payload or secret-like input, so it does **not** prove full provider/log redaction required by `AT-LIVE-04`; it also does not implement retry policy, a human-readable safe-message catalogue/UI, correlated operator records, live acquisition, atomic worker claiming, browser evidence, migrations, deployment, or Hetzner operation.
+
+### Impact and next action
+
+Open the feature PR to `develop`, require the existing CI and Sonar checks, and merge only when they pass. The remaining `DEV-06` terminal paths are now safe at the current fixture boundary; implement the separately scoped, clearly labelled fixture result markers as `DEV-07` next.
