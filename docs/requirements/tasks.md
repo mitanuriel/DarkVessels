@@ -12,7 +12,7 @@
 3. Each implementation slice follows TDD: specify the relevant acceptance tests first, make them pass in fixture mode, then add only the production behaviour required.
 4. A task may not expand the validated scope without changing [specs.md](specs.md).
 5. Each completed planning, quality, integration, CI/CD, deployment, performance, or incident task must update the [thesis evidence logbook](../thesis/logbook.md) and, where relevant, the [evidence index](../thesis/evidence-index.md).
-6. CI/CD workflow YAML, deployment-specific Docker/Compose configuration, secret provisioning, and Hetzner work are deferred until the fixture MVP is ready and must be performed only in an owner-present, explicitly approved session. The local `compose.test.yml` PostGIS test harness is not a deployment configuration.
+6. CI/CD workflow YAML, deployment-specific Docker/Compose configuration, secret provisioning, and Hetzner work require an owner-present, explicitly approved session. On 11 November 2026, the owner approved the narrow early `CI-01` verification workflow; it is not deployment configuration and does not mark Phase 2 or `DEV-10` complete. The local `compose.test.yml` PostGIS harness remains a test-only profile.
 
 ## Status legend
 
@@ -86,6 +86,13 @@ All tasks below are blocked until Gate A passes. Their ordering is intentional: 
 | DEV-09 | Implement the controlled live Copernicus adapter and opt-in live integration checks. | US-04; FR-06, FR-07, FR-15, FR-21; QR-03, QR-04 | DEV-06, DEV-08 | Blocked | A bounded live run stores provenance/preview or a safe terminal outcome without exposing credentials. |
 | DEV-10 | Complete the end-to-end P0 acceptance suite and collect bounded performance evidence. | All P0; QR-01, QR-07 to QR-10 | DEV-02 to DEV-09 | Blocked | Every P0 criterion has passing evidence or an approved, documented gap; performance data is reproducible. Any CI/CD workflow work is deferred to an owner-present session. |
 | DEV-11 | Prepare reproducible Hetzner deployment and verify the deployed MVP against a documented checklist. | All P0; QR-13 | DEV-10 | Blocked | Only after the fixture MVP is ready and the project owner is present: deployment, verification, shutdown/startup, and rollback/recovery evidence are documented. |
+
+## Owner-approved quality infrastructure
+
+| ID | Task | Specification trace | Depends on | Status | Definition of done |
+| --- | --- | --- | --- | --- | --- |
+| CI-01 | Add the early GitHub Actions verification gate for the implemented TDD layers. | QR-01 to QR-05, QR-07, QR-12, QR-14, QR-16 | TDD-04; owner approval | In progress | `ci.yml` runs on every branch push and integration/release pull request; it restores the pinned SDK, verifies formatting, builds Release with warnings as errors, runs all existing default fixture tests and sequential disposable PostGIS categories, and retains safe test artifacts. A first successful hosted run is inspected before the status check is made required. Browser, live, deployment, and performance checks remain explicitly excluded until their artefacts exist. |
+| SON-01 | Configure the optional SonarQube Cloud analysis and quality gate. | QR-01, QR-03, QR-07 | CI-01; owner-provided SonarQube Cloud project | Ready | GitHub Actions receives only `SONAR_TOKEN` as a secret plus exact project/organisation variables; one trusted run imports default-suite OpenCover and returns a reviewed quality-gate result. Require its status only after that observed run. |
 
 ## Deliberate follow-up backlog
 
