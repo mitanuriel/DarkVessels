@@ -69,8 +69,13 @@ jobs:
       - name: Restore
         run: dotnet restore DarkVessels.sln
 
-      - name: Build
-        run: dotnet build DarkVessels.sln --configuration "$CONFIGURATION" --no-restore --warnaserror
+      - name: Build for SonarQube Cloud analysis
+        # SonarScanner injects its own warning-level analyzers into this build.
+        # The ordinary CI workflow retains --warnaserror for compiler warnings;
+        # here SonarQube Cloud must receive analyzer findings and apply its
+        # quality gate instead of converting its existing issue backlog into
+        # a build failure before analysis can complete.
+        run: dotnet build DarkVessels.sln --configuration "$CONFIGURATION" --no-restore
 
       - name: Test default offline suites with coverage
         run: >-
