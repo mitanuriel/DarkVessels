@@ -1754,3 +1754,42 @@ This preserves the test-first contract: fixture tests remain fast and default, w
 ### Impact and next action
 
 Run the correction through its own feature PR. If core CI, the scanner, and the published quality gate pass, merge it into `develop`, rebase PR #11 onto that commit, and use its rerun to verify the successful-result slice before beginning protected result review.
+## LOG-2026-11-11-12 — Fixture success result preserves selected-offer provenance
+
+**Phase/task:** Phase 2 `DEV-06B` fixture success/result-persistence slice\
+**Specification trace:** `US-03` AC1; `US-05` AC2; `US-07` AC1; `FR-04`, `FR-05`, `FR-08` to `FR-10`; `QR-01`, `QR-02`, `QR-03`, `QR-07`\
+**Thesis theme:** TDD, safe fixture contracts, provenance integrity, integration-quality evidence, and limitation-aware delivery\
+**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit, EF Core/Npgsql/PostGIS, and embedded versioned fixtures; ordinary offline regression plus an explicit loopback-only disposable PostGIS profile; no browser, live provider, satellite imagery, payment provider, GitHub-hosted run for this change, deployment, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can one queued fixture investigation complete through `Acquiring -> Processing -> Succeeded`, persist exactly one safe result, and preserve source mode, source identifier, and acquisition time from the immutable offer selected at checkout rather than from generic success-outcome JSON?
+
+### Method or change
+
+The slice began with a domain test referring to the missing result type and success-transition methods. Its intentional compile-red state established the new lifecycle contract before implementation. The domain model then gained a guarded `Processing` transition and a single `InvestigationResult` attached only when processing completes successfully. The result is keyed by its investigation ID, so one deterministic fixture result ID is not incorrectly treated as globally unique across separate orders.
+
+The processor resolves trusted `outcome-success-s1` metadata for the opaque result ID, preview reference, simulated summary, and marker-set ID. Its PostGIS test intentionally links that outcome to the distinct `offer-fixture-s2-001` snapshot. The outcome JSON describes `fixture-s1-dk-001` at `2024-09-17T05:43:21Z`; the selected offer instead records `fixture-s2-dk-001` at `2024-09-19T10:15:00Z`. The processor loads the purchase order, takes provenance only from its selected-offer snapshot, saves one result, and ignores a repeated sequential delivery.
+
+### Evidence
+
+- Initial domain red state: `CS0103`/`CS1061` for the absent result type, success transition, and result navigation.
+- Fast domain suite after implementation: `58` passed, `0` failed, `0` skipped.
+- Focused result-model and worker/PostGIS tests: `4` passed, `0` failed, `0` skipped.
+- `dotnet format DarkVessels.sln --verify-no-changes --no-restore` completed without changes.
+- Release build with `--warnaserror`: `0` warnings, `0` errors.
+- Final default offline suites: Domain `58` passed; Infrastructure `17` passed and `20` explicit PostGIS tests skipped; Web `56` passed and `11` explicit PostGIS tests skipped; all had `0` failures.
+- Explicit disposable PostGIS suites, run sequentially: Infrastructure `20` passed and Web `11` passed; both had `0` failures/skips.
+- The loopback-only PostGIS container, network, and disposable test volume were removed after verification.
+
+### Observed result
+
+The success processor persisted one `Succeeded` investigation result with the trusted fixture preview and simulated metadata. Its source mode, source identifier, and acquisition time matched the selected Sentinel-2 offer snapshot rather than the intentionally different Sentinel-1 values in the shared outcome descriptor. A second sequential delivery found no queued investigation and created no second result.
+
+### Interpretation and limitation
+
+This is a local domain and real-PostGIS proof of one successful fixture outcome, not a user-visible result journey. The processor is not a hosted worker and does not claim work atomically or prove concurrent delivery. It does not execute failed outcomes, expose a protected result route/page, render a preview or simulated markers, measure performance, contact Copernicus, or prove a browser, hosted CI result for this branch, deployment, or Hetzner operation. The persistence profile still uses `EnsureCreatedAsync`; no migration is claimed.
+
+### Impact and next action
+
+`DEV-06` remains in progress. The next product slice should expose the persisted result through a protected Buyer-own/Analyst-same-organisation read boundary before adding result-map marker rendering. Failed-outcome normalisation, hosted-worker claiming, browser evidence, live integration, and deployment remain separate work.

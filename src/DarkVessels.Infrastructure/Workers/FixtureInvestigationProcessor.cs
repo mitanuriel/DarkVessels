@@ -37,6 +37,35 @@ public sealed class FixtureInvestigationProcessor(
             return true;
         }
 
+        if (outcome is { Kind: FixtureOutcomeKind.Succeeded, SuccessResult: { } successResult })
+        {
+            var purchaseOrder = await database.PurchaseOrders
+                .AsNoTracking()
+                .SingleOrDefaultAsync(
+                    order => order.Id == queuedInvestigation.PurchaseOrderId,
+                    cancellationToken);
+            if (purchaseOrder is null)
+            {
+                throw new InvalidOperationException(
+                    $"Queued investigation '{queuedInvestigation.Id}' has no linked purchase order.");
+            }
+
+            var selectedOffer = purchaseOrder.SelectedOffer;
+            queuedInvestigation.StartProcessing();
+            queuedInvestigation.CompleteSucceeded(
+                timeProvider,
+                InvestigationResult.Create(
+                    resultId: successResult.ResultId,
+                    sourceMode: selectedOffer.SourceMode,
+                    sourceIdentifier: selectedOffer.SourceIdentifier,
+                    acquiredAtUtc: selectedOffer.AcquiredAtUtc,
+                    previewReference: successResult.PreviewReference,
+                    processingSummary: successResult.ProcessingSummary,
+                    markerSetId: successResult.MarkerSetId));
+            await database.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+
         throw new InvalidOperationException(
             $"Unsupported fixture outcome '{queuedInvestigation.FixtureOutcome ?? "missing"}'.");
     }
