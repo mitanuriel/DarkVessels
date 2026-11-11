@@ -1881,7 +1881,7 @@ Open the feature PR to `develop`, require the existing CI and Sonar checks, and 
 **Phase/task:** Phase 2 `DEV-07` clearly labelled fixture result markers\
 **Specification trace:** `US-14` AC1–3; `FR-24`; `QR-01`, `QR-11`, `QR-15`\
 **Thesis theme:** TDD, fixture integrity, safe presentation boundaries, and integration quality\
-**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit; ASP.NET Core Razor Pages; EF Core/Npgsql/PostGIS; embedded versioned GeoJSON; ordinary offline Web/test-host checks; explicit loopback-only disposable PostGIS profile; deterministic Node VM client-script execution with LCOV; an initial hosted quality-gate failure but no successful hosted repair result yet; no browser automation, live provider, deployment, Hetzner action, public endpoint, or production configuration
+**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit; ASP.NET Core Razor Pages; EF Core/Npgsql/PostGIS; embedded versioned GeoJSON; ordinary offline Web/test-host checks; explicit loopback-only disposable PostGIS profile; deterministic Node VM client-script execution with LCOV; GitHub Actions and SonarQube Cloud PR verification at `216321a`; no browser automation, live provider, deployment, Hetzner action, public endpoint, or production configuration
 
 ### Question or hypothesis
 
@@ -1897,6 +1897,8 @@ The protected result page converts only those safe values to a data attribute fo
 
 The first hosted quality gate found `70.3%` coverage on new code and `11.4%` duplicated lines on new code, below the established `80%`/`3%` thresholds. The repair deliberately kept those thresholds unchanged: shared embedded-fixture JSON primitives replaced copied parser code; a shared read-only Leaflet bootstrap replaced copied map setup; malformed manifest/marker cases expanded the fail-closed catalogue tests; and a locked Node VM test now executes the read-only map scripts and emits LCOV for SonarQube Cloud. This Node proof uses fake DOM/Leaflet objects and therefore remains distinct from browser acceptance evidence.
 
+The first LCOV repair generated the report but the .NET scanner could not resolve its paths when the report setting was inherited by every solution module. The final repair normalised each `SF:` entry to an absolute checkout path, attached `sonar.javascript.lcov.reportPaths` to the Web project that owns the static scripts, and used `npm ci --ignore-scripts` because the locked client-test tooling has no install-time build requirement. No quality threshold, source/coverage exclusion, or issue acceptance was used to obtain a pass.
+
 ### Evidence
 
 - Initial compile-red catalogue state: `CS0234` and `CS0246` confirmed that the marker-catalogue namespace and type did not exist.
@@ -1907,6 +1909,8 @@ The first hosted quality gate found `70.3%` coverage on new code and `11.4%` dup
 - Release formatting verification completed without changes; Release build with `--warnaserror` reported `0` warnings and `0` errors.
 - Final default offline suites: Domain `61` passed; Infrastructure `39` passed and `22` explicit PostGIS tests skipped; Web `66` passed and `14` explicit PostGIS tests skipped; all had `0` failures.
 - Explicit disposable PostGIS suites: Infrastructure `22` passed and Web `14` passed, both with `0` failures/skips. The disposable profile was torn down with `docker compose -f compose.test.yml --profile integration down -v` after verification.
+- Final hosted repair evidence: PR `#16` revision `216321a` passed `Continuous Integration / Verify`, `SonarQube Cloud / Analyze`, and the published `SonarCloud Code Analysis` quality gate. The scanner imported `TestResults/javascript/lcov.info` without an unresolved-path warning; the published gate reported `91.4%` coverage and `0.0%` duplication on new code with `0` security hotspots. The workflow retained its 14-day Sonar coverage artifact.
+- The passed gate still reports four visible non-gate issues (test-data typing, the Node test-file rule, a `GeneratedRegex` suggestion, and `role="img"` accessibility guidance). They were neither suppressed nor marked accepted; they remain explicit follow-up quality work.
 
 ### Observed result
 
@@ -1918,4 +1922,4 @@ This is fixture-only, server/HTTP, local PostGIS, and deterministic Node client-
 
 ### Impact and next action
 
-`DEV-07` is complete as a functional fixture slice. Open the feature PR to `develop`, require the established Core CI and SonarQube Cloud checks, and merge only when they pass. The project owner retains the deliberate decision of when accumulated `develop` work is released to `main`; the next planned implementation slice is `DEV-08` safe operator diagnostics, health/readiness, and correlated lifecycle evidence.
+`DEV-07` is complete as a functional fixture slice. Its feature PR passed the established Core CI and SonarQube Cloud checks and may move only to `develop`. The project owner retains the deliberate decision of when accumulated `develop` work is released to `main`; the next planned implementation slice is `DEV-08A` safe operator diagnostics and correlated lifecycle evidence. Health/readiness remains a later slice because a real worker heartbeat and testable dependency probe do not yet exist.
