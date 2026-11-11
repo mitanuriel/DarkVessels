@@ -75,7 +75,6 @@ jobs:
           /o:"${{ vars.SONAR_ORGANIZATION }}"
           /d:sonar.token="$SONAR_TOKEN"
           /d:sonar.cs.opencover.reportsPaths="TestResults/**/coverage.opencover.xml"
-          /d:sonar.javascript.lcov.reportPaths="$GITHUB_WORKSPACE/TestResults/javascript/lcov.info"
 
       - name: Restore
         run: dotnet restore DarkVessels.sln
