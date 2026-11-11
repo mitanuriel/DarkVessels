@@ -151,7 +151,7 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
         order.Investigation.CompleteSucceeded(
             new FixedTimeProvider(acquiringAtUtc.AddSeconds(3)),
             InvestigationResult.Create(
-                resultId: "fixture-result-review",
+                resultId: "fixture-result-s1-success",
                 sourceMode: "fixture",
                 sourceIdentifier: "fixture-s2-result-review",
                 acquiredAtUtc: new DateTimeOffset(2024, 9, 19, 10, 15, 0, TimeSpan.Zero),

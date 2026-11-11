@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using DarkVessels.Domain.Checkout;
 using DarkVessels.Domain.Investigations;
@@ -14,7 +15,7 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
     private static readonly Guid SelectionId = Guid.Parse("80a5e635-c25c-4ba5-9eb2-6db9f1e0f2a5");
 
     [Fact]
-    public async Task GetResult_WhenVisibleSucceededOrderExists_RendersSafeProvenanceTimingAndFixturePreview()
+    public async Task GetResult_WhenVisibleEligibleFixtureOrderExists_RendersSafeProvenancePreviewAndDemoMarkers()
     {
         factory.ResetCheckoutServices();
         factory.OrderReadService.Result = CreateSucceededOrder();
@@ -23,6 +24,8 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
 
         var response = await client.GetAsync(ResultPath());
         var html = await response.Content.ReadAsStringAsync();
+        using var markerDocument = JsonDocument.Parse(ExtractMarkerJson(html));
+        var markers = markerDocument.RootElement;
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(["order-read", "read"], factory.CallSequence);
@@ -38,11 +41,58 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
         Assert.Contains("Simulated fixture processing; no vessel-detection model was run.", html, StringComparison.Ordinal);
         Assert.Contains("id=\"result-preview\"", html, StringComparison.Ordinal);
         Assert.Contains($"src=\"{PreviewPath()}\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"result-map\"", html, StringComparison.Ordinal);
+        Assert.Contains("data-marker-json=", html, StringComparison.Ordinal);
+        Assert.Contains("marker-demo-001", html, StringComparison.Ordinal);
+        Assert.Contains("marker-demo-002", html, StringComparison.Ordinal);
+        Assert.Contains("56.004", html, StringComparison.Ordinal);
+        Assert.Contains("10.003", html, StringComparison.Ordinal);
+        Assert.Contains("56.006", html, StringComparison.Ordinal);
+        Assert.Contains("10.007", html, StringComparison.Ordinal);
+        Assert.Contains("Simulated demo marker", html, StringComparison.Ordinal);
+        Assert.Contains("not vessel detections", html, StringComparison.Ordinal);
+        Assert.Equal(2, markers.GetArrayLength());
+        Assert.Equal("marker-demo-001", markers[0].GetProperty("id").GetString());
+        Assert.Equal(56.004d, markers[0].GetProperty("latitude").GetDouble());
+        Assert.Equal(10.003d, markers[0].GetProperty("longitude").GetDouble());
+        Assert.Equal("Simulated demo marker", markers[0].GetProperty("label").GetString());
+        Assert.Equal("marker-demo-002", markers[1].GetProperty("id").GetString());
+        Assert.Equal(56.006d, markers[1].GetProperty("latitude").GetDouble());
+        Assert.Equal(10.007d, markers[1].GetProperty("longitude").GetDouble());
         Assert.DoesNotContain("fixture://", html, StringComparison.Ordinal);
         Assert.DoesNotContain("markers-fixture-s1-success", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("fixture-result-review", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("fixture-result-s1-success", html, StringComparison.Ordinal);
         Assert.DoesNotContain("buyer-a", html, StringComparison.Ordinal);
         Assert.DoesNotContain("org-alpha", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("detected vessel", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("dark vessel", html, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("live", "fixture-result-s1-success", "markers-fixture-s1-success")]
+    [InlineData("fixture", "fixture-result-not-known", "markers-fixture-s1-success")]
+    [InlineData("fixture", "fixture-result-s1-success", "markers-not-known")]
+    public async Task GetResult_WhenSucceededOrderDoesNotMatchTrustedFixtureMarkers_RendersNoMarkerMap(
+        string sourceMode,
+        string resultId,
+        string markerSetId)
+    {
+        factory.ResetCheckoutServices();
+        factory.OrderReadService.Result = CreateSucceededOrder(sourceMode, resultId, markerSetId);
+        using var client = CreateNoRedirectClient();
+        await SignInAsync(client, "buyer-a", ResultPath());
+
+        var response = await client.GetAsync(ResultPath());
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(["order-read", "read"], factory.CallSequence);
+        Assert.Contains("id=\"result-map-unavailable\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"result-map\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("marker-demo-001", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Simulated demo marker", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("markers-fixture-s1-success", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("fixture-result-s1-success", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -123,6 +173,26 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
         Assert.Empty(factory.CallSequence);
     }
 
+    [Fact]
+    public async Task GetResultMapScript_ValidatesSafeMarkersAndNeverWritesLabelsAsHtml()
+    {
+        using var client = CreateNoRedirectClient();
+
+        var response = await client.GetAsync("/js/result-map.js");
+        var script = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("simulatedDemoLabel", script, StringComparison.Ordinal);
+        Assert.Contains("Number.isFinite", script, StringComparison.Ordinal);
+        Assert.Matches("marker\\.longitude\\s*>=\\s*-180", script);
+        Assert.Matches("marker\\.longitude\\s*<=\\s*180", script);
+        Assert.Matches("marker\\.latitude\\s*>=\\s*-90", script);
+        Assert.Matches("marker\\.latitude\\s*<=\\s*90", script);
+        Assert.Contains("new Set(", script, StringComparison.Ordinal);
+        Assert.Contains("popupContent.textContent = marker.label", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("innerHTML", script, StringComparison.Ordinal);
+    }
+
     private HttpClient CreateNoRedirectClient() => factory.CreateClient(new WebApplicationFactoryClientOptions
     {
         AllowAutoRedirect = false
@@ -157,7 +227,10 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
         selectedOffer: CreateSelectedOffer(),
         investigationId: Guid.Parse("a032a2a3-14c6-4f78-bf70-b5c46d6bb23e"));
 
-    private static PurchaseOrder CreateSucceededOrder()
+    private static PurchaseOrder CreateSucceededOrder(
+        string sourceMode = "fixture",
+        string resultId = "fixture-result-s1-success",
+        string markerSetId = "markers-fixture-s1-success")
     {
         var order = CreateQueuedOrder();
         var acquiringAtUtc = new DateTimeOffset(2026, 11, 11, 15, 0, 0, TimeSpan.Zero);
@@ -166,13 +239,13 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
         order.Investigation.CompleteSucceeded(
             new FixedTimeProvider(acquiringAtUtc.AddSeconds(3)),
             InvestigationResult.Create(
-                resultId: "fixture-result-review",
-                sourceMode: "fixture",
+                resultId,
+                sourceMode,
                 sourceIdentifier: "fixture-s2-dk-001",
                 acquiredAtUtc: new DateTimeOffset(2024, 9, 19, 10, 15, 0, TimeSpan.Zero),
                 previewReference: "fixture://v1/previews/fixture-s1-demo.svg",
                 processingSummary: "Simulated fixture processing; no vessel-detection model was run.",
-                markerSetId: "markers-fixture-s1-success"));
+                markerSetId));
         return order;
     }
 
@@ -204,6 +277,17 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
     private static string ResultPath() => $"/results/{OrderId:D}";
 
     private static string PreviewPath() => $"{ResultPath()}/preview";
+
+    private static string ExtractMarkerJson(string html)
+    {
+        var match = Regex.Match(
+            html,
+            "data-marker-json=\"(?<markers>[^\"]+)\"",
+            RegexOptions.CultureInvariant);
+
+        Assert.True(match.Success, "Expected the result map to receive safe marker data.");
+        return WebUtility.HtmlDecode(match.Groups["markers"].Value);
+    }
 
     private static string ExtractHiddenInput(string html, string inputName)
     {

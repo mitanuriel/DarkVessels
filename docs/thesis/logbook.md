@@ -1875,3 +1875,44 @@ This is a deterministic fixture and local PostGIS proof of normalised failure pe
 ### Impact and next action
 
 Open the feature PR to `develop`, require the existing CI and Sonar checks, and merge only when they pass. The remaining `DEV-06` terminal paths are now safe at the current fixture boundary; implement the separately scoped, clearly labelled fixture result markers as `DEV-07` next.
+
+## LOG-2026-11-11-15 — Safe simulated result-marker contract proven
+
+**Phase/task:** Phase 2 `DEV-07` clearly labelled fixture result markers\
+**Specification trace:** `US-14` AC1–3; `FR-24`; `QR-01`, `QR-11`, `QR-15`\
+**Thesis theme:** TDD, fixture integrity, safe presentation boundaries, and integration quality\
+**Environment:** Local Git feature branch; .NET SDK `10.0.402`; xUnit; ASP.NET Core Razor Pages; EF Core/Npgsql/PostGIS; embedded versioned GeoJSON; ordinary offline Web/test-host checks; explicit loopback-only disposable PostGIS profile; Node JavaScript syntax check; no browser automation or JavaScript execution, live provider, hosted CI result for this branch, deployment, Hetzner action, public endpoint, or production configuration
+
+### Question or hypothesis
+
+Can an authorised successful fixture result display its known map markers through a small safe presentation model while preventing a live, unknown, mismatched, queued, failed, or unauthorised result from fabricating a vessel-detection claim or disclosing fixture internals?
+
+### Method or change
+
+The fixture-marker catalogue test was introduced first. Its initial compile-red state showed that no marker catalogue or trusted fixture-marker namespace existed. The first ordinary result-route test was then red: eligible pages contained neither a result-map data attribute nor a safe fallback. A persisted PostGIS result-map assertion also began red because the existing seed used a synthetic `fixture-result-review` ID while `markers.geojson` deliberately belongs only to `fixture-result-s1-success`.
+
+`FixtureResultMarkerCatalog` now loads `markers.geojson` as an embedded resource, validates the v1 manifest reference, a nonempty GeoJSON `FeatureCollection`, unique feature IDs, exact simulated-demo labels, `isSimulated: true`, `Point` geometry, and finite WGS84 coordinates. It resolves markers only when a persisted successful result has exact `fixture` source mode, canonical result ID, and marker-set ID values. It returns only marker ID, latitude, longitude, and label; it does not expose lookup metadata. The synthetic test seeds were corrected to use the canonical fixture result ID where they intend to represent an eligible marker result.
+
+The protected result page converts only those safe values to a data attribute for a read-only Leaflet map. The visible legend and popup label say `Simulated demo marker` and explicitly state that markers are not vessel detections. The client script revalidates JSON shape, unique IDs, fixed label, finite WGS84 values, and uses a DOM text node for the popup rather than HTML interpolation. Empty catalog results show a safe no-marker state. Result access control remains unchanged: the map is reached only after the existing protected order/result and selection reads.
+
+### Evidence
+
+- Initial compile-red catalogue state: `CS0234` and `CS0246` confirmed that the marker-catalogue namespace and type did not exist.
+- Initial ordinary HTTP red state: four result-map assertions failed because the page had neither `result-map` nor `result-map-unavailable` markup.
+- Initial persisted PostGIS red state: the protected result page had no marker map because the test seed's synthetic result ID did not match the trusted marker contract.
+- Focused green evidence: fixture-marker catalogue tests `6` passed; ordinary result-page and static-script contract tests `9` passed; focused persisted result-map PostGIS test `1` passed; all had `0` failures. `node --check src/DarkVessels.Web/wwwroot/js/result-map.js` passed.
+- Release formatting verification completed without changes; Release build with `--warnaserror` reported `0` warnings and `0` errors.
+- Final default offline suites: Domain `61` passed; Infrastructure `28` passed and `22` explicit PostGIS tests skipped; Web `66` passed and `14` explicit PostGIS tests skipped; all had `0` failures.
+- Explicit disposable PostGIS suites: Infrastructure `22` passed and Web `14` passed, both with `0` failures/skips. The disposable profile was torn down with `docker compose -f compose.test.yml --profile integration down -v` after verification.
+
+### Observed result
+
+The canonical fixture result received exactly `marker-demo-001` at latitude `56.004`, longitude `10.003` and `marker-demo-002` at latitude `56.006`, longitude `10.007`, each labelled `Simulated demo marker`. The HTML test parsed the narrow marker JSON and verified that it contained none of the result ID, marker-set ID, opaque preview reference, owner, or organisation. A live source mode, unknown result ID, or unknown marker-set ID produced no map data; queued and failed result routes remained safe non-result paths. The persisted buyer and same-organisation analyst result route retained its protected status while rendering the same safe map contract.
+
+### Interpretation and limitation
+
+This is fixture-only, server/HTTP, and local PostGIS evidence for a simulated-map presentation contract. It proves neither JavaScript execution in a browser, Leaflet/tile availability, popup interaction, keyboard or assistive-technology use, visual layout, live vessel detection, live provider data, real detection validation, raw-provider payload/log redaction, retry policy, operational diagnostics, migrations, deployment, or Hetzner operation. The static script checks are defensive source/HTTP contract checks, not browser evidence.
+
+### Impact and next action
+
+`DEV-07` is complete as a functional fixture slice. Open the feature PR to `develop`, require the established Core CI and SonarQube Cloud checks, and merge only when they pass. The project owner retains the deliberate decision of when accumulated `develop` work is released to `main`; the next planned implementation slice is `DEV-08` safe operator diagnostics, health/readiness, and correlated lifecycle evidence.
