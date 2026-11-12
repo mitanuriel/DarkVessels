@@ -2269,3 +2269,42 @@ This is a planning/design result, not an implementation or usability claim. No `
 ### Impact and next action
 
 `UX-01` is complete as a specification task. `UX-02` and the separate ownership-filtered orders-index `UX-03` are planned implementation slices; the full responsive/browser/accessibility proof remains `DEV-10`. None of those outcomes can be claimed merely because the documentation is complete. CDSE dashboard support remains the separate blocker for actual OAuth/live-provider work.
+
+## LOG-2026-11-12-05 — Map-first shared shell implemented with local contract evidence
+
+**Phase/task:** UX refinement, `UX-02`\
+**Specification trace:** `US-15`; `FR-25`, `FR-26`; `QR-01`, `QR-11`, `QR-17`; related access boundaries in `US-00`/`FR-18`/`FR-23`\
+**Thesis theme:** Test-driven user-interface refinement, accessibility-by-design, and scope-safe presentation\
+**Environment:** Local feature branch `feature/map-first-shell`; .NET SDK `10.0.402`; Razor Pages test host; Node client-script contracts; disposable local PostGIS profile; no Copernicus request, OAuth value, live provider, deployment, browser runtime, hosted PR, CI, or SonarCloud result
+
+### Question or hypothesis
+
+Can the specified full-page map-first direction be implemented as a shared Razor shell without leaking fixture/customer information, weakening server-side role boundaries, or making pointer/JavaScript map interaction the only way to understand or complete an available workflow?
+
+### Method or change
+
+The first tests were deliberately red: `MapFirstShellTests` had three failures because the Web project had no document shell, navigation, or home-map contract, and the new Node disclosure test could not load a missing `site-navigation.js`. The implementation then added a common `_Layout.cshtml`/`_ViewStart.cshtml`, global responsive stylesheet, skip link, persistent fixture-demonstration badge, compact native-button menu, and a local disclosure script. The menu exposes `aria-controls`/`aria-expanded`, opens without hover, exposes a close control after JavaScript loads, handles `Escape`, and restores focus to its trigger.
+
+The public home route now has an illustrative full-viewport global Leaflet map at a global overview, a concise text explanation, a read-only named map region, and map/script-unavailable text. It contains no selection, organisation, order, result, operator, offer-catalogue, or fixture-record data. The map does not call Copernicus or a provider. Existing selection-review and result maps keep their conditional authorised rendering, IDs, text fallbacks, and scripts, but now place Leaflet resources in layout sections and receive responsive sizing from the shared stylesheet.
+
+Rendered navigation is intentionally narrower than the future design matrix: Visitor receives Home and Sign in; Buyer and Maritime Analyst receive Home and New data request; Platform Operator receives Home. The project still has no sign-out/account route or ownership-filtered orders index, so this slice creates neither those links nor a generic checkout, order, or operator-customer browse entry. Existing server-side authorisation and direct-route behaviour are unchanged.
+
+### Evidence
+
+- Final focused Razor contract: `MapFirstShellTests` passed `4` of `4` tests. It proves the safe public shell, no-JavaScript navigation markup, fixture badge, named home map/fallback, Buyer/Analyst request entry, and Operator omission of customer workflow links.
+- `npm run test:client` passed. The Node contracts exercise disclosure open/close state, `Escape`, focus restoration, absent-DOM safety, and home-map no-library/tile-error fallbacks. An isolated equivalent `c8` run reached `100%` statement, branch, function, and line coverage for both `home-map.js` and `site-navigation.js`; it used a temporary reports directory because pre-existing ignored local V8 artifacts were not writable in this sandbox.
+- Release formatter verification completed without changes; Release build with `--warnaserror` completed with `0` warnings and `0` errors.
+- The final default offline Release suites passed: Domain `62` passed; Infrastructure `114` passed with `27` explicit PostGIS tests skipped; Web `82` passed with `18` explicit PostGIS tests skipped; all had `0` failures. The disposable profile then passed the real persistence groups: Infrastructure `27` passed and Web `18` passed; the local container and volume were removed afterwards.
+- AI assisted with the UI implementation and scoped review. Red/green tests, formatter, build, Node contract, and fixture/PostGIS test commands were executed locally; no hosted-quality result is substituted for them.
+
+### Observed result
+
+The previously raw prototype now has a consistent dark maritime shell: a full-page public world-map presentation, restrained upper-corner menu, visible fixture status, responsive panels/maps, and clearer safe form/error states. The page structure gives all regular Razor pages one semantic header/main shell while keeping binary preview responses outside the view pipeline. The new code changes presentation and client contracts only; it does not change persisted data, provider policy, access calculations, or lifecycle semantics.
+
+### Interpretation and limitation
+
+This is local semantic/contract evidence, not a completed usability or visual-accessibility evaluation. It does not prove actual browser viewport behaviour, real keyboard traversal or screen-reader output, colour contrast, animation/reduced-motion presentation, OpenStreetMap/Leaflet CDN availability, browser tile fallback, mobile layout, hosted CI/SonarCloud checks, deployment, or the full `AT-UX-01`–`AT-UX-04` suite. The map page uses existing external Leaflet/OpenStreetMap presentation resources, but its Node tests use local doubles and do not depend on a public tile service. The future no-JavaScript navigation is available through `<noscript>`; a stronger runtime-JavaScript-failure fallback remains a possible refinement rather than a claimed proof.
+
+### Impact and next action
+
+`UX-02` is locally complete as an implementation slice and ready for the normal feature PR to `develop`; its hosted Verify/Analyze/Sonar evidence must be recorded only after that PR runs. `UX-03` remains the next separate UI data slice: add an ownership-filtered Buyer/Analyst orders index before exposing any order-navigation link. `DEV-10` remains responsible for controlled browser, viewport, accessibility, and end-to-end fixture evidence. CDSE support/access remains a separate blocker for actual live-provider work.

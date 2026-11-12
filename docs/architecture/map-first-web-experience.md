@@ -1,7 +1,7 @@
 # DarkVessels — Map-First Web Experience
 
-**Status:** Specified design direction — implementation and browser evidence pending
-**Tasks:** `UX-01`; planned implementation `UX-02` and browser evidence `DEV-10`
+**Status:** Local `UX-02` shell implementation and contract evidence complete — browser, visual, and assistive-technology evidence pending
+**Tasks:** `UX-01`, `UX-02`; planned ownership-filtered index `UX-03` and browser evidence `DEV-10`
 **Purpose:** Turn the product owner's map-first visual direction into an accessible, scope-safe interface specification for the existing fixture-first workflow.
 
 **Related documents:** [product specification](../requirements/specs.md) · [security, UI flow, and operations design](security-ui-operations.md) · [technical plan](../requirements/plan.md) · [acceptance catalogue](../testing/acceptance-catalogue.md)
@@ -36,7 +36,7 @@ The intended visual language is calm, maritime, and professional rather than das
 | Element | Direction | Constraint |
 | --- | --- | --- |
 | Map canvas | Full-bleed neutral world map, initially at a global overview (approximately zoom 2). | It must not imply unrestricted/global data acquisition. |
-| Shell | Deep navy/blue translucent panels above the map, with enough separation to read safely. | Actual foreground/background combinations must be checked for WCAG AA contrast before implementation is accepted. |
+| Shell | Deep navy/blue translucent panels above the map, with enough separation to read safely. | Actual foreground/background combinations still require WCAG AA contrast evaluation before browser acceptance. |
 | Primary action | Restrained cyan/teal accent with a text label, for example “Start data request”. | Colour is never the only signal. |
 | Fixture/demo state | Persistent text badge such as “Fixture demonstration — simulated data”. | It remains visible on offer, checkout, order, and result states; it cannot be hidden in navigation. |
 | Warning/error | Warm amber/red plus plain-language text and an appropriate status role. | No raw provider, credential, or internal diagnostic text is shown. |
@@ -105,11 +105,13 @@ The menu is a convenience layer, never the security boundary. Its links are serv
 | Session state | Visible navigation | Explicit restriction |
 | --- | --- | --- |
 | Visitor | Home, concise demonstration information, Sign in. | No selection, checkout, order, result, or operations link; protected direct URLs still challenge safely. |
-| Buyer | Home, New data request, Sign out; My orders only after the planned protected index exists. | Never show another buyer's records; no generic checkout link. |
-| Maritime analyst | Home, New data request, Sign out; Organisation orders only after the planned protected index exists. | Only same-organisation customer records; no operator functions. |
-| Platform operator | Home, account/sign-out and any separately authorised safe operational entry point. | No customer selection/order/result browser, AOI, preview, or broadly enumerated operator records. |
+| Buyer | Home, New data request; Sign out and My orders only after their routes exist. | Never show another buyer's records; no generic checkout link. |
+| Maritime analyst | Home, New data request; Sign out and Organisation orders only after their routes exist. | Only same-organisation customer records; no operator functions. |
+| Platform operator | Home; account/sign-out or any safe operational entry only after its route exists. | No customer selection/order/result browser, AOI, preview, or broadly enumerated operator records. |
 
 The current product has protected order details but no order-index route. The “My orders” and “Organisation orders” controls are therefore specified navigation targets, not a claim that those routes exist now. `UX-02` must omit them until `UX-03` has added a separately tested, ownership-filtered index; they must not be replaced by unfiltered browsing.
+
+The current `UX-02` menu deliberately renders only implemented routes: Visitor sees Home and Sign in; Buyer and Maritime Analyst see Home and New data request; Platform Operator sees Home. No sign-out or account page is currently implemented, so this slice does not invent one. Every omitted link remains an unmodified server-side authorisation decision, not a client-side restriction.
 
 ## 5. Responsive and accessible behaviour
 
@@ -138,13 +140,13 @@ Browser tests must run against the local fixture stack and must not depend on a 
 
 ## 7. Acceptance and delivery sequence
 
-The design adds the following planned acceptance scenarios:
+The following scenarios now have partial local contract evidence; fixture-browser proof remains planned:
 
 | Scenario | Intended proof | Evidence layer |
 | --- | --- | --- |
-| `AT-UX-01` | Public home is a full-viewport, global map-first shell with no protected data and a meaningful non-map fallback. | Fixture browser plus ordinary markup contract where practical. |
-| `AT-UX-02` | The compact menu is keyboard/screen-reader discoverable, closes predictably, and displays only the current role's permitted entry points; direct routes remain server-protected. | Fixture browser and authorisation integration. |
+| `AT-UX-01` | Public home is a full-viewport, global map-first shell with no protected data and a meaningful non-map fallback. | Implemented default-markup contract; fixture browser pending. |
+| `AT-UX-02` | The compact menu is keyboard/screen-reader discoverable, closes predictably, and displays only the current role's permitted entry points; direct routes remain server-protected. | Implemented authorisation/markup and Node disclosure contract; fixture browser pending. |
 | `AT-UX-03` | Selection remains usable through labelled HTML/GeoJSON controls when pointer interaction, tiles, or JavaScript are unavailable. | Web contract and fixture browser. |
 | `AT-UX-04` | Desktop and compact layouts preserve a visible primary action, readable status, and usable navigation without a focus trap. | Fixture browser at controlled viewport sizes. |
 
-`UX-01` is a completed specification task once this document and the linked requirements are reviewed. `UX-02` is a future implementation slice: introduce a shared Razor layout, responsive stylesheet, compact menu behaviour, and page-by-page panel/map composition without changing product data rules. `UX-03` is the separate ownership-filtered orders-index slice that may make the Buyer/Analyst order links real. Browser execution and accessibility/visual evidence remain part of `DEV-10`; no browser framework or external map dependency is added by this documentation slice.
+`UX-01` is a completed specification task. `UX-02` now provides a shared Razor layout, responsive stylesheet, public full-viewport map shell, fixture badge, role-safe compact menu, no-JavaScript navigation, and layout sections for the existing map pages without changing product data rules. Its local tests cover public-data omission, rendered role links, disclosure/Escape/focus behaviour, and safe client map fallbacks. `UX-03` remains the separate ownership-filtered orders-index slice that may make Buyer/Analyst order links real. Browser execution, controlled viewport review, keyboard/screen-reader sessions, contrast evaluation, tile-service behaviour, and visual evidence remain part of `DEV-10`; no browser framework or external map dependency has been added as evidence.

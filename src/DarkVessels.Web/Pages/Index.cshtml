@@ -1,4 +1,44 @@
 @page "/"
+@using DarkVessels.Domain.Access
+@{
+    ViewData["Title"] = "DarkVessels";
+    ViewData["PageShell"] = "home";
+    var canStartDataRequest = User.Identity?.IsAuthenticated == true &&
+        (User.IsInRole(nameof(PlatformRole.Buyer)) || User.IsInRole(nameof(PlatformRole.MaritimeAnalyst)));
+}
 
-<h1>DarkVessels</h1>
-<p>Fixture-mode platform under incremental construction.</p>
+@section Styles {
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin="anonymous" />
+}
+
+<section class="home-map-stage" aria-labelledby="home-heading">
+    <div id="home-map"
+         role="region"
+         aria-label="Read-only illustrative global map"
+         aria-describedby="home-map-fallback"></div>
+    <div class="home-map-scrim" aria-hidden="true"></div>
+    <div class="home-intro-panel">
+        <p class="eyebrow">Maritime data-request demonstration</p>
+        <h1 id="home-heading">A bounded view of maritime data ordering.</h1>
+        <p>DarkVessels is a fixture-first demonstration platform for selecting an area, reviewing a bounded offer, placing a simulated request, and following its safe fulfilment state.</p>
+        <p id="home-map-fallback" role="status">The global map is illustrative; navigation and the supported workflow remain available if it cannot load.</p>
+        @if (canStartDataRequest)
+        {
+            <a class="button-link home-primary-action" asp-page="/Selections/New">Start a new data request</a>
+        }
+        else
+        {
+            <a class="button-link home-primary-action" asp-page="/Account/Login">Sign in to start a data request</a>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin="anonymous"></script>
+    <script src="~/js/home-map.js" asp-append-version="true"></script>
+}

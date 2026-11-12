@@ -1,6 +1,9 @@
 @page "/orders/{orderId:guid}"
 @model DarkVessels.Web.Pages.Orders.DetailsModel
 @using System.Globalization
+@{
+    ViewData["Title"] = "Simulated order";
+}
 
 <h1>Simulated order</h1>
 <p id="order-no-payment">No real payment was taken.</p>
