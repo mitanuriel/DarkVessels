@@ -133,7 +133,9 @@ Acquire(AcquisitionRequest) -> Succeeded(Preview, Provenance) | NoData | Failed(
 | `malformed_response` | Terminal `Failed` with safe invalid-response message. |
 | `unexpected` | Terminal `Failed` with a generic safe message and correlated event. |
 
-`FixtureDataProvider` reads only `fixtures/v1`, is deterministic, and has no network client. `CopernicusDataProvider` is constructed only when server-side live policy and credentials are explicitly enabled. Both implement the same contract.
+The target state is that `FixtureDataProvider`, which reads only `fixtures/v1`, is deterministic, and has no network client, and a later `CopernicusDataProvider` both implement the same contract. The latter is to be constructed only when server-side live policy and credentials are explicitly enabled; current fixture composition has not yet been rewired to the new contract.
+
+**Current `DEV-09A` boundary:** `IInvestigationDataProvider` now expresses asynchronous bounded `FindOffersAsync` and `AcquireAsync` operations with typed success, no-data, and closed diagnostic outcomes. `GuardedLiveDataProvider` is lazy and fail-closed: fixture, unknown, disabled, or incomplete live configuration returns only `authentication_or_configuration` before a provider is constructed or contacted. The current type is an offline seam, not `CopernicusDataProvider`; it contains no HTTP, endpoint, credential, configuration binding, persistence, UI wiring, or live test. It assumes the AOI and date range have already passed the existing trusted selection validation; future live composition must preserve that 25 km²/31-day boundary or enforce an equivalent guard before a real request.
 
 ## First executable red-to-green sequence
 

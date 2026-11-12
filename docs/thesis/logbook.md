@@ -2120,3 +2120,42 @@ This is factual Git/GitHub quality-process evidence, not evidence of a deploymen
 ### Impact and next action
 
 `CI-01` remains **in progress** with a documented platform constraint, while its manual feature/PR verification routine remains mandatory. No further implementation slice is unblocked: `DEV-09` requires explicit owner approval for the live-provider scope, account, credential, and opt-in test gate; later browser, performance, deployment, and Sentinel-2 decisions remain blocked or parked.
+
+## LOG-2026-11-12-01 — Offline live-provider contract and fail-closed policy proven
+
+**Phase/task:** Phase 4 preparation, `DEV-09A`\
+**Specification trace:** `US-04`; `FR-06`, `FR-07`, `FR-15`, `FR-21`; `QR-03`, `QR-04`\
+**Thesis theme:** Test-driven delivery, external-service boundary design, safety limits, and evidence-led scope control\
+**Environment:** Local feature branch `feature/live-provider-contract`; .NET SDK `10.0.402`; xUnit; fixture/default composition; local OpenCover report; no Copernicus account, credential, endpoint, HTTP request, live test, deployment, or hosted-PR result
+
+### Question or hypothesis
+
+Can the project prepare the live-data boundary without changing the reliable fixture demonstration, while proving that an unapproved, disabled, incomplete, or unbounded live configuration cannot construct or contact a provider?
+
+### Method or change
+
+The first `DEV-09` slice began with compile-red contract tests; `CS0234` and `CS0246` confirmed that the provider namespace and types did not yet exist. The implementation adds a provider-neutral asynchronous `IInvestigationDataProvider` contract, typed search/acquisition requests and outcomes, and a lazy `GuardedLiveDataProvider`. The policy enables construction only for canonical `live` mode, explicit enablement, and complete server-side credential presence; it carries no credential value. Any other state returns only the existing closed `authentication_or_configuration` diagnostic kind before the provider factory is called.
+
+The bounded request shape holds a full WGS84 AOI, inclusive date range, exact `sentinel-1` collection, and approved effective limits. Its constructor rejects both absent/zero and excessive limits: at most five offers, 20 seconds for search, 90 seconds for acquisition, 1024 by 1024 pixels, and 2 MiB. Sentinel-2 remains outside this slice. The code has no HTTP client, endpoint, configuration binding, persistence wiring, UI wiring, fixture-composition change, or live test.
+
+### Evidence
+
+- Focused offline provider-contract tests: `36` passed, `0` failed, `0` skipped. They prove fail-closed no-construction paths, bounded Sentinel-1 forwarding, typed no-data/success/closed-failure outcomes, oversized/invalid-bound rejection, UTC provider-time validation, and the enabled factory-null failure boundary.
+- The focused OpenCover report shows `100%` sequence and branch coverage for the instrumented concrete `Providers` contract classes.
+- `dotnet format DarkVessels.sln --verify-no-changes --no-restore` completed without changes.
+- Release build with `--warnaserror` completed with `0` warnings and `0` errors.
+- Final default offline Release suites: Domain `62` passed; Infrastructure `90` passed and `27` explicit PostGIS tests skipped; Web `76` passed and `18` explicit PostGIS tests skipped; all had `0` failures. `npm run test:client` passed.
+- No PostGIS rerun was needed for this slice because it changes neither persistence nor spatial implementation. Hosted CI will still run the full configured profile if and when this feature PR is opened.
+- AI assisted with boundary design and test identification; the focused test/coverage run, formatter, Release build, default suites, and client test were independently executed locally.
+
+### Observed result
+
+Fixture, unknown, disabled, and incomplete-live policy values returned a closed safe failure without provider construction. Only the explicitly enabled in-memory test policy forwarded the exact bounded Sentinel-1 request to the injected fake. Values over the approved caps were rejected before any provider call. The implementation introduced no network route or credential-bearing value.
+
+### Interpretation and limitation
+
+This is local, offline contract evidence only. It does not prove that Copernicus accepts a request, that OAuth works, that an account or quota is available, that a preview is stored safely, that a result/provenance is persisted, or that the worker/UI/provider composition works with real data. The request contract assumes the AOI and date range have already passed the existing trusted selection validation; future live composition must preserve the 25 km²/31-day boundary or provide an equivalent guard before a real request. It is not a live-integration, deployment, browser, performance, or hosted-quality-gate claim. The focused coverage report does not replace the PR's independent project-wide coverage and SonarQube Cloud analysis.
+
+### Impact and next action
+
+`DEV-09` is now **in progress**, with `DEV-09A` safely complete pending the normal feature-to-`develop` PR evidence. Before the next slice introduces an account, acceptance of provider terms/quota, credentials, endpoint configuration, an HTTPS request, or an opt-in live integration check, the project owner must explicitly approve that external-service boundary and its named bounded request.
