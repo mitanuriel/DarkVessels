@@ -21,6 +21,8 @@ public class DarkVesselsWebFactory : WebApplicationFactory<Program>
     protected virtual string DataSelectionConnectionString =>
         "Host=127.0.0.1;Port=1;Database=darkvessels_unconfigured;Username=not_used";
 
+    protected virtual IReadOnlyCollection<KeyValuePair<string, string?>> AdditionalConfiguration => [];
+
     protected override IHost CreateHost(IHostBuilder builder)
     {
         if (_identityConnection.State != ConnectionState.Open)
@@ -29,6 +31,7 @@ public class DarkVesselsWebFactory : WebApplicationFactory<Program>
         }
 
         builder.ConfigureHostConfiguration(configuration =>
+        {
             configuration.AddInMemoryCollection(
             [
                 new KeyValuePair<string, string?>("ConnectionStrings:Identity", _identityConnection.ConnectionString),
@@ -45,7 +48,9 @@ public class DarkVesselsWebFactory : WebApplicationFactory<Program>
                 new KeyValuePair<string, string?>("Worker:Name", "fixture-investigation-worker"),
                 new KeyValuePair<string, string?>("Readiness:WorkerHeartbeatMaximumAgeSeconds", "60"),
                 new KeyValuePair<string, string?>("Readiness:DatabaseProbeTimeoutSeconds", "1")
-            ]));
+            ]);
+            configuration.AddInMemoryCollection(AdditionalConfiguration);
+        });
 
         return base.CreateHost(builder);
     }

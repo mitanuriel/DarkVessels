@@ -11,6 +11,7 @@ using DarkVessels.Infrastructure.Offers;
 using DarkVessels.Infrastructure.Orders;
 using DarkVessels.Infrastructure.Operations;
 using DarkVessels.Infrastructure.Persistence;
+using DarkVessels.Infrastructure.Providers;
 using DarkVessels.Infrastructure.Results;
 using DarkVessels.Infrastructure.Selections;
 using DarkVessels.Infrastructure.Workers;
@@ -38,10 +39,17 @@ var allowedCollectionIds = selectionValidationSection
 var maximumAoiAreaSquareKilometres = builder.Configuration.GetValue<double?>("RequestBounds:MaxAoiAreaKm2")
     ?? throw new InvalidOperationException("RequestBounds:MaxAoiAreaKm2 must be configured.");
 var sourcePolicySection = builder.Configuration.GetSection("SourcePolicy");
+var sourcePolicyMode = sourcePolicySection["Mode"];
 var sourcePolicyLiveEnabled = sourcePolicySection.GetValue<bool?>("LiveEnabled")
     ?? throw new InvalidOperationException("SourcePolicy:LiveEnabled must be configured.");
+var liveProviderPolicy = LiveProviderPolicy.Create(
+    sourcePolicyMode,
+    sourcePolicyLiveEnabled,
+    CopernicusCredentialPresence.IsComplete(
+        builder.Configuration["Copernicus:ClientId"],
+        builder.Configuration["Copernicus:ClientSecret"]));
 var sourcePolicySnapshot = SourcePolicySnapshot.CreateFixtureOnly(
-    sourcePolicySection["Mode"],
+    sourcePolicyMode,
     sourcePolicyLiveEnabled);
 var workerHeartbeatMaximumAgeSeconds = builder.Configuration.GetValue<int?>(
     "Readiness:WorkerHeartbeatMaximumAgeSeconds")
@@ -90,6 +98,7 @@ builder.Services.AddSingleton(new SelectionValidationPolicy(
     new AllowedCollections(allowedCollectionIds)));
 builder.Services.AddSingleton(new AoiAreaLimit(maximumAoiAreaSquareKilometres));
 builder.Services.AddSingleton(sourcePolicySnapshot);
+builder.Services.AddSingleton(liveProviderPolicy);
 builder.Services.AddSingleton(workerHeartbeatPolicy);
 builder.Services.AddSingleton(databaseReadinessPolicy);
 builder.Services.AddSingleton<GeoJsonPolygonInputParser>();
