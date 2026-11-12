@@ -65,6 +65,24 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** each requests records and role-protected actions.\
 **Then** each buyer sees only their own records, Analyst A sees all records from their organisation, permitted actions succeed, and unauthorised privileged actions are denied server-side.
 
+### AT-REG-01 — Create an isolated fixture-demo Buyer account
+
+**Trace:** `US-16` AC1; `FR-27`; `QR-01`; `QR-03`; `QR-12`; `QR-14`\
+**Source / planned layers:** Explicit fixture-demo mode; default Web integration; fixture browser remains `DEV-10`
+
+**Given** fixture-demo registration is explicitly enabled and an unauthenticated visitor supplies a valid display name, user ID, and password.\
+**When** the visitor submits the antiforgery-protected registration form.\
+**Then** exactly one new identity record has only Buyer membership and a server-generated private organisation identifier; the response carries a new authenticated session and redirects to `/selections/new`, where the interactive selection map is available.
+
+### AT-REG-02 — Refuse unsafe fixture-demo registration outcomes
+
+**Trace:** `US-16` AC2-3; `FR-27`; `QR-01`; `QR-03`; `QR-12`; `QR-14`\
+**Source / planned layers:** Explicit fixture-demo mode; default Web integration
+
+**Given** registration is disabled, a user ID already exists, submitted values are invalid, or a session already exists.\
+**When** a registration route or form submission is attempted.\
+**Then** the application returns a safe non-success response, creates no extra identity/session, renders no password value, and accepts no client-supplied role or existing organisation identifier.
+
 ## Map-first shell and navigation
 
 ### AT-UX-01 — Present a public map-first home safely
@@ -78,12 +96,12 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 ### AT-UX-02 — Keep compact navigation accessible and role-safe
 
-**Trace:** `US-15` AC2 to AC5; `US-00` AC2 to AC5; `FR-18`, `FR-23`, `FR-25`; `QR-12`, `QR-14`, `QR-17`\
+**Trace:** `US-15` AC2 to AC5; `US-00` AC2 to AC5; `US-16` AC1 to AC3; `FR-18`, `FR-23`, `FR-25`, `FR-27`; `QR-12`, `QR-14`, `QR-17`\
 **Implemented evidence:** Fixture/default authorisation/markup contract and Node disclosure contract; fixture browser remains planned
 
 **Given** a visitor, Buyer A, Analyst A, and Operator each open the compact navigation with a keyboard.\
 **When** they open it, navigate its links, close it through `Escape` or the explicit close control, and request a protected URL directly.\
-**Then** the trigger reports its state and returns focus predictably; each menu exposes only the appropriate implemented entry points (including an order view once its ownership-filtered index exists); and direct-route server authorisation continues to deny inaccessible actions regardless of whether a link was visible.
+**Then** the trigger reports its state and returns focus predictably; a fixture-demo visitor sees Create demo account and Sign in only when the registration policy is enabled; each menu otherwise exposes only the appropriate implemented entry points (including an order view once its ownership-filtered index exists); and direct-route server authorisation continues to deny inaccessible actions regardless of whether a link was visible.
 
 ### AT-UX-03 — Retain a non-pointer path through map-supported selection
 

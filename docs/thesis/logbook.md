@@ -2308,3 +2308,42 @@ This is local semantic/contract evidence, not a completed usability or visual-ac
 ### Impact and next action
 
 `UX-02` is locally complete as an implementation slice and ready for the normal feature PR to `develop`; its hosted Verify/Analyze/Sonar evidence must be recorded only after that PR runs. `UX-03` remains the next separate UI data slice: add an ownership-filtered Buyer/Analyst orders index before exposing any order-navigation link. `DEV-10` remains responsible for controlled browser, viewport, accessibility, and end-to-end fixture evidence. CDSE support/access remains a separate blocker for actual live-provider work.
+
+## LOG-2026-11-12-06 — Fixture-demo registration reaches the protected map safely
+
+**Phase/task:** Fixture identity onboarding, `DEV-02B`\
+**Specification trace:** `US-16`; `FR-27`; `QR-01`, `QR-03`, `QR-12`, `QR-14`; `AT-REG-01..02`\
+**Thesis theme:** Test-driven onboarding boundary, access control, and scope-safe demonstration design\
+**Environment:** Local feature branch `feature/demo-account-registration`; .NET SDK `10.0.402`; Razor Pages `WebApplicationFactory` with in-memory SQLite Identity; Node client-contract checks; disposable local PostGIS regression profile; no production Identity database, browser runtime, hosted PR/CI/Sonar result, deployment, Copernicus credential, OAuth client, or live-provider request
+
+### Question or hypothesis
+
+Can an unauthenticated visitor enter the existing protected selection map through a deliberately narrow demo-account route without adding a production-registration capability, allowing a client to choose a role or organisation, or weakening the existing identity and ownership boundaries?
+
+### Method or change
+
+The owner approved a fixture-only exception to the historical registration exclusion. `DemoRegistrationPolicy` is disabled by default and permits the route only when explicit demo registration, seeded fixture identity, and fixture source mode are all present; a contradictory enabled configuration fails at startup. The `Register` Razor Page otherwise returns safe `404` responses for disabled or already-authenticated requests.
+
+The form accepts only display name, user ID, password, and password confirmation. Its service creates a new Identity user inside a scoped transaction, derives a fresh server-generated `demo-org-*` organisation identifier, and grants exactly `Buyer`. No browser-supplied role or organisation value is bound or used. The page clears password values from both the bound input and `ModelState`, signs in only after the service succeeds, and redirects only to the existing `/selections/new` route.
+
+The initial registration route tests were red before that route and service existed. A subsequent review added regression checks for before/after identity count, tampered extra role/organisation form keys, malformed user ID, absent antiforgery token, missing Buyer role, disabled policy at both page and service boundaries, duplicate user ID, password mismatch, and already-authenticated use. The role-unavailable test exposed an `Identity` exception path during implementation; the service now pre-checks the Buyer role and treats an unexpected missing-role race as a safe failure with transaction rollback.
+
+### Evidence
+
+- Focused registration and policy suite: `14` passed, `0` failed, `0` skipped. It proves the valid redirect/session/map entry, exactly-one identity increment, Buyer-only/generated-organisation assignment, tampered-field isolation, password non-echo on validation errors, duplicate/malformed/disabled/authenticated no-create paths, antiforgery rejection, and the service-level policy guard.
+- `npm run test:client` passed. Release formatter verification required no change, and the Release build with `--warnaserror` passed with `0` warnings and `0` errors.
+- Full default Release regression: Domain `62` passed; Infrastructure `114` passed with `27` explicitly tagged PostGIS tests skipped; Web `96` passed with `18` explicitly tagged PostGIS tests skipped; all had `0` failures.
+- The disposable local PostGIS profile then passed Infrastructure `27` and Web `18` tests, both with `0` failures and `0` skips. Its container, network, and test-only volume were removed afterwards.
+- AI assisted with implementation and review. The scoped red/green and regression evidence is local; no hosted status is substituted for it.
+
+### Observed result
+
+An enabled fixture demonstration can now create an isolated Buyer account and arrive authenticated at the existing AOI selection map. The route cannot grant an Analyst or Platform Operator role, join an existing fixture organisation, retain submitted password values in an error response, or create an account when its policy, antiforgery, validation, Buyer-role, or session preconditions fail.
+
+### Interpretation and limitation
+
+This is a local test-host account-onboarding proof, not production registration. It does not prove a real browser interaction, accessibility/viewport behaviour, PostgreSQL Identity compatibility or migrations, email confirmation, password recovery, lockout, rate limiting, invitations, account administration, external identity, deployed configuration, hosted CI/Sonar, or a live Copernicus workflow. The public home map remains read-only; authenticated data selection retains its existing server-side validation and access controls. The public service contract currently relies on its Razor Page for full input-shape validation; a future non-HTTP caller should internalise that contract or add equivalent validation before reuse.
+
+### Impact and next action
+
+`DEV-02B` is locally complete and ready for the normal feature-to-`develop` PR. The next safe product slice remains the ownership-filtered Buyer/Analyst order index (`UX-03`) or the separately blocked live-provider work once CDSE access is resolved; neither is widened by this registration exception. Hosted Verify/Analyze/Sonar evidence must be recorded only after this feature PR runs.

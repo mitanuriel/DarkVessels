@@ -14,6 +14,7 @@
 4. Fixture preview references use the opaque `fixture://` scheme. UI code must not expose local filesystem paths.
 5. Test credentials are created by the test host or injected through an untracked test environment. No password is committed in a fixture file.
 6. Fixture data represents a simulated platform demonstration, not genuine vessel detection, AIS data, or an operational data source.
+7. A self-registered fixture-demo identity is a runtime Identity record, not a committed fixture user. It receives only Buyer and a server-generated private organisation identifier; no real personal data, password, role choice, or existing organisation membership is stored in fixture files.
 
 ## Approved initial test configuration
 
@@ -23,6 +24,7 @@ These values are deliberately small and configurable. They were approved at Gate
 | --- | ---: | --- |
 | `RequestBounds:MaxAoiAreaKm2` | `25` | Makes the source-side area limit visible and safe for a mock platform. |
 | `SourcePolicy:Mode` / `SourcePolicy:LiveEnabled` | `Fixture` / `false` | The current bounded source-policy snapshot is fixture-only; any live configuration is rejected until the controlled live-provider slice exists. |
+| `DemoRegistration:Enabled` | `false` by default; `true` only in an explicit seeded fixture-demo profile | Enables the narrow Buyer-only account route only when fixture identity seeding and fixture source mode are active; it is not production registration. |
 | `RequestBounds:MaxDateRangeDays` | `31` inclusive calendar days | Supports the validated `2024-09-09` through `2024-10-09` example. |
 | `RequestBounds:AllowedCollections` | `sentinel-1`, `sentinel-2` | Matches the validated product scope. |
 | `RequestBounds:MaxOffersPerSelection` | `5` | Keeps review and tests deterministic. |
@@ -52,6 +54,8 @@ These values are deliberately small and configurable. They were approved at Gate
 | `operator-a` | `platform` | Platform operator | Redacted operational diagnostics only. |
 
 The approved P0 operator boundary is deliberately conservative: an operator may inspect cross-organisation **redacted operational records and health**, but not customer AOIs, previews, or full result details. It still requires implementation and access tests.
+
+The embedded identities remain deterministic inputs for ownership tests. A user created through the explicit fixture-demo registration page is persisted only in that local Identity database, receives a fresh `demo-org-*` identifier, and must never be added to this committed fixture catalogue.
 
 ## Fixture cases
 

@@ -433,6 +433,12 @@ button:hover,
     margin-top: 0.75rem;
 }
 
+.home-sign-in-link {
+    display: block;
+    margin-top: 0.8rem;
+    width: fit-content;
+}
+
 @media (max-width: 820px) {
     .site-header {
         align-items: flex-start;

@@ -32,6 +32,8 @@ public sealed class MapFirstShellTests(Authentication.DarkVesselsWebFactory fact
         Assert.Contains("aria-describedby=\"home-map-fallback\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"home-map-fallback\"", html, StringComparison.Ordinal);
         Assert.Contains("/js/site-navigation.js", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"site-navigation-register\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/account/register\"", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/account/login\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("buyer-a", html, StringComparison.Ordinal);
         Assert.DoesNotContain("org-alpha", html, StringComparison.Ordinal);

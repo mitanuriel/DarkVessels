@@ -48,7 +48,7 @@ Optional for public deployment: reverse proxy/TLS
 | --- | --- | --- |
 | Web application | ASP.NET Core Razor Pages. | Use server-rendered pages for sign-in, orders, checkout, and status instead of a separate frontend application. |
 | Interactive map | Leaflet plus a small drawing/map script. | Limit JavaScript to AOI drawing, image overlay, and clearly labelled demo markers. |
-| Identity | ASP.NET Core Identity with seeded demonstrator accounts. | No self-registration, password recovery, SSO, or generic identity provider in P0. |
+| Identity | ASP.NET Core Identity with seeded demonstrator accounts plus explicitly enabled fixture-demo registration. | A new demo account receives only Buyer and a server-generated private organisation identifier; no production/open registration, recovery, SSO, invitation, or role administration in P0. |
 | Ownership | Role policies plus resource-level checks. | Test buyer-own and analyst-organisation access on server-side records; do not rely on hiding UI controls. |
 | Spatial data | EF Core, Npgsql, PostgreSQL/PostGIS, and NetTopologySuite. | Store/validate a bounded AOI; do not build advanced GIS analysis. |
 | Async work | One Worker Service and a durable PostgreSQL investigation/job record. | One worker and one job type; no external broker in P0. |
@@ -73,7 +73,7 @@ Optional for public deployment: reverse proxy/TLS
 - Redis, RabbitMQ, Celery, Kubernetes, microservices, or a generic event platform.
 - Vessel detection, AIS matching, ML/CV/SNAP, model training, or super-resolution.
 - Native-product bulk download, object storage, multiple workers, autoscaling, or a full monitoring stack.
-- Real payment, registration, password recovery, procurement workflow, or external identity integration.
+- Real payment, production/open registration, email verification, password recovery, lockout, organisation invitation/approval, procurement workflow, or external identity integration.
 
 ### Scope-cut order if time becomes tight
 
@@ -187,6 +187,7 @@ For every row, write/extend the acceptance and automated tests first, then imple
 | Order | Vertical slice | Primary specification trace |
 | --- | --- | --- |
 | 1 | Sign-in, seeded accounts, buyer/analyst organisation visibility, and access denial. | US-00, FR-18, FR-23, QR-12, QR-14 |
+| 1a | Fixture-demo Buyer registration with a private server-generated organisation identifier and automatic entry to the protected map. | US-16, FR-27, QR-01, QR-03, QR-12, QR-14 |
 | 2 | Map shell, AOI/date/collection selection, and server-side bounds validation. | US-01, US-02, FR-01, FR-02, FR-19 |
 | 3 | Deterministic fixture offers and no-offer path. | US-12, FR-22 |
 | 4 | Simulated checkout, one logical order/investigation, and visible queued status. | US-11, US-05, FR-03, FR-09, FR-20 |
@@ -200,7 +201,9 @@ For every row, write/extend the acceptance and automated tests first, then imple
 
 **`DEV-08C` update (11 November 2026):** `AT-OPS-03` now has a separate .NET Worker executable, a one-row durable heartbeat written only after a successful fixture processor cycle, and safe Web health endpoints. `/health/live` proves only that the Web process can answer; `/health/ready` performs a bounded database reachability probe and requires the configured worker's heartbeat to be present, non-future, and recent. Its `database` and `worker` statuses are fixed safe strings, and a missing/stale worker or unavailable database produces `503` without serialising diagnostic detail. The local proofs cover a hosted-worker cycle seam, a real idle PostGIS cycle, and fresh/missing/stale/unreachable readiness paths. This does not provide a deployed Compose topology, migrations, multiple-worker atomic claims, a live-provider probe, browser/operator dashboard, or QR-10 measurement evidence.
 
-**Exit criterion:** A fixture-mode user can sign in, choose an AOI/date, receive an offer, complete the mock purchase, follow fulfilment, and view a labelled result on the map. This is the core presentation baseline.
+**`DEV-02B` update (12 November 2026):** The owner approved an explicitly configured fixture-demo onboarding exception. It is fail-closed unless both `DemoRegistration:Enabled=true` and seeded fixture identity are present. The route creates only a Buyer role with a server-generated `demo-org-*` private organisation identifier, never accepts a role or existing organisation value, signs the user in only after the identity transaction succeeds, and redirects only to the existing protected selection route. It remains distinct from production/open registration: no email, recovery, lockout, invitation, role administration, Identity migration, deployment configuration, or live-provider capability is implied.
+
+**Exit criterion:** A seeded fixture user or newly registered fixture-demo Buyer can sign in, choose an AOI/date, receive an offer, complete the mock purchase, follow fulfilment, and view a labelled result on the map. This is the core presentation baseline.
 
 ### Phase 3 — Presentation-safe deployment and quality evidence
 
