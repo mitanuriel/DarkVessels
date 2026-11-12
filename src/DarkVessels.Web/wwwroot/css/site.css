@@ -512,6 +512,13 @@ button:hover,
     gap: 0.25rem;
 }
 
+.selection-date-timeline__limit {
+    color: var(--dv-muted);
+    font-size: 0.7rem;
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
 .selection-date-timeline input:not([type="checkbox"]),
 .selection-map-alternative textarea {
     background: rgba(2, 14, 27, 0.86);

@@ -26,6 +26,8 @@ public sealed class NewModel(
 
     public IReadOnlyList<string> AllowedCollections => selectionValidationPolicy.AllowedCollections.Values;
 
+    public int MaximumInclusiveDays => selectionValidationPolicy.DateRangeLimit.MaximumInclusiveDays;
+
     public IActionResult OnGet()
     {
         var userContextResult = PopulateUserContext(out _);
@@ -144,7 +146,7 @@ public sealed class NewModel(
         _ => string.Empty
     };
 
-    private static string ToDisplayMessage(string code) => code switch
+    private string ToDisplayMessage(string code) => code switch
     {
         "aoi_required" => "Select an area of interest.",
         "aoi_invalid_geojson" => "The AOI must be valid GeoJSON.",
@@ -157,7 +159,8 @@ public sealed class NewModel(
         "area_exceeds_limit" => "The selected area is too large for this request. Zoom in and draw a smaller area.",
         "date_invalid" => "Enter a date as YYYY-MM-DD.",
         "end_before_start" => "The end date must not precede the start date.",
-        "date_range_exceeds_limit" => "The date range exceeds the configured limit.",
+        "date_range_exceeds_limit" =>
+            $"Choose a date range of {MaximumInclusiveDays} days or fewer, including both dates.",
         "collections_required" => "Select at least one collection.",
         "collection_not_supported" => "Select a supported collection.",
         "collection_duplicate" => "Select each collection only once.",

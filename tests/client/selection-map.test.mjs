@@ -5,14 +5,20 @@ import vm from "node:vm";
 
 const selectionMapPath = resolve("src/DarkVessels.Web/wwwroot/js/selection-map.js");
 const selectionMapScript = readFileSync(selectionMapPath, "utf8");
+const validAoi = JSON.stringify({
+    type: "Polygon",
+    coordinates: [[[10, 56], [10.01, 56], [10.01, 56.01], [10, 56]]]
+});
 
 function createElement({ hidden = false, open = false, value = "", checked = false, disabled = false } = {}) {
     const listeners = new Map();
+    const attributes = new Map();
     const element = {
         hidden,
         open,
         checked,
         disabled,
+        dataset: {},
         style: {},
         textContent: "",
         type: "",
@@ -28,6 +34,12 @@ function createElement({ hidden = false, open = false, value = "", checked = fal
                 } else {
                     element.classList.values.delete(valueToToggle);
                 }
+            },
+            contains(valueToFind) {
+                return element.classList.values.has(valueToFind);
+            },
+            remove(valueToRemove) {
+                element.classList.values.delete(valueToRemove);
             }
         },
         focus() {
@@ -35,6 +47,12 @@ function createElement({ hidden = false, open = false, value = "", checked = fal
         },
         addEventListener(type, listener) {
             listeners.set(type, listener);
+        },
+        setAttribute(name, value) {
+            attributes.set(name, String(value));
+        },
+        getAttribute(name) {
+            return attributes.get(name) ?? null;
         },
         dispatch(type, event = {}) {
             listeners.get(type)?.(event);
@@ -44,22 +62,38 @@ function createElement({ hidden = false, open = false, value = "", checked = fal
     return element;
 }
 
-function renderSelectionMap({ leafletAvailable = true, areaActionsAvailable = true } = {}) {
+function renderSelectionMap({
+    leafletAvailable = true,
+    areaActionsAvailable = true,
+    initialAoi = "",
+    initialStartDate = "",
+    initialEndDate = "",
+    initialCollections = [],
+    serverAoiError = "",
+    serverEndDateError = ""
+} = {}) {
     const calls = { mapEvents: new Map(), polygonCount: 0 };
     const mapElement = createElement();
-    const aoiInput = createElement();
+    const aoiInput = createElement({ value: initialAoi });
+    aoiInput.dataset.serverInvalid = serverAoiError ? "true" : "false";
+    const aoiValidation = createElement();
+    aoiValidation.textContent = serverAoiError;
     const status = createElement();
     const requestReadiness = createElement();
     const collectionPicker = createElement();
     const areaActions = areaActionsAvailable ? createElement({ hidden: true }) : null;
     const clearAreaButton = createElement();
-    const alternativeInput = createElement();
+    const alternativeInput = createElement({ open: Boolean(serverAoiError) });
     const alternativeConfirmDraftButton = createElement({ type: "submit" });
-    const startDateInput = createElement();
-    const endDateInput = createElement();
+    const startDateInput = createElement({ value: initialStartDate });
+    const endDateInput = createElement({ value: initialEndDate });
+    const startDateValidation = createElement();
+    const endDateValidation = createElement();
+    endDateValidation.textContent = serverEndDateError;
+    const collectionsValidation = createElement();
     const collectionInputs = [
-        createElement({ value: "sentinel-1" }),
-        createElement({ value: "sentinel-2" })
+        createElement({ value: "sentinel-1", checked: initialCollections.includes("sentinel-1") }),
+        createElement({ value: "sentinel-2", checked: initialCollections.includes("sentinel-2") })
     ];
     const mapReviewDraftButton = createElement();
     const requestReviewDraftButton = createElement();
@@ -70,6 +104,7 @@ function renderSelectionMap({ leafletAvailable = true, areaActionsAvailable = tr
     const editDraftButton = createElement();
     const confirmDraftButton = createElement();
     const form = createElement();
+    form.dataset.maximumInclusiveDays = "31";
     const stage = createElement();
     const map = {
         removeLayer() {},
@@ -128,6 +163,7 @@ function renderSelectionMap({ leafletAvailable = true, areaActionsAvailable = tr
         "selection-map": mapElement,
         "selection-draft-form": form,
         Input_AoiGeoJson: aoiInput,
+        "selection-aoi-validation": aoiValidation,
         "selection-map-status": status,
         "selection-request-readiness": requestReadiness,
         "selection-collection-picker": collectionPicker,
@@ -137,6 +173,9 @@ function renderSelectionMap({ leafletAvailable = true, areaActionsAvailable = tr
         "selection-map-alternative-confirm-draft": alternativeConfirmDraftButton,
         Input_StartDate: startDateInput,
         Input_EndDate: endDateInput,
+        "selection-start-date-validation": startDateValidation,
+        "selection-end-date-validation": endDateValidation,
+        "selection-collections-validation": collectionsValidation,
         "selection-map-review-draft": mapReviewDraftButton,
         "selection-request-review-draft": requestReviewDraftButton,
         "selection-load-demo-request": demoSelectionButton,
@@ -182,6 +221,7 @@ function renderSelectionMap({ leafletAvailable = true, areaActionsAvailable = tr
         collectionPicker,
         startDateInput,
         endDateInput,
+        endDateValidation,
         form,
         stage,
         status
@@ -309,10 +349,7 @@ function renderSelectionMap({ leafletAvailable = true, areaActionsAvailable = tr
 
 {
     const view = renderSelectionMap();
-    view.aoiInput.value = JSON.stringify({
-        type: "Polygon",
-        coordinates: [[[10, 56], [10.1, 56.1], [10.2, 56.2], [10, 56]]]
-    });
+    view.aoiInput.value = validAoi;
 
     view.aoiInput.dispatch("change");
 
@@ -331,6 +368,95 @@ function renderSelectionMap({ leafletAvailable = true, areaActionsAvailable = tr
 
     assert.equal(view.confirmationCard.hidden, false);
     assert.equal(view.confirmDraftButton.disabled, false);
+}
+
+{
+    const view = renderSelectionMap({
+        initialAoi: validAoi,
+        initialStartDate: "2026-06-23",
+        initialEndDate: "2026-10-27",
+        initialCollections: ["sentinel-1"],
+        serverEndDateError: "Choose a date range of 31 days or fewer, including both dates."
+    });
+
+    assert.equal(view.mapReviewDraftButton.disabled, false);
+    assert.equal(view.requestReviewDraftButton.disabled, true);
+    assert.equal(view.confirmationCard.hidden, true);
+    assert.match(view.requestReadiness.textContent, /31 days or fewer/i);
+
+    view.mapReviewDraftButton.dispatch("click");
+
+    assert.equal(view.confirmationCard.hidden, true);
+    assert.equal(view.confirmDraftButton.disabled, true);
+    assert.equal(view.endDateInput.classList.contains("selection-control--missing"), true);
+    assert.equal(view.endDateInput.getAttribute("aria-invalid"), "true");
+    assert.equal(view.endDateInput.focusCount, 1);
+
+    let submitWasPrevented = false;
+    view.form.dispatch("submit", {
+        preventDefault() {
+            submitWasPrevented = true;
+        }
+    });
+    assert.equal(submitWasPrevented, true);
+
+    view.startDateInput.value = "2026-09-27";
+    view.startDateInput.dispatch("change");
+
+    assert.equal(view.requestReviewDraftButton.disabled, false);
+    assert.equal(view.endDateValidation.textContent, "");
+    assert.equal(view.endDateInput.classList.contains("selection-control--missing"), false);
+    view.requestReviewDraftButton.dispatch("click");
+    assert.equal(view.confirmationCard.hidden, false);
+    assert.equal(view.confirmDraftButton.disabled, false);
+}
+
+{
+    const view = renderSelectionMap({
+        initialAoi: validAoi,
+        initialStartDate: "2026-10-27",
+        initialEndDate: "2026-10-26",
+        initialCollections: ["sentinel-1"]
+    });
+
+    assert.equal(view.requestReviewDraftButton.disabled, true);
+    view.mapReviewDraftButton.dispatch("click");
+    assert.equal(view.confirmationCard.hidden, true);
+    assert.match(view.requestReadiness.textContent, /must not precede/i);
+    assert.equal(view.endDateInput.focusCount, 1);
+}
+
+{
+    const view = renderSelectionMap({
+        initialAoi: validAoi,
+        initialStartDate: "2026-02-30",
+        initialEndDate: "2026-03-01",
+        initialCollections: ["sentinel-1"]
+    });
+
+    assert.equal(view.requestReviewDraftButton.disabled, true);
+    view.mapReviewDraftButton.dispatch("click");
+    assert.equal(view.confirmationCard.hidden, true);
+    assert.match(view.requestReadiness.textContent, /valid start date/i);
+    assert.equal(view.startDateInput.focusCount, 1);
+}
+
+{
+    const view = renderSelectionMap({
+        initialAoi: validAoi,
+        initialStartDate: "2026-09-27",
+        initialEndDate: "2026-10-27",
+        initialCollections: ["sentinel-1"],
+        serverAoiError: "The selected area is too large for this request."
+    });
+
+    assert.equal(view.alternativeInput.open, true);
+    assert.equal(view.mapReviewDraftButton.disabled, false);
+    assert.equal(view.requestReviewDraftButton.disabled, true);
+    view.mapReviewDraftButton.dispatch("click");
+    assert.equal(view.confirmationCard.hidden, true);
+    assert.equal(view.aoiInput.focusCount, 1);
+    assert.match(view.requestReadiness.textContent, /too large/i);
 }
 
 {

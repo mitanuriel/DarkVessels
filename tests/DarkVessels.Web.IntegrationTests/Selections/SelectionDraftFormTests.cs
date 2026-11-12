@@ -34,6 +34,12 @@ public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
         Assert.Contains("id=\"selection-map-instructions\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"selection-date-timeline\"", html, StringComparison.Ordinal);
         Assert.Contains("Observation window", html, StringComparison.Ordinal);
+        Assert.Contains("data-maximum-inclusive-days=\"31\"", html, StringComparison.Ordinal);
+        Assert.Contains("Maximum 31 days, including both dates.", html, StringComparison.Ordinal);
+        Assert.Contains(
+            "aria-describedby=\"selection-date-limit selection-start-date-validation\"",
+            html,
+            StringComparison.Ordinal);
         Assert.Contains("Purchase data", html, StringComparison.Ordinal);
         Assert.Matches("<button[^>]*id=\"selection-request-review-draft\"[^>]*type=\"button\"", html);
         Assert.Matches("<button[^>]*id=\"selection-load-demo-request\"[^>]*type=\"button\"[^>]*hidden", html);
@@ -92,6 +98,36 @@ public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
         Assert.Contains("Select a supported collection.", html, StringComparison.Ordinal);
         Assert.DoesNotContain("id=\"draft-validation-success\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("/selections/", response.Headers.Location?.OriginalString ?? string.Empty, StringComparison.Ordinal);
+        Assert.Empty(factory.CreationService.Requests);
+    }
+
+    [Fact]
+    public async Task PostCreate_WhenDateRangeExceedsThirtyOneInclusiveDays_ShowsConcreteErrorWithoutCreatingSelection()
+    {
+        factory.CreationService.Reset();
+        using var client = CreateNoRedirectClient();
+        await SignInAsync(client, "buyer-a");
+        var antiForgeryToken = await GetAntiForgeryTokenAsync(client);
+
+        var response = await client.PostAsync(
+            "/selections/new?handler=create",
+            new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["Input.AoiGeoJson"] = WebSelectionFixtureLoader.LoadGeometry("selection-valid-s1"),
+                ["Input.StartDate"] = "2026-09-27",
+                ["Input.EndDate"] = "2026-10-28",
+                ["Input.Collections"] = "sentinel-1",
+                ["__RequestVerificationToken"] = antiForgeryToken
+            }));
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains(
+            "Choose a date range of 31 days or fewer, including both dates.",
+            html,
+            StringComparison.Ordinal);
+        Assert.Contains("id=\"Input_EndDate\"", html, StringComparison.Ordinal);
+        Assert.Contains("aria-invalid=\"true\"", html, StringComparison.Ordinal);
         Assert.Empty(factory.CreationService.Requests);
     }
 
@@ -157,6 +193,38 @@ public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
             $"/selections/{createdSelectionId:D}/purchase?offerId=offer-fixture-s1-001",
             response.Headers.Location?.OriginalString);
         Assert.Single(factory.CreationService.Requests);
+    }
+
+    [Fact]
+    public async Task PostCreate_WhenArbitraryFixtureRequestHasOneCollection_RedirectsToSeparatePurchasePage()
+    {
+        var createdSelectionId = Guid.Parse("7e727775-24cb-49e6-9cf5-7e885c43d3e5");
+        factory.CreationService.Reset(SelectionCreationResult.Created(createdSelectionId));
+        using var client = CreateNoRedirectClient();
+        await SignInAsync(client, "buyer-a");
+        var antiForgeryToken = await GetAntiForgeryTokenAsync(client);
+
+        var response = await client.PostAsync(
+            "/selections/new?handler=create",
+            new FormUrlEncodedContent(
+            [
+                new KeyValuePair<string, string>(
+                    "Input.AoiGeoJson",
+                    WebSelectionFixtureLoader.LoadGeometry("selection-valid-s1")),
+                new KeyValuePair<string, string>("Input.StartDate", "2026-09-27"),
+                new KeyValuePair<string, string>("Input.EndDate", "2026-10-27"),
+                new KeyValuePair<string, string>("Input.Collections", "sentinel-1"),
+                new KeyValuePair<string, string>("__RequestVerificationToken", antiForgeryToken)
+            ]));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(
+            $"/selections/{createdSelectionId:D}/purchase?offerId=offer-fixture-demonstration-{createdSelectionId:N}-s1",
+            response.Headers.Location?.OriginalString);
+        var capturedRequest = Assert.Single(factory.CreationService.Requests);
+        Assert.Equal(new DateOnly(2026, 9, 27), capturedRequest.DateRange.Start);
+        Assert.Equal(new DateOnly(2026, 10, 27), capturedRequest.DateRange.End);
+        Assert.Equal(["sentinel-1"], capturedRequest.Collections.Values);
     }
 
     [Fact]

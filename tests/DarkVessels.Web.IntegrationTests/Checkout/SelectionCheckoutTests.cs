@@ -37,7 +37,7 @@ public sealed class SelectionCheckoutTests(CheckoutWebFactory factory) : IClassF
     }
 
     [Fact]
-    public async Task GetCheckout_WhenNoExactFixtureOfferIsAvailable_ReturnsSafeNotFoundWithoutConfirmation()
+    public async Task GetCheckout_WhenNoDiscoveredFixtureOfferIsAvailable_ReturnsSafeNotFoundWithoutConfirmation()
     {
         factory.ResetCheckoutServices();
         factory.OfferDiscoveryService.UseNoOffers();

@@ -4,6 +4,9 @@
     ViewData["Title"] = "New data selection";
     ViewData["PageShell"] = "selection";
     var hasAoiValidationError = ViewData.ModelState["Input.AoiGeoJson"]?.Errors.Count > 0;
+    var hasStartDateValidationError = ViewData.ModelState["Input.StartDate"]?.Errors.Count > 0;
+    var hasEndDateValidationError = ViewData.ModelState["Input.EndDate"]?.Errors.Count > 0;
+    var hasCollectionValidationError = ViewData.ModelState["Input.Collections"]?.Errors.Count > 0;
     var alternativeOpenAttribute = hasAoiValidationError ? "open" : null;
 }
 
@@ -17,7 +20,10 @@
 <section class="selection-workspace" aria-labelledby="selection-heading">
     <h1 id="selection-heading" class="visually-hidden">New data selection</h1>
 
-    <form id="selection-draft-form" method="post" asp-page-handler="Create">
+    <form id="selection-draft-form"
+          method="post"
+          asp-page-handler="Create"
+          data-maximum-inclusive-days="@Model.MaximumInclusiveDays">
         <div asp-validation-summary="ModelOnly" class="selection-validation-summary" aria-live="polite"></div>
 
         <div id="selection-map-stage" class="selection-map-stage">
@@ -45,17 +51,29 @@
                 <div class="selection-date-timeline__dates">
                     <label asp-for="Input.StartDate">
                         <span>From</span>
-                        <input asp-for="Input.StartDate" type="date" />
-                        <span asp-validation-for="Input.StartDate"></span>
+                        <input asp-for="Input.StartDate"
+                               type="date"
+                               aria-describedby="selection-date-limit selection-start-date-validation"
+                               aria-invalid="@(hasStartDateValidationError ? "true" : "false")" />
+                        <span id="selection-start-date-validation" asp-validation-for="Input.StartDate"></span>
                     </label>
                     <label asp-for="Input.EndDate">
                         <span>To</span>
-                        <input asp-for="Input.EndDate" type="date" />
-                        <span asp-validation-for="Input.EndDate"></span>
+                        <input asp-for="Input.EndDate"
+                               type="date"
+                               aria-describedby="selection-date-limit selection-end-date-validation"
+                               aria-invalid="@(hasEndDateValidationError ? "true" : "false")" />
+                        <span id="selection-end-date-validation" asp-validation-for="Input.EndDate"></span>
                     </label>
+                    <p id="selection-date-limit" class="selection-date-timeline__limit">
+                        Maximum @Model.MaximumInclusiveDays days, including both dates.
+                    </p>
                 </div>
 
-                <fieldset id="selection-collection-picker" class="selection-collection-picker">
+                <fieldset id="selection-collection-picker"
+                          class="selection-collection-picker"
+                          aria-describedby="selection-collections-validation"
+                          aria-invalid="@(hasCollectionValidationError ? "true" : "false")">
                     <legend>Collections</legend>
                     <div class="selection-collection-picker__choices">
                         @foreach (var collectionId in Model.AllowedCollections)
@@ -69,7 +87,7 @@
                             </label>
                         }
                     </div>
-                    <span asp-validation-for="Input.Collections"></span>
+                    <span id="selection-collections-validation" asp-validation-for="Input.Collections"></span>
                 </fieldset>
 
                 <div class="selection-request-review">
@@ -116,9 +134,13 @@
                 <summary>Alternative area input</summary>
                 <div class="selection-map-alternative__content">
                     <label asp-for="Input.AoiGeoJson">GeoJSON area input (keyboard alternative)</label>
-                    <textarea asp-for="Input.AoiGeoJson" rows="5" aria-describedby="aoi-input-help"></textarea>
+                    <textarea asp-for="Input.AoiGeoJson"
+                              rows="5"
+                              aria-describedby="aoi-input-help selection-aoi-validation"
+                              aria-invalid="@(hasAoiValidationError ? "true" : "false")"
+                              data-server-invalid="@(hasAoiValidationError ? "true" : "false")"></textarea>
                     <p id="aoi-input-help">Use the map or open this alternative to enter one GeoJSON Polygon geometry. It must have no interior rings.</p>
-                    <span asp-validation-for="Input.AoiGeoJson"></span>
+                    <span id="selection-aoi-validation" asp-validation-for="Input.AoiGeoJson"></span>
                     <button id="selection-map-alternative-confirm-draft" type="submit">Purchase data</button>
                 </div>
             </details>

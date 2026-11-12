@@ -2465,3 +2465,44 @@ This is Web/client-contract and server-route evidence only. It does not prove a 
 ### Impact and next action
 
 The refinement passes its implemented local checks and is ready for the normal non-`main` branch/PR workflow. Start the previously configured local fixture application and visually exercise `Map → Load a demo request → Purchase data → Review purchase details → Continue to purchase → Confirm purchase → My orders`; then record that browser observation separately. Keep `DEV-10` responsible for formal browser/accessibility evidence and keep `DEV-09` blocked pending confirmed CDSE access and explicit owner authorisation.
+
+## LOG-2026-11-12-10 — Valid-month demonstration purchase and date-policy alignment
+
+**Phase/task:** Map-first interaction refinement, `UX-04` / `DEV-04` / `DEV-05`\
+**Specification trace:** `US-01` AC2; `US-11` AC1–5; `US-12` AC3–4; `US-15` AC8; `FR-02`, `FR-03`, `FR-20`, `FR-22`, `FR-26`; `AT-UX-05`, `AT-OFFER-01`, `AT-OFFER-03`, `AT-CHK-01..03`\
+**Thesis theme:** Client/server policy alignment, deterministic fixture simulation, and secure route continuity\
+**Environment:** Local `feature/selection-request-drawer`; .NET SDK `10.0.402`; Node client doubles; Razor `WebApplicationFactory`; isolated `darkvessels_test` PostGIS on `127.0.0.1:54329`; fixture-only Web site on `127.0.0.1:5055` with temporary SQLite Identity. No Copernicus request, credential, live-provider client, hosted CI/Sonar result, deployment, or infrastructure setup is claimed.
+
+### Question or hypothesis
+
+Can a user-selected valid 2026 month reach a separate Purchase data page and create a demonstration order, while an invalid longer range is stopped visibly before the apparently actionable Continue step?
+
+### Method or change
+
+The reported screenshot used `2026-06-23` through `2026-10-27`, which is 127 inclusive days against the configured 31-day policy. The server already rejected it, but client readiness checked only whether both date fields were non-empty. The review card could therefore reopen after the rejected response and make Continue appear inert.
+
+The map now reads the configured maximum from server-rendered markup, displays `Maximum 31 days, including both dates`, parses real ISO calendar dates in UTC day units, and rejects malformed, reversed, or 32-plus-day input before review. The contextual map action remains available once an AOI exists, while the bottom rail and final review submit remain disabled. The first responsible control receives warning treatment and focus, server-returned AOI errors keep the alternative input expanded, and stale rendered validation text is cleared only when its input changes.
+
+The exact embedded v1 fixture catalogue remains unchanged and authoritative. A new fixture-only discovery wrapper preserves any exact result first—including the explicit zero-offer case—and otherwise validates the persisted fixture selection before deriving one deterministic option per requested collection. Generated offer/source IDs are selection-bound; acquisition time lies within the requested dates; spatial context comes from the trusted AOI envelope; quote metadata is server-controlled; and `outcome-no-data` prevents an arbitrary AOI from inheriting the fixed Denmark success preview/markers. One collection therefore goes directly to `/purchase`; two options retain Available data. Checkout still reauthorises the persisted selection, rediscovers the same offer, protects the confirmation, persists the existing order/investigation aggregate, and redirects to `/orders`.
+
+### Evidence
+
+- Warning-as-error Release build passed with `0` warnings and `0` errors.
+- Deterministic demonstration discovery tests: `5` passed, proving stable selection-bound metadata, one option per collection, preserved exact no-offer behaviour, and no fallback for live or over-limit selections.
+- Focused non-resetting Web selection/purchase/orders contracts: `23` passed. The form contract includes the rendered 31-day policy, a 32-day no-create response, exact-fixture direct routing, and a valid unmatched 2026 one-collection direct route.
+- `npm run test:client:coverage` passed. The client contract covers 31-day acceptance, the reported 127-day state, reversed/nonexistent dates, warning/focus state, blocked submit, correction and stale-error clearing, retained server AOI errors, and no automatic navigation.
+- While the application was stopped, the isolated PostGIS generated-option confirmation test passed `1/1`; the focused Web selection/checkout PostGIS group passed `7/7`. No reset-heavy database test was run while the site was serving.
+- A local authenticated HTTP journey submitted a valid unmatched Sentinel-1 request for `2026-09-27` through `2026-10-27`, received `/selections/{id}/purchase?offerId=offer-fixture-demonstration-{id}-s1`, verified the fixture/no-payment notice and `Confirm purchase`, posted the protected envelope, received `/orders`, and found the Sentinel-1 entry under `My orders`.
+- A real headless Chrome run signed in, loaded the exact demo request, opened Review purchase details, continued to the distinct Purchase data URL, confirmed, and landed on My orders with a new queued Sentinel-1 order. Four screenshots show the loaded request, review card, separate confirmation page, and order index; the purchase page carried the required notice and action. The final Release build is serving on `http://127.0.0.1:5055` and was also opened in the owner's browser. Formal multi-viewport, keyboard, and assistive-technology evidence remains `DEV-10`.
+
+### Observed result
+
+The invalid screenshot range no longer opens an actionable review and now tells the user to choose 31 days or fewer. A valid 31-inclusive-day 2026 Sentinel-1 request no longer ends at a no-offer dead end: it enters the separate Purchase data page, whose only final action creates the demonstration order and lands on My orders. The browser run separately confirmed the exact demo journey and visual separation of review, purchase, and order-index states. Exact multi-option and explicit no-offer fixtures still exercise Available data.
+
+### Interpretation and limitation
+
+The generated option is deliberately a fixture demonstration, not evidence that satellite data exists for an arbitrary AOI/date, and it uses the safe `no_data` fulfilment outcome. This is local component, HTTP, PostGIS, client-contract, and owner-opened-site evidence; it is not a completed accessibility study, production-browser matrix, deployed environment, live-provider integration, or payment capability.
+
+### Impact and next action
+
+The reported route blocker is resolved within the fixture-first scope. Keep the local site available for owner review, preserve the exact demo loader as the most predictable success-preview fixture, and leave CDSE credential/server work blocked until access is restored and the owner explicitly authorises that milestone.

@@ -7,6 +7,8 @@
     const aoiInput = document.getElementById("Input_AoiGeoJson");
     const startDateInput = document.getElementById("Input_StartDate");
     const endDateInput = document.getElementById("Input_EndDate");
+    const startDateValidation = document.getElementById("selection-start-date-validation");
+    const endDateValidation = document.getElementById("selection-end-date-validation");
     const status = document.getElementById("selection-map-status");
     const requestReadiness = document.getElementById("selection-request-readiness");
     const collectionPicker = document.getElementById("selection-collection-picker");
@@ -22,12 +24,19 @@
     const editDraftButton = document.getElementById("selection-map-edit-draft");
     const alternativeInput = document.getElementById("selection-map-alternative");
     const alternativeConfirmDraftButton = document.getElementById("selection-map-alternative-confirm-draft");
+    const aoiValidation = document.getElementById("selection-aoi-validation");
+    const collectionsValidation = document.getElementById("selection-collections-validation");
     const collectionInputs = [...document.querySelectorAll('input[name="Input.Collections"]')];
 
     if (!mapElement || !stage || !form || !aoiInput || !startDateInput || !endDateInput || !status || !requestReadiness || !collectionPicker ||
         !areaActions || !mapReviewDraftButton || !requestReviewDraftButton || !demoSelectionButton || !clearAreaButton ||
         !confirmationCard || !confirmationDates || !confirmationCollections || !confirmDraftButton ||
         !editDraftButton || !alternativeInput || !alternativeConfirmDraftButton || !window.L) {
+        return;
+    }
+
+    const maximumInclusiveDays = Number.parseInt(form.dataset.maximumInclusiveDays, 10);
+    if (!Number.isInteger(maximumInclusiveDays) || maximumInclusiveDays <= 0) {
         return;
     }
 
@@ -67,24 +76,109 @@
     const vertices = window.L.layerGroup().addTo(map);
     let polygonLayer = null;
     let points = [];
+    let hasServerAoiError = aoiInput.dataset.serverInvalid === "true";
 
     const normaliseCoordinate = coordinate => Number(coordinate.toFixed(6));
     const hasArea = () => points.length >= 3;
     const selectedCollections = () => collectionInputs
         .filter(input => input.checked)
         .map(input => input.value);
-    const hasRequestDetails = () => Boolean(startDateInput.value && endDateInput.value && selectedCollections().length > 0);
-    const isReadyForReview = () => hasArea() && hasRequestDetails();
+    const isoDateDayNumber = value => {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+        if (!match) {
+            return null;
+        }
 
-    const missingRequestDetails = () => [
-        !startDateInput.value && { label: "a start date", input: startDateInput },
-        !endDateInput.value && { label: "an end date", input: endDateInput },
-        selectedCollections().length === 0 && { label: "a collection", input: collectionPicker }
-    ].filter(Boolean);
+        const year = Number(match[1]);
+        const month = Number(match[2]);
+        const day = Number(match[3]);
+        if (year < 1 || year > 9999) {
+            return null;
+        }
+
+        const parsed = new Date(0);
+        parsed.setUTCHours(0, 0, 0, 0);
+        parsed.setUTCFullYear(year, month - 1, day);
+        if (parsed.getUTCFullYear() !== year ||
+            parsed.getUTCMonth() !== month - 1 ||
+            parsed.getUTCDate() !== day) {
+            return null;
+        }
+
+        return Math.floor(parsed.getTime() / 86400000);
+    };
+
+    const requestDetailIssues = () => {
+        const issues = [];
+        const startDay = startDateInput.value ? isoDateDayNumber(startDateInput.value) : null;
+        const endDay = endDateInput.value ? isoDateDayNumber(endDateInput.value) : null;
+
+        if (!startDateInput.value) {
+            issues.push({ label: "a start date", input: startDateInput });
+        } else if (startDay === null) {
+            issues.push({
+                label: "a valid start date",
+                input: startDateInput,
+                message: "Enter a valid start date."
+            });
+        }
+
+        if (!endDateInput.value) {
+            issues.push({ label: "an end date", input: endDateInput });
+        } else if (endDay === null) {
+            issues.push({
+                label: "a valid end date",
+                input: endDateInput,
+                message: "Enter a valid end date."
+            });
+        }
+
+        if (startDay !== null && endDay !== null) {
+            if (endDay < startDay) {
+                issues.push({
+                    label: "an end date on or after the start date",
+                    input: endDateInput,
+                    message: "The end date must not precede the start date."
+                });
+            } else if (endDay - startDay + 1 > maximumInclusiveDays) {
+                issues.push({
+                    label: `a date range of ${maximumInclusiveDays} days or fewer`,
+                    input: endDateInput,
+                    message: `Choose a date range of ${maximumInclusiveDays} days or fewer, including both dates.`
+                });
+            }
+        }
+
+        if (selectedCollections().length === 0) {
+            issues.push({ label: "a collection", input: collectionPicker });
+        }
+
+        return issues;
+    };
+
+    const hasRequestDetails = () => requestDetailIssues().length === 0;
+    const isReadyForReview = () => hasArea() && !hasServerAoiError && hasRequestDetails();
 
     const setMissingControl = (element, isMissing) => {
         element.classList?.toggle?.("selection-control--missing", isMissing);
         element.setAttribute?.("aria-invalid", isMissing ? "true" : "false");
+    };
+
+    const clearRenderedValidation = (element, validationElement) => {
+        element.classList?.remove?.("input-validation-error");
+        element.setAttribute?.("aria-invalid", "false");
+        if (validationElement) {
+            validationElement.textContent = "";
+            validationElement.classList?.remove?.("field-validation-error");
+            validationElement.classList?.add?.("field-validation-valid");
+        }
+    };
+
+    const clearRenderedAoiValidation = () => {
+        hasServerAoiError = false;
+        aoiInput.dataset.serverInvalid = "false";
+        setMissingControl(aoiInput, false);
+        clearRenderedValidation(aoiInput, aoiValidation);
     };
 
     const clearMissingRequestDetails = () => {
@@ -130,6 +224,22 @@
                 ? "Use the map to add at least three points, or open the alternative area input."
                 : `Add ${3 - points.length} more point${3 - points.length === 1 ? "" : "s"} to draw an area.`;
             requestReadiness.textContent = "Select an area, dates, and a collection to purchase data. You can also load a known fixture example to explore the complete purchase flow.";
+            return;
+        }
+
+        if (hasServerAoiError) {
+            const message = aoiValidation?.textContent?.trim() ||
+                "Correct the selected area before continuing to purchase.";
+            status.textContent = message;
+            requestReadiness.textContent = message;
+            return;
+        }
+
+        const requestIssues = requestDetailIssues();
+        const requestIssueMessage = requestIssues.find(issue => issue.message)?.message;
+        if (requestIssueMessage) {
+            status.textContent = requestIssueMessage;
+            requestReadiness.textContent = requestIssueMessage;
             return;
         }
 
@@ -216,15 +326,30 @@
             return;
         }
 
-        const missingDetails = missingRequestDetails();
-        if (missingDetails.length > 0) {
+        if (hasServerAoiError) {
             closeDraftConfirmation();
-            missingDetails.forEach(detail => setMissingControl(detail.input, true));
-            const missingLabels = missingDetails.map(detail => detail.label).join(", ");
-            const message = `Before you can purchase data, add ${missingLabels}.`;
+            clearMissingRequestDetails();
+            setMissingControl(aoiInput, true);
+            alternativeInput.open = true;
+            const message = aoiValidation?.textContent?.trim() ||
+                "Correct the selected area before continuing to purchase.";
             requestReadiness.textContent = message;
             status.textContent = message;
-            missingDetails[0].input.focus?.();
+            aoiInput.focus?.();
+            return;
+        }
+
+        const requestIssues = requestDetailIssues();
+        if (requestIssues.length > 0) {
+            closeDraftConfirmation();
+            clearMissingRequestDetails();
+            requestIssues.forEach(issue => setMissingControl(issue.input, true));
+            const issueMessage = requestIssues.find(issue => issue.message)?.message;
+            const missingLabels = requestIssues.map(issue => issue.label).join(", ");
+            const message = issueMessage ?? `Before you can purchase data, add ${missingLabels}.`;
+            requestReadiness.textContent = message;
+            status.textContent = message;
+            requestIssues[0].input.focus?.();
             return;
         }
 
@@ -272,11 +397,16 @@
     };
 
     const clearArea = () => {
+        clearRenderedAoiValidation();
         points = [];
         render();
     };
 
     const loadDemoSelection = () => {
+        clearRenderedAoiValidation();
+        clearRenderedValidation(startDateInput, startDateValidation);
+        clearRenderedValidation(endDateInput, endDateValidation);
+        clearRenderedValidation(collectionPicker, collectionsValidation);
         points = demoSelection.points.map(point => ({ ...point }));
         startDateInput.value = demoSelection.startDate;
         endDateInput.value = demoSelection.endDate;
@@ -292,6 +422,7 @@
     };
 
     const synchroniseGeoJsonInput = () => {
+        clearRenderedAoiValidation();
         if (!aoiInput.value.trim()) {
             clearArea();
             return;
@@ -312,11 +443,11 @@
     };
 
     stage.classList.add("selection-map-stage--enhanced");
-    alternativeInput.open = false;
     demoSelectionButton.hidden = false;
     alternativeConfirmDraftButton.type = "button";
     alternativeConfirmDraftButton.textContent = "Purchase data";
     map.on("click", event => {
+        clearRenderedAoiValidation();
         points.push({
             latitude: normaliseCoordinate(event.latlng.lat),
             longitude: normaliseCoordinate(event.latlng.lng)
@@ -336,18 +467,32 @@
         closeDraftConfirmation();
         updateRequestStatus();
     });
-    [startDateInput, endDateInput, ...collectionInputs].forEach(input => {
+    [startDateInput, endDateInput].forEach(input => {
         input.addEventListener("change", () => {
             closeDraftConfirmation();
             clearMissingRequestDetails();
+            clearRenderedValidation(startDateInput, startDateValidation);
+            clearRenderedValidation(endDateInput, endDateValidation);
+            updateReviewAvailability();
+            updateRequestStatus();
+        });
+    });
+    collectionInputs.forEach(input => {
+        input.addEventListener("change", () => {
+            closeDraftConfirmation();
+            clearMissingRequestDetails();
+            clearRenderedValidation(collectionPicker, collectionsValidation);
             updateReviewAvailability();
             updateRequestStatus();
         });
     });
     aoiInput.addEventListener("change", synchroniseGeoJsonInput);
-    aoiInput.addEventListener("input", closeDraftConfirmation);
+    aoiInput.addEventListener("input", () => {
+        clearRenderedAoiValidation();
+        closeDraftConfirmation();
+    });
     form.addEventListener("submit", event => {
-        if (!confirmationCard.hidden && !confirmDraftButton.disabled) {
+        if (!confirmationCard.hidden && !confirmDraftButton.disabled && isReadyForReview()) {
             return;
         }
 
