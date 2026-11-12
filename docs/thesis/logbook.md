@@ -2159,3 +2159,41 @@ This is local, offline contract evidence only. It does not prove that Copernicus
 ### Impact and next action
 
 `DEV-09` is now **in progress**, with `DEV-09A` safely complete pending the normal feature-to-`develop` PR evidence. Before the next slice introduces an account, acceptance of provider terms/quota, credentials, endpoint configuration, an HTTPS request, or an opt-in live integration check, the project owner must explicitly approve that external-service boundary and its named bounded request.
+
+## LOG-2026-11-12-02 — CDSE account milestone and local credential boundary prepared
+
+**Phase/task:** Phase 4 preparation, `DEV-09B`\
+**Specification trace:** `US-04`; `FR-06`, `FR-07`, `FR-15`, `FR-21`; `QR-03`, `QR-04`\
+**Thesis theme:** Test-driven configuration safety, secret handling, and controlled external-service preparation\
+**Environment:** Local feature branch `feature/copernicus-config-boundary`; .NET SDK `10.0.402`; xUnit; owner-managed CDSE account reported verified with 2FA enabled; no OAuth client, client ID, client secret, access token, endpoint, HTTP request, live test, deployment, or hosted-PR result
+
+### Question or hypothesis
+
+Can local Web and Worker compositions recognise whether server-side Copernicus credentials are complete without retaining a value, changing fixture behaviour, or making an external request, after the project owner has prepared the account boundary?
+
+### Method or change
+
+The project owner reported that a Copernicus Data Space Ecosystem account was verified and two-factor authentication enabled. No account identifier, OAuth client, credential, or token entered the repository or this evidence record.
+
+The first configuration test was deliberately compile-red: `CS0103` confirmed `CopernicusCredentialPresence` did not exist. It is a stateless helper that evaluates two configuration strings only long enough to return a boolean. Web and Worker composition roots pass that boolean to the existing fail-closed `LiveProviderPolicy`, register the resulting policy, and continue to call the existing fixture-only `SourcePolicySnapshot`. The Worker configuration was extracted to a testable `WorkerComposition` seam; its initial test was also compile-red with `CS0103` before that type existed. Both server projects now carry unique, non-secret `UserSecretsId` metadata for later local-development storage only.
+
+### Evidence
+
+- Focused local tests: `CopernicusCredentialPresenceTests` `8` passed; Web `LiveProviderConfigurationTests` `2` passed; Worker `WorkerCompositionTests` `2` passed. They prove absent/blank credentials are incomplete, fixture mode remains live-disabled even with credential-like values, and an attempted live source policy still fails before a provider could be constructed.
+- Focused OpenCover evidence: `CopernicusCredentialPresence` reached `100%` sequence and branch coverage; `WorkerComposition` reached `100%` sequence coverage. No production host or worker cycle was started during these tests.
+- Release formatter verification completed without changes. Release build with `--warnaserror` completed with `0` warnings and `0` errors.
+- Final default offline Release suites: Domain `62` passed; Infrastructure `100` passed and `27` explicit PostGIS tests skipped; Web `78` passed and `18` explicit PostGIS tests skipped; all had `0` failures. `npm run test:client` passed.
+- No PostGIS rerun was needed because this slice changes neither persistence nor spatial implementation. Default CI receives no Copernicus setting and remains offline.
+- AI assisted with the configuration-boundary design and test identification; the red/green tests, coverage runs, formatter, build, default suites, and client test were independently executed locally.
+
+### Observed result
+
+Both local hosts can receive inert configuration values and expose only a disabled `LiveProviderPolicy` while fixture mode is active. The configured values are not represented by a public object or log entry. A `live` source policy still stops at the existing fixture-only policy; no provider factory, adapter, token request, or background worker execution is reachable.
+
+### Interpretation and limitation
+
+This is account-preparation and local configuration-boundary evidence, not authentication or provider evidence. A `UserSecretsId` is only a non-secret pointer to a local development store; no actual user secret has been set. The slice does not prove OAuth client creation, token exchange, CDSE availability/quota, HTTP error mapping, live catalogue search, preview acquisition/storage, worker/UI live composition, browser execution, deployment, or Hetzner operation. The existing 25 km²/31-day trusted-selection validation must remain in the later live composition before any real request.
+
+### Impact and next action
+
+`DEV-09B` is locally complete pending the normal feature-to-`develop` PR evidence. Once it is merged, the owner may create a short-lived, backend-only CDSE OAuth client and enter its values locally through the new User Secrets metadata without sharing them. A later adapter slice remains separate, and the first real request still needs explicit owner approval with a named bounded Sentinel-1 request.
