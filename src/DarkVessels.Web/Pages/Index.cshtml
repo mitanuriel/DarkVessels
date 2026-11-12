@@ -1,5 +1,6 @@
 @page "/"
 @using DarkVessels.Domain.Access
+@inject DarkVessels.Web.Identity.DemoRegistrationPolicy DemoRegistrationPolicy
 @{
     ViewData["Title"] = "DarkVessels";
     ViewData["PageShell"] = "home";
@@ -31,7 +32,15 @@
         }
         else
         {
-            <a class="button-link home-primary-action" asp-page="/Account/Login">Sign in to start a data request</a>
+            @if (DemoRegistrationPolicy.IsEnabled)
+            {
+                <a class="button-link home-primary-action" asp-page="/Account/Register">Create a demo account</a>
+                <a class="home-sign-in-link" asp-page="/Account/Login">Already have one? Sign in</a>
+            }
+            else
+            {
+                <a class="button-link home-primary-action" asp-page="/Account/Login">Sign in to start a data request</a>
+            }
         }
     </div>
 </section>

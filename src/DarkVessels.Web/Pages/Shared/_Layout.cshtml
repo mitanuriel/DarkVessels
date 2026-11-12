@@ -1,4 +1,6 @@
 @using DarkVessels.Domain.Access
+@using DarkVessels.Web.Identity
+@inject DemoRegistrationPolicy DemoRegistrationPolicy
 @{
     var pageTitle = ViewData["Title"] as string ?? "DarkVessels";
     var documentTitle = string.Equals(pageTitle, "DarkVessels", StringComparison.Ordinal)
@@ -8,6 +10,7 @@
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var canStartDataRequest = isAuthenticated &&
         (User.IsInRole(nameof(PlatformRole.Buyer)) || User.IsInRole(nameof(PlatformRole.MaritimeAnalyst)));
+    var canRegisterDemoAccount = !isAuthenticated && DemoRegistrationPolicy.IsEnabled;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -49,6 +52,10 @@
                 }
                 @if (!isAuthenticated)
                 {
+                    @if (canRegisterDemoAccount)
+                    {
+                        <li><a id="site-navigation-register" asp-page="/Account/Register">Create demo account</a></li>
+                    }
                     <li><a id="site-navigation-sign-in" asp-page="/Account/Login">Sign in</a></li>
                 }
             </ul>
@@ -62,6 +69,10 @@
                 }
                 @if (!isAuthenticated)
                 {
+                    @if (canRegisterDemoAccount)
+                    {
+                        <a asp-page="/Account/Register">Create demo account</a>
+                    }
                     <a asp-page="/Account/Login">Sign in</a>
                 }
             </nav>

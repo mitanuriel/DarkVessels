@@ -2,7 +2,7 @@
 
 **Repository name:** `DarkVessels`\
 **Project description:** Maritime data-ordering and acquisition demonstration platform\
-**Status:** Validated baseline v1.1 — map-first experience refinement specified 12 November 2026\
+**Status:** Validated baseline v1.2 — map-first experience and fixture-demo registration refinement approved 12 November 2026\
 **Purpose:** Define the validated product behaviour, scope, user stories, functional requirements, and acceptance criteria.
 
 **Related documents:** [technical plan](plan.md) · [task backlog](tasks.md) · [map-first web experience](../architecture/map-first-web-experience.md)
@@ -32,7 +32,7 @@ The platform has two data modes. The enabled mode is an environment/operator pol
 ### In scope for the MVP
 
 - A user-defined area of interest (AOI) and date range.
-- Multi-role login and organisation ownership boundaries; self-service registration and password recovery are not part of the first release.
+- Multi-role login and organisation ownership boundaries, plus an explicitly configured fixture-demo registration path that creates only a Buyer account with a server-generated private organisation identifier. Production/open registration, email confirmation, recovery, lockout, invitations, and role administration are not part of the first release.
 - A map-first, responsive application shell: a public world-map overview; accessible, role-aware navigation; and an interactive map for AOI drawing/editing, catalogue/result context, and result presentation.
 - A single-item, explicitly simulated data-purchase flow: mark a valid place on the map, choose an unambiguous date range, discover an eligible data offer, review a mock price/quote, confirm an order, and follow asynchronous fulfilment. No real money changes hands.
 - A queued investigation lifecycle: validation, queued, acquiring, processing, succeeded, no-data, and failed; cancellation is optional follow-up scope.
@@ -49,6 +49,7 @@ The platform has two data modes. The enabled mode is an environment/operator pol
 - Reimplementing vessel detection, computer vision, SAR/wake detection, ML models, training pipelines, or AIS matching.
 - Copying historic company code, secrets, data, databases, branding, accounts, payment, or purchasing behaviour.
 - Real payment processing, invoicing, tax handling, refunds, procurement approval workflows, or satellite tasking.
+- Production/open self-service registration, email verification, password recovery, lockout, organisation invitations/approval, SSO, or client-selected roles.
 - Recreating the former production infrastructure or promising production-scale availability.
 - Exposing Copernicus credentials in a browser, source control, logs, or test fixtures.
 - An unrestricted bulk-download service.
@@ -76,7 +77,7 @@ Client-side validation happens before a record is created. An accepted investiga
 
 The P0 user flow is:
 
-`sign in -> select AOI/time/source on map -> review available data offers -> confirm mock purchase -> queued fulfilment -> result on map`
+`create demo account or sign in -> select AOI/time/source on map -> review available data offers -> confirm mock purchase -> queued fulfilment -> result on map`
 
 ### Epic 0 — Access and mock purchasing
 
@@ -91,6 +92,16 @@ As an organisation user, I want to sign in with my assigned role so that selecti
 3. Given two users from different organisations, when one user requests the other's selection, order, or result, then the platform does not disclose it.
 4. Given an organisation buyer, maritime analyst, or platform operator, when each uses the platform, then each is granted only the actions appropriate to the assigned role.
 5. Given an organisation buyer and a maritime analyst from the same organisation, when they view orders and results, then the buyer can view only their own records while the analyst can view every organisation record.
+
+#### US-16 — Create an isolated demonstration account (P0)
+
+As a visitor evaluating the fixture demonstration, I want to create a safe Buyer-only account so that I can reach the interactive map workflow without receiving another user's access.
+
+**Acceptance criteria**
+
+1. Given explicitly enabled fixture-demo registration and valid display name, user ID, and password input, when a visitor registers, then the platform persists a new account with only the Buyer role and a server-generated private organisation identifier, creates a session, and redirects to the new-selection route.
+2. Given invalid or duplicate registration input, a disabled demo-registration policy, or an already authenticated visitor, when registration is attempted, then the platform returns a safe response without creating another account or session and without exposing a password.
+3. Given a visitor submits registration data, when the account is created, then the visitor cannot choose a role or an existing organisation identifier and cannot receive maritime-analyst or platform-operator capability through the registration path.
 
 #### US-15 — Navigate a map-first platform (P0)
 
@@ -290,6 +301,7 @@ As a maritime analyst, I want to review a completed organisation order and recor
 | FR-24 | The system shall display deterministic, explicitly simulated vessel-like markers for eligible fixture/demonstration results and shall not present them as real detections. | US-14 |
 | FR-25 | The system shall provide a map-first application shell with accessible, role-aware navigation that neither discloses protected records nor bypasses the existing workflow and ownership checks. | US-15, US-00 |
 | FR-26 | The system shall present map-supported workflows in a responsive layout with a keyboard-operable alternative for every pointer-dependent action needed to complete a supported workflow. | US-01, US-07, US-15 |
+| FR-27 | In explicitly enabled fixture-demo mode, the system shall create only Buyer accounts with server-generated private organisation identifiers, establish a cookie session, and route the new user to the protected selection workflow without accepting a client-selected role or existing organisation. | US-16 |
 
 ## 6. Quality and testability requirements
 
@@ -319,7 +331,7 @@ These are product constraints, not tool or framework choices.
 
 ### MVP / P0
 
-US-00, US-01, US-02, US-03, US-04, US-05, US-07, US-09, US-11, US-12, US-14, and US-15, plus QR-01 through QR-17.
+US-00, US-01, US-02, US-03, US-04, US-05, US-07, US-09, US-11, US-12, US-14, US-15, and US-16, plus QR-01 through QR-17.
 
 ### Deliberate follow-up / P1
 
@@ -344,5 +356,7 @@ Drawing markers on a map is small, normal web-application work. Producing a **cr
 The product requirements baseline was validated by the project owner on 29 October 2026. This confirms the P0 stories, their acceptance criteria, the performance experiment, and the MVP boundary described in this document.
 
 On 12 November 2026, the project owner requested a map-first full-page experience with compact navigation. `US-15`, `FR-25`, `FR-26`, and `QR-17` record that refinement together with the detailed [map-first web experience](../architecture/map-first-web-experience.md). The same-day `UX-02` slice implements the shared Razor shell, responsive stylesheet, role-safe rendered navigation, and local markup/client contracts. It is not evidence of browser viewport behaviour, keyboard or screen-reader execution, contrast evaluation, external tile availability, deployment, hosted CI, or a completed accessibility evaluation.
+
+Later on 12 November 2026, the project owner approved the narrow `US-16`/`FR-27` scope change: an explicitly configured fixture-demo registration path may create a Buyer-only account with a server-generated private organisation identifier and send that user to the existing protected map workflow. It is not approval for production/open registration, email verification, password recovery, lockout, invitations, role administration, SSO, or a deployment identity schema.
 
 Technical decisions are maintained in [plan.md](plan.md); delivery work is maintained in [tasks.md](tasks.md). Neither document may expand this validated scope without an explicit change here.

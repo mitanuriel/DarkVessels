@@ -12,10 +12,10 @@ The public home route (`/`) becomes a **map-first world overview**, rather than 
 
 The application shell is deliberately quiet: a small brand/status cluster and compact upper-corner navigation sit above the map, while the current workflow appears in a readable panel. The navigation control must be visually subtle, but never literally invisible. It remains a persistent labelled button that is visible on focus and discoverable without hover or a pointer.
 
-This is a presentation and information-architecture refinement only. It does not:
+This is a presentation and information-architecture refinement. `UX-02` itself did not:
 
 - alter server-side authorisation, organisation isolation, or direct-route enforcement;
-- create self-service registration, a real payment route, a generic checkout shortcut, or a customer-record browser for operators;
+- create the later, separately gated fixture-demo registration route, a real payment route, a generic checkout shortcut, or a customer-record browser for operators;
 - expose a live-source browser toggle, credentials, Copernicus requests, or provider diagnostics;
 - change fixture/lifecycle/result semantics; or
 - claim that a browser, accessibility, visual, tile-service, or deployment test has already passed.
@@ -23,8 +23,8 @@ This is a presentation and information-architecture refinement only. It does not
 The functional workflow remains deliberately bounded:
 
 ```text
-home map → sign in → new data request → selection review/offers
-         → simulated checkout → order status → result map
+home map → create fixture-demo account or sign in → new data request
+         → selection review/offers → simulated checkout → order status → result map
 ```
 
 “Purchase” in navigation is therefore named **New data request**. Checkout remains available only after the server has authorised a selection and rediscovered a valid offer.
@@ -66,7 +66,7 @@ On map-oriented routes, the shell uses the map as the main canvas and layers onl
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-The initial public map contains no selection, organisation, order, result, or operator data. It has a concise non-map explanation of the demonstration and a visible sign-in path. Map data is contextual only: an authorised selection, offer, order, or result route can add its own bounded AOI/preview/marker layer after its existing server-side access check succeeds.
+The initial public map contains no selection, organisation, order, result, or operator data. It has a concise non-map explanation of the demonstration and visible fixture-demo account/sign-in paths when the separate registration policy is enabled. Map data is contextual only: an authorised selection, offer, order, or result route can add its own bounded AOI/preview/marker layer after its existing server-side access check succeeds.
 
 The page uses dynamic viewport height (`100dvh`) rather than fixed pixel map heights. Panels scroll independently only when necessary; important actions and status remain visible without requiring a hover gesture.
 
@@ -74,7 +74,8 @@ The page uses dynamic viewport height (`100dvh`) rather than fixed pixel map hei
 
 | Route/state | Map role | Panel content | Primary safe action |
 | --- | --- | --- | --- |
-| Public home | Global orientation only; no protected or catalogue data. | What the demonstration does, fixture/simulated explanation, sign-in invitation. | Sign in. |
+| Public home | Global orientation only; no protected or catalogue data. | What the demonstration does, fixture/simulated explanation, a gated demo-account invitation, and sign-in path. | Create demo account or sign in. |
+| Fixture-demo registration | No interactive selection required. | Display name, user ID, password/confirmation, clear Buyer-only simulation explanation, and safe validation message. | Create account, then enter New data request. |
 | Sign in | Optional quiet geographic backdrop; no interactive selection required. | Existing safe sign-in form and error message. | Sign in. |
 | New selection | Interactive bounded AOI map. | Date, collection, clear instructions, validation, and the existing labelled GeoJSON keyboard alternative. | Review request. |
 | Selection review/offers | Read-only AOI context. | Dates, collection, safe offer context or clear no-offer state. | Continue only for a valid discovered offer. |
@@ -104,14 +105,14 @@ The menu is a convenience layer, never the security boundary. Its links are serv
 
 | Session state | Visible navigation | Explicit restriction |
 | --- | --- | --- |
-| Visitor | Home, concise demonstration information, Sign in. | No selection, checkout, order, result, or operations link; protected direct URLs still challenge safely. |
+| Visitor | Home, concise demonstration information, Create demo account and Sign in only when fixture-demo registration is enabled. | No selection, checkout, order, result, or operations link; the registration form cannot select a role or existing organisation, and protected direct URLs still challenge safely. |
 | Buyer | Home, New data request; Sign out and My orders only after their routes exist. | Never show another buyer's records; no generic checkout link. |
 | Maritime analyst | Home, New data request; Sign out and Organisation orders only after their routes exist. | Only same-organisation customer records; no operator functions. |
 | Platform operator | Home; account/sign-out or any safe operational entry only after its route exists. | No customer selection/order/result browser, AOI, preview, or broadly enumerated operator records. |
 
 The current product has protected order details but no order-index route. The “My orders” and “Organisation orders” controls are therefore specified navigation targets, not a claim that those routes exist now. `UX-02` must omit them until `UX-03` has added a separately tested, ownership-filtered index; they must not be replaced by unfiltered browsing.
 
-The current `UX-02` menu deliberately renders only implemented routes: Visitor sees Home and Sign in; Buyer and Maritime Analyst see Home and New data request; Platform Operator sees Home. No sign-out or account page is currently implemented, so this slice does not invent one. Every omitted link remains an unmodified server-side authorisation decision, not a client-side restriction.
+The current shell deliberately renders only implemented routes: when the separate fixture-demo policy is enabled, Visitor sees Home, Create demo account, and Sign in; Buyer and Maritime Analyst see Home and New data request; Platform Operator sees Home. No sign-out or account page is currently implemented, so this slice does not invent one. Every omitted link remains an unmodified server-side authorisation decision, not a client-side restriction.
 
 ## 5. Responsive and accessible behaviour
 

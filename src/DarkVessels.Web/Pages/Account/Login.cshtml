@@ -1,5 +1,6 @@
 @page "/account/login"
 @model DarkVessels.Web.Pages.Account.LoginModel
+@inject DarkVessels.Web.Identity.DemoRegistrationPolicy DemoRegistrationPolicy
 @{
     ViewData["Title"] = "Sign in";
 }
@@ -18,3 +19,8 @@
 
     <button type="submit">Sign in</button>
 </form>
+
+@if (DemoRegistrationPolicy.IsEnabled)
+{
+    <p>New to the fixture demonstration? <a asp-page="/Account/Register">Create a demo account</a>.</p>
+}

@@ -48,6 +48,8 @@ The first implementation action is a failing test for reversed dates (`AT-SEL-02
 - A live credential, external API call, public endpoint, or Hetzner deployment.
 - Any claim that tests, containers, health checks, or the platform already run.
 
+**Later scope note, 12 November 2026:** this historical Gate A exclusion remains true for production user registration. The project owner subsequently approved only the narrow, explicitly configured fixture-demo exception in [`US-16` / `FR-27`](../requirements/specs.md): it creates a Buyer-only account with a server-generated private organisation identifier and has no production onboarding, email, recovery, lockout, invitation, role-administration, or deployment implication.
+
 ## Foundation safety-gate result
 
 This is a post-Gate-A local feasibility decision, not another scope approval.

@@ -51,6 +51,10 @@ var liveProviderPolicy = LiveProviderPolicy.Create(
 var sourcePolicySnapshot = SourcePolicySnapshot.CreateFixtureOnly(
     sourcePolicyMode,
     sourcePolicyLiveEnabled);
+var demoRegistrationPolicy = DemoRegistrationPolicy.Create(
+    builder.Configuration.GetValue<bool>("DemoRegistration:Enabled"),
+    builder.Configuration.GetValue<bool>("FixtureIdentity:SeedEnabled"),
+    sourcePolicySnapshot);
 var workerHeartbeatMaximumAgeSeconds = builder.Configuration.GetValue<int?>(
     "Readiness:WorkerHeartbeatMaximumAgeSeconds")
     ?? throw new InvalidOperationException("Readiness:WorkerHeartbeatMaximumAgeSeconds must be configured.");
@@ -91,6 +95,8 @@ builder.Services.AddSingleton<FixtureUserCatalog>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddDataProtection();
 builder.Services.AddScoped<FixtureIdentitySeeder>();
+builder.Services.AddSingleton(demoRegistrationPolicy);
+builder.Services.AddScoped<DemoAccountRegistrationService>();
 builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, ApplicationUserClaimsPrincipalFactory>();
 builder.Services.AddScoped<RequestingUserFactory>();
 builder.Services.AddSingleton(new SelectionValidationPolicy(
