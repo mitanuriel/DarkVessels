@@ -228,6 +228,8 @@ The early verification workflow is intentionally an exception to timing, not a s
 4. Classify no-data, timeout, provider, and configuration outcomes safely.
 5. Keep live checks opt-in and separate from the default test suite.
 
+**`DEV-09A` update (12 November 2026):** The first implementation step is deliberately offline: a typed provider-neutral contract carries the selected WGS84 AOI, inclusive date range, Sentinel-1 collection, and effective request limits; a fail-closed policy prevents provider construction unless canonical live mode, explicit enablement, and complete server-side credentials are all present. It has no endpoint, HTTP client, configuration binding, credential value, or live request, and it does not alter fixture composition. The owner must explicitly approve the later external-service boundary before any account, credential, provider endpoint, or opt-in live check is introduced.
+
 **Exit criterion:** A bounded live order either produces a provenance-labelled preview or a correct safe terminal outcome. The fixture demo remains unaffected if the provider is unavailable.
 
 ### Phase 5 — Follow-up scope only if time remains
