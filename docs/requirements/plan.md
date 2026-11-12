@@ -128,7 +128,7 @@ Before feature implementation, create and validate:
 
 **Current Phase 0 artefacts:** [P0 traceability matrix](../testing/traceability.md), [P0 acceptance-test catalogue](../testing/acceptance-catalogue.md), [fixture contract v1](../testing/fixture-contract.md), and [test strategy](../testing/test-strategy.md). They remain the specification baseline. Selected foundation behaviour is now automated and evidenced in the logbook; the full P0 catalogue is not yet automated or passed.
 
-**Current architecture direction:** [minimal domain/lifecycle design](../architecture/minimal-domain-and-lifecycle.md), [security/UI/operations design](../architecture/security-ui-operations.md), [map-first web experience](../architecture/map-first-web-experience.md), and [Gate A review](../architecture/gate-a-review.md) were approved at Gate A or subsequently specified by the project owner. Their described web, worker, security, operational, and deployment behaviours remain implementation work rather than established runtime facts.
+**Current architecture direction:** [minimal domain/lifecycle design](../architecture/minimal-domain-and-lifecycle.md), [security/UI/operations design](../architecture/security-ui-operations.md), [map-first web experience](../architecture/map-first-web-experience.md), and [Gate A review](../architecture/gate-a-review.md) were approved at Gate A or subsequently specified by the project owner. `UX-02` now provides a locally tested shared map-first Razor shell and client/markup contracts; the described browser, worker, security, operational, live-provider, and deployment behaviours otherwise remain implementation work rather than established runtime facts.
 
 ## 5. Progressive delivery plan
 
@@ -212,14 +212,14 @@ The early verification workflow is intentionally an exception to timing, not a s
 
 - Run the default test suite in CI with no live credentials or internet dependency.
 - Run focused PostGIS integration tests and a small fixture-mode browser suite.
-- Implement the specified map-first shell, compact accessible navigation, and responsive workflow panels without weakening fixture, ownership, or no-network constraints.
+- Validate and refine the implemented map-first shell, compact accessible navigation, and responsive workflow panels through controlled browser evidence without weakening fixture, ownership, or no-network constraints.
 - Produce safe logs, health/readiness checks, status/provenance evidence, and the agreed performance measurements where available.
 - Deploy the fixture-mode stack reproducibly to Hetzner and document start, verify, stop, and restart procedures.
 - Prepare the presentation path and a backup local/container demonstration path.
 
 **Exit criterion:** The P0 fixture flow can be demonstrated from a clean, repeatable deployment with evidence for tests, roles, lifecycle, and operations.
 
-**`UX-01` design update (12 November 2026):** The project owner requested a full-page map-first experience with compact navigation. The resulting [map-first web experience](../architecture/map-first-web-experience.md) specifies a public global map overview, an always-discoverable accessible menu, role-aware navigation, responsive workflow panels, fixture/simulated labelling, and no-JavaScript/tile fallbacks. It does not add a browser live-mode control, an order browser for operators, a generic checkout path, external data access, or browser-test evidence. Shared-layout implementation, the separate ownership-filtered order index, and browser verification remain `UX-02`/`UX-03`/`DEV-10` work.
+**`UX-01`/`UX-02` update (12 November 2026):** The project owner requested a full-page map-first experience with compact navigation. The resulting [map-first web experience](../architecture/map-first-web-experience.md) specifies and now locally implements a public global map overview, an always-discoverable menu, role-aware rendered links, responsive workflow/map styling, fixture/simulated labelling, and no-JavaScript/tile fallback text. It does not add a browser live-mode control, an order browser for operators, a generic checkout path, external data access, or browser-test evidence. The separate ownership-filtered order index and browser verification remain `UX-03`/`DEV-10` work.
 
 ### Phase 4 — Controlled live Copernicus enhancement
 

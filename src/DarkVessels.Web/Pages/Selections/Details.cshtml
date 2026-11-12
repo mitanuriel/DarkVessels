@@ -1,20 +1,24 @@
 @page "/selections/{selectionId:guid}"
 @model DarkVessels.Web.Pages.Selections.DetailsModel
 @using System.Globalization
+@{
+    ViewData["Title"] = "Selection review";
+}
+
+@section Styles {
+    @if (Model.AoiGeoJson is not null)
+    {
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+              integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+              crossorigin="anonymous" />
+    }
+}
 
 <h1>Selection review</h1>
 
 @if (Model.AoiGeoJson is not null)
 {
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
-          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-          crossorigin="anonymous" />
-    <style>
-        #selection-review-map { height: 360px; max-width: 760px; }
-        #selection-review-map-status { min-height: 1.5rem; }
-    </style>
-
     <section aria-labelledby="selection-review-map-heading">
         <h2 id="selection-review-map-heading">Selected area</h2>
         <div id="selection-review-map"
@@ -83,11 +87,13 @@ else
     </section>
 }
 
-@if (Model.AoiGeoJson is not null)
-{
-    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
-            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-            crossorigin="anonymous"></script>
-    <script src="~/js/read-only-leaflet-map.js" asp-append-version="true"></script>
-    <script src="~/js/selection-review-map.js" asp-append-version="true"></script>
+@section Scripts {
+    @if (Model.AoiGeoJson is not null)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+                integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+                crossorigin="anonymous"></script>
+        <script src="~/js/read-only-leaflet-map.js" asp-append-version="true"></script>
+        <script src="~/js/selection-review-map.js" asp-append-version="true"></script>
+    }
 }
