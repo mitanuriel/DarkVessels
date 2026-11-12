@@ -2231,4 +2231,41 @@ This is a controlled in-memory outcome-mapping proof, not a worker, persistence,
 
 ### Impact and next action
 
-`DEV-09C` narrows the remaining live work without consuming the external service. Continue to wait for CDSE support before creating an OAuth client or introducing endpoint/HTTP configuration. The next safe design decision is the success-only preview-storage and provenance boundary; the first actual provider call remains an owner-approved, named bounded Sentinel-1 check.
+`DEV-09C` narrows the remaining live work without consuming the external service. Its feature PR [#27](https://github.com/mitanuriel/DarkVessels/pull/27) passed `Verify`, `Analyze`, and the SonarCloud quality gate, then merged to `develop` at `4e9b86e64dae42e1d36d11b40ceafcc8b5465c4d`. Continue to wait for CDSE support before creating an OAuth client or introducing endpoint/HTTP configuration. The next safe design decision is the success-only preview-storage and provenance boundary; the first actual provider call remains an owner-approved, named bounded Sentinel-1 check.
+
+## LOG-2026-11-12-04 — Map-first web experience specified
+
+**Phase/task:** UX refinement, `UX-01`\
+**Specification trace:** `US-15`; `FR-25`, `FR-26`; `QR-17`; related `US-00`, `US-01`, `US-07`, `US-11`, `US-14`\
+**Thesis theme:** User-centred interface design, accessibility-by-design, scope control, and testable acceptance criteria\
+**Environment:** Documentation-only feature branch `feature/map-first-experience-spec`; repository source/requirements audit; no production layout, browser runtime, external map request, Copernicus call, secret, deployment, or hosted-PR result
+
+### Question or hypothesis
+
+How can the functional but visually raw Razor Pages prototype become a coherent, map-first maritime interface without weakening the existing fixture, security, ownership, and offline-test boundaries?
+
+### Method or change
+
+The current Web project was reviewed against the product flow and security constraints. The audit found no shared Razor layout, no site stylesheet or responsive shell, a minimal home page, fixed-size inline map containers, and only detail routes for orders/operations. The design response is [map-first web experience](../architecture/map-first-web-experience.md): the public home becomes a full-viewport world-map overview; a small upper-corner control opens compact navigation; and authorised workflow pages use a responsive side/bottom information panel above contextual map content.
+
+The owner described the menu as initially invisible. The documented refinement makes it visually quiet but always discoverable: it remains a native, labelled, keyboard-focusable control with visible focus, `aria-expanded`, explicit close behaviour, and `Escape` support. The navigation matrix exposes only sign-in to visitors and scoped request/order entries to Buyers and Analysts once the separately planned ownership-filtered order index exists; it exposes no customer-record browser to Operators. A generic purchase/checkout link is explicitly disallowed because checkout still depends on a server-authorised selection and offer.
+
+The requirements now add `US-15`, `FR-25`, `FR-26`, and `QR-17`; the acceptance catalogue adds `AT-UX-01` through `AT-UX-04`; and the traceability/task/technical-plan documents record implementation sequencing. Existing keyboard GeoJSON input, safe no-JavaScript text, fixture/simulated labelling, server-side access enforcement, and no-network test constraints are retained.
+
+### Evidence
+
+- Documentation review identified that the existing map scripts use public Leaflet/OpenStreetMap resources and fixed initial geometry/map sizes, while current Node tests use deterministic doubles rather than a browser or tile service.
+- The new design document specifies the landing/map shell, visual hierarchy, route/page blueprints, role-aware navigation matrix, desktop/tablet/compact layout behaviour, accessibility/fallback policy, and testable future acceptance scenarios.
+- The acceptance catalogue and traceability matrix now make the planned visual/navigation evidence explicit instead of implying that existing server/test-host map contracts prove a real browser experience.
+
+### Observed result
+
+The project has a concrete visual and interaction direction that can be built incrementally: a public global map frame, persistent simulated/fixture labelling, compact accessible navigation, and map-contextual workflow panels. The documented boundaries prevent the redesign from becoming a hidden live-data switch, an unauthorised data browser, or a replacement for the existing server-side policy checks.
+
+### Interpretation and limitation
+
+This is a planning/design result, not an implementation or usability claim. No `_Layout.cshtml`, stylesheet, menu script, authenticated order index, responsive rendering, browser execution, keyboard/screen-reader session, tile fallback, visual comparison, or deployment has been added or tested. Actual colours, contrast, motion, and final visual assets must be reviewed during `UX-02`; later fixture-browser evidence must test semantic labels, focus, and safe fallback behaviour rather than fragile pixels or public tile availability.
+
+### Impact and next action
+
+`UX-01` is complete as a specification task. `UX-02` and the separate ownership-filtered orders-index `UX-03` are planned implementation slices; the full responsive/browser/accessibility proof remains `DEV-10`. None of those outcomes can be claimed merely because the documentation is complete. CDSE dashboard support remains the separate blocker for actual OAuth/live-provider work.

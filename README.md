@@ -19,6 +19,7 @@ Gate A and the .NET foundation safety gate have passed. The fixture-mode MVP is 
 - [CI verification profile](docs/testing/ci-pipeline.md)
 - [Minimal domain and lifecycle design](docs/architecture/minimal-domain-and-lifecycle.md)
 - [Security, UI flow, and operations design](docs/architecture/security-ui-operations.md)
+- [Map-first web experience](docs/architecture/map-first-web-experience.md)
 - [Gate A review](docs/architecture/gate-a-review.md)
 - [Thesis evidence logbook](docs/thesis/logbook.md)
 - [Thesis evidence index](docs/thesis/evidence-index.md)

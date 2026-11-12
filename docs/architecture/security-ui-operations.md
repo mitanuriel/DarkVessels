@@ -4,7 +4,7 @@
 **Tasks:** `ARC-05`, `ARC-06`, `ARC-07`\
 **Purpose:** Keep the web workflow, security boundary, and DevOps evidence small enough for a solo project while preserving the validated P0 behaviour.
 
-**Related documents:** [product specification](../requirements/specs.md) · [minimal domain/lifecycle design](minimal-domain-and-lifecycle.md) · [test strategy](../testing/test-strategy.md)
+**Related documents:** [product specification](../requirements/specs.md) · [minimal domain/lifecycle design](minimal-domain-and-lifecycle.md) · [map-first web experience](map-first-web-experience.md) · [test strategy](../testing/test-strategy.md)
 
 ## Authentication, roles, and ownership
 
@@ -64,7 +64,8 @@ The separate Worker executable validates the same fixture-only source policy as 
 ## Lean Razor Pages workflow
 
 ```text
-Sign in
+Home map shell (/)
+  → Sign in
   → /selections/new       draw AOI, select dates and collection(s)
   → /selections/{id}      review validated selection and offers
   → /checkout/{id}        simulated quote and confirm
@@ -85,6 +86,12 @@ Sign in
 Leaflet owns interaction only. The server remains authoritative for GeoJSON validation, ownership, request bounds, selected offer, and lifecycle state.
 
 For stable browser tests, the result page exposes fixture marker coordinates and simulated labels through a small JSON/data-attribute model. Tests assert identifiers, coordinates, and labels rather than a pixel-perfect screenshot.
+
+### Map-first shell refinement (specified, not yet implemented)
+
+The [map-first web experience](map-first-web-experience.md) refines this workflow into a full-viewport world-map shell with compact, accessible upper-corner navigation and responsive workflow panels. It preserves the route and access model above: the public home contains no protected data, a generic “purchase” link cannot bypass selection/offer validation, and the future Buyer/Analyst orders indexes require their own ownership-filtered routes. Platform Operators remain limited to safe operations/health context and receive no customer-record browser.
+
+The shared layout, stylesheet, menu disclosure, map/panel composition, no-network tile fallback, and browser accessibility evidence remain later implementation work. The current pages and maps retain their existing server-rendered/contract-test evidence only; a design document is not a claim of browser, screen-reader, responsive, visual, or deployment proof.
 
 ## Operational record, health, and measurement model
 
