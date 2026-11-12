@@ -2,6 +2,9 @@
 @model DarkVessels.Web.Pages.Selections.NewModel
 @{
     ViewData["Title"] = "New data selection";
+    ViewData["PageShell"] = "selection";
+    var hasAoiValidationError = ViewData.ModelState["Input.AoiGeoJson"]?.Errors.Count > 0;
+    var alternativeOpenAttribute = hasAoiValidationError ? "open" : null;
 }
 
 @section Styles {
@@ -11,64 +14,117 @@
           crossorigin="anonymous" />
 }
 
-<h1>New data selection</h1>
-<dl>
-    <dt>Signed in as</dt>
-    <dd id="signed-in-user">@Model.DisplayName</dd>
-    <dt>Organisation</dt>
-    <dd id="signed-in-organisation">@Model.OrganisationId</dd>
-    <dt>Role</dt>
-    <dd id="signed-in-role">@Model.Role</dd>
-</dl>
+<section class="selection-workspace" aria-labelledby="selection-heading">
+    <h1 id="selection-heading" class="visually-hidden">New data selection</h1>
 
-<p id="selection-draft-scope">Draw a bounded area, choose dates and collections, then create a selection.</p>
+    <form id="selection-draft-form" method="post" asp-page-handler="Create">
+        <div asp-validation-summary="ModelOnly" class="selection-validation-summary" aria-live="polite"></div>
 
-<form method="post" asp-page-handler="Create">
-    <div asp-validation-summary="ModelOnly"></div>
+        <div id="selection-map-stage" class="selection-map-stage">
+            <div id="selection-map"
+                 role="region"
+                 aria-label="Interactive area-of-interest map"
+                 aria-describedby="selection-map-instructions selection-map-status"></div>
+            <div class="selection-map-scrim" aria-hidden="true"></div>
 
-    <fieldset>
-        <legend>Area of interest</legend>
-        <div id="selection-map"
-             aria-label="Interactive area-of-interest map"
-             aria-describedby="selection-map-instructions selection-map-status"></div>
-        <p id="selection-map-instructions">Use the map with a pointer to add vertices. Keyboard users can enter a GeoJSON Polygon in the alternative input below.</p>
-        <p id="selection-map-status" aria-live="polite">Use the map to add at least three points, or enter a GeoJSON Polygon below.</p>
-        <button id="selection-map-undo" type="button" disabled>Undo last point</button>
-        <button id="selection-map-clear" type="button" disabled>Clear area</button>
+            <p id="selection-map-instructions" class="visually-hidden">Use the map with a pointer to add at least three vertices. Open the alternative area input to enter a GeoJSON Polygon without a pointer.</p>
+            <p id="selection-map-status" class="selection-map-status visually-hidden" aria-live="polite">Use the map to add at least three points, or open the alternative area input.</p>
 
-        <div id="selection-map-fallback">
-            <label asp-for="Input.AoiGeoJson">GeoJSON area input (keyboard alternative)</label>
-            <textarea asp-for="Input.AoiGeoJson" rows="5" aria-describedby="aoi-input-help"></textarea>
-            <p id="aoi-input-help">Use the map or enter one GeoJSON Polygon geometry below. It must have no interior rings.</p>
+            <section id="selection-date-timeline" class="selection-date-timeline" aria-labelledby="selection-date-timeline-heading">
+                <div class="selection-date-timeline__header">
+                    <div>
+                        <p class="selection-date-timeline__eyebrow">Request controls</p>
+                        <h2 id="selection-date-timeline-heading">Observation window</h2>
+                    </div>
+                </div>
+
+                <div class="selection-date-timeline__rail" aria-hidden="true">
+                    <span></span>
+                </div>
+
+                <div class="selection-date-timeline__dates">
+                    <label asp-for="Input.StartDate">
+                        <span>From</span>
+                        <input asp-for="Input.StartDate" type="date" />
+                        <span asp-validation-for="Input.StartDate"></span>
+                    </label>
+                    <label asp-for="Input.EndDate">
+                        <span>To</span>
+                        <input asp-for="Input.EndDate" type="date" />
+                        <span asp-validation-for="Input.EndDate"></span>
+                    </label>
+                </div>
+
+                <fieldset id="selection-collection-picker" class="selection-collection-picker">
+                    <legend>Collections</legend>
+                    <div class="selection-collection-picker__choices">
+                        @foreach (var collectionId in Model.AllowedCollections)
+                        {
+                            <label>
+                                <input type="checkbox"
+                                       name="Input.Collections"
+                                       value="@collectionId"
+                                       checked="@Model.Input.Collections.Contains(collectionId, StringComparer.Ordinal)" />
+                                @collectionId
+                            </label>
+                        }
+                    </div>
+                    <span asp-validation-for="Input.Collections"></span>
+                </fieldset>
+
+                <div class="selection-request-review">
+                    <p id="selection-request-readiness" aria-live="polite">Select an area, dates, and a collection to purchase data. You can also load a known fixture example to explore the complete purchase flow.</p>
+                    <button id="selection-request-review-draft" type="button" disabled>Purchase data</button>
+                    <button id="selection-load-demo-request" class="selection-request-review__sample" type="button" hidden>Load a demo request</button>
+                </div>
+            </section>
+
+            <details id="selection-area-actions" class="selection-area-actions" hidden>
+                <summary>Area actions</summary>
+                <div class="selection-area-actions__content">
+                    <p>Choose dates and collections, then continue to purchase data.</p>
+                    <button id="selection-map-review-draft" type="button" disabled>Purchase data</button>
+                    <button id="selection-map-clear-area" type="button">Remove area</button>
+                </div>
+            </details>
+
+            <section id="selection-map-draft-confirmation" class="selection-map-draft-confirmation" aria-labelledby="selection-map-draft-confirmation-heading" aria-live="polite" tabindex="-1" hidden>
+                <p class="selection-map-draft-confirmation__eyebrow">Purchase data</p>
+                <h2 id="selection-map-draft-confirmation-heading">Review purchase details</h2>
+                <dl class="selection-map-draft-confirmation__summary">
+                    <div>
+                        <dt>Area</dt>
+                        <dd>Polygon ready on the map</dd>
+                    </div>
+                    <div>
+                        <dt>Observation</dt>
+                        <dd id="selection-map-confirmation-dates"></dd>
+                    </div>
+                    <div>
+                        <dt>Collections</dt>
+                        <dd id="selection-map-confirmation-collections"></dd>
+                    </div>
+                </dl>
+                <p class="selection-map-draft-confirmation__hint">This saves your selection and continues to the purchase page. It does not create an order or take payment.</p>
+                <div class="selection-map-draft-confirmation__actions">
+                    <button id="selection-map-confirm-draft" type="submit" disabled>Continue to purchase</button>
+                    <button id="selection-map-edit-draft" type="button">Change area, dates or collections</button>
+                </div>
+            </section>
+
+            <details id="selection-map-alternative" class="selection-map-alternative" @alternativeOpenAttribute>
+                <summary>Alternative area input</summary>
+                <div class="selection-map-alternative__content">
+                    <label asp-for="Input.AoiGeoJson">GeoJSON area input (keyboard alternative)</label>
+                    <textarea asp-for="Input.AoiGeoJson" rows="5" aria-describedby="aoi-input-help"></textarea>
+                    <p id="aoi-input-help">Use the map or open this alternative to enter one GeoJSON Polygon geometry. It must have no interior rings.</p>
+                    <span asp-validation-for="Input.AoiGeoJson"></span>
+                    <button id="selection-map-alternative-confirm-draft" type="submit">Purchase data</button>
+                </div>
+            </details>
         </div>
-        <span asp-validation-for="Input.AoiGeoJson"></span>
-    </fieldset>
-
-    <label asp-for="Input.StartDate">Start date</label>
-    <input asp-for="Input.StartDate" type="date" />
-    <span asp-validation-for="Input.StartDate"></span>
-
-    <label asp-for="Input.EndDate">End date</label>
-    <input asp-for="Input.EndDate" type="date" />
-    <span asp-validation-for="Input.EndDate"></span>
-
-    <fieldset>
-        <legend>Requested collections</legend>
-        @foreach (var collectionId in Model.AllowedCollections)
-        {
-            <label>
-                <input type="checkbox"
-                       name="Input.Collections"
-                       value="@collectionId"
-                       checked="@Model.Input.Collections.Contains(collectionId, StringComparer.Ordinal)" />
-                @collectionId
-            </label>
-        }
-        <span asp-validation-for="Input.Collections"></span>
-    </fieldset>
-
-    <button type="submit">Create selection</button>
-</form>
+    </form>
+</section>
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"

@@ -22,11 +22,13 @@ public sealed class SelectionCheckoutTests(CheckoutWebFactory factory) : IClassF
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(["read", "discover", "protect"], factory.CallSequence);
         Assert.Empty(factory.CheckoutService.Confirmations);
-        Assert.Contains("id=\"simulated-checkout\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"purchase-data\"", html, StringComparison.Ordinal);
         Assert.Contains("Sentinel-1", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("fixture-s1-dk-002", html, StringComparison.Ordinal);
         Assert.Contains("DKK 1250.00", html, StringComparison.Ordinal);
-        Assert.Contains("No real payment is taken.", html, StringComparison.Ordinal);
+        Assert.Contains("This is a fixture demonstration. No real payment is taken. Confirming creates a demonstration order.", html, StringComparison.Ordinal);
+        Assert.Contains("Confirm purchase", html, StringComparison.Ordinal);
+        Assert.Contains("Back to new request", html, StringComparison.Ordinal);
         Assert.Contains("West 10.0000", html, StringComparison.Ordinal);
         Assert.Contains("name=\"ConfirmationEnvelope\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("selection-valid-both", html, StringComparison.Ordinal);
@@ -49,7 +51,7 @@ public sealed class SelectionCheckoutTests(CheckoutWebFactory factory) : IClassF
         Assert.Equal(["read", "discover"], factory.CallSequence);
         Assert.Empty(factory.EnvelopeProtector.ProtectedConfirmations);
         Assert.Empty(factory.CheckoutService.Confirmations);
-        Assert.DoesNotContain("No real payment is taken.", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("This is a fixture demonstration. No real payment is taken. Confirming creates a demonstration order.", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -70,7 +72,7 @@ public sealed class SelectionCheckoutTests(CheckoutWebFactory factory) : IClassF
     }
 
     [Fact]
-    public async Task PostCheckout_WhenProtectedConfirmationIsValid_UsesTheDurableBoundaryAndRedirectsToItsOrder()
+    public async Task PostCheckout_WhenProtectedConfirmationIsValid_UsesTheDurableBoundaryAndRedirectsToMyOrders()
     {
         factory.ResetCheckoutServices();
         factory.CheckoutService.Result = DarkVessels.Infrastructure.Checkout.CheckoutConfirmationResult.Confirmed(ConfirmedOrderId);
@@ -91,7 +93,7 @@ public sealed class SelectionCheckoutTests(CheckoutWebFactory factory) : IClassF
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.NotNull(response.Headers.Location);
-        Assert.Equal($"/orders/{ConfirmedOrderId:D}", response.Headers.Location.OriginalString);
+        Assert.Equal("/orders", response.Headers.Location.OriginalString);
         Assert.Equal(["read", "discover", "protect", "unprotect", "confirm"], factory.CallSequence);
         var confirmation = Assert.Single(factory.CheckoutService.Confirmations);
         Assert.Equal(FixtureSelectionId, confirmation.Confirmation.SelectionId);
@@ -164,7 +166,7 @@ public sealed class SelectionCheckoutTests(CheckoutWebFactory factory) : IClassF
         var antiForgeryToken = ExtractHiddenInput(checkoutHtml, "__RequestVerificationToken");
 
         var response = await client.PostAsync(
-            "/selections/018aa2e8-0810-45a1-b2e7-0e90d4e8d853/checkout?offerId=offer-fixture-s1-002",
+            "/selections/018aa2e8-0810-45a1-b2e7-0e90d4e8d853/purchase?offerId=offer-fixture-s1-002",
             new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["ConfirmationEnvelope"] = envelope,
@@ -201,7 +203,7 @@ public sealed class SelectionCheckoutTests(CheckoutWebFactory factory) : IClassF
     }
 
     private static string CheckoutPath() =>
-        $"/selections/{FixtureSelectionId:D}/checkout?offerId=offer-fixture-s1-002";
+        $"/selections/{FixtureSelectionId:D}/purchase?offerId=offer-fixture-s1-002";
 
     private static string ExtractHiddenInput(string html, string inputName)
     {

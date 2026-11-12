@@ -25,15 +25,16 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Empty(orders);
-        Assert.Contains("id=\"simulated-checkout\"", html, StringComparison.Ordinal);
-        Assert.Contains("id=\"checkout-cancel\"", html, StringComparison.Ordinal);
-        Assert.Contains("No real payment is taken.", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"purchase-data\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"purchase-back\"", html, StringComparison.Ordinal);
+        Assert.Contains("This is a fixture demonstration. No real payment is taken. Confirming creates a demonstration order.", html, StringComparison.Ordinal);
+        Assert.Contains("Confirm purchase", html, StringComparison.Ordinal);
         Assert.Contains("name=\"ConfirmationEnvelope\"", html, StringComparison.Ordinal);
     }
 
     [PostGisWebFact]
     [Trait("Category", "PostGIS")]
-    public async Task PostCheckout_WhenFixtureOfferIsVisible_PersistsOneOrderAndQueuedInvestigationThenShowsItsStatus()
+    public async Task PostCheckout_WhenFixtureOfferIsVisible_PersistsOneOrderAndQueuedInvestigationThenRedirectsToMyOrders()
     {
         await factory.ResetCheckoutSelectionsAsync();
         using var client = CreateNoRedirectClient();
@@ -53,7 +54,7 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
         Assert.Equal(HttpStatusCode.OK, checkoutPage.StatusCode);
         Assert.Equal(HttpStatusCode.Redirect, firstConfirmation.StatusCode);
         Assert.Equal(HttpStatusCode.Redirect, repeatedConfirmation.StatusCode);
-        Assert.Equal($"/orders/{order.Id:D}", firstConfirmation.Headers.Location?.OriginalString);
+        Assert.Equal("/orders", firstConfirmation.Headers.Location?.OriginalString);
         Assert.Equal(firstConfirmation.Headers.Location?.OriginalString, repeatedConfirmation.Headers.Location?.OriginalString);
         Assert.Equal(PostGisCheckoutWebFactory.CheckoutSelectionId, order.SelectionId);
         Assert.Equal("buyer-a", order.OwnerUserId);
@@ -61,6 +62,13 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
         Assert.Equal("offer-fixture-s1-001", order.SelectedOffer.OfferId);
         Assert.Equal("fixture-s1-dk-001", order.SelectedOffer.SourceIdentifier);
         Assert.Equal(InvestigationState.Queued, order.Investigation.State);
+
+        var ordersPage = await client.GetAsync("/orders");
+        var ordersHtml = await ordersPage.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, ordersPage.StatusCode);
+        Assert.Contains($"href=\"/orders/{order.Id:D}\"", ordersHtml, StringComparison.Ordinal);
+        Assert.Contains("Queued", ordersHtml, StringComparison.Ordinal);
 
         var orderPage = await client.GetAsync($"/orders/{order.Id:D}");
         var orderHtml = await orderPage.Content.ReadAsStringAsync();
@@ -150,7 +158,7 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
         }));
 
     private static string CheckoutPath(Guid selectionId, string offerId) =>
-        $"/selections/{selectionId:D}/checkout?offerId={Uri.EscapeDataString(offerId)}";
+        $"/selections/{selectionId:D}/purchase?offerId={Uri.EscapeDataString(offerId)}";
 
     private static string ExtractHiddenInput(string html, string inputName)
     {

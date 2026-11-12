@@ -23,7 +23,7 @@ public sealed class SelectionOfferReviewTests(SelectionReviewWebFactory factory)
         Assert.Equal(["read", "discover"], factory.CallSequence);
         Assert.Same(factory.ReadService.Selection, Assert.Single(factory.OfferDiscoveryService.DiscoveredSelections));
         Assert.Contains("id=\"fixture-offers\"", html, StringComparison.Ordinal);
-        Assert.Contains("Fixture catalogue offer", html, StringComparison.Ordinal);
+        Assert.Contains("Data option", html, StringComparison.Ordinal);
         Assert.Contains("sentinel-1", html, StringComparison.Ordinal);
         Assert.Contains("2024-09-17 05:43 UTC", html, StringComparison.Ordinal);
         Assert.Contains("fixture-s1-dk-002", html, StringComparison.Ordinal);
@@ -32,7 +32,9 @@ public sealed class SelectionOfferReviewTests(SelectionReviewWebFactory factory)
         Assert.DoesNotContain("selection-valid-both", html, StringComparison.Ordinal);
         Assert.DoesNotContain("buyer-a", html, StringComparison.Ordinal);
         Assert.DoesNotContain("org-alpha", html, StringComparison.Ordinal);
-        Assert.Contains("Review simulated checkout", html, StringComparison.Ordinal);
+        Assert.Contains("Available data", html, StringComparison.Ordinal);
+        Assert.Contains("No order has been created yet.", html, StringComparison.Ordinal);
+        Assert.Contains("Purchase data", html, StringComparison.Ordinal);
         Assert.Contains("offerId=offer-fixture-s1-002", html, StringComparison.Ordinal);
     }
 
@@ -50,7 +52,8 @@ public sealed class SelectionOfferReviewTests(SelectionReviewWebFactory factory)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(["read", "discover"], factory.CallSequence);
         Assert.Contains("id=\"selection-no-offers\"", html, StringComparison.Ordinal);
-        Assert.Contains("No fixture catalogue offers are available for this selection.", html, StringComparison.Ordinal);
+        Assert.Contains("No data matches this selection. No order has been created.", html, StringComparison.Ordinal);
+        Assert.Contains("Change the request", html, StringComparison.Ordinal);
         Assert.DoesNotContain("id=\"fixture-offers\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("checkout", html, StringComparison.OrdinalIgnoreCase);
     }

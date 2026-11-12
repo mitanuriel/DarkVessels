@@ -26,6 +26,7 @@ public sealed class MapFirstShellTests(Authentication.DarkVesselsWebFactory fact
         Assert.Contains("aria-expanded=\"false\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"site-navigation\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"site-navigation-no-script\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"site-hierarchy-back\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"home-map\"", html, StringComparison.Ordinal);
         Assert.Contains("role=\"region\"", html, StringComparison.Ordinal);
         Assert.Contains("aria-label=\"Read-only illustrative global map\"", html, StringComparison.Ordinal);
@@ -59,6 +60,8 @@ public sealed class MapFirstShellTests(Authentication.DarkVesselsWebFactory fact
         Assert.Contains("href=\"/selections/new\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"site-navigation-my-orders\"", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/orders\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"site-hierarchy-back\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/\">Back to home</a>", html, StringComparison.Ordinal);
         Assert.DoesNotContain("href=\"/checkout\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("id=\"site-navigation-operations\"", html, StringComparison.Ordinal);
     }

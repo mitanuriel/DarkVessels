@@ -1,11 +1,14 @@
 using DarkVessels.Domain.Access;
+using DarkVessels.Domain.Sources;
+using DarkVessels.Infrastructure.Offers;
+using DarkVessels.Infrastructure.Persistence;
 using DarkVessels.Infrastructure.Selections;
 using DarkVessels.Web.Identity;
 using DarkVessels.Web.Selections;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using System.Security.Claims;
+using NetTopologySuite.Geometries;
 
 namespace DarkVessels.Web.Pages.Selections;
 
@@ -14,17 +17,12 @@ public sealed class NewModel(
     RequestingUserFactory requestingUserFactory,
     SelectionDraftValidator selectionDraftValidator,
     SelectionValidationPolicy selectionValidationPolicy,
+    SourcePolicySnapshot sourcePolicySnapshot,
+    IDataSelectionOfferDiscoveryService offerDiscoveryService,
     IDataSelectionCreationService selectionCreationService) : PageModel
 {
     [BindProperty]
     public SelectionDraftFormInput Input { get; set; } = new();
-
-    public string DisplayName =>
-        User.FindFirstValue(DarkVesselsClaimTypes.DisplayName) ?? User.Identity?.Name ?? string.Empty;
-
-    public string OrganisationId { get; private set; } = string.Empty;
-
-    public string Role { get; private set; } = string.Empty;
 
     public IReadOnlyList<string> AllowedCollections => selectionValidationPolicy.AllowedCollections.Values;
 
@@ -77,7 +75,17 @@ public sealed class NewModel(
             return Page();
         }
 
-        return RedirectToPage("Details", new { selectionId = creationResult.SelectionId!.Value });
+        var selectionId = creationResult.SelectionId!.Value;
+        var offers = offerDiscoveryService
+            .Discover(CreateOfferDiscoverySelection(
+                selectionId,
+                requestingUser!,
+                validationResult.Value!))
+            .Offers;
+
+        return offers.Count == 1
+            ? RedirectToPage("Checkout", new { selectionId, offerId = offers[0].OfferId })
+            : RedirectToPage("Details", new { selectionId });
     }
 
     private IActionResult? PopulateUserContext(out RequestingUser? requestingUser)
@@ -87,8 +95,6 @@ public sealed class NewModel(
         try
         {
             requestingUser = requestingUserFactory.Create(User);
-            OrganisationId = requestingUser.OrganisationId;
-            Role = requestingUser.Role.ToString();
         }
         catch (UnauthorizedAccessException)
         {
@@ -104,6 +110,29 @@ public sealed class NewModel(
         {
             ModelState.AddModelError($"Input.{ToInputProperty(error.Field)}", ToDisplayMessage(error.Code));
         }
+    }
+
+    private PersistedDataSelection CreateOfferDiscoverySelection(
+        Guid selectionId,
+        RequestingUser requestingUser,
+        ValidatedSelectionDraft draft)
+    {
+        var geometryFactory = new GeometryFactory(new PrecisionModel(), srid: 4326);
+
+        return new PersistedDataSelection
+        {
+            Id = selectionId,
+            OwnerUserId = requestingUser.UserId,
+            OrganisationId = requestingUser.OrganisationId,
+            SourceMode = sourcePolicySnapshot.Mode,
+            StartDate = draft.DateRange.Start,
+            EndDate = draft.DateRange.End,
+            RequestedCollections = draft.Collections.Values.ToArray(),
+            AreaOfInterest = geometryFactory.CreatePolygon(
+                draft.AreaOfInterest.Positions
+                    .Select(position => new Coordinate(position.Longitude, position.Latitude))
+                    .ToArray())
+        };
     }
 
     private static string ToInputProperty(string field) => field switch
@@ -125,7 +154,7 @@ public sealed class NewModel(
         "polygon_insufficient_distinct_vertices" => "The AOI polygon needs at least three distinct vertices.",
         "coordinate_not_finite" or "coordinate_out_of_bounds" => "The AOI coordinates are not valid WGS84 values.",
         "invalid_geometry" => "The AOI polygon is not valid.",
-        "area_exceeds_limit" => "The AOI area exceeds the configured limit.",
+        "area_exceeds_limit" => "The selected area is too large for this request. Zoom in and draw a smaller area.",
         "date_invalid" => "Enter a date as YYYY-MM-DD.",
         "end_before_start" => "The end date must not precede the start date.",
         "date_range_exceeds_limit" => "The date range exceeds the configured limit.",

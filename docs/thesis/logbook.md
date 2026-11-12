@@ -2385,3 +2385,83 @@ This is local Web-contract and PostGIS query evidence, not browser or deployment
 ### Impact and next action
 
 `UX-03` is locally complete and ready for its normal feature-to-`develop` PR. It completes the implemented role-safe order-navigation link promised by the map-first design, while `DEV-10` still owns controlled browser, viewport, accessibility, end-to-end, and performance evidence. Live-provider work remains separately blocked on CDSE dashboard access and explicit owner approval.
+
+## LOG-2026-11-12-08 — Full-map selection composition and safe hierarchy return
+
+**Phase/task:** Map-first interaction refinement, `UX-04`\
+**Specification trace:** `US-01` AC1–2; `US-11` AC3; `US-15` AC6–8; `FR-02`, `FR-03`, `FR-25`, `FR-26`; `QR-17`; `AT-UX-03..05`, `AT-CHK-02`\
+**Thesis theme:** Test-driven interface refinement, accessible progressive enhancement, and safe workflow continuity\
+**Environment:** Local feature branch `feature/selection-request-drawer`; .NET SDK `10.0.402`; Razor Pages `WebApplicationFactory`, Node client-script doubles and local `c8` report, and a disposable local PostGIS profile. No production account, Copernicus request, OAuth value, live provider, hosted PR/CI/Sonar result, deployment, or automated browser test is claimed.
+
+### Question or hypothesis
+
+Can an authenticated data request become a genuinely map-led interaction—rather than a conventional form card—while retaining a usable labelled non-pointer alternative, explicit server-authorised review/checkout, and predictable hierarchy navigation after a simulated purchase?
+
+### Method or change
+
+The first map-contract implementation was test-led: it initially lacked the selection shell, candidate action card, checkout-to-index redirect, and shared hierarchy resolver. Later focused red tests exposed the map-scale configuration and explicit request-review controls before implementation. Owner visual feedback then confirmed two interaction refinements: the user must not zoom farther out from the selected North Atlantic/European operating scale and must explicitly review their AOI with dates/collections before the existing server request begins.
+
+The authorised `/selections/new` route now uses a full dynamic-viewport, bounded non-wrapping map with the owner-selected North Atlantic/European operating scale as its minimum zoom. It has a compact bottom date/collection rail, an enhanced-only `Load a demo request` control for the known versioned fixture AOI/date/collection set, hidden-until-valid contextual `Find simulated offers`/`Remove area` actions, and no prominent identity summary, undo button, clear block, or exposed raw GeoJSON. Loading the fixture example is deliberately only an input prefill: it neither submits nor creates a selection, offer, order, or checkout session. After the AOI, dates, and at least one collection are ready, the action opens a non-modal summary over the retained map. It displays the selected date values and collections, explains that it saves the selection only, and requires an explicit `Find simulated offers` submit before offer review. It closes when the geometry, dates, or collections change so a stale selection cannot be submitted. A chosen offer then has a distinct `Simulate purchase` route, and only the final `Create simulated order` action persists an order and returns to `/orders`. In an enhanced session the alternative action is converted to the same summary step and ordinary form submission is prevented until that action is enabled; the labelled `Alternative area input` retains its own ordinary submit only when JavaScript, Leaflet, or pointer input is unavailable. Client enhancement never purchases, opens checkout, navigates, or moves focus automatically.
+
+A shared route-aware Back link now resolves only fixed internal parents, never browser history or a caller-supplied return URL. The confirmed simulated checkout redirect lands on the existing ownership-filtered `/orders` index, where the user can resume from a safe order summary rather than re-enter checkout.
+
+### Evidence
+
+- The final Node client contract passed. It covers the configured North Atlantic/European initial map position, minimum zoom, non-wrapping tile policy, known-fixture input prefill without automatic submission, candidate completion, contextual-card visibility/positioning, request-control readiness, selected date/collection summary, explicit offer-finding/change state, closure of a summary after either geometry or input changes, removal, valid keyboard GeoJSON, missing-Leaflet fallback, absent-DOM resilience, and absence of automatic submit/navigation/checkout code. `npm run test:client:coverage` also completed and normalised the local `c8` report.
+- The focused Razor selection contract passed after the expected-red map/fallback and confirmation assertions. It proves the full-map shell, map instructions/status, compact native request controls, no rendered identity block, initially hidden contextual actions, non-modal selected-value confirmation with only its final submit, explicit labelled GeoJSON disclosure, and an ordinary alternative confirmation submit.
+- Final default Release regression passed with zero failures: Domain `62` passed; Infrastructure `114` passed with `28` explicitly tagged PostGIS tests skipped; Web `115` passed with `18` explicitly tagged PostGIS tests skipped. The changed Web/persistence journey then passed its disposable-PostGIS group: `18` passed, `0` failed, `0` skipped.
+- Release formatting verification completed without changes. The warning-as-error Release build completed with `0` warnings and `0` errors.
+- AI assisted with the scoped implementation and review. The red/green contracts, regression suite, formatter, build, client coverage run, and Web PostGIS test were executed locally; no hosted status or browser visual result is substituted for that evidence.
+
+### Observed result
+
+The authenticated selection route now opens as a North Atlantic/European, full-page map workspace that cannot zoom farther out or repeat the world. A demonstrator can load the versioned fixture request into ordinary unsaved controls, or draw a valid candidate; after dates and collections are chosen, the user sees exactly what will be saved before simulated offers are shown. The selection request remains an ordinary server-validated submission. The user then chooses an offer, reaches a distinct simulated-purchase screen, and creates an order only through its final action; that action ends at the protected My orders/Organisation orders index. Every non-home page can offer a deterministic safe parent link.
+
+### Interpretation and limitation
+
+This is local markup/client-contract, server-route, and PostGIS evidence—not completed browser usability evidence. It does not prove actual desktop/mobile layout, visual hierarchy, pointer/touch behaviour, native date-picker variation, keyboard traversal, screen-reader speech, contrast, map tile/CDN availability, browser-history behaviour, hosted CI/Sonar, deployment, or live-provider capability. The local browser session is deliberately handed to the project owner for visual review before the ordinary feature PR is opened.
+
+### Impact and next action
+
+`UX-04` is locally complete and ready for owner visual feedback in the fixture-only local site. If the bounded operating-scale map, compact request rail, selected-value confirmation, alternative input, Back link, and review-to-orders flow are accepted, the next action is the normal feature-branch commit/PR to `develop`, where hosted checks can provide separate evidence. `DEV-10` retains browser, viewport, accessibility, end-to-end, and performance work; CDSE/live-provider work remains independently blocked.
+
+## LOG-2026-11-12-09 — Direct fixture purchase refinement
+
+**Phase/task:** Map-first interaction refinement, `UX-04`\
+**Specification trace:** `US-01` AC1–2; `US-11` AC1–5; `US-12` AC3–4; `US-15` AC6–8; `FR-02`, `FR-03`, `FR-20`, `FR-22`, `FR-25`, `FR-26`; `QR-01`, `QR-03`, `QR-12`, `QR-17`; `AT-UX-05`, `AT-OFFER-03`, `AT-CHK-01..03`\
+**Thesis theme:** Fixture-first UX refinement, route safety, and testable progressive enhancement\
+**Environment:** Local feature branch `feature/selection-request-drawer`; .NET SDK `10.0.402`; Razor Pages `WebApplicationFactory`; Node client-script doubles and local `c8` report. No Copernicus credential, live-provider call, deployment, hosted CI/Sonar result, reset-heavy PostGIS run, or automated browser test is claimed.
+
+### Question or hypothesis
+
+Can the map request flow use plain purchase language and take the known one-offer fixture directly to a dedicated Purchase data page, while retaining clear validation guidance, a review/fallback path, exactly-once order confirmation, and fixture-only boundaries?
+
+### Method or change
+
+Replaced customer-facing request/purchase wording with `Purchase data`, `Review purchase details`, `Continue to purchase`, and `Confirm purchase`. The map loader now fills the exact `selection-valid-s1` square, `2024-09-09` through `2024-10-09`, and only `sentinel-1`.
+
+After durable selection creation, the server reconstructs only the trusted validated semantic inputs and current fixture source mode for catalogue discovery. It redirects exactly one trusted option to `/selections/{id}/purchase`; multiple or zero options retain the `Available data` page. The purchase route is still independently authorised and revalidates the persisted visible selection/option before it creates an envelope or confirms an order. Its Back target is fixed to New data request, avoiding a direct-purchase/review redirect loop.
+
+Once an AOI exists, the contextual map Purchase data action is enabled. If dates or a collection are absent, client enhancement names the omissions in the visible request status, applies a visual missing-state treatment, and focuses the first missing control. The bottom rail remains disabled until all request details are present. The Purchase data page now contains the only customer-facing payment notice: `This is a fixture demonstration. No real payment is taken. Confirming creates a demonstration order.`
+
+### Evidence
+
+- Warning-as-error Release build: `dotnet build DarkVessels.sln --configuration Release --no-restore --warnaserror` completed with `0` warnings and `0` errors.
+- Focused Web selection/purchase/order contract run: `35` passed, `0` failed, `11` explicitly tagged PostGIS tests skipped because no explicit disposable test profile was started. It covers the exact single-fixture `/purchase` redirect, Available data/no-data rendering, purchase-page confirmation and `/orders` redirect, scoped orders, and the safe Back target.
+- `npm run test:client:coverage` passed and normalised the local client LCOV report. The selection-map contract covers exact fixture prefill, contextual action enablement after an AOI, visible missing-field guidance/focus, review state, and no automatic navigation or checkout call.
+- `git diff --check` passed after the refinement and documentation updates.
+- A pre-existing local listener was serving the previous build. It was stopped for restart, but the current shell lacks `ConnectionStrings:Identity`; the app correctly failed fast rather than accepting invented configuration. No credential or connection-string value was read, created, or changed, and no browser visual result is claimed.
+- One isolated fixture-demo account was created on the pre-existing local demonstration database before the stale build was identified. Its temporary session/cookie files were removed; no selection, order, or purchase confirmation was created through that account.
+- AI assisted implementation, documentation, and local checks. The build, focused test run, and client coverage command were independently executed; no hosted or browser result is substituted for them.
+
+### Observed result
+
+The fixture-demo request now uses one known Sentinel-1 fixture option and its server path is deterministic: valid creation followed by one discovered option redirects to dedicated Purchase data, whose final confirmation retains the existing order-and-queued-investigation boundary and sends the user to My orders. Multi-option/no-data cases remain reviewable rather than being forced through a direct route. The contextual map action no longer appears broken once an AOI exists, while the persistent rail continues to communicate that incomplete request details cannot yet proceed.
+
+### Interpretation and limitation
+
+This is Web/client-contract and server-route evidence only. It does not prove a visual desktop/mobile layout, actual native date-picker behaviour, pointer/touch flow, screen-reader output, contrast, map/CDN availability, browser-history behaviour, or a live local end-to-end run. The local visual test remains pending until the owner provides/starts the existing safe local configuration; no live Copernicus action, credential, secret, server provisioning, or deployment is authorised by this refinement.
+
+### Impact and next action
+
+The refinement passes its implemented local checks and is ready for the normal non-`main` branch/PR workflow. Start the previously configured local fixture application and visually exercise `Map → Load a demo request → Purchase data → Review purchase details → Continue to purchase → Confirm purchase → My orders`; then record that browser observation separately. Keep `DEV-10` responsible for formal browser/accessibility evidence and keep `DEV-09` blocked pending confirmed CDSE access and explicit owner authorisation.

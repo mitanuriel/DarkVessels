@@ -118,17 +118,26 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **Source / planned layers:** Fixture/default Web contract; fixture browser
 
 **Given** an authorised buyer or analyst has no usable pointer interaction, map tiles, or JavaScript.\
-**When** they open the new-selection workflow and enter valid or invalid GeoJSON/date/collection values through labelled HTML controls.\
+**When** they open the new-selection workflow and use the explicit labelled `Alternative area input` disclosure to enter valid or invalid GeoJSON/date/collection values through labelled HTML controls.\
 **Then** the page explains its state, retains the labelled GeoJSON alternative, applies the same server-side validation, and shows clear text feedback without relying on the map to submit the request.
 
-### AT-UX-04 — Keep the map/panel shell usable across viewports
+### AT-UX-04 — Keep the map/canvas shell usable across viewports
 
 **Trace:** `US-15` AC2 and AC6; `FR-25`, `FR-26`; `QR-17`\
 **Source / planned layers:** Fixture browser at controlled desktop and compact viewport sizes
 
 **Given** an authenticated user opens a selection, offer, checkout, order, or result page at desktop and compact viewports.\
-**When** the shared map/panel shell renders and the user tabs through its primary actions.\
-**Then** the current safe workflow context, primary action, status text, and map fallback remain readable; navigation does not depend on hover; and no focus trap prevents leaving a panel or closing navigation.
+**When** the shared map/canvas shell renders and the user tabs through its primary actions.\
+**Then** a full-map selection view keeps compact date/collection controls, contextual actions, status text, and the map fallback readable; overlays stack or constrain safely on a compact viewport; navigation does not depend on hover; and no focus trap prevents leaving a panel or closing navigation.
+
+### AT-UX-05 — Keep candidate-area controls contextual and safe
+
+**Trace:** `US-15` AC7 to AC8; `US-01` AC1 to AC2; `FR-02`, `FR-25`, `FR-26`; `QR-17`\
+**Source / planned layers:** Fixture/default Web and client contract; fixture browser
+
+**Given** an authorised Buyer or Maritime Analyst completes a three-or-more-point AOI through the map or a valid GeoJSON alternative.\
+**When** the candidate becomes complete.\
+**Then** a map-contextual `Purchase data` action and Remove area action appear. `Purchase data` is enabled once an AOI exists; if dates or a collection are absent, it names the missing inputs, highlights them, and focuses the first while the bottom request rail stays disabled. The enhanced-only demo prefill uses the exact `selection-valid-s1` AOI, `2024-09-09` through `2024-10-09`, and only `sentinel-1`, without submitting. When all details are present, `Review purchase details` retains the AOI and requires explicit `Continue to purchase`; it saves only the selection. A single matching option goes directly to Purchase data, whereas multiple/no options go to Available data. None of these actions creates an order or takes payment. Change area, dates or collections returns to retained map inputs, and Remove area clears the candidate/action card. The initial North Atlantic/European operating scale cannot zoom farther out or repeat world tiles. Without JavaScript, ordinary form controls and the labelled alternative disclosure remain available.
 
 ## Selection and request bounds
 
@@ -197,14 +206,14 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** the offers are displayed.\
 **Then** each shows collection, acquisition time, source identifier, and usable spatial context; any catalogue thumbnail is visibly distinct from the fulfilled result preview.
 
-### AT-OFFER-03 — Prevent checkout for a no-offer result
+### AT-OFFER-03 — Keep Available data as the safe fallback
 
 **Trace:** `US-12` AC3; `US-11` AC4; `FR-02`; `FR-22`\
 **Source / planned layers:** Fixture/default; browser and integration
 
 **Given** a valid fixture selection whose deterministic outcome has no offers.\
-**When** the offer search completes or checkout is attempted.\
-**Then** the platform presents a clear no-offer state, prevents checkout, and creates no order or investigation.
+**When** the offer search completes.\
+**Then** multiple options render the Available data review and a no-offer result renders a clear no-data state; neither path creates an order or investigation. Only exactly one trusted match redirects directly to Purchase data.
 
 ### AT-OFFER-04 — Keep the live catalogue check bounded and opt-in
 
@@ -215,14 +224,14 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** a bounded catalogue search is requested.\
 **Then** the provider contract receives the AOI, dates, collection, and limits; a real Copernicus check may prove that contract only when an explicit live-test configuration is enabled.
 
-### AT-CHK-01 — Make checkout explicitly simulated
+### AT-CHK-01 — Make Purchase data explicitly fixture-backed
 
 **Trace:** `US-11` AC2; `FR-20`; `QR-12`\
 **Source / planned layers:** Fixture/default; browser acceptance
 
 **Given** a valid selection with one chosen available offer.\
-**When** the user opens checkout.\
-**Then** the AOI, date range, offer, simulated quote, and statement that no real payment is taken are visible; no payment-provider request is made.
+**When** the user opens Purchase data.\
+**Then** the AOI, date range, option, quote, and the single notice `This is a fixture demonstration. No real payment is taken. Confirming creates a demonstration order.` are visible; no payment-provider request is made. Its fixed Back action returns to New data request rather than re-entering a direct-purchase redirect loop.
 
 ### AT-CHK-02 — Create exactly one order and queued investigation on confirmation
 
@@ -230,15 +239,15 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **Source / planned layers:** Fixture/default; persistence and worker integration
 
 **Given** a valid selection and selected available offer.\
-**When** the owner confirms the simulated checkout, including a repeated submission attempt.\
-**Then** one linked order and one investigation in `queued` exist; no duplicate logical order or job is created.
+**When** the owner confirms purchase, including a repeated submission attempt.\
+**Then** one linked order and one investigation in `queued` exist; no duplicate logical order or job is created; and the confirmation response lands at the protected `/orders` index, where only authorised safe summaries are shown.
 
-### AT-CHK-03 — Abandon checkout without creating work
+### AT-CHK-03 — Leave Purchase data without creating work
 
 **Trace:** `US-11` AC5; `FR-03`\
 **Source / planned layers:** Fixture/default; browser and integration
 
-**Given** a user has opened checkout but has not confirmed.\
+**Given** a user has opened Purchase data but has not confirmed.\
 **When** the user cancels or leaves the flow.\
 **Then** no order and no investigation are created.
 
