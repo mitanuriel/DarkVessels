@@ -2197,3 +2197,38 @@ This is account-preparation and local configuration-boundary evidence, not authe
 ### Impact and next action
 
 `DEV-09B` is locally complete pending the normal feature-to-`develop` PR evidence. Once it is merged, the owner may create a short-lived, backend-only CDSE OAuth client and enter its values locally through the new User Secrets metadata without sharing them. A later adapter slice remains separate, and the first real request still needs explicit owner approval with a named bounded Sentinel-1 request.
+
+## LOG-2026-11-12-03 — Offline provider terminal-outcome bridge proven
+
+**Phase/task:** Phase 4 preparation, `DEV-09C`\
+**Specification trace:** `US-04` AC3–AC5; `FR-04`; `FR-11` safe-classification portion; `FR-15`; `QR-03`, `QR-04`, `QR-08`\
+**Thesis theme:** Test-driven external-boundary preparation, safe lifecycle mapping, and failure redaction\
+**Environment:** Local feature branch `feature/provider-terminal-outcomes`; .NET SDK `10.0.402`; xUnit; controlled in-memory provider and fixed clock; no OAuth client, credential, HTTP client, endpoint, Copernicus request, live test, deployment, or hosted-PR result
+
+### Question or hypothesis
+
+Can typed provider terminal outcomes reach the existing investigation lifecycle without weakening fixture isolation, accepting raw diagnostics, or pretending that a live success is ready for preview persistence?
+
+### Method or change
+
+The first test was compile-red with `CS0246`, confirming that `ProviderTerminalOutcomeProcessor` did not exist. The new unregistered Infrastructure seam accepts an already-acquiring investigation plus a bounded provider acquisition request. It returns `false` before provider invocation for terminal investigations, rejects queued and non-`live` investigations before invocation, and forwards only active exact-`live` work to a controlled provider.
+
+`ProviderAcquisitionNoData` maps to the existing `no_matching_renderable_result` safe code. `ProviderAcquisitionFailure` supplies only its closed `DiagnosticKind` to the existing `SafeOperationalDiagnosticRecorder`; no raw payload, configuration, credential, HTTP response, or exception text is accepted by the bridge. A `ProviderAcquisitionSucceeded` intentionally throws without changing the active investigation because the preview-storage, source-provenance, result-persistence, and presentation decisions have not yet been made.
+
+### Evidence
+
+- Focused red → green test run: the missing-type compile error was followed by `14` passing `ProviderTerminalOutcomeProcessorTests`, with `0` failures and `0` skips.
+- The tests cover typed no-data; all six closed failure classifications and their existing allow-listed category/code pairs; sequential terminal re-delivery without a second provider call; queued and fixture-mode rejection before provider invocation; dependency validation; and refusal to persist a typed success.
+- The bridge is absent from Web and Worker composition. It adds no HTTP client, endpoint, credential read, source-policy change, provider registration, or external test capability.
+
+### Observed result
+
+The offline processor applies no-data and normalised failure outcomes to an active live-mode domain object while preserving the existing terminal-state guard. Fixture jobs cannot route through it, and a future success cannot accidentally be stored using the fixture-only preview/result model.
+
+### Interpretation and limitation
+
+This is a controlled in-memory outcome-mapping proof, not a worker, persistence, concurrency, OAuth, HTTP, or live Copernicus proof. In particular, the processor must remain unregistered until a separate success path validates preview storage, provenance, and result presentation; if it were wired to a real provider today, a returned success would leave the job active and a later delivery could reacquire data. Concurrent delivery remains a later worker/persistence proof. CDSE dashboard access is currently denied despite account verification and 2FA, and the owner has submitted a support ticket; no OAuth value has been created or stored.
+
+### Impact and next action
+
+`DEV-09C` narrows the remaining live work without consuming the external service. Continue to wait for CDSE support before creating an OAuth client or introducing endpoint/HTTP configuration. The next safe design decision is the success-only preview-storage and provenance boundary; the first actual provider call remains an owner-approved, named bounded Sentinel-1 check.
