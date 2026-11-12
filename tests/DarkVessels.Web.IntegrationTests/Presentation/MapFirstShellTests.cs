@@ -57,7 +57,8 @@ public sealed class MapFirstShellTests(Authentication.DarkVesselsWebFactory fact
         Assert.Contains("id=\"site-navigation-trigger\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"site-navigation-new-request\"", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/selections/new\"", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("href=\"/orders\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"site-navigation-my-orders\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/orders\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("href=\"/checkout\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("id=\"site-navigation-operations\"", html, StringComparison.Ordinal);
     }
@@ -75,7 +76,8 @@ public sealed class MapFirstShellTests(Authentication.DarkVesselsWebFactory fact
         Assert.Contains("id=\"site-navigation-trigger\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"site-navigation-new-request\"", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/selections/new\"", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("href=\"/orders\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"site-navigation-organisation-orders\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/orders\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("href=\"/checkout\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("id=\"site-navigation-operations\"", html, StringComparison.Ordinal);
     }

@@ -1,7 +1,7 @@
 # DarkVessels — Map-First Web Experience
 
-**Status:** Local `UX-02` shell implementation and contract evidence complete — browser, visual, and assistive-technology evidence pending
-**Tasks:** `UX-01`, `UX-02`; planned ownership-filtered index `UX-03` and browser evidence `DEV-10`
+**Status:** Local `UX-02` shell and `UX-03` ownership-filtered order-index implementation/contract evidence complete — browser, visual, and assistive-technology evidence pending
+**Tasks:** `UX-01`, `UX-02`, `UX-03`; browser evidence `DEV-10`
 **Purpose:** Turn the product owner's map-first visual direction into an accessible, scope-safe interface specification for the existing fixture-first workflow.
 
 **Related documents:** [product specification](../requirements/specs.md) · [security, UI flow, and operations design](security-ui-operations.md) · [technical plan](../requirements/plan.md) · [acceptance catalogue](../testing/acceptance-catalogue.md)
@@ -80,6 +80,7 @@ The page uses dynamic viewport height (`100dvh`) rather than fixed pixel map hei
 | New selection | Interactive bounded AOI map. | Date, collection, clear instructions, validation, and the existing labelled GeoJSON keyboard alternative. | Review request. |
 | Selection review/offers | Read-only AOI context. | Dates, collection, safe offer context or clear no-offer state. | Continue only for a valid discovered offer. |
 | Simulated checkout | Read-only selected AOI context where useful. | Quote, explicit no-payment/simulated label, confirmation/cancel path. | Confirm simulated order. |
+| Orders index | No customer-wide map or cataloguing context. | Only the current Buyer’s own, or Analyst’s same-organisation, safe order summaries. | View an authorised order detail. |
 | Order status | Contextual AOI/result state only when authorised. | Persisted safe lifecycle state, timestamps, and next safe status. | View result only when a successful result exists. |
 | Result | Read-only preview/marker context only when authorised. | Safe provenance, source/fixture label, marker legend, and no-detection wording. | Return to order or start a new request. |
 | Operator route | No customer AOI, preview, order, or result map. | Existing redacted opaque operations detail only. | Return to safe operator/account context. |
@@ -106,13 +107,13 @@ The menu is a convenience layer, never the security boundary. Its links are serv
 | Session state | Visible navigation | Explicit restriction |
 | --- | --- | --- |
 | Visitor | Home, concise demonstration information, Create demo account and Sign in only when fixture-demo registration is enabled. | No selection, checkout, order, result, or operations link; the registration form cannot select a role or existing organisation, and protected direct URLs still challenge safely. |
-| Buyer | Home, New data request; Sign out and My orders only after their routes exist. | Never show another buyer's records; no generic checkout link. |
-| Maritime analyst | Home, New data request; Sign out and Organisation orders only after their routes exist. | Only same-organisation customer records; no operator functions. |
+| Buyer | Home, New data request, My orders; Sign out only after its route exists. | Never show another buyer's records; no generic checkout link. |
+| Maritime analyst | Home, New data request, Organisation orders; Sign out only after its route exists. | Only same-organisation customer records; no operator functions. |
 | Platform operator | Home; account/sign-out or any safe operational entry only after its route exists. | No customer selection/order/result browser, AOI, preview, or broadly enumerated operator records. |
 
-The current product has protected order details but no order-index route. The “My orders” and “Organisation orders” controls are therefore specified navigation targets, not a claim that those routes exist now. `UX-02` must omit them until `UX-03` has added a separately tested, ownership-filtered index; they must not be replaced by unfiltered browsing.
+The protected `/orders` index is the only list route for customer orders. It projects safe summary fields after applying Buyer-own or Analyst-same-organisation filtering in the server-side query; it is not a generic record browser. The “My orders” and “Organisation orders” controls therefore appear only for their corresponding roles, while Platform Operator remains excluded from both the route and navigation.
 
-The current shell deliberately renders only implemented routes: when the separate fixture-demo policy is enabled, Visitor sees Home, Create demo account, and Sign in; Buyer and Maritime Analyst see Home and New data request; Platform Operator sees Home. No sign-out or account page is currently implemented, so this slice does not invent one. Every omitted link remains an unmodified server-side authorisation decision, not a client-side restriction.
+The current shell deliberately renders only implemented routes: when the separate fixture-demo policy is enabled, Visitor sees Home, Create demo account, and Sign in; Buyer sees Home, New data request, and My orders; Maritime Analyst sees Home, New data request, and Organisation orders; Platform Operator sees Home. No sign-out or account page is currently implemented, so this slice does not invent one. Every omitted link remains an unmodified server-side authorisation decision, not a client-side restriction.
 
 ## 5. Responsive and accessible behaviour
 
@@ -147,7 +148,8 @@ The following scenarios now have partial local contract evidence; fixture-browse
 | --- | --- | --- |
 | `AT-UX-01` | Public home is a full-viewport, global map-first shell with no protected data and a meaningful non-map fallback. | Implemented default-markup contract; fixture browser pending. |
 | `AT-UX-02` | The compact menu is keyboard/screen-reader discoverable, closes predictably, and displays only the current role's permitted entry points; direct routes remain server-protected. | Implemented authorisation/markup and Node disclosure contract; fixture browser pending. |
+| `AT-ORD-01` | Buyer and Analyst receive only scoped, safe order summaries; Visitor and Operator have no index access. | Implemented Web contract and PostGIS visibility query; fixture browser pending. |
 | `AT-UX-03` | Selection remains usable through labelled HTML/GeoJSON controls when pointer interaction, tiles, or JavaScript are unavailable. | Web contract and fixture browser. |
 | `AT-UX-04` | Desktop and compact layouts preserve a visible primary action, readable status, and usable navigation without a focus trap. | Fixture browser at controlled viewport sizes. |
 
-`UX-01` is a completed specification task. `UX-02` now provides a shared Razor layout, responsive stylesheet, public full-viewport map shell, fixture badge, role-safe compact menu, no-JavaScript navigation, and layout sections for the existing map pages without changing product data rules. Its local tests cover public-data omission, rendered role links, disclosure/Escape/focus behaviour, and safe client map fallbacks. `UX-03` remains the separate ownership-filtered orders-index slice that may make Buyer/Analyst order links real. Browser execution, controlled viewport review, keyboard/screen-reader sessions, contrast evaluation, tile-service behaviour, and visual evidence remain part of `DEV-10`; no browser framework or external map dependency has been added as evidence.
+`UX-01` is a completed specification task. `UX-02` now provides a shared Razor layout, responsive stylesheet, public full-viewport map shell, fixture badge, role-safe compact menu, no-JavaScript navigation, and layout sections for the existing map pages without changing product data rules. Its local tests cover public-data omission, rendered role links, disclosure/Escape/focus behaviour, and safe client map fallbacks. `UX-03` adds the separately tested Buyer-own/Analyst-same-organisation order index and makes the corresponding menu links real without creating an Operator customer browser. Browser execution, controlled viewport review, keyboard/screen-reader sessions, contrast evaluation, tile-service behaviour, and visual evidence remain part of `DEV-10`; no browser framework or external map dependency has been added as evidence.

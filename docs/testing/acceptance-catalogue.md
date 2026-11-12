@@ -103,6 +103,15 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** they open it, navigate its links, close it through `Escape` or the explicit close control, and request a protected URL directly.\
 **Then** the trigger reports its state and returns focus predictably; a fixture-demo visitor sees Create demo account and Sign in only when the registration policy is enabled; each menu otherwise exposes only the appropriate implemented entry points (including an order view once its ownership-filtered index exists); and direct-route server authorisation continues to deny inaccessible actions regardless of whether a link was visible.
 
+### AT-ORD-01 — List only orders visible to the current organisation user
+
+**Trace:** `US-00` AC3–5; `US-15` AC4; `FR-18`, `FR-25`; `QR-12`, `QR-14`, `QR-17`\
+**Source / planned layers:** Fixture/default Web contract and disposable PostGIS authorisation integration; fixture browser remains `DEV-10`
+
+**Given** Buyer A, Analyst A, Buyer B in the same organisation, Buyer C in another organisation, and Operator have persisted fixture orders.\
+**When** each requests the protected `/orders` index or opens compact navigation.\
+**Then** Buyer A receives only their own safe order summaries, Analyst A receives only same-organisation safe summaries, and Buyer C never receives Buyer A's records. The anonymous visitor is challenged, Operator is denied with no customer list or navigation link, and no response exposes owner, organisation, selection, checkout confirmation, correlation, preview, or raw diagnostic values.
+
 ### AT-UX-03 — Retain a non-pointer path through map-supported selection
 
 **Trace:** `US-15` AC7; `US-01` AC1 to AC2; `FR-19`, `FR-26`; `QR-17`\
