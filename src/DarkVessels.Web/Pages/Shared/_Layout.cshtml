@@ -10,6 +10,8 @@
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var canStartDataRequest = isAuthenticated &&
         (User.IsInRole(nameof(PlatformRole.Buyer)) || User.IsInRole(nameof(PlatformRole.MaritimeAnalyst)));
+    var isBuyer = isAuthenticated && User.IsInRole(nameof(PlatformRole.Buyer));
+    var isMaritimeAnalyst = isAuthenticated && User.IsInRole(nameof(PlatformRole.MaritimeAnalyst));
     var canRegisterDemoAccount = !isAuthenticated && DemoRegistrationPolicy.IsEnabled;
 }
 <!DOCTYPE html>
@@ -50,6 +52,14 @@
                 {
                     <li><a id="site-navigation-new-request" asp-page="/Selections/New">New data request</a></li>
                 }
+                @if (isBuyer)
+                {
+                    <li><a id="site-navigation-my-orders" asp-page="/Orders/Index">My orders</a></li>
+                }
+                else if (isMaritimeAnalyst)
+                {
+                    <li><a id="site-navigation-organisation-orders" asp-page="/Orders/Index">Organisation orders</a></li>
+                }
                 @if (!isAuthenticated)
                 {
                     @if (canRegisterDemoAccount)
@@ -66,6 +76,14 @@
                 @if (canStartDataRequest)
                 {
                     <a asp-page="/Selections/New">New data request</a>
+                }
+                @if (isBuyer)
+                {
+                    <a asp-page="/Orders/Index">My orders</a>
+                }
+                else if (isMaritimeAnalyst)
+                {
+                    <a asp-page="/Orders/Index">Organisation orders</a>
                 }
                 @if (!isAuthenticated)
                 {

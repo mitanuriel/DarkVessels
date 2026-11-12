@@ -1,0 +1,34 @@
+@page "/orders"
+@model DarkVessels.Web.Pages.Orders.IndexModel
+@using System.Globalization
+@{
+    ViewData["Title"] = Model.Heading;
+}
+
+<h1>@Model.Heading</h1>
+<p>Only orders available to your current access scope are shown.</p>
+
+@if (Model.Orders.Count == 0)
+{
+    <p id="orders-empty-state">No orders are available yet.</p>
+}
+else
+{
+    <ul id="orders-list" class="orders-list">
+        @foreach (var order in Model.Orders)
+        {
+            <li class="orders-list__item">
+                <h2>@order.Collection data</h2>
+                <dl>
+                    <dt>Fulfilment status</dt>
+                    <dd>@order.FulfilmentState</dd>
+                    <dt>Source mode</dt>
+                    <dd>@order.SourceMode</dd>
+                    <dt>Acquired</dt>
+                    <dd>@order.AcquiredAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)</dd>
+                </dl>
+                <a asp-page="/Orders/Details" asp-route-orderId="@order.OrderId">View order</a>
+            </li>
+        }
+    </ul>
+}

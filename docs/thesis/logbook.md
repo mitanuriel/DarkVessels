@@ -2346,4 +2346,42 @@ This is a local test-host account-onboarding proof, not production registration.
 
 ### Impact and next action
 
-`DEV-02B` is locally complete and ready for the normal feature-to-`develop` PR. The next safe product slice remains the ownership-filtered Buyer/Analyst order index (`UX-03`) or the separately blocked live-provider work once CDSE access is resolved; neither is widened by this registration exception. Hosted Verify/Analyze/Sonar evidence must be recorded only after this feature PR runs.
+`DEV-02B` passed its normal feature PR #31 checks: `Verify` passed in `2m16s`, SonarQube Cloud `Analyze` passed in `2m45s`, and the published SonarCloud quality gate passed in `29s`. It then merged to `develop` at `327d203d514981a5ee716d50a2041b966ff39bae`; `main` was not changed. The next safe product slice is the ownership-filtered Buyer/Analyst order index (`UX-03`) or the separately blocked live-provider work once CDSE access is resolved; neither is widened by this registration exception.
+
+## LOG-2026-11-12-07 — Scoped order index completes the next map-first navigation slice
+
+**Phase/task:** Map-first navigation refinement, `UX-03`\
+**Specification trace:** `US-00` AC3–5; `US-15` AC4; `FR-18`, `FR-25`; `QR-12`, `QR-14`, `QR-17`; `AT-ORD-01`\
+**Thesis theme:** Test-driven authorization, least-privilege UI design, and safe map-first workflow continuation\
+**Environment:** Local feature branch `feature/ownership-filtered-orders-index`; .NET SDK `10.0.402`; Razor Pages `WebApplicationFactory` with fixture Identity; disposable local PostGIS profile; no browser runtime, hosted PR/CI/Sonar result, production Identity database, deployment, Copernicus credential, OAuth client, or live-provider request
+
+### Question or hypothesis
+
+Can the map-first menu expose a useful order-resumption route for Buyer and Maritime Analyst without turning it into an unfiltered customer browser or leaking ownership, organisation, checkout, result, preview, or diagnostic data?
+
+### Method or change
+
+The slice began red: the new order-index test could not compile because no list-summary contract existed, and the existing shell still asserted that neither Buyer nor Analyst had an `/orders` navigation entry. The implementation extends the existing `IPurchaseOrderReadService` rather than inventing a page-level query. Its `ListVisibleAsync` applies the same canonical requester rule as order detail: Buyer requires both matching user and organisation; Maritime Analyst requires matching organisation; every other role returns an empty list.
+
+The list query projects before materialisation into a narrow `VisiblePurchaseOrderSummary`: order identifier/link, collection, fixture source mode, fulfilment state, and acquisition timestamp. It does not return owner, organisation, selection ID, checkout confirmation, correlation ID, quote, source identifier, result, preview, fixture outcome, or diagnostic fields. A new Buyer/Analyst-only `/orders` Razor Page receives the requester from the existing claims factory, presents the role-appropriate “My orders” or “Organisation orders” heading, and offers only detail links. It retains a neutral empty state. The shared menu now exposes the matching link only to Buyer or Analyst; Visitor and Platform Operator remain excluded.
+
+### Evidence
+
+- The initial expected-red focused run reported `CS0246` because `VisiblePurchaseOrderSummary` did not exist. After the minimum boundary/page implementation, the focused Web/navigation set passed `9` tests with `0` failures and `0` skips.
+- The focused disposable-PostGIS service assertion passed `1` test and proves Buyer-own, Analyst-same-organisation, and Operator-empty list outcomes with deterministic order ordering.
+- Formatter verification required no change; the warning-as-error Release build passed with `0` warnings and `0` errors; `npm run test:client` passed.
+- Final default Release regression: Domain `62` passed; Infrastructure `114` passed with `28` explicitly tagged PostGIS tests skipped; Web `101` passed with `18` explicitly tagged PostGIS tests skipped; all had `0` failures.
+- Final disposable PostGIS regression: Infrastructure `28` passed and Web `18` passed, both with `0` failures and `0` skips. The local test container, network, and test-only volume were removed afterwards.
+- AI assisted with implementation and scoped review. The review found no P0/P1 authorization, projection, route, Razor-output, or navigation blocker; hosted-quality evidence remains future PR evidence.
+
+### Observed result
+
+Buyer now sees “My orders” and only their own safe order summaries. Maritime Analyst sees “Organisation orders” and only same-organisation safe summaries. Anonymous users are challenged and Platform Operator is redirected to access denied before the list boundary executes. The page provides no generic checkout, search/filter, pagination, bulk action, sign-out/account feature, result preview, or Operator customer-record capability.
+
+### Interpretation and limitation
+
+This is local Web-contract and PostGIS query evidence, not browser or deployment proof. It does not prove visual mobile/desktop behavior, keyboard/screen-reader execution, concurrency/pagination performance, PostgreSQL Identity behavior, full end-to-end account-to-order browser flow, hosted CI/Sonar results, or data from a live Copernicus provider. The index intentionally does not show an ownership label, organisation label, selection geometry, confirmation, correlation, quote, source identifier, result, preview, or diagnostic detail; authorised order detail retains its existing separate access rule.
+
+### Impact and next action
+
+`UX-03` is locally complete and ready for its normal feature-to-`develop` PR. It completes the implemented role-safe order-navigation link promised by the map-first design, while `DEV-10` still owns controlled browser, viewport, accessibility, end-to-end, and performance evidence. Live-provider work remains separately blocked on CDSE dashboard access and explicit owner approval.

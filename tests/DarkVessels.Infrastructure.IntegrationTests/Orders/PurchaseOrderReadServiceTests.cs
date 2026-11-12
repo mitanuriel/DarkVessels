@@ -104,6 +104,24 @@ public sealed class PurchaseOrderReadServiceTests
         Assert.Equal("fixture-s2-result-review", analystResult.SourceIdentifier);
     }
 
+    [PostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task ListVisibleAsync_WhenBuyerOrAnalystReadsOrders_AppliesTheSameOwnershipBoundary()
+    {
+        var service = await CreateSeededServiceAsync();
+
+        var buyerOrders = await service.ListVisibleAsync(
+            new RequestingUser("buyer-a", "org-alpha", PlatformRole.Buyer));
+        var analystOrders = await service.ListVisibleAsync(
+            new RequestingUser("analyst-a", "org-alpha", PlatformRole.MaritimeAnalyst));
+        var operatorOrders = await service.ListVisibleAsync(
+            new RequestingUser("operator-a", "platform", PlatformRole.PlatformOperator));
+
+        Assert.Equal([SucceededOrderId, BuyerAOrderId], buyerOrders.Select(order => order.OrderId));
+        Assert.Equal([SucceededOrderId, BuyerBOrderId, BuyerAOrderId], analystOrders.Select(order => order.OrderId));
+        Assert.Empty(operatorOrders);
+    }
+
     private static async Task<PurchaseOrderReadService> CreateSeededServiceAsync()
     {
         var options = DataSelectionDbContextOptions.CreateForPostgres(
