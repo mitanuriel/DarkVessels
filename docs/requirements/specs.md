@@ -2,10 +2,10 @@
 
 **Repository name:** `DarkVessels`\
 **Project description:** Maritime data-ordering and acquisition demonstration platform\
-**Status:** Validated baseline v1.0\
+**Status:** Validated baseline v1.1 — map-first experience refinement specified 12 November 2026\
 **Purpose:** Define the validated product behaviour, scope, user stories, functional requirements, and acceptance criteria.
 
-**Related documents:** [technical plan](plan.md) · [task backlog](tasks.md)
+**Related documents:** [technical plan](plan.md) · [task backlog](tasks.md) · [map-first web experience](../architecture/map-first-web-experience.md)
 
 ## Authority and source treatment
 
@@ -33,7 +33,7 @@ The platform has two data modes. The enabled mode is an environment/operator pol
 
 - A user-defined area of interest (AOI) and date range.
 - Multi-role login and organisation ownership boundaries; self-service registration and password recovery are not part of the first release.
-- An interactive map for AOI drawing/editing, catalogue/result context, and result presentation.
+- A map-first, responsive application shell: a public world-map overview; accessible, role-aware navigation; and an interactive map for AOI drawing/editing, catalogue/result context, and result presentation.
 - A single-item, explicitly simulated data-purchase flow: mark a valid place on the map, choose an unambiguous date range, discover an eligible data offer, review a mock price/quote, confirm an order, and follow asynchronous fulfilment. No real money changes hands.
 - A queued investigation lifecycle: validation, queued, acquiring, processing, succeeded, no-data, and failed; cancellation is optional follow-up scope.
 - Fixture-mode and live-Copernicus-mode acquisition through the same product flow.
@@ -91,6 +91,20 @@ As an organisation user, I want to sign in with my assigned role so that selecti
 3. Given two users from different organisations, when one user requests the other's selection, order, or result, then the platform does not disclose it.
 4. Given an organisation buyer, maritime analyst, or platform operator, when each uses the platform, then each is granted only the actions appropriate to the assigned role.
 5. Given an organisation buyer and a maritime analyst from the same organisation, when they view orders and results, then the buyer can view only their own records while the analyst can view every organisation record.
+
+#### US-15 — Navigate a map-first platform (P0)
+
+As a visitor or authorised organisation user, I want a map-first application shell and compact navigation so that I can begin or resume only the workflows available to me without losing geographic context.
+
+**Acceptance criteria**
+
+1. Given a visitor opens `/`, when the page renders, then it presents a full-viewport global map context with no selection, order, organisation, result, operator, or catalogue data and with a concise non-map explanation of the demonstration.
+2. Given any viewport, when a user reaches the compact navigation trigger, then it is persistently visible, keyboard reachable, visibly focused, labelled to assistive technology, and exposes whether navigation is open; it opens without hover and closes through an explicit control or `Escape`.
+3. Given an unauthenticated visitor opens navigation, when available actions are shown, then the primary protected action is sign-in and direct requests to protected workflow routes continue to be denied safely.
+4. Given an authenticated buyer or maritime analyst opens navigation, when actions are shown, then the menu offers only their authorised data-request and appropriate order-view entry points; a buyer can view only own orders and an analyst only same-organisation records.
+5. Given a platform operator opens navigation, when actions are shown, then no customer selection, order, result, AOI, preview, or broad customer-record browse route is exposed; server-side authorisation remains decisive for every direct URL.
+6. Given an authorised user enters selection, offer review, simulated checkout, order, or result workflow, when the page renders, then the map remains the principal visual context while a responsive panel presents safe step context, validation, and the next action.
+7. Given JavaScript, map tiles, or pointer interaction are unavailable, when a supported workflow renders, then the user can still understand page state and complete supported form actions through labelled HTML controls and text alternatives.
 
 #### US-11 — Purchase data for a marked place and time (P0)
 
@@ -274,6 +288,8 @@ As a maritime analyst, I want to review a completed organisation order and recor
 | FR-22 | The system shall return a bounded, owner-visible set of available live or fixture data offers for a valid selection and prevent checkout where no offer is available. | US-12 |
 | FR-23 | The system shall enforce role-based access for organisation buyers, maritime analysts, and platform operators, including an operational review record that does not alter source results. | US-00, US-13 |
 | FR-24 | The system shall display deterministic, explicitly simulated vessel-like markers for eligible fixture/demonstration results and shall not present them as real detections. | US-14 |
+| FR-25 | The system shall provide a map-first application shell with accessible, role-aware navigation that neither discloses protected records nor bypasses the existing workflow and ownership checks. | US-15, US-00 |
+| FR-26 | The system shall present map-supported workflows in a responsive layout with a keyboard-operable alternative for every pointer-dependent action needed to complete a supported workflow. | US-01, US-07, US-15 |
 
 ## 6. Quality and testability requirements
 
@@ -297,12 +313,13 @@ These are product constraints, not tool or framework choices.
 | QR-14 | Role and organisation-boundary tests shall prove that unauthorised users cannot access other organisations' data or privileged operational actions. |
 | QR-15 | Marker-rendering tests shall prove that known fixture coordinates appear in the expected map context and carry a simulated/demo label. |
 | QR-16 | Every change proposed for integration or release shall follow the documented test-first delivery routine and pass a credential-free CI verification gate for the implemented formatter, warning-free build, fixture-default tests, and explicit disposable dependency profiles. Future browser, live-provider, deployment, and performance gates shall be added only with their corresponding test artefacts and explicit controls. |
+| QR-17 | The application shell and workflow panels shall provide visible keyboard focus, labelled controls, a non-pointer path, readable status text, and a usable compact-viewport layout; map tiles and client scripts shall have safe no-network fallbacks for tests. |
 
 ## 7. Prioritised release boundary
 
 ### MVP / P0
 
-US-00, US-01, US-02, US-03, US-04, US-05, US-07, US-09, US-11, US-12, and US-14, plus QR-01 through QR-16.
+US-00, US-01, US-02, US-03, US-04, US-05, US-07, US-09, US-11, US-12, US-14, and US-15, plus QR-01 through QR-17.
 
 ### Deliberate follow-up / P1
 
@@ -325,5 +342,7 @@ Drawing markers on a map is small, normal web-application work. Producing a **cr
 ## 9. Validation record
 
 The product requirements baseline was validated by the project owner on 29 October 2026. This confirms the P0 stories, their acceptance criteria, the performance experiment, and the MVP boundary described in this document.
+
+On 12 November 2026, the project owner requested a map-first full-page experience with compact navigation. `US-15`, `FR-25`, `FR-26`, and `QR-17` record that refinement together with the detailed [map-first web experience](../architecture/map-first-web-experience.md). It is a specified design direction, not evidence that the shared layout, responsive behaviour, browser execution, or accessibility evaluation has been implemented or passed.
 
 Technical decisions are maintained in [plan.md](plan.md); delivery work is maintained in [tasks.md](tasks.md). Neither document may expand this validated scope without an explicit change here.

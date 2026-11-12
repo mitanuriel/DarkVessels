@@ -65,6 +65,44 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** each requests records and role-protected actions.\
 **Then** each buyer sees only their own records, Analyst A sees all records from their organisation, permitted actions succeed, and unauthorised privileged actions are denied server-side.
 
+## Map-first shell and navigation
+
+### AT-UX-01 — Present a public map-first home safely
+
+**Trace:** `US-15` AC1; `FR-25`, `FR-26`; `QR-17`\
+**Source / planned layers:** Fixture/default markup contract; fixture browser
+
+**Given** an unauthenticated visitor opens `/`.\
+**When** the home page renders at a normal desktop or compact viewport.\
+**Then** it presents a full-viewport global map context and concise non-map explanation, exposes a discoverable navigation trigger, and contains no selection, order, organisation, result, operator, or catalogue data.
+
+### AT-UX-02 — Keep compact navigation accessible and role-safe
+
+**Trace:** `US-15` AC2 to AC5; `US-00` AC2 to AC5; `FR-18`, `FR-23`, `FR-25`; `QR-12`, `QR-14`, `QR-17`\
+**Source / planned layers:** Fixture browser; authorisation integration
+
+**Given** a visitor, Buyer A, Analyst A, and Operator each open the compact navigation with a keyboard.\
+**When** they open it, navigate its links, close it through `Escape` or the explicit close control, and request a protected URL directly.\
+**Then** the trigger reports its state and returns focus predictably; each menu exposes only the appropriate implemented entry points (including an order view once its ownership-filtered index exists); and direct-route server authorisation continues to deny inaccessible actions regardless of whether a link was visible.
+
+### AT-UX-03 — Retain a non-pointer path through map-supported selection
+
+**Trace:** `US-15` AC7; `US-01` AC1 to AC2; `FR-19`, `FR-26`; `QR-17`\
+**Source / planned layers:** Fixture/default Web contract; fixture browser
+
+**Given** an authorised buyer or analyst has no usable pointer interaction, map tiles, or JavaScript.\
+**When** they open the new-selection workflow and enter valid or invalid GeoJSON/date/collection values through labelled HTML controls.\
+**Then** the page explains its state, retains the labelled GeoJSON alternative, applies the same server-side validation, and shows clear text feedback without relying on the map to submit the request.
+
+### AT-UX-04 — Keep the map/panel shell usable across viewports
+
+**Trace:** `US-15` AC2 and AC6; `FR-25`, `FR-26`; `QR-17`\
+**Source / planned layers:** Fixture browser at controlled desktop and compact viewport sizes
+
+**Given** an authenticated user opens a selection, offer, checkout, order, or result page at desktop and compact viewports.\
+**When** the shared map/panel shell renders and the user tabs through its primary actions.\
+**Then** the current safe workflow context, primary action, status text, and map fallback remain readable; navigation does not depend on hover; and no focus trap prevents leaving a panel or closing navigation.
+
 ## Selection and request bounds
 
 ### AT-SEL-01 — Persist a valid reviewable map selection
@@ -385,6 +423,6 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 ## Catalogue review result
 
-The 38 scenarios above cover all 41 P0 story acceptance criteria, including authentication, denial, invalid input, no offer, `no_data`, failure, and simulated-marker paths. They remain deliberately technology-neutral. Foundation tests now provide partial evidence for server-side GeoJSON shape, structural WGS84 rings, unambiguous dates, requested collections, the fixture-only source policy, authentication/session claims, and the fixture processor. They also provide real-PostGIS evidence for a fresh `text[]`/source-mode/AOI round trip, geographic topology/area validation, trusted authenticated selection creation, safe no-write paths, resource filtering, and persisted review-route map HTML.
+The 42 scenarios above cover all 48 P0 story acceptance criteria, including authentication, map-first navigation, denial, invalid input, no offer, `no_data`, failure, and simulated-marker paths. They remain deliberately technology-neutral. Foundation tests now provide partial evidence for server-side GeoJSON shape, structural WGS84 rings, unambiguous dates, requested collections, the fixture-only source policy, authentication/session claims, and the fixture processor. They also provide real-PostGIS evidence for a fresh `text[]`/source-mode/AOI round trip, geographic topology/area validation, trusted authenticated selection creation, safe no-write paths, resource filtering, and persisted review-route map HTML.
 
-The ordinary HTTP proof still complements—not replaces—the durable database result: malformed posts make zero recording-service calls, valid Buyer/Analyst posts carry trusted identity, and the authorised review route renders a narrow read-only AOI-map contract or safe fallback. The input map retains a labelled GeoJSON keyboard alternative with linked instructions/status, while the review-map markup has a no-JavaScript status fallback and its local script has static WGS84/non-degenerate-ring guards. None of this is browser automation, keyboard-navigation execution, assistive-technology testing, JavaScript execution, or a full accessibility result. The small end-to-end browser suite is deliberately deferred to Phase 3/`DEV-10`, after offers, checkout, and results create a meaningful fixture journey. `DEV-04` has a pure Domain offer catalogue, offline Infrastructure semantic matcher, and ordinary Web review contract. Tests prove that discovery occurs only after the visible-selection read, offers display fixture-labelled safe context, an empty result presents a generic no-offer state, and a non-visible selection does not invoke discovery. `DEV-05` adds an actual protected HTTP/PostGIS checkout path: valid GET has no durable side effect; confirmation creates one queued order/investigation under sequential and controlled concurrent retry; unavailable/invisible paths create neither record; and an owner can read the queued status. `DEV-06` now provides terminal result/provenance and safe failed-result boundaries. `DEV-07` provides a server/HTTP/PostGIS contract for the two known simulated fixture markers, their safe labels, and no-marker behaviour for noneligible results; it does not claim browser map execution. Live-provider behaviour, browser execution, and the remaining P0 scenarios remain incomplete.
+The ordinary HTTP proof still complements—not replaces—the durable database result: malformed posts make zero recording-service calls, valid Buyer/Analyst posts carry trusted identity, and the authorised review route renders a narrow read-only AOI-map contract or safe fallback. The input map retains a labelled GeoJSON keyboard alternative with linked instructions/status, while the review-map markup has a no-JavaScript status fallback and its local script has static WGS84/non-degenerate-ring guards. The `AT-UX-*` scenarios are newly specified design targets, not implementation evidence: no shared layout, keyboard menu, responsive viewport, visual, screen-reader, or browser result is claimed yet. The small end-to-end browser suite is deliberately deferred to Phase 3/`DEV-10`, after offers, checkout, and results create a meaningful fixture journey. `DEV-04` has a pure Domain offer catalogue, offline Infrastructure semantic matcher, and ordinary Web review contract. Tests prove that discovery occurs only after the visible-selection read, offers display fixture-labelled safe context, an empty result presents a generic no-offer state, and a non-visible selection does not invoke discovery. `DEV-05` adds an actual protected HTTP/PostGIS checkout path: valid GET has no durable side effect; confirmation creates one queued order/investigation under sequential and controlled concurrent retry; unavailable/invisible paths create neither record; and an owner can read the queued status. `DEV-06` now provides terminal result/provenance and safe failed-result boundaries. `DEV-07` provides a server/HTTP/PostGIS contract for the two known simulated fixture markers, their safe labels, and no-marker behaviour for noneligible results; it does not claim browser map execution. Live-provider behaviour, browser execution, and the remaining P0 scenarios remain incomplete.

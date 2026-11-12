@@ -17,6 +17,7 @@
 | P0 story | Functional requirements | Quality requirements | Scenario IDs | Planned layers | Slice | Planned evidence |
 | --- | --- | --- | --- | --- | --- | --- |
 | `US-00` Access and roles | `FR-18`, P0 role portion of `FR-23` | `QR-01`, `QR-07`, `QR-12`, `QR-14` | `AT-AUTH-01..04` | Browser, authorisation integration, domain policy | `DEV-02` | Seeded users, denial assertions, CI result |
+| `US-15` Map-first navigation | `FR-25`, `FR-26` | `QR-01`, `QR-07`, `QR-12`, `QR-14`, `QR-17` | `AT-UX-01..04` | Fixture browser, markup contract, authorisation integration | `UX-02`, `UX-03`, `DEV-10` | Shared-shell contract, role-safe menu/index assertions, controlled viewport evidence |
 | `US-01` Map selection | `FR-01`, `FR-02`, `FR-19` | `QR-01`, `QR-02`, `QR-03`, `QR-05` | `AT-SEL-01..03` | Browser, validation domain, PostGIS | `DEV-03` | GeoJSON fixture, validation result, map evidence |
 | `US-02` Bounded request | `FR-02`, `FR-07`, `FR-08` | `QR-01`, `QR-02`, `QR-03`, `QR-08`, `QR-09` | `AT-SEL-03..05`, `AT-OFFER-04`, `AT-CTL-01` | Domain, provider contract, worker, live opt-in | `DEV-03`, `DEV-09` | Effective-bounds record, captured request |
 | `US-12` Offers | `FR-02`, `FR-07`, `FR-22` | `QR-01`, `QR-03..05`, `QR-08` | `AT-OFFER-01..04` | Fixture/provider contract, browser | `DEV-04`, `DEV-09` | Offer fixture, bounded query assertion |
@@ -39,6 +40,7 @@
 | `FR-11` — safe failure classification only | `AT-LIVE-04` |
 | `FR-14`, `FR-15`, `FR-16` — safe operations and health | `AT-OPS-01..03`, `AT-CFG-01` |
 | `FR-18`, P0 role portion of `FR-23` — access boundaries | `AT-AUTH-01..04`, `AT-LIFE-03`, `AT-OPS-01` |
+| `FR-25`, `FR-26` — map-first shell and non-pointer workflow | `AT-UX-01..04`, `AT-SEL-01..02`, `AT-RES-01..02` |
 | `FR-22` — offers and no-offer prevention | `AT-OFFER-01..04` |
 | `FR-24` — simulated markers only | `AT-MAP-01..03` |
 
@@ -64,7 +66,8 @@
 | `QR-14` | `AT-AUTH-03..04`, `AT-LIFE-03`, `AT-OPS-01` |
 | `QR-15` | `AT-MAP-01..02` |
 | `QR-16` | `CI-01` workflow: formatter, warning-free Release build, default fixture suites, and explicit disposable PostGIS categories; future browser/live/deployment gates remain separate until their artefacts exist. |
+| `QR-17` | `AT-UX-01..04`; existing `AT-SEL-01..02` keyboard/HTML paths; future fixture-browser viewport/focus evidence under `UX-02`/`DEV-10`. |
 
 ## Coverage result
 
-All 41 P0 user-story acceptance criteria are mapped to one or more named scenarios in the catalogue. The [fixture contract v1](fixture-contract.md) and [test strategy](test-strategy.md) were approved at Gate A. Local evidence now includes domain/lifecycle/fixture-offer/checkout rules, real-PostGIS selection persistence and access, fixture Identity/session claims, draft validation, authenticated creation with safe no-write paths, fixture-only source-policy persistence, input-map and review-map contracts, a retained keyboard GeoJSON input alternative, a fresh database round trip for `text[]`, source mode, AOI, persisted review-route map HTML, a protected simulated checkout/order-status test-host path, and controlled checkout collision recovery. This remains partial implementation evidence—not a claim that the complete acceptance scenarios, browser map behaviour, keyboard/screen-reader execution, terminal result/provenance handling, broader result/operations authorisation, or the P0 platform have passed.
+All 48 P0 user-story acceptance criteria are mapped to one or more named scenarios in the catalogue. The [fixture contract v1](fixture-contract.md) and [test strategy](test-strategy.md) were approved at Gate A. Local evidence now includes domain/lifecycle/fixture-offer/checkout rules, real-PostGIS selection persistence and access, fixture Identity/session claims, draft validation, authenticated creation with safe no-write paths, fixture-only source-policy persistence, input-map and review-map contracts, a retained keyboard GeoJSON input alternative, a fresh database round trip for `text[]`, source mode, AOI, persisted review-route map HTML, a protected simulated checkout/order-status test-host path, and controlled checkout collision recovery. The map-first navigation criteria are specified but not implemented. This remains partial implementation evidence—not a claim that the complete acceptance scenarios, shared layout, browser map behaviour, keyboard/screen-reader execution, terminal result/provenance handling, broader result/operations authorisation, or the P0 platform have passed.

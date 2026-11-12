@@ -2159,3 +2159,113 @@ This is local, offline contract evidence only. It does not prove that Copernicus
 ### Impact and next action
 
 `DEV-09` is now **in progress**, with `DEV-09A` safely complete pending the normal feature-to-`develop` PR evidence. Before the next slice introduces an account, acceptance of provider terms/quota, credentials, endpoint configuration, an HTTPS request, or an opt-in live integration check, the project owner must explicitly approve that external-service boundary and its named bounded request.
+
+## LOG-2026-11-12-02 — CDSE account milestone and local credential boundary prepared
+
+**Phase/task:** Phase 4 preparation, `DEV-09B`\
+**Specification trace:** `US-04`; `FR-06`, `FR-07`, `FR-15`, `FR-21`; `QR-03`, `QR-04`\
+**Thesis theme:** Test-driven configuration safety, secret handling, and controlled external-service preparation\
+**Environment:** Local feature branch `feature/copernicus-config-boundary`; .NET SDK `10.0.402`; xUnit; owner-managed CDSE account reported verified with 2FA enabled; no OAuth client, client ID, client secret, access token, endpoint, HTTP request, live test, deployment, or hosted-PR result
+
+### Question or hypothesis
+
+Can local Web and Worker compositions recognise whether server-side Copernicus credentials are complete without retaining a value, changing fixture behaviour, or making an external request, after the project owner has prepared the account boundary?
+
+### Method or change
+
+The project owner reported that a Copernicus Data Space Ecosystem account was verified and two-factor authentication enabled. No account identifier, OAuth client, credential, or token entered the repository or this evidence record.
+
+The first configuration test was deliberately compile-red: `CS0103` confirmed `CopernicusCredentialPresence` did not exist. It is a stateless helper that evaluates two configuration strings only long enough to return a boolean. Web and Worker composition roots pass that boolean to the existing fail-closed `LiveProviderPolicy`, register the resulting policy, and continue to call the existing fixture-only `SourcePolicySnapshot`. The Worker configuration was extracted to a testable `WorkerComposition` seam; its initial test was also compile-red with `CS0103` before that type existed. Both server projects now carry unique, non-secret `UserSecretsId` metadata for later local-development storage only.
+
+### Evidence
+
+- Focused local tests: `CopernicusCredentialPresenceTests` `8` passed; Web `LiveProviderConfigurationTests` `2` passed; Worker `WorkerCompositionTests` `2` passed. They prove absent/blank credentials are incomplete, fixture mode remains live-disabled even with credential-like values, and an attempted live source policy still fails before a provider could be constructed.
+- Focused OpenCover evidence: `CopernicusCredentialPresence` reached `100%` sequence and branch coverage; `WorkerComposition` reached `100%` sequence coverage. No production host or worker cycle was started during these tests.
+- Release formatter verification completed without changes. Release build with `--warnaserror` completed with `0` warnings and `0` errors.
+- Final default offline Release suites: Domain `62` passed; Infrastructure `100` passed and `27` explicit PostGIS tests skipped; Web `78` passed and `18` explicit PostGIS tests skipped; all had `0` failures. `npm run test:client` passed.
+- No PostGIS rerun was needed because this slice changes neither persistence nor spatial implementation. Default CI receives no Copernicus setting and remains offline.
+- AI assisted with the configuration-boundary design and test identification; the red/green tests, coverage runs, formatter, build, default suites, and client test were independently executed locally.
+
+### Observed result
+
+Both local hosts can receive inert configuration values and expose only a disabled `LiveProviderPolicy` while fixture mode is active. The configured values are not represented by a public object or log entry. A `live` source policy still stops at the existing fixture-only policy; no provider factory, adapter, token request, or background worker execution is reachable.
+
+### Interpretation and limitation
+
+This is account-preparation and local configuration-boundary evidence, not authentication or provider evidence. A `UserSecretsId` is only a non-secret pointer to a local development store; no actual user secret has been set. The slice does not prove OAuth client creation, token exchange, CDSE availability/quota, HTTP error mapping, live catalogue search, preview acquisition/storage, worker/UI live composition, browser execution, deployment, or Hetzner operation. The existing 25 km²/31-day trusted-selection validation must remain in the later live composition before any real request.
+
+### Impact and next action
+
+`DEV-09B` is locally complete pending the normal feature-to-`develop` PR evidence. Once it is merged, the owner may create a short-lived, backend-only CDSE OAuth client and enter its values locally through the new User Secrets metadata without sharing them. A later adapter slice remains separate, and the first real request still needs explicit owner approval with a named bounded Sentinel-1 request.
+
+## LOG-2026-11-12-03 — Offline provider terminal-outcome bridge proven
+
+**Phase/task:** Phase 4 preparation, `DEV-09C`\
+**Specification trace:** `US-04` AC3–AC5; `FR-04`; `FR-11` safe-classification portion; `FR-15`; `QR-03`, `QR-04`, `QR-08`\
+**Thesis theme:** Test-driven external-boundary preparation, safe lifecycle mapping, and failure redaction\
+**Environment:** Local feature branch `feature/provider-terminal-outcomes`; .NET SDK `10.0.402`; xUnit; controlled in-memory provider and fixed clock; no OAuth client, credential, HTTP client, endpoint, Copernicus request, live test, deployment, or hosted-PR result
+
+### Question or hypothesis
+
+Can typed provider terminal outcomes reach the existing investigation lifecycle without weakening fixture isolation, accepting raw diagnostics, or pretending that a live success is ready for preview persistence?
+
+### Method or change
+
+The first test was compile-red with `CS0246`, confirming that `ProviderTerminalOutcomeProcessor` did not exist. The new unregistered Infrastructure seam accepts an already-acquiring investigation plus a bounded provider acquisition request. It returns `false` before provider invocation for terminal investigations, rejects queued and non-`live` investigations before invocation, and forwards only active exact-`live` work to a controlled provider.
+
+`ProviderAcquisitionNoData` maps to the existing `no_matching_renderable_result` safe code. `ProviderAcquisitionFailure` supplies only its closed `DiagnosticKind` to the existing `SafeOperationalDiagnosticRecorder`; no raw payload, configuration, credential, HTTP response, or exception text is accepted by the bridge. A `ProviderAcquisitionSucceeded` intentionally throws without changing the active investigation because the preview-storage, source-provenance, result-persistence, and presentation decisions have not yet been made.
+
+### Evidence
+
+- Focused red → green test run: the missing-type compile error was followed by `14` passing `ProviderTerminalOutcomeProcessorTests`, with `0` failures and `0` skips.
+- The tests cover typed no-data; all six closed failure classifications and their existing allow-listed category/code pairs; sequential terminal re-delivery without a second provider call; queued and fixture-mode rejection before provider invocation; dependency validation; and refusal to persist a typed success.
+- The bridge is absent from Web and Worker composition. It adds no HTTP client, endpoint, credential read, source-policy change, provider registration, or external test capability.
+
+### Observed result
+
+The offline processor applies no-data and normalised failure outcomes to an active live-mode domain object while preserving the existing terminal-state guard. Fixture jobs cannot route through it, and a future success cannot accidentally be stored using the fixture-only preview/result model.
+
+### Interpretation and limitation
+
+This is a controlled in-memory outcome-mapping proof, not a worker, persistence, concurrency, OAuth, HTTP, or live Copernicus proof. In particular, the processor must remain unregistered until a separate success path validates preview storage, provenance, and result presentation; if it were wired to a real provider today, a returned success would leave the job active and a later delivery could reacquire data. Concurrent delivery remains a later worker/persistence proof. CDSE dashboard access is currently denied despite account verification and 2FA, and the owner has submitted a support ticket; no OAuth value has been created or stored.
+
+### Impact and next action
+
+`DEV-09C` narrows the remaining live work without consuming the external service. Its feature PR [#27](https://github.com/mitanuriel/DarkVessels/pull/27) passed `Verify`, `Analyze`, and the SonarCloud quality gate, then merged to `develop` at `4e9b86e64dae42e1d36d11b40ceafcc8b5465c4d`. Continue to wait for CDSE support before creating an OAuth client or introducing endpoint/HTTP configuration. The next safe design decision is the success-only preview-storage and provenance boundary; the first actual provider call remains an owner-approved, named bounded Sentinel-1 check.
+
+## LOG-2026-11-12-04 — Map-first web experience specified
+
+**Phase/task:** UX refinement, `UX-01`\
+**Specification trace:** `US-15`; `FR-25`, `FR-26`; `QR-17`; related `US-00`, `US-01`, `US-07`, `US-11`, `US-14`\
+**Thesis theme:** User-centred interface design, accessibility-by-design, scope control, and testable acceptance criteria\
+**Environment:** Documentation-only feature branch `feature/map-first-experience-spec`; repository source/requirements audit; no production layout, browser runtime, external map request, Copernicus call, secret, deployment, or hosted-PR result
+
+### Question or hypothesis
+
+How can the functional but visually raw Razor Pages prototype become a coherent, map-first maritime interface without weakening the existing fixture, security, ownership, and offline-test boundaries?
+
+### Method or change
+
+The current Web project was reviewed against the product flow and security constraints. The audit found no shared Razor layout, no site stylesheet or responsive shell, a minimal home page, fixed-size inline map containers, and only detail routes for orders/operations. The design response is [map-first web experience](../architecture/map-first-web-experience.md): the public home becomes a full-viewport world-map overview; a small upper-corner control opens compact navigation; and authorised workflow pages use a responsive side/bottom information panel above contextual map content.
+
+The owner described the menu as initially invisible. The documented refinement makes it visually quiet but always discoverable: it remains a native, labelled, keyboard-focusable control with visible focus, `aria-expanded`, explicit close behaviour, and `Escape` support. The navigation matrix exposes only sign-in to visitors and scoped request/order entries to Buyers and Analysts once the separately planned ownership-filtered order index exists; it exposes no customer-record browser to Operators. A generic purchase/checkout link is explicitly disallowed because checkout still depends on a server-authorised selection and offer.
+
+The requirements now add `US-15`, `FR-25`, `FR-26`, and `QR-17`; the acceptance catalogue adds `AT-UX-01` through `AT-UX-04`; and the traceability/task/technical-plan documents record implementation sequencing. Existing keyboard GeoJSON input, safe no-JavaScript text, fixture/simulated labelling, server-side access enforcement, and no-network test constraints are retained.
+
+### Evidence
+
+- Documentation review identified that the existing map scripts use public Leaflet/OpenStreetMap resources and fixed initial geometry/map sizes, while current Node tests use deterministic doubles rather than a browser or tile service.
+- The new design document specifies the landing/map shell, visual hierarchy, route/page blueprints, role-aware navigation matrix, desktop/tablet/compact layout behaviour, accessibility/fallback policy, and testable future acceptance scenarios.
+- The acceptance catalogue and traceability matrix now make the planned visual/navigation evidence explicit instead of implying that existing server/test-host map contracts prove a real browser experience.
+
+### Observed result
+
+The project has a concrete visual and interaction direction that can be built incrementally: a public global map frame, persistent simulated/fixture labelling, compact accessible navigation, and map-contextual workflow panels. The documented boundaries prevent the redesign from becoming a hidden live-data switch, an unauthorised data browser, or a replacement for the existing server-side policy checks.
+
+### Interpretation and limitation
+
+This is a planning/design result, not an implementation or usability claim. No `_Layout.cshtml`, stylesheet, menu script, authenticated order index, responsive rendering, browser execution, keyboard/screen-reader session, tile fallback, visual comparison, or deployment has been added or tested. Actual colours, contrast, motion, and final visual assets must be reviewed during `UX-02`; later fixture-browser evidence must test semantic labels, focus, and safe fallback behaviour rather than fragile pixels or public tile availability.
+
+### Impact and next action
+
+`UX-01` is complete as a specification task. `UX-02` and the separate ownership-filtered orders-index `UX-03` are planned implementation slices; the full responsive/browser/accessibility proof remains `DEV-10`. None of those outcomes can be claimed merely because the documentation is complete. CDSE dashboard support remains the separate blocker for actual OAuth/live-provider work.

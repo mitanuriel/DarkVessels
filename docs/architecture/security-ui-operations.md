@@ -4,7 +4,7 @@
 **Tasks:** `ARC-05`, `ARC-06`, `ARC-07`\
 **Purpose:** Keep the web workflow, security boundary, and DevOps evidence small enough for a solo project while preserving the validated P0 behaviour.
 
-**Related documents:** [product specification](../requirements/specs.md) · [minimal domain/lifecycle design](minimal-domain-and-lifecycle.md) · [test strategy](../testing/test-strategy.md)
+**Related documents:** [product specification](../requirements/specs.md) · [minimal domain/lifecycle design](minimal-domain-and-lifecycle.md) · [map-first web experience](map-first-web-experience.md) · [test strategy](../testing/test-strategy.md)
 
 ## Authentication, roles, and ownership
 
@@ -57,12 +57,15 @@ Copernicus__ClientSecret=...
 - Every error becomes a normalised category plus safe message code before it reaches a user or durable event record.
 - Redaction tests use the inert fixture sentinel `TEST_SECRET_SENTINEL_6F2B`, never a real secret.
 
+`DEV-09B` adds separate non-secret `UserSecretsId` metadata to the local Web and Worker projects. `CopernicusCredentialPresence` accepts configuration values only long enough to calculate a boolean and retains, logs, serialises, and exposes neither value. Both composition roots register the resulting `LiveProviderPolicy`, but preserve `SourcePolicySnapshot.CreateFixtureOnly`; therefore fixture mode remains active and the live provider remains disabled even if local credential-like values are present, while an attempted live source policy still fails before a provider could be constructed. There is no committed client ID/secret, no automatic `.env` loading, no provider endpoint or HTTP client, and no live CI capability.
+
 The separate Worker executable validates the same fixture-only source policy as the Web host. It records one durable `worker_heartbeats` row per configured worker name only after a processor cycle has contacted and completed its database work; an idle successful cycle is a valid heartbeat, while a failed cycle writes no new timestamp. The configured maximum heartbeat age must be longer than the expected normal poll/processing duration. No hostname, process ID, customer data, payload, exception, configuration value, or unbounded heartbeat history is persisted.
 
 ## Lean Razor Pages workflow
 
 ```text
-Sign in
+Home map shell (/)
+  → Sign in
   → /selections/new       draw AOI, select dates and collection(s)
   → /selections/{id}      review validated selection and offers
   → /checkout/{id}        simulated quote and confirm
@@ -83,6 +86,12 @@ Sign in
 Leaflet owns interaction only. The server remains authoritative for GeoJSON validation, ownership, request bounds, selected offer, and lifecycle state.
 
 For stable browser tests, the result page exposes fixture marker coordinates and simulated labels through a small JSON/data-attribute model. Tests assert identifiers, coordinates, and labels rather than a pixel-perfect screenshot.
+
+### Map-first shell refinement (specified, not yet implemented)
+
+The [map-first web experience](map-first-web-experience.md) refines this workflow into a full-viewport world-map shell with compact, accessible upper-corner navigation and responsive workflow panels. It preserves the route and access model above: the public home contains no protected data, a generic “purchase” link cannot bypass selection/offer validation, and the future Buyer/Analyst orders indexes require their own ownership-filtered routes. Platform Operators remain limited to safe operations/health context and receive no customer-record browser.
+
+The shared layout, stylesheet, menu disclosure, map/panel composition, no-network tile fallback, and browser accessibility evidence remain later implementation work. The current pages and maps retain their existing server-rendered/contract-test evidence only; a design document is not a claim of browser, screen-reader, responsive, visual, or deployment proof.
 
 ## Operational record, health, and measurement model
 

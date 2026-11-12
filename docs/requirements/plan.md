@@ -128,7 +128,7 @@ Before feature implementation, create and validate:
 
 **Current Phase 0 artefacts:** [P0 traceability matrix](../testing/traceability.md), [P0 acceptance-test catalogue](../testing/acceptance-catalogue.md), [fixture contract v1](../testing/fixture-contract.md), and [test strategy](../testing/test-strategy.md). They remain the specification baseline. Selected foundation behaviour is now automated and evidenced in the logbook; the full P0 catalogue is not yet automated or passed.
 
-**Current architecture direction:** [minimal domain/lifecycle design](../architecture/minimal-domain-and-lifecycle.md), [security/UI/operations design](../architecture/security-ui-operations.md), and [Gate A review](../architecture/gate-a-review.md) were approved at Gate A. Their described web, worker, security, operational, and deployment behaviours remain implementation work rather than established runtime facts.
+**Current architecture direction:** [minimal domain/lifecycle design](../architecture/minimal-domain-and-lifecycle.md), [security/UI/operations design](../architecture/security-ui-operations.md), [map-first web experience](../architecture/map-first-web-experience.md), and [Gate A review](../architecture/gate-a-review.md) were approved at Gate A or subsequently specified by the project owner. Their described web, worker, security, operational, and deployment behaviours remain implementation work rather than established runtime facts.
 
 ## 5. Progressive delivery plan
 
@@ -212,11 +212,14 @@ The early verification workflow is intentionally an exception to timing, not a s
 
 - Run the default test suite in CI with no live credentials or internet dependency.
 - Run focused PostGIS integration tests and a small fixture-mode browser suite.
+- Implement the specified map-first shell, compact accessible navigation, and responsive workflow panels without weakening fixture, ownership, or no-network constraints.
 - Produce safe logs, health/readiness checks, status/provenance evidence, and the agreed performance measurements where available.
 - Deploy the fixture-mode stack reproducibly to Hetzner and document start, verify, stop, and restart procedures.
 - Prepare the presentation path and a backup local/container demonstration path.
 
 **Exit criterion:** The P0 fixture flow can be demonstrated from a clean, repeatable deployment with evidence for tests, roles, lifecycle, and operations.
+
+**`UX-01` design update (12 November 2026):** The project owner requested a full-page map-first experience with compact navigation. The resulting [map-first web experience](../architecture/map-first-web-experience.md) specifies a public global map overview, an always-discoverable accessible menu, role-aware navigation, responsive workflow panels, fixture/simulated labelling, and no-JavaScript/tile fallbacks. It does not add a browser live-mode control, an order browser for operators, a generic checkout path, external data access, or browser-test evidence. Shared-layout implementation, the separate ownership-filtered order index, and browser verification remain `UX-02`/`UX-03`/`DEV-10` work.
 
 ### Phase 4 — Controlled live Copernicus enhancement
 
@@ -228,7 +231,11 @@ The early verification workflow is intentionally an exception to timing, not a s
 4. Classify no-data, timeout, provider, and configuration outcomes safely.
 5. Keep live checks opt-in and separate from the default test suite.
 
-**`DEV-09A` update (12 November 2026):** The first implementation step is deliberately offline: a typed provider-neutral contract carries the selected WGS84 AOI, inclusive date range, Sentinel-1 collection, and effective request limits; a fail-closed policy prevents provider construction unless canonical live mode, explicit enablement, and complete server-side credentials are all present. It has no endpoint, HTTP client, configuration binding, credential value, or live request, and it does not alter fixture composition. The owner must explicitly approve the later external-service boundary before any account, credential, provider endpoint, or opt-in live check is introduced.
+**`DEV-09A` update (12 November 2026):** The first implementation step is deliberately offline: a typed provider-neutral contract carries the selected WGS84 AOI, inclusive date range, Sentinel-1 collection, and effective request limits; a fail-closed policy prevents provider construction unless canonical live mode, explicit enablement, and complete server-side credentials are all present. It has no endpoint, HTTP client, configuration binding, credential value, or live request, and it does not alter fixture composition.
+
+**`DEV-09B` update (12 November 2026):** The project owner has verified a CDSE account and enabled 2FA; neither an OAuth client nor credential value is recorded in the repository. Both local server projects now have non-secret .NET User Secrets identifiers, and the composition roots calculate only credential presence before registering the existing fail-closed live policy. They still validate the fixture-only source policy and register no HTTP client, provider adapter, endpoint, live test, or browser capability. The owner must explicitly approve the next external-service boundary before an OAuth client, credential value, provider endpoint, or opt-in live check is introduced.
+
+**`DEV-09C` update (12 November 2026):** An unregistered, offline terminal-outcome bridge now applies only typed `no_data` and closed provider-failure outcomes to an already-acquiring, exact-`live` investigation. It reuses the existing safe diagnostic recorder, so all six provider failure kinds map only to the established allow-listed category and message code. Fixture, queued, and already-terminal investigations do not contact the injected provider. A typed provider success deliberately throws without persisting a result because preview storage, provenance persistence, and safe presentation remain a separate design boundary. This slice has no endpoint, HTTP client, credential value, source-policy change, Worker/Web registration, external request, or live test.
 
 **Exit criterion:** A bounded live order either produces a provenance-labelled preview or a correct safe terminal outcome. The fixture demo remains unaffected if the provider is unavailable.
 
