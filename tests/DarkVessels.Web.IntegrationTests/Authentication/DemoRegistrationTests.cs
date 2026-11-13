@@ -51,9 +51,9 @@ public sealed class DemoRegistrationTests(DarkVesselsWebFactory factory) : IClas
         var selectionPageHtml = await selectionPage.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, selectionPage.StatusCode);
-        Assert.Contains(displayName, selectionPageHtml, StringComparison.Ordinal);
-        Assert.Matches("id=\"signed-in-role\">\\s*Buyer\\s*</dd>", selectionPageHtml);
         Assert.Contains("id=\"selection-map\"", selectionPageHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"site-navigation-my-orders\"", selectionPageHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain(displayName, selectionPageHtml, StringComparison.Ordinal);
 
         await using var scope = factory.Services.CreateAsyncScope();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();

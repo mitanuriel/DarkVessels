@@ -39,9 +39,10 @@ public sealed class SelectionAccessTests(DarkVesselsWebFactory factory) : IClass
         var selectionPageHtml = await selectionPage.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, selectionPage.StatusCode);
-        Assert.Contains("Buyer A", selectionPageHtml, StringComparison.Ordinal);
-        Assert.Contains("org-alpha", selectionPageHtml, StringComparison.Ordinal);
-        Assert.Matches("id=\"signed-in-role\">\\s*Buyer\\s*</dd>", selectionPageHtml);
+        Assert.Contains("id=\"selection-map\"", selectionPageHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"site-navigation-my-orders\"", selectionPageHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("Buyer A", selectionPageHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("org-alpha", selectionPageHtml, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -58,9 +59,10 @@ public sealed class SelectionAccessTests(DarkVesselsWebFactory factory) : IClass
 
         Assert.Equal(HttpStatusCode.Redirect, signInResponse.StatusCode);
         Assert.Equal(HttpStatusCode.OK, selectionPage.StatusCode);
-        Assert.Contains("Analyst A", selectionPageHtml, StringComparison.Ordinal);
-        Assert.Contains("org-alpha", selectionPageHtml, StringComparison.Ordinal);
-        Assert.Matches("id=\"signed-in-role\">\\s*MaritimeAnalyst\\s*</dd>", selectionPageHtml);
+        Assert.Contains("id=\"selection-map\"", selectionPageHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"site-navigation-organisation-orders\"", selectionPageHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("Analyst A", selectionPageHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("org-alpha", selectionPageHtml, StringComparison.Ordinal);
     }
 
     [Fact]

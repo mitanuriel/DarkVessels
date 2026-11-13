@@ -2,7 +2,7 @@
 @model DarkVessels.Web.Pages.Selections.DetailsModel
 @using System.Globalization
 @{
-    ViewData["Title"] = "Selection review";
+    ViewData["Title"] = "Available data";
 }
 
 @section Styles {
@@ -15,7 +15,7 @@
     }
 }
 
-<h1>Selection review</h1>
+<h1>Available data</h1>
 
 @if (Model.AoiGeoJson is not null)
 {
@@ -49,13 +49,13 @@ else
 @if (Model.OfferSearch is { HasOffers: true })
 {
     <section id="fixture-offers" aria-labelledby="fixture-offers-heading">
-        <h2 id="fixture-offers-heading">Fixture catalogue offers</h2>
-        <p>These are deterministic fixture catalogue offers, not fulfilled imagery or a live provider result.</p>
+        <h2 id="fixture-offers-heading">Data matching your selection</h2>
+        <p>Choose one option to continue to purchase. No order has been created yet.</p>
         <ul>
             @foreach (var offer in Model.OfferSearch.Offers)
             {
                 <li class="fixture-offer">
-                    <h3>Fixture catalogue offer</h3>
+                    <h3>Data option</h3>
                     <dl>
                         <dt>Collection</dt>
                         <dd>@offer.Collection</dd>
@@ -73,7 +73,7 @@ else
                     </dl>
                     <p><a asp-page="/Selections/Checkout"
                           asp-route-selectionId="@Model.Selection!.Id"
-                          asp-route-offerId="@offer.OfferId">Review simulated checkout</a></p>
+                          asp-route-offerId="@offer.OfferId">Purchase data</a></p>
                 </li>
             }
         </ul>
@@ -82,8 +82,9 @@ else
 else
 {
     <section id="selection-no-offers" aria-labelledby="selection-no-offers-heading">
-        <h2 id="selection-no-offers-heading">Fixture catalogue offers</h2>
-        <p>No fixture catalogue offers are available for this selection.</p>
+        <h2 id="selection-no-offers-heading">No data available</h2>
+        <p>No data matches this selection. No order has been created.</p>
+        <p><a id="selection-no-offers-new-request" asp-page="/Selections/New">Change the request</a></p>
     </section>
 }
 

@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "test:client": "node tests/client/client-checks.mjs",
-    "test:client:coverage:raw": "c8 --include src/DarkVessels.Web/wwwroot/js/result-map.js --include src/DarkVessels.Web/wwwroot/js/read-only-leaflet-map.js --include src/DarkVessels.Web/wwwroot/js/selection-review-map.js --include src/DarkVessels.Web/wwwroot/js/site-navigation.js --include src/DarkVessels.Web/wwwroot/js/home-map.js --reporter=lcov --reports-dir TestResults/javascript --temp-directory TestResults/javascript/v8 node tests/client/client-checks.mjs",
+    "test:client:coverage:raw": "c8 --include src/DarkVessels.Web/wwwroot/js/result-map.js --include src/DarkVessels.Web/wwwroot/js/read-only-leaflet-map.js --include src/DarkVessels.Web/wwwroot/js/selection-review-map.js --include src/DarkVessels.Web/wwwroot/js/selection-map.js --include src/DarkVessels.Web/wwwroot/js/site-navigation.js --include src/DarkVessels.Web/wwwroot/js/home-map.js --reporter=lcov --reports-dir TestResults/javascript --temp-directory TestResults/javascript/v8 node tests/client/client-checks.mjs",
     "normalise:client:lcov": "node tests/client/normalise-lcov-paths.mjs TestResults/javascript/lcov.info",
     "test:client:coverage": "npm run test:client:coverage:raw && npm run normalise:client:lcov"
   },

@@ -80,6 +80,10 @@ public sealed class OrderIndexTests(CheckoutWebFactory factory) : IClassFixture<
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Single(factory.OrderReadService.ListRequests);
         Assert.Contains("No orders are available yet.", html, StringComparison.Ordinal);
+        Assert.Contains("After you confirm a purchase, it will appear here.", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"orders-empty-state-new-request\"", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/selections/new\"", html, StringComparison.Ordinal);
+        Assert.Contains("Start a new data request", html, StringComparison.Ordinal);
     }
 
     [Fact]

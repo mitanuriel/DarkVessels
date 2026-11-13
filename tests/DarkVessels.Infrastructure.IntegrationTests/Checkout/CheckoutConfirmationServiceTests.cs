@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using DarkVessels.Domain.Access;
 using DarkVessels.Domain.Checkout;
 using DarkVessels.Domain.Investigations;
+using DarkVessels.Domain.Selections;
 using DarkVessels.Infrastructure.Checkout;
 using DarkVessels.Infrastructure.IntegrationTests.Selections;
 using DarkVessels.Infrastructure.Offers;
@@ -67,6 +68,55 @@ public sealed class CheckoutConfirmationServiceTests
         Assert.Equal("outcome-success-s1", order.Investigation.FixtureOutcome);
         Assert.Equal(1, await database.PurchaseOrders.CountAsync());
         Assert.Equal(1, await database.Investigations.CountAsync());
+    }
+
+    [PostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task ConfirmAsync_WhenValidUnmatchedFixtureRequestUsesGeneratedOption_CreatesQueuedDemonstrationOrder()
+    {
+        var options = await ResetDatabaseAsync();
+        var selectionId = Guid.Parse("83f4f418-192c-47da-82c8-3a52a9152f03");
+        await SeedSelectionAsync(
+            options,
+            selectionId,
+            "selection-valid-s1",
+            "buyer-a",
+            "org-alpha",
+            startDate: new DateOnly(2026, 9, 27),
+            endDate: new DateOnly(2026, 10, 27));
+        var generatedIds = new Queue<Guid>(
+        [
+            Guid.Parse("239e5e0c-01cb-4dfd-944f-6d6d26488b06"),
+            Guid.Parse("f520575c-fdb0-4290-b62f-ccfc52d9c927"),
+            Guid.Parse("747b6c65-756d-4fc9-83d8-a12ed3e04de4")
+        ]);
+        var discovery = new FixtureDemonstrationOfferDiscoveryService(
+            FixtureOfferCatalog.LoadEmbedded(),
+            new DateRangeLimit(31),
+            new AllowedCollections(["sentinel-1", "sentinel-2"]));
+        var service = new CheckoutConfirmationService(options, discovery, generatedIds.Dequeue);
+        var selectedOfferId = $"offer-fixture-demonstration-{selectionId:N}-s1";
+
+        var result = await service.ConfirmAsync(
+            new RequestingUser("buyer-a", "org-alpha", PlatformRole.Buyer),
+            new CheckoutConfirmation(
+                Guid.Parse("4b0a801b-c3cb-4b4a-a513-d63bb91f2df2"),
+                selectionId,
+                selectedOfferId));
+
+        Assert.True(result.IsConfirmed);
+        Assert.Empty(generatedIds);
+
+        await using var database = new DataSelectionDbContext(options);
+        var order = await database.PurchaseOrders
+            .Include(candidate => candidate.Investigation)
+            .SingleAsync();
+        Assert.Equal(selectionId, order.SelectionId);
+        Assert.Equal(selectedOfferId, order.SelectedOffer.OfferId);
+        Assert.Equal("fixture-demonstration-83f4f418192c47da82c83a52a9152f03-s1", order.SelectedOffer.SourceIdentifier);
+        Assert.Equal("outcome-no-data", order.SelectedOffer.FixtureOutcomeId);
+        Assert.Equal("outcome-no-data", order.Investigation.FixtureOutcome);
+        Assert.Equal(InvestigationState.Queued, order.Investigation.State);
     }
 
     [PostGisFact]
@@ -224,7 +274,10 @@ public sealed class CheckoutConfirmationServiceTests
         Guid id,
         string fixtureCaseId,
         string ownerUserId,
-        string organisationId)
+        string organisationId,
+        DateOnly? startDate = null,
+        DateOnly? endDate = null,
+        string[]? requestedCollections = null)
     {
         var dates = SpatialFixtureLoader.LoadDates(fixtureCaseId);
         var polygon = SpatialFixtureLoader.LoadStructuralPolygon(fixtureCaseId);
@@ -235,9 +288,10 @@ public sealed class CheckoutConfirmationServiceTests
             OwnerUserId = ownerUserId,
             OrganisationId = organisationId,
             SourceMode = "fixture",
-            StartDate = dates.StartDate,
-            EndDate = dates.EndDate,
-            RequestedCollections = SpatialFixtureLoader.LoadRequestedCollections(fixtureCaseId).Values.ToArray(),
+            StartDate = startDate ?? dates.StartDate,
+            EndDate = endDate ?? dates.EndDate,
+            RequestedCollections = requestedCollections
+                ?? SpatialFixtureLoader.LoadRequestedCollections(fixtureCaseId).Values.ToArray(),
             AreaOfInterest = geometryFactory.CreatePolygon(
                 polygon.Positions
                     .Select(position => new Coordinate(position.Longitude, position.Latitude))
