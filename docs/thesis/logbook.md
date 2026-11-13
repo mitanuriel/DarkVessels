@@ -2549,3 +2549,45 @@ This proves only that CDSE accepted the credentials and served one bounded Senti
 ### Impact and next action
 
 `DEV-09D` removes the former dashboard-access, OAuth-compatibility, and missing-catalogue-adapter blockers without weakening the fixture demonstration. The next implementation boundary is the safe Process API/preview-storage/provenance design followed by separately controlled order/lifecycle wiring. The local credentials remain outside the repository; the catalogue adapter remains unregistered and fixture mode remains default.
+
+## LOG-2026-11-13-02 — Bounded CDSE Sentinel-1 preview acquisition and opaque storage proven
+
+**Phase/task:** Phase 4 controlled live-provider implementation, `DEV-09E`\
+**Specification trace:** `US-04` AC1–AC2 and AC4–AC5; `FR-06`, `FR-07`, `FR-15`, `FR-21`; `QR-02` to `QR-04`, `QR-08`, `QR-09`; partial `AT-LIVE-01..04`, `AT-CFG-01`, `AT-CTL-01`\
+**Thesis theme:** Test-driven external integration, selected-source provenance, bounded preview storage, and claim control\
+**Environment:** Local `feature/copernicus-preview-acquisition`; .NET SDK `10.0.402`; xUnit; controlled `HttpMessageHandler`; filesystem preview-store temporary roots; one separately authorised `Category=LiveCopernicusPreview` run; owner-created backend OAuth values remained only in local Worker User Secrets. No customer order, result persistence, Worker/Web registration, deployment, native product download, Sentinel-2 request, or committed preview artefact is claimed.
+
+### Question or hypothesis
+
+Can the unregistered provider acquire one human-readable Sentinel-1 preview for its selected catalogue offer, prove that the returned imagery belongs only to that offer, and store it without leaking a provider payload or filesystem path—while fixture composition remains unchanged?
+
+### Method or change
+
+The existing catalogue request now filters and validates Sentinel-1 GRD discovery to IW acquisition mode, dual polarisation, and high resolution. Before Process acquisition, the adapter verifies that the selected offer uses the permitted identifier grammar, falls inside the original trusted inclusive date range, and spatially overlaps the trusted AOI. It then fixes the Process endpoint and sends a server-owned 256×256 request for the selected offer's UTC acquisition day. The request uses `sentinel-1-grd`, IW/DV/HIGH, most-recent mosaicking, gamma-zero ellipsoid backscatter, orthorectification, and the Copernicus 30 m DEM. Its fixed evalscript renders VV plus `dataMask` and projects only `sentinel1ProductId`, exact tile time, and whether any rendered pixel had valid data into user metadata; no browser-controlled URL or evalscript enters the request.
+
+The complete Process response is capped at 2 MiB and must be `application/x-tar`. A dedicated non-eager parser accepts only two regular members named exactly `default.png` and `userdata.json`; it rejects missing, extra, duplicate, linked, path-qualified, malformed, declared-oversize, or oversized entries before copying their data. Valid metadata with no products or no valid rendered pixels becomes typed no-data; an undocumented `204` fails as malformed. Otherwise every projected source identifier and exact UTC acquisition time must match the selected offer and trusted date range before any preview reaches storage.
+
+A new `IProviderPreviewStore` keeps preview bytes outside the provider outcome. Its filesystem implementation accepts only `image/png`; validates chunk framing/order/types, CRCs, an exact 256×256 RGBA8 header, contiguous IDAT data, bounded zlib scanlines/filter bytes, and final IEND; then canonically re-encodes only those decoded scanlines so compressed trailing data cannot survive. It keeps the bounded input and canonical rewrite on one exclusive temporary handle, uses private Unix root/file permissions, and atomically publishes a random lowercase-hex name. Callers receive only `preview://v1/{token}.png`. Reads accept only that exact reference grammar, reject reparse points and excessive content, and return the revalidated canonical PNG. Rejected writes and cancellation remove partial temporary files.
+
+The implementation began with the expected compile-red boundaries: storage tests could not resolve the new store types (`CS0246`), and acquisition tests could not call a five-argument provider constructor (`CS1729`). The smallest storage and Process adapter implementations then made the focused cases green.
+
+### Evidence
+
+- The focused provider/process/storage suite passed `97` tests with `0` failures. It covers the existing OAuth/catalogue contract plus IW/DV/HIGH filtering; exact Process headers/body and rejection when trusted bounds cannot admit 256×256; selected-offer date/spatial validation; typed no-data/valid-pixel semantics; all closed HTTP classes including undocumented `204`; token invalidation; timeout/caller cancellation; response type/size bounds; unsafe and declared-oversize TAR shapes; malformed/empty/mismatched/multiple-source metadata; preview-store rejection/unavailability; opaque-reference and hostile-file-metadata validation; bounded exact-dimension canonical PNG write/read; trailing-IDAT removal; traversal/reparse-point refusal; private Unix modes; and cleanup after rejected or cancelled writes.
+- The safe non-PostGIS/non-live solution regression passed `396` tests with `0` failures: `62` Domain, `216` Infrastructure, and `118` Web. The Release build completed with `0` warnings and `0` errors, and the client coverage command passed. The `396` count deliberately excludes the separately gated PostGIS and live categories rather than implying they ran as default dependencies.
+- The final separately gated `Category=LiveCopernicusPreview` check passed `1` test with `0` failures. It performed the fixed bounded IW/DV/HIGH catalogue lookup, acquired the returned offer through the Process API, and validated/canonically re-encoded/reread one 256×256 PNG of `28,668` bytes in `1,120 ms`.
+- The live check used a unique operating-system temporary root, found no partial `.tmp` file, removed the complete root in `finally`, and verified that the directory no longer existed. No preview image was committed.
+- Live output contained only dimensions, byte count, and duration. It did not print the client identifier, secret, bearer token, provider source identifier, opaque preview reference, raw metadata/archive, storage root, or local path.
+- The adapter, HTTP client, and preview store remain absent from Web and Worker composition, so default fixture operation has no route to contact CDSE or expose the preview.
+
+### Observed result
+
+Against controlled inputs, the provider now emits one fixed bounded Process request, admits only an archive whose projected provenance matches the selected offer, and returns a typed success carrying safe metadata plus an opaque app-managed preview reference. Unsafe external or storage outcomes fail closed. The explicit live run established that CDSE accepted the fixed Sentinel-1 request and returned a valid 256×256 PNG that survived the same archive, provenance, storage, and reread boundaries before cleanup.
+
+### Interpretation and limitation
+
+This is real Process API and temporary preview-storage evidence, and it advances the acquisition/storage portion of `AT-LIVE-01`/`AT-LIVE-02` and `FR-21`. It is not an end-to-end `US-04` result. No confirmed customer order selects the live adapter; no Worker claims or advances a live investigation; no database stores the live result, opaque preview reference, or selected-offer provenance; and no authorised customer page serves it. The `1,120 ms` value is one factual observation covering the bounded catalogue-plus-preview path, not a benchmark. The canonical PNG is a human-readable SAR preview, not a native Sentinel product and not evidence of vessel detection. Sentinel-2, retry automation, quota/retention automation, deployment, and infrastructure configuration remain outside this slice and must be resolved before registration.
+
+### Impact and next action
+
+`DEV-09E` removes the Process-protocol and safe local-preview-store unknowns without weakening the fixture demonstration. The next separately controlled slice must reconcile fixture-only result fields, persist success from the immutable selected offer, serve the opaque preview through an authorised source-aware result boundary, and only then consider Worker/Web/live-order composition. Keep live mode opt-in, keep credentials in server-side secrets, and do not introduce native download, Sentinel-2, deployment, or customer live access without their own approved scope and evidence.

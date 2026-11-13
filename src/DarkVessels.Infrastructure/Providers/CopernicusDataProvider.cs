@@ -11,29 +11,77 @@ using DarkVessels.Infrastructure.Operations;
 namespace DarkVessels.Infrastructure.Providers;
 
 /// <summary>
-/// Bounded Sentinel Hub OAuth and Sentinel-1 catalogue adapter. The adapter is
-/// intentionally not registered in Web or Worker composition yet: preview
-/// acquisition, provenance persistence, and the live customer flow remain a
-/// separate implementation boundary.
+/// Bounded Sentinel Hub OAuth, Sentinel-1 catalogue, and rendered-preview
+/// adapter. The adapter is intentionally not registered in Web or Worker
+/// composition yet: provenance persistence and the live customer flow remain
+/// a separate implementation boundary.
 /// </summary>
 public sealed class CopernicusDataProvider : IInvestigationDataProvider
 {
     private const int MaximumTokenResponseBytes = 16 * 1024;
     private const int MaximumCatalogResponseBytes = 1024 * 1024;
     private const int MaximumCatalogRequestBytes = 64 * 1024;
+    private const int MaximumProcessRequestBytes = 64 * 1024;
     private const int MaximumAoiPositions = 512;
     private const int MaximumSourceIdentifierLength = 256;
+    private const int PreviewDimensionPixels = 256;
     private const string SentinelOneCollection = "sentinel-1-grd";
+    private const string PreviewContentType = "image/png";
+    private const string ProcessArchiveContentType = "application/x-tar";
+    private const string PreviewReferencePrefix = "preview://v1/";
+    private const string PreviewReferenceSuffix = ".png";
+    private const int PreviewReferenceTokenLength = 64;
+    private const string ProcessingSummary =
+        "Rendered Sentinel-1 GRD preview. No vessel-detection analysis was performed.";
     private static readonly Uri TokenEndpoint = new(
         "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token");
     private static readonly Uri CatalogSearchEndpoint = new(
         "https://sh.dataspace.copernicus.eu/catalog/v1/search");
+    private static readonly Uri ProcessEndpoint = new(
+        "https://sh.dataspace.copernicus.eu/process/v1");
     private static readonly JsonSerializerOptions RequestJsonOptions = new(JsonSerializerDefaults.Web);
+    private const string PreviewEvalscript = """
+        //VERSION=3
+        function setup() {
+          return {
+            input: ["VV", "dataMask"],
+            mosaicking: Mosaicking.ORBIT,
+            output: { id: "default", bands: 4 }
+          };
+        }
+
+        let hasValidData = false;
+
+        function evaluatePixel(samples) {
+          if (!samples.length) return [0, 0, 0, 0];
+          const sample = samples.find(candidate => candidate.dataMask === 1) || samples[0];
+          if (sample.dataMask === 1) hasValidData = true;
+          const value = Math.min(
+            1,
+            Math.max(0, Math.log(Math.max(sample.VV, 0.000001)) * 0.21714724095 + 1)
+          );
+          return [value, value, value, sample.dataMask];
+        }
+
+        function updateOutputMetadata(scenes, inputMetadata, outputMetadata) {
+          const products = [];
+          for (const orbit of scenes.orbits || []) {
+            for (const tile of orbit.tiles || []) {
+              products.push({
+                sourceIdentifier: tile.sentinel1ProductId,
+                acquiredAtUtc: tile.date
+              });
+            }
+          }
+          outputMetadata.userData = { products, hasValidData };
+        }
+        """;
 
     private readonly HttpClient _httpClient;
     private readonly string _clientId;
     private readonly string _clientSecret;
     private readonly TimeProvider _timeProvider;
+    private readonly IProviderPreviewStore? _previewStore;
     private readonly SemaphoreSlim _tokenRefreshLock = new(1, 1);
     private CachedAccessToken? _cachedAccessToken;
 
@@ -42,16 +90,48 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
         string clientId,
         string clientSecret,
         TimeProvider timeProvider)
+        : this(
+            httpClient,
+            clientId,
+            clientSecret,
+            timeProvider,
+            previewStore: null,
+            requirePreviewStore: false)
+    {
+    }
+
+    public CopernicusDataProvider(
+        HttpClient httpClient,
+        string clientId,
+        string clientSecret,
+        TimeProvider timeProvider,
+        IProviderPreviewStore previewStore)
+        : this(httpClient, clientId, clientSecret, timeProvider, previewStore, requirePreviewStore: true)
+    {
+    }
+
+    private CopernicusDataProvider(
+        HttpClient httpClient,
+        string clientId,
+        string clientSecret,
+        TimeProvider timeProvider,
+        IProviderPreviewStore? previewStore,
+        bool requirePreviewStore)
     {
         ArgumentNullException.ThrowIfNull(httpClient);
         ArgumentException.ThrowIfNullOrWhiteSpace(clientId);
         ArgumentException.ThrowIfNullOrWhiteSpace(clientSecret);
         ArgumentNullException.ThrowIfNull(timeProvider);
+        if (requirePreviewStore)
+        {
+            ArgumentNullException.ThrowIfNull(previewStore);
+        }
 
         _httpClient = httpClient;
         _clientId = clientId;
         _clientSecret = clientSecret;
         _timeProvider = timeProvider;
+        _previewStore = previewStore;
     }
 
     public async Task<ProviderOfferSearchOutcome> FindOffersAsync(
@@ -122,17 +202,139 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
         }
     }
 
-    public Task<ProviderAcquisitionOutcome> AcquireAsync(
+    public async Task<ProviderAcquisitionOutcome> AcquireAsync(
         ProviderAcquisitionRequest request,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        cancellationToken.ThrowIfCancellationRequested();
+        if (_previewStore is null)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return new ProviderAcquisitionFailure(DiagnosticKind.AuthenticationOrConfiguration);
+        }
 
-        // A real preview must not be requested until the bounded Process API,
-        // preview storage, and provenance presentation contract is complete.
-        return Task.FromResult<ProviderAcquisitionOutcome>(
-            new ProviderAcquisitionFailure(DiagnosticKind.AuthenticationOrConfiguration));
+        if (request.AreaOfInterest.Positions.Count > MaximumAoiPositions ||
+            request.Bounds.MaximumPreviewWidthPixels < PreviewDimensionPixels ||
+            request.Bounds.MaximumPreviewHeightPixels < PreviewDimensionPixels ||
+            !IsOfferInsideTrustedRequest(request))
+        {
+            return new ProviderAcquisitionFailure(DiagnosticKind.RequestRejected);
+        }
+
+        const int width = PreviewDimensionPixels;
+        const int height = PreviewDimensionPixels;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(request.Bounds.AcquisitionTimeout);
+
+        try
+        {
+            var tokenOutcome = await GetAccessTokenAsync(timeout.Token);
+            if (tokenOutcome.FailureKind is { } tokenFailure)
+            {
+                return new ProviderAcquisitionFailure(tokenFailure);
+            }
+
+            using var processRequest = CreateProcessRequest(
+                request,
+                tokenOutcome.AccessToken!,
+                width,
+                height);
+            if (processRequest is null)
+            {
+                return new ProviderAcquisitionFailure(DiagnosticKind.RequestRejected);
+            }
+
+            using var response = await _httpClient.SendAsync(
+                processRequest,
+                HttpCompletionOption.ResponseHeadersRead,
+                timeout.Token);
+            if (response.StatusCode != HttpStatusCode.OK)
+            {
+                if (response.IsSuccessStatusCode)
+                {
+                    return new ProviderAcquisitionFailure(DiagnosticKind.MalformedResponse);
+                }
+
+                if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+                {
+                    InvalidateCachedToken(tokenOutcome.AccessToken!);
+                }
+
+                return new ProviderAcquisitionFailure(ClassifyStatus(response.StatusCode));
+            }
+
+            if (!string.Equals(
+                    response.Content.Headers.ContentType?.MediaType,
+                    ProcessArchiveContentType,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return new ProviderAcquisitionFailure(DiagnosticKind.MalformedResponse);
+            }
+
+            var responseBytes = await ReadBoundedAsync(
+                response.Content,
+                checked((int)request.Bounds.MaximumPreviewBytes),
+                timeout.Token);
+            if (responseBytes is null)
+            {
+                return new ProviderAcquisitionFailure(DiagnosticKind.MalformedResponse);
+            }
+
+            var archiveOutcome = CopernicusProcessArchive.Parse(responseBytes, request);
+            if (archiveOutcome is CopernicusProcessArchiveNoData)
+            {
+                return new ProviderAcquisitionNoData();
+            }
+
+            if (archiveOutcome is not CopernicusProcessArchiveSucceeded success)
+            {
+                return new ProviderAcquisitionFailure(DiagnosticKind.MalformedResponse);
+            }
+
+            await using var preview = new MemoryStream(success.Preview, writable: false);
+            var stored = await _previewStore.StoreAsync(
+                preview,
+                new ProviderPreviewStorageRequest(
+                    PreviewContentType,
+                    width,
+                    height,
+                    request.Bounds.MaximumPreviewBytes),
+                timeout.Token);
+            if (stored is null ||
+                !IsValidStoredPreview(stored, request.Bounds.MaximumPreviewBytes, width, height))
+            {
+                return new ProviderAcquisitionFailure(DiagnosticKind.MalformedResponse);
+            }
+
+            return new ProviderAcquisitionSucceeded(
+                CreatePreviewResultId(request, width, height),
+                request.Offer.SourceIdentifier,
+                request.Offer.AcquiredAtUtc,
+                stored.PreviewReference,
+                stored.ContentType,
+                stored.ByteCount,
+                ProcessingSummary);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (OperationCanceledException)
+        {
+            return new ProviderAcquisitionFailure(DiagnosticKind.RequestTimedOut);
+        }
+        catch (HttpRequestException)
+        {
+            return new ProviderAcquisitionFailure(DiagnosticKind.ProviderUnavailable);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return new ProviderAcquisitionFailure(DiagnosticKind.ProviderUnavailable);
+        }
+        catch (IOException)
+        {
+            return new ProviderAcquisitionFailure(DiagnosticKind.ProviderUnavailable);
+        }
     }
 
     private async Task<TokenOutcome> GetAccessTokenAsync(CancellationToken cancellationToken)
@@ -208,10 +410,21 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
                 type = "Polygon",
                 coordinates = new[] { ring }
             },
+            filter = "sar:instrument_mode='IW' and s1:polarization='DV' and s1:resolution='HIGH'",
             limit = request.Bounds.MaximumOffersPerSelection,
             fields = new
             {
-                include = new[] { "type", "id", "collection", "bbox", "properties.datetime" },
+                include = new[]
+                {
+                    "type",
+                    "id",
+                    "collection",
+                    "bbox",
+                    "properties.datetime",
+                    "properties.sar:instrument_mode",
+                    "properties.s1:polarization",
+                    "properties.s1:resolution"
+                },
                 exclude = new[] { "geometry", "links", "assets" }
             }
         };
@@ -232,6 +445,209 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
         catalogRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
         catalogRequest.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/geo+json"));
         return catalogRequest;
+    }
+
+    private static HttpRequestMessage? CreateProcessRequest(
+        ProviderAcquisitionRequest request,
+        string accessToken,
+        int width,
+        int height)
+    {
+        var positions = request.AreaOfInterest.Positions;
+        var ring = positions
+            .Select(position => new[] { position.Longitude, position.Latitude })
+            .ToArray();
+        var acquiredDate = DateOnly.FromDateTime(request.Offer.AcquiredAtUtc.UtcDateTime);
+        var payload = new
+        {
+            input = new
+            {
+                bounds = new
+                {
+                    bbox = new[]
+                    {
+                        positions.Min(position => position.Longitude),
+                        positions.Min(position => position.Latitude),
+                        positions.Max(position => position.Longitude),
+                        positions.Max(position => position.Latitude)
+                    },
+                    geometry = new
+                    {
+                        type = "Polygon",
+                        coordinates = new[] { ring }
+                    },
+                    properties = new
+                    {
+                        crs = "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+                    }
+                },
+                data = new[]
+                {
+                    new
+                    {
+                        type = SentinelOneCollection,
+                        dataFilter = new
+                        {
+                            timeRange = new
+                            {
+                                from = string.Create(
+                                    CultureInfo.InvariantCulture,
+                                    $"{acquiredDate:yyyy-MM-dd}T00:00:00Z"),
+                                to = string.Create(
+                                    CultureInfo.InvariantCulture,
+                                    $"{acquiredDate:yyyy-MM-dd}T23:59:59.9999999Z")
+                            },
+                            mosaickingOrder = "mostRecent",
+                            resolution = "HIGH",
+                            acquisitionMode = "IW",
+                            polarization = "DV"
+                        },
+                        processing = new
+                        {
+                            backCoeff = "GAMMA0_ELLIPSOID",
+                            orthorectify = true,
+                            demInstance = "COPERNICUS_30"
+                        }
+                    }
+                }
+            },
+            output = new
+            {
+                width,
+                height,
+                responses = new object[]
+                {
+                    new
+                    {
+                        identifier = "default",
+                        format = new { type = PreviewContentType }
+                    },
+                    new
+                    {
+                        identifier = "userdata",
+                        format = new { type = "application/json" }
+                    }
+                }
+            },
+            evalscript = PreviewEvalscript
+        };
+
+        var payloadBytes = JsonSerializer.SerializeToUtf8Bytes(payload, RequestJsonOptions);
+        if (payloadBytes.Length > MaximumProcessRequestBytes)
+        {
+            return null;
+        }
+
+        var content = new ByteArrayContent(payloadBytes);
+        content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+
+        var processRequest = new HttpRequestMessage(HttpMethod.Post, ProcessEndpoint)
+        {
+            Content = content
+        };
+        processRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        processRequest.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(ProcessArchiveContentType));
+        return processRequest;
+    }
+
+    private static bool IsOfferInsideTrustedRequest(ProviderAcquisitionRequest request)
+    {
+        var sourceIdentifier = request.Offer.SourceIdentifier;
+        var acquiredDate = DateOnly.FromDateTime(request.Offer.AcquiredAtUtc.UtcDateTime);
+        var spatialContext = request.Offer.SpatialContext;
+        if (sourceIdentifier.Length > MaximumSourceIdentifierLength ||
+            !IsSafeSourceIdentifier(sourceIdentifier) ||
+            acquiredDate < request.DateRange.Start ||
+            acquiredDate > request.DateRange.End ||
+            !IsValidSpatialContext(spatialContext))
+        {
+            return false;
+        }
+
+        var positions = request.AreaOfInterest.Positions;
+        var minimumLongitude = positions.Min(position => position.Longitude);
+        var minimumLatitude = positions.Min(position => position.Latitude);
+        var maximumLongitude = positions.Max(position => position.Longitude);
+        var maximumLatitude = positions.Max(position => position.Latitude);
+        return spatialContext.MaximumLongitude >= minimumLongitude &&
+            spatialContext.MinimumLongitude <= maximumLongitude &&
+            spatialContext.MaximumLatitude >= minimumLatitude &&
+            spatialContext.MinimumLatitude <= maximumLatitude;
+    }
+
+    private static bool IsValidSpatialContext(OfferSpatialContext context) =>
+        double.IsFinite(context.MinimumLongitude) &&
+        double.IsFinite(context.MinimumLatitude) &&
+        double.IsFinite(context.MaximumLongitude) &&
+        double.IsFinite(context.MaximumLatitude) &&
+        context.MinimumLongitude is >= -180 and <= 180 &&
+        context.MaximumLongitude is >= -180 and <= 180 &&
+        context.MinimumLatitude is >= -90 and <= 90 &&
+        context.MaximumLatitude is >= -90 and <= 90 &&
+        context.MinimumLongitude < context.MaximumLongitude &&
+        context.MinimumLatitude < context.MaximumLatitude;
+
+    private static bool IsValidStoredPreview(
+        StoredProviderPreview stored,
+        long maximumBytes,
+        int maximumWidth,
+        int maximumHeight) =>
+        string.Equals(stored.ContentType, PreviewContentType, StringComparison.Ordinal) &&
+        stored.ByteCount > 0 &&
+        stored.ByteCount <= maximumBytes &&
+        stored.Width == maximumWidth &&
+        stored.Height == maximumHeight &&
+        IsValidPreviewReference(stored.PreviewReference);
+
+    private static bool IsValidPreviewReference(string? previewReference)
+    {
+        if (previewReference is null ||
+            previewReference.Length !=
+                PreviewReferencePrefix.Length + PreviewReferenceTokenLength + PreviewReferenceSuffix.Length ||
+            !previewReference.StartsWith(PreviewReferencePrefix, StringComparison.Ordinal) ||
+            !previewReference.EndsWith(PreviewReferenceSuffix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var token = previewReference.AsSpan(
+            PreviewReferencePrefix.Length,
+            PreviewReferenceTokenLength);
+        foreach (var character in token)
+        {
+            if (!char.IsAsciiDigit(character) && character is not (>= 'a' and <= 'f'))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static string CreatePreviewResultId(
+        ProviderAcquisitionRequest request,
+        int width,
+        int height)
+    {
+        var canonical = new StringBuilder()
+            .Append(request.Offer.SourceIdentifier)
+            .Append('|')
+            .Append(request.Offer.AcquiredAtUtc.ToString("O", CultureInfo.InvariantCulture))
+            .Append('|')
+            .Append(width.ToString(CultureInfo.InvariantCulture))
+            .Append('x')
+            .Append(height.ToString(CultureInfo.InvariantCulture));
+        foreach (var position in request.AreaOfInterest.Positions)
+        {
+            canonical
+                .Append('|')
+                .Append(position.Longitude.ToString("R", CultureInfo.InvariantCulture))
+                .Append(',')
+                .Append(position.Latitude.ToString("R", CultureInfo.InvariantCulture));
+        }
+
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(canonical.ToString()));
+        return $"cdse-preview-{Convert.ToHexString(hash).ToLowerInvariant()}";
     }
 
     private static ProviderOfferSearchOutcome ParseCatalogResponse(
@@ -295,7 +711,8 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
             !HasStringValue(feature, "type", "Feature") ||
             !HasStringValue(feature, "collection", SentinelOneCollection) ||
             !feature.TryGetProperty("id", out var idElement) ||
-            idElement.ValueKind != JsonValueKind.String)
+            idElement.ValueKind != JsonValueKind.String ||
+            !HasExpectedSentinelOneMode(feature))
         {
             return false;
         }
@@ -324,6 +741,13 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
             spatialContext!);
         return true;
     }
+
+    private static bool HasExpectedSentinelOneMode(JsonElement feature) =>
+        feature.TryGetProperty("properties", out var properties) &&
+        properties.ValueKind == JsonValueKind.Object &&
+        HasStringValue(properties, "sar:instrument_mode", "IW") &&
+        HasStringValue(properties, "s1:polarization", "DV") &&
+        HasStringValue(properties, "s1:resolution", "HIGH");
 
     private static bool TryReadSpatialContext(
         JsonElement feature,

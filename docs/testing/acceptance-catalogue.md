@@ -305,22 +305,24 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 ### AT-LIVE-01 — Acquire selected live data only through the enabled server-side adapter
 
 **Trace:** `US-04` AC1; `FR-06`; `FR-08`; `QR-04`\
-**Source / current and planned layers:** Controlled fake-provider contract; one live OAuth/catalogue check; confirmed-order acquisition and persistence still planned
+**Source / current and planned layers:** Controlled HTTP/provider contract; separate live OAuth/catalogue and Process-preview checks; confirmed-order acquisition and persistence still planned
 
 **Given** an enabled live policy, valid server-side configuration, and a confirmed bounded selected offer.\
 **When** fulfilment starts.\
 **Then** the selected offer is passed to the provider adapter and its source identifier and metadata are persisted; a real provider check is opt-in only.
 
-`DEV-09D` proves the adapter's bounded OAuth/catalogue request and sanitised offer mapping against controlled HTTP responses, and one explicit live check proves that CDSE accepted OAuth and returned one sanitised offer. It does not prove confirmed-order forwarding or persistence, so this scenario remains incomplete.
+`DEV-09D` proves the adapter's bounded OAuth/catalogue request and sanitised offer mapping against controlled HTTP responses, and one explicit live check proves that CDSE accepted OAuth and returned one sanitised offer. `DEV-09E` fixes discovery to IW/DV/HIGH and proves that a trusted selected offer alone can drive a bounded Process request whose returned product identifier/exact time and valid-pixel marker must match before storage. The separately gated live preview check exercised that selected-offer path. The adapter is still unregistered and no confirmed order forwards or persists live provenance, so this scenario remains incomplete.
 
 ### AT-LIVE-02 — Store and display a safe preview with provenance
 
 **Trace:** `US-04` AC2; `FR-21`\
-**Source / planned layers:** Controlled fake-provider contract; browser acceptance
+**Source / current and planned layers:** Controlled Process/storage contract and one live preview check; persistence and browser acceptance still planned
 
 **Given** a provider outcome with a renderable image or preview.\
 **When** the acquisition succeeds.\
 **Then** a clipped/rendered preview reference, provenance, and acquisition time are stored and shown without exposing an internal file-system path or credentials.
+
+`DEV-09E` partially proves this scenario before application persistence: strict TAR, exact selected-source/time metadata, positive valid-pixel evidence, exact 256×256 output, and pre-publication canonical CRC/IDAT/zlib PNG validation admit only one bounded PNG, and the app-managed store returns a random `preview://v1/...` reference rather than a path. The focused provider/process/storage suite passed `97`; the separately gated final live check stored and reread a canonical 256×256 PNG of `28,668` bytes in `1,120 ms`, then deleted its temporary store. No customer result record or page exists for this preview yet, so display and durable provenance remain incomplete.
 
 ### AT-LIVE-03 — Treat no matching product as `no_data`
 
@@ -331,6 +333,8 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** processing ends.\
 **Then** the investigation reaches `no_data` with a clear non-system-error explanation.
 
+`DEV-09E` proves the unregistered adapter returns typed no-data only from a valid `200` Process archive whose projected metadata contains no products or reports no valid rendered pixels, without invoking preview storage. The undocumented `204` response fails closed as malformed. The existing terminal-outcome bridge and persistence are still unregistered, so the investigation-lifecycle portion remains incomplete.
+
 ### AT-LIVE-04 — Normalise failures and redact sensitive values
 
 **Trace:** `US-04` AC4; safe-classification portion of `FR-11`; `FR-15`; `QR-08`\
@@ -340,7 +344,7 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** the job ends.\
 **Then** it has a meaningful terminal failure category and safe actionable message, while the seeded secret-like values do not appear in user, operational, or log output.
 
-`DEV-09D` adds offline HTTP-status, malformed/oversized-response, timeout, cancellation, token/source-identifier character, cached-token invalidation, response-identity/spatial, and credential-sentinel coverage at the adapter boundary. Token-endpoint `400` is classified as authentication/configuration; a catalogue `401`/`403` invalidates only the rejected cached token. The existing lifecycle bridge remains unregistered, and the authorised live output and evidence contained no raw provider payload.
+`DEV-09D` adds offline HTTP-status, malformed/oversized-response, timeout, cancellation, token/source-identifier character, cached-token invalidation, response-identity/spatial, and credential-sentinel coverage at the adapter boundary. Token-endpoint `400` is classified as authentication/configuration; a catalogue `401`/`403` invalidates only the rejected cached token. `DEV-09E` extends the same closed boundary to Process status/type/size failures, unexpected successful statuses, unsafe/missing/extra/duplicate/declared-oversize TAR members, malformed or mismatched source/time/valid-pixel metadata, strict PNG/store rejection, store unavailability, timeout, caller cancellation, and Process `401`/`403` token invalidation. The lifecycle bridge remains unregistered, and neither authorised live run emitted a credential, token, source identifier, raw payload, local path, or retained preview.
 
 ### AT-LIVE-05 — Block a live request when policy disables live mode
 
@@ -439,13 +443,13 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 ### AT-CFG-01 — Keep live configuration external and unavailable when incomplete
 
 **Trace:** `FR-15`; `QR-06`\
-**Source / current layers:** Configuration/repository guard; fixture/default; offline OAuth/catalogue adapter tests
+**Source / current layers:** Configuration/repository guard; fixture/default; offline OAuth/catalogue/Process/storage adapter tests
 
 **Given** live credentials are absent or a seeded secret-like value appears in a test input.\
 **When** live acquisition is evaluated and tracked source/output is inspected.\
 **Then** live mode is safely unavailable, no real secret is committed, and the seeded value is absent from visible output.
 
-The owner-created OAuth values exist only in the local Worker User Secrets store and remain outside the repository and evidence. The explicit live test still skips unless its gate is enabled and its host receives complete local configuration. In the authorised run, its output contained no credential, token, source identifier, or raw payload.
+The owner-created OAuth values exist only in the local Worker User Secrets store and remain outside the repository and evidence. The catalogue and preview live checks each skip unless their separate gate is enabled and the host receives complete local configuration. Their authorised output contained no credential, token, source identifier, raw payload, or local storage path. The preview check used and removed a temporary store; the image was not committed.
 
 ### AT-POL-01 — Enforce the default offline test policy and P0 coverage inventory
 
@@ -469,4 +473,4 @@ The owner-created OAuth values exist only in the local Worker User Secrets store
 
 The 42 scenarios above cover all 48 P0 story acceptance criteria, including authentication, map-first navigation, denial, invalid input, no offer, `no_data`, failure, and simulated-marker paths. They remain deliberately technology-neutral. Foundation tests now provide partial evidence for server-side GeoJSON shape, structural WGS84 rings, unambiguous dates, requested collections, the fixture-only source policy, authentication/session claims, and the fixture processor. They also provide real-PostGIS evidence for a fresh `text[]`/source-mode/AOI round trip, geographic topology/area validation, trusted authenticated selection creation, safe no-write paths, resource filtering, and persisted review-route map HTML.
 
-The ordinary HTTP proof still complements—not replaces—the durable database result: malformed and over-limit posts make zero recording-service calls, valid Buyer/Analyst posts carry trusted identity, and the authorised review route renders a narrow read-only AOI-map contract or safe fallback. The input map retains a labelled GeoJSON keyboard alternative and now mirrors the configured 31-inclusive-day policy before opening review. `UX-02` adds the shared shell and safe navigation contracts. Those local contracts do not prove browser keyboard or assistive-technology execution, responsive visual layout, contrast, tile availability, or full `AT-UX-04`; the small end-to-end browser suite remains `DEV-10`. `DEV-04` keeps the exact embedded semantic matcher and adds a fixture-only demonstration wrapper whose deterministic selection-bound options are derived only after exact lookup misses; explicit no-offer and invalid/live cases remain closed. `DEV-05` retains the protected checkout path and rediscovery boundary: valid GET has no durable side effect, confirmation creates one queued order/investigation, and unavailable/invisible paths create neither record. `DEV-06` and `DEV-07` retain terminal/provenance and marker boundaries; generated arbitrary-AOI demonstration options intentionally use `outcome-no-data` and do not reuse the fixed Denmark success preview/markers. Live-provider behaviour and formal browser execution remain incomplete.
+The ordinary HTTP proof still complements—not replaces—the durable database result: malformed and over-limit posts make zero recording-service calls, valid Buyer/Analyst posts carry trusted identity, and the authorised review route renders a narrow read-only AOI-map contract or safe fallback. The input map retains a labelled GeoJSON keyboard alternative and now mirrors the configured 31-inclusive-day policy before opening review. `UX-02` adds the shared shell and safe navigation contracts. Those local contracts do not prove browser keyboard or assistive-technology execution, responsive visual layout, contrast, tile availability, or full `AT-UX-04`; the small end-to-end browser suite remains `DEV-10`. `DEV-04` keeps the exact embedded semantic matcher and adds a fixture-only demonstration wrapper whose deterministic selection-bound options are derived only after exact lookup misses; explicit no-offer and invalid/live cases remain closed. `DEV-05` retains the protected checkout path and rediscovery boundary: valid GET has no durable side effect, confirmation creates one queued order/investigation, and unavailable/invisible paths create neither record. `DEV-06` and `DEV-07` retain terminal/provenance and marker boundaries; generated arbitrary-AOI demonstration options intentionally use `outcome-no-data` and do not reuse the fixed Denmark success preview/markers. `DEV-09D`/`DEV-09E` now prove bounded catalogue discovery and one rendered Sentinel-1 Process/storage path behind an unregistered adapter, including one 256×256 live preview whose temporary file was removed. They do not prove a customer live order, Worker/Web composition, result/provenance persistence, live result presentation, deployment, native download, or Sentinel-2. Formal browser execution and the complete live-provider story remain incomplete.

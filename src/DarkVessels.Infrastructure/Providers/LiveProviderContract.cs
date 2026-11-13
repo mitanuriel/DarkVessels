@@ -257,11 +257,9 @@ public sealed record ProviderOfferSearchFailure(DiagnosticKind Kind) : ProviderO
 public abstract record ProviderAcquisitionOutcome;
 
 /// <summary>
-/// Reserves the fields needed to describe a completed preview without carrying
-/// preview bytes through this contract. A later storage and presentation
-/// boundary must validate the fields and create the opaque application
-/// reference; this contract alone provides neither preview storage nor UI
-/// safety.
+/// Describes a completed preview without carrying preview bytes through this
+/// contract. An adapter-side storage boundary validates the content and creates
+/// the opaque application reference; presentation remains a separate concern.
 /// </summary>
 public sealed record ProviderAcquisitionSucceeded(
     string ResultId,

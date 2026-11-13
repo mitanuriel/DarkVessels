@@ -161,10 +161,13 @@ public sealed class CopernicusDataProviderTests
     [Theory]
     [InlineData("not-json")]
     [InlineData("{}")]
-    [InlineData("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"NotAFeature\",\"collection\":\"sentinel-1-grd\",\"id\":\"S1\",\"bbox\":[10,56,10.01,56.01],\"properties\":{\"datetime\":\"2024-09-17T05:43:21Z\"}}]}")]
-    [InlineData("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"collection\":\"sentinel-1-grd\",\"id\":\"unsafe id\",\"bbox\":[10,56,10.01,56.01],\"properties\":{\"datetime\":\"2024-09-17T05:43:21Z\"}}]}")]
-    [InlineData("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"collection\":\"sentinel-1-grd\",\"id\":\"S1\",\"bbox\":[10,56,9,56.01],\"properties\":{\"datetime\":\"2024-09-17T05:43:21Z\"}}]}")]
-    [InlineData("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"collection\":\"sentinel-1-grd\",\"id\":\"S1\",\"bbox\":[10,56,10.01,56.01],\"properties\":{\"datetime\":\"not-a-date\"}}]}")]
+    [InlineData("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"NotAFeature\",\"collection\":\"sentinel-1-grd\",\"id\":\"S1\",\"bbox\":[10,56,10.01,56.01],\"properties\":{\"datetime\":\"2024-09-17T05:43:21Z\",\"sar:instrument_mode\":\"IW\",\"s1:polarization\":\"DV\",\"s1:resolution\":\"HIGH\"}}]}")]
+    [InlineData("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"collection\":\"sentinel-1-grd\",\"id\":\"unsafe id\",\"bbox\":[10,56,10.01,56.01],\"properties\":{\"datetime\":\"2024-09-17T05:43:21Z\",\"sar:instrument_mode\":\"IW\",\"s1:polarization\":\"DV\",\"s1:resolution\":\"HIGH\"}}]}")]
+    [InlineData("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"collection\":\"sentinel-1-grd\",\"id\":\"S1\",\"bbox\":[10,56,9,56.01],\"properties\":{\"datetime\":\"2024-09-17T05:43:21Z\",\"sar:instrument_mode\":\"IW\",\"s1:polarization\":\"DV\",\"s1:resolution\":\"HIGH\"}}]}")]
+    [InlineData("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"collection\":\"sentinel-1-grd\",\"id\":\"S1\",\"bbox\":[10,56,10.01,56.01],\"properties\":{\"datetime\":\"not-a-date\",\"sar:instrument_mode\":\"IW\",\"s1:polarization\":\"DV\",\"s1:resolution\":\"HIGH\"}}]}")]
+    [InlineData("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"collection\":\"sentinel-1-grd\",\"id\":\"S1\",\"bbox\":[10,56,10.01,56.01],\"properties\":{\"datetime\":\"2024-09-17T05:43:21Z\",\"sar:instrument_mode\":\"EW\",\"s1:polarization\":\"DV\",\"s1:resolution\":\"HIGH\"}}]}")]
+    [InlineData("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"collection\":\"sentinel-1-grd\",\"id\":\"S1\",\"bbox\":[10,56,10.01,56.01],\"properties\":{\"datetime\":\"2024-09-17T05:43:21Z\",\"sar:instrument_mode\":\"IW\",\"s1:polarization\":\"DH\",\"s1:resolution\":\"HIGH\"}}]}")]
+    [InlineData("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"collection\":\"sentinel-1-grd\",\"id\":\"S1\",\"bbox\":[10,56,10.01,56.01],\"properties\":{\"datetime\":\"2024-09-17T05:43:21Z\",\"sar:instrument_mode\":\"IW\",\"s1:polarization\":\"DV\",\"s1:resolution\":\"MEDIUM\"}}]}")]
     public async Task FindOffersAsync_WhenTheCatalogResponseIsMalformed_FailsClosed(string responseBody)
     {
         var provider = CreateProvider(CreateTokenThenCatalogHandler(responseBody));
@@ -200,7 +203,12 @@ public sealed class CopernicusDataProviderTests
                 "collection": "sentinel-1-grd",
                 "id": "S1A_IW_GRDH_1SDV_20240917T054321",
                 "bbox": [10.0, 56.0, -100.0, 10.01, 56.01, 100.0],
-                "properties": {"datetime": "2024-09-17T05:43:21Z"}
+                "properties": {
+                  "datetime": "2024-09-17T05:43:21Z",
+                  "sar:instrument_mode": "IW",
+                  "s1:polarization": "DV",
+                  "s1:resolution": "HIGH"
+                }
               }]
             }
             """;
@@ -233,7 +241,12 @@ public sealed class CopernicusDataProviderTests
                 "collection": "{{collection}}",
                 "id": "S1A_IW_GRDH_1SDV_20240917T054321",
                 "bbox": [{{minimumLongitude}}, {{minimumLatitude}}, {{maximumLongitude}}, {{maximumLatitude}}],
-                "properties": {"datetime": "2024-09-17T05:43:21Z"}
+                "properties": {
+                  "datetime": "2024-09-17T05:43:21Z",
+                  "sar:instrument_mode": "IW",
+                  "s1:polarization": "DV",
+                  "s1:resolution": "HIGH"
+                }
               }]
             }
             """);
@@ -392,7 +405,12 @@ public sealed class CopernicusDataProviderTests
               "collection": "sentinel-1-grd",
               "id": "S1A_IW_GRDH_1SDV_20240917T054321",
               "bbox": [10.0, 56.0, 10.01, 56.01],
-              "properties": {"datetime": "2024-09-17T05:43:21Z"}
+              "properties": {
+                "datetime": "2024-09-17T05:43:21Z",
+                "sar:instrument_mode": "IW",
+                "s1:polarization": "DV",
+                "s1:resolution": "HIGH"
+              }
             }
           ]
         }
@@ -471,6 +489,9 @@ public sealed class CopernicusDataProviderTests
             "2024-09-09T00:00:00Z/2024-10-09T23:59:59.9999999Z",
             root.GetProperty("datetime").GetString());
         Assert.Equal(expectedLimit, root.GetProperty("limit").GetInt32());
+        Assert.Equal(
+            "sar:instrument_mode='IW' and s1:polarization='DV' and s1:resolution='HIGH'",
+            root.GetProperty("filter").GetString());
 
         var intersects = root.GetProperty("intersects");
         Assert.Equal("Polygon", intersects.GetProperty("type").GetString());
@@ -483,7 +504,16 @@ public sealed class CopernicusDataProviderTests
 
         var fields = root.GetProperty("fields");
         Assert.Equal(
-            ["type", "id", "collection", "bbox", "properties.datetime"],
+            [
+                "type",
+                "id",
+                "collection",
+                "bbox",
+                "properties.datetime",
+                "properties.sar:instrument_mode",
+                "properties.s1:polarization",
+                "properties.s1:resolution"
+            ],
             fields.GetProperty("include").EnumerateArray().Select(item => item.GetString()!).ToArray());
         Assert.Equal(
             ["geometry", "links", "assets"],
