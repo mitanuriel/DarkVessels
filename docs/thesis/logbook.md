@@ -2385,3 +2385,46 @@ This is local Web-contract and PostGIS query evidence, not browser or deployment
 ### Impact and next action
 
 `UX-03` is locally complete and ready for its normal feature-to-`develop` PR. It completes the implemented role-safe order-navigation link promised by the map-first design, while `DEV-10` still owns controlled browser, viewport, accessibility, end-to-end, and performance evidence. Live-provider work remains separately blocked on CDSE dashboard access and explicit owner approval.
+
+## LOG-2026-11-13-01 — Bounded CDSE OAuth and Sentinel-1 catalogue check proven
+
+**Phase/task:** Phase 4 controlled live-provider implementation, `DEV-09D`\
+**Specification trace:** `US-04` AC1, AC4–AC5; `FR-06`, `FR-07`, `FR-15`; `QR-03`, `QR-04`, `QR-06`, `QR-08`; `AT-OFFER-04`, partial `AT-LIVE-01`, `AT-LIVE-04`, `AT-CFG-01`\
+**Thesis theme:** Test-driven external integration, bounded HTTP design, secret isolation, and evidence-led claim control\
+**Environment:** Local `feature/copernicus-live-adapter`; .NET SDK `10.0.402`; xUnit; controlled `HttpMessageHandler`; one explicitly authorised `Category=LiveCopernicus` run; CDSE dashboard access resolved and owner-created backend OAuth client stored only in local Worker User Secrets; no credential value recorded; no preview, Process API, order wiring, deployment, or hosted-PR result
+
+### Question or hypothesis
+
+Can the project implement the real CDSE authentication and Sentinel-1 catalogue protocol behind its existing provider contract while retaining fixture-default composition, bounding every request/response, and preventing credential, token, or raw-provider detail from escaping?
+
+### Method or change
+
+The owner confirmed that CDSE dashboard access now works and that a backend OAuth client has been created. Its identifier and secret were injected only into the local Worker User Secrets store and do not appear in source, test data, command output, or this evidence record.
+
+The new unregistered `CopernicusDataProvider` uses only the fixed CDSE identity token endpoint and fixed Sentinel Hub catalogue endpoint. It posts the client-credentials grant, validates the bearer token against a narrow token grammar, caches it before its refresh window, invalidates the matching cached value after a catalogue `401`/`403`, and classifies token-endpoint `400` as authentication/configuration. It posts a catalogue search containing no more than 512 trusted WGS84 polygon positions, the fractional-second-inclusive UTC date interval, `sentinel-1-grd` collection, selected maximum-offer limit, and a narrow field projection. Token responses are capped at 16 KiB, catalogue requests at 64 KiB, and catalogue responses at 1 MiB.
+
+Returned JSON must identify the root as `FeatureCollection`, each item as `Feature` in the requested `sentinel-1-grd` collection, and each source identifier must be unique, length-bounded, and contain only the approved characters. Both valid STAC four-value 2D and six-value 3D bounding boxes are accepted, but their horizontal extent must be geographic, ordered, and overlap the requested AOI. The acquisition time must be UTC and inside the inclusive range. The application offer ID is a deterministic hash rather than a provider URL or raw browser value.
+
+HTTP and parsing outcomes map only to the existing closed diagnostic kinds. Raw error bodies are discarded. Caller cancellation is propagated, while the adapter's own bounded timeout becomes the closed timeout outcome. `AcquireAsync` deliberately returns `authentication_or_configuration` without network contact because Process API rendering, preview storage, provenance persistence, and safe result presentation remain a separate boundary.
+
+The explicit `LiveCopernicusFact` requires `RUN_LIVE_COPERNICUS_TESTS=true`; its test then separately requires canonical live mode, explicit enablement, and complete credentials from the Worker User Secrets store or environment. Its named request is limited to one Sentinel-1 offer, the 9 September through the fractional-second-inclusive end of 9 October 2024, a small fixed polygon, and the previously approved time/size caps. Its `HttpClient` disables automatic redirects.
+
+### Evidence
+
+- Focused offline provider verification passed `36` cases with `0` failures. It covers the exact token form, bearer catalogue request, AOI/date/collection/field/limit payload, fractional end time, 512-position cap, token reuse/refresh/`401` invalidation, token/source-ID characters, token-endpoint `400`, root/item/collection identity, AOI overlap, 4-/6-value bounding boxes, sanitised offer mapping, empty results, all closed HTTP classifications, malformed and oversized responses, timeout, caller cancellation, and the no-network acquisition guard. The implementation also guards the serialised request at 64 KiB, but that guard is not directly reachable after the stricter AOI-position limit.
+- The tests use only inert `TEST_*` credential/token sentinels. Serialised outcomes are asserted not to contain the client identifier, secret, or access token.
+- The separately authorised `Category=LiveCopernicus` command passed `1` test with `0` failures. CDSE accepted the OAuth exchange and returned exactly one sanitised Sentinel-1 offer for the fixed AOI/date request. The check reported `823 ms`; the complete test command took `1.3023 s`.
+- Live output contained only the sanitised count and duration. The client identifier, secret, bearer token, provider source identifier, and raw payload were not printed or copied into evidence.
+- The adapter is not registered in Web or Worker composition. Existing fixture/default execution therefore has no route to construct it or contact CDSE.
+
+### Observed result
+
+Against controlled HTTP responses, the adapter emitted the approved bounded OAuth and Sentinel-1 catalogue protocol, reused and invalidated tokens safely, rejected unsafe characters, identity/spatial mismatches, malformed or excessive data, accepted both valid STAC bounding-box forms, returned sanitised offers in deterministic order, and reduced external failures to closed diagnostic kinds. The explicit no-redirect live run then established that CDSE accepted the real local OAuth credentials and returned exactly one matching sanitised catalogue offer.
+
+### Interpretation and limitation
+
+This proves only that CDSE accepted the credentials and served one bounded Sentinel-1 catalogue result through the adapter. It is not evidence of imagery acquisition, Process API execution, a confirmed live order, Worker/Web composition, selected-offer persistence, preview rendering/storage, provenance persistence, customer result presentation, browser behaviour, repeatable performance, deployment, or real failure handling. The single `823 ms` observation is factual timing, not a benchmark. Consequently, `AT-LIVE-01` remains partial and `AT-LIVE-02`/`FR-21` remain unproven.
+
+### Impact and next action
+
+`DEV-09D` removes the former dashboard-access, OAuth-compatibility, and missing-catalogue-adapter blockers without weakening the fixture demonstration. The next implementation boundary is the safe Process API/preview-storage/provenance design followed by separately controlled order/lifecycle wiring. The local credentials remain outside the repository; the catalogue adapter remains unregistered and fixture mode remains default.

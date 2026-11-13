@@ -209,11 +209,13 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 ### AT-OFFER-04 — Keep the live catalogue check bounded and opt-in
 
 **Trace:** `US-12` AC1; `FR-07`; `FR-22`; `QR-04`\
-**Source / planned layers:** Controlled fake-provider contract; live opt-in later
+**Source / current layers:** Implemented offline HTTP-adapter contract; one explicitly authorised live OAuth/catalogue check
 
 **Given** an accepted live selection.\
 **When** a bounded catalogue search is requested.\
 **Then** the provider contract receives the AOI, dates, collection, and limits; a real Copernicus check may prove that contract only when an explicit live-test configuration is enabled.
+
+`DEV-09D` proves the fixed-endpoint OAuth/catalogue protocol, one-collection scope, fractional-second inclusive dates, a maximum of 512 polygon positions and 64 KiB request body, field projection, offer limit, timeout, bounded response, and sanitised mapping against controlled HTTP responses. Root/item/collection identity, AOI overlap, and both valid STAC 4- and 6-value bounding-box forms are checked before an offer crosses the boundary. The explicitly authorised no-redirect `Category=LiveCopernicus` check then passed `1` test with `0` failures: CDSE accepted OAuth and returned exactly one sanitised offer for the named bounded request in `823 ms`; the complete command took `1.3023 s`. This is real catalogue evidence only, not preview, Process API, order, Worker/Web, or persisted-provenance evidence.
 
 ### AT-CHK-01 — Make checkout explicitly simulated
 
@@ -294,11 +296,13 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 ### AT-LIVE-01 — Acquire selected live data only through the enabled server-side adapter
 
 **Trace:** `US-04` AC1; `FR-06`; `FR-08`; `QR-04`\
-**Source / planned layers:** Controlled fake-provider contract; live opt-in later
+**Source / current and planned layers:** Controlled fake-provider contract; one live OAuth/catalogue check; confirmed-order acquisition and persistence still planned
 
 **Given** an enabled live policy, valid server-side configuration, and a confirmed bounded selected offer.\
 **When** fulfilment starts.\
 **Then** the selected offer is passed to the provider adapter and its source identifier and metadata are persisted; a real provider check is opt-in only.
+
+`DEV-09D` proves the adapter's bounded OAuth/catalogue request and sanitised offer mapping against controlled HTTP responses, and one explicit live check proves that CDSE accepted OAuth and returned one sanitised offer. It does not prove confirmed-order forwarding or persistence, so this scenario remains incomplete.
 
 ### AT-LIVE-02 — Store and display a safe preview with provenance
 
@@ -326,6 +330,8 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **Given** controlled unavailable, rejected, timeout, authentication/configuration, rate-limit, or malformed-response outcomes containing seeded secret-like values.\
 **When** the job ends.\
 **Then** it has a meaningful terminal failure category and safe actionable message, while the seeded secret-like values do not appear in user, operational, or log output.
+
+`DEV-09D` adds offline HTTP-status, malformed/oversized-response, timeout, cancellation, token/source-identifier character, cached-token invalidation, response-identity/spatial, and credential-sentinel coverage at the adapter boundary. Token-endpoint `400` is classified as authentication/configuration; a catalogue `401`/`403` invalidates only the rejected cached token. The existing lifecycle bridge remains unregistered, and the authorised live output and evidence contained no raw provider payload.
 
 ### AT-LIVE-05 — Block a live request when policy disables live mode
 
@@ -424,11 +430,13 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 ### AT-CFG-01 — Keep live configuration external and unavailable when incomplete
 
 **Trace:** `FR-15`; `QR-06`\
-**Source / planned layers:** Configuration/repository guard; fixture/default
+**Source / current layers:** Configuration/repository guard; fixture/default; offline OAuth/catalogue adapter tests
 
 **Given** live credentials are absent or a seeded secret-like value appears in a test input.\
 **When** live acquisition is evaluated and tracked source/output is inspected.\
 **Then** live mode is safely unavailable, no real secret is committed, and the seeded value is absent from visible output.
+
+The owner-created OAuth values exist only in the local Worker User Secrets store and remain outside the repository and evidence. The explicit live test still skips unless its gate is enabled and its host receives complete local configuration. In the authorised run, its output contained no credential, token, source identifier, or raw payload.
 
 ### AT-POL-01 — Enforce the default offline test policy and P0 coverage inventory
 
