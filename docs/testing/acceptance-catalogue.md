@@ -118,17 +118,26 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **Source / planned layers:** Fixture/default Web contract; fixture browser
 
 **Given** an authorised buyer or analyst has no usable pointer interaction, map tiles, or JavaScript.\
-**When** they open the new-selection workflow and enter valid or invalid GeoJSON/date/collection values through labelled HTML controls.\
+**When** they open the new-selection workflow and use the explicit labelled `Alternative area input` disclosure to enter valid or invalid GeoJSON/date/collection values through labelled HTML controls.\
 **Then** the page explains its state, retains the labelled GeoJSON alternative, applies the same server-side validation, and shows clear text feedback without relying on the map to submit the request.
 
-### AT-UX-04 — Keep the map/panel shell usable across viewports
+### AT-UX-04 — Keep the map/canvas shell usable across viewports
 
 **Trace:** `US-15` AC2 and AC6; `FR-25`, `FR-26`; `QR-17`\
 **Source / planned layers:** Fixture browser at controlled desktop and compact viewport sizes
 
 **Given** an authenticated user opens a selection, offer, checkout, order, or result page at desktop and compact viewports.\
-**When** the shared map/panel shell renders and the user tabs through its primary actions.\
-**Then** the current safe workflow context, primary action, status text, and map fallback remain readable; navigation does not depend on hover; and no focus trap prevents leaving a panel or closing navigation.
+**When** the shared map/canvas shell renders and the user tabs through its primary actions.\
+**Then** a full-map selection view keeps compact date/collection controls, contextual actions, status text, and the map fallback readable; overlays stack or constrain safely on a compact viewport; navigation does not depend on hover; and no focus trap prevents leaving a panel or closing navigation.
+
+### AT-UX-05 — Keep candidate-area controls contextual and safe
+
+**Trace:** `US-15` AC7 to AC8; `US-01` AC1 to AC2; `FR-02`, `FR-25`, `FR-26`; `QR-17`\
+**Source / planned layers:** Fixture/default Web and client contract; fixture browser
+
+**Given** an authorised Buyer or Maritime Analyst completes a three-or-more-point AOI through the map or a valid GeoJSON alternative.\
+**When** the candidate becomes complete.\
+**Then** a map-contextual `Purchase data` action and Remove area action appear. `Purchase data` is enabled once an AOI exists; missing dates/collection, malformed or reversed dates, and a range above the displayed 31-inclusive-day maximum receive a concrete visible message, warning treatment, and focus on the first responsible control, while the bottom rail stays disabled. The enhanced-only demo prefill still uses the exact `selection-valid-s1` request without submitting. When all details are valid, `Review purchase details` requires explicit `Continue to purchase`; it saves only the selection. A single trusted option goes directly to Purchase data, whereas multiple/no options go to Available data. None of these actions creates an order or takes payment. Server-returned AOI errors keep the alternative input visible; changing the area clears that stale state. The bounded map and no-JavaScript alternative remain available.
 
 ## Selection and request bounds
 
@@ -186,7 +195,7 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 **Given** fixture mode and the same valid selection on repeated runs.\
 **When** offers are requested.\
-**Then** the same bounded, ordered fixture offer set is returned, no live provider or network client is invoked, and no live credential is required.
+**Then** exact named fixture cases return their same bounded ordered set. Another valid fixture-mode selection returns the same selection-bound demonstration option per requested collection on repeated discovery; quote/outcome data remain server-trusted, no live provider or network client is invoked, and no live credential is required.
 
 ### AT-OFFER-02 — Show sufficient offer context
 
@@ -197,14 +206,14 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** the offers are displayed.\
 **Then** each shows collection, acquisition time, source identifier, and usable spatial context; any catalogue thumbnail is visibly distinct from the fulfilled result preview.
 
-### AT-OFFER-03 — Prevent checkout for a no-offer result
+### AT-OFFER-03 — Keep Available data as the safe fallback
 
 **Trace:** `US-12` AC3; `US-11` AC4; `FR-02`; `FR-22`\
 **Source / planned layers:** Fixture/default; browser and integration
 
-**Given** a valid fixture selection whose deterministic outcome has no offers.\
-**When** the offer search completes or checkout is attempted.\
-**Then** the platform presents a clear no-offer state, prevents checkout, and creates no order or investigation.
+**Given** a valid fixture selection whose deterministic outcome has multiple offers or whose explicit exact fixture case has no offers.\
+**When** the offer search completes.\
+**Then** multiple options render the Available data review and the explicit no-offer result renders a clear no-data state; neither path creates an order or investigation. A valid unmatched request gets one server-generated option per requested collection, so one collection redirects directly to Purchase data and two remain reviewable.
 
 ### AT-OFFER-04 — Keep the live catalogue check bounded and opt-in
 
@@ -217,14 +226,14 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 `DEV-09D` proves the fixed-endpoint OAuth/catalogue protocol, one-collection scope, fractional-second inclusive dates, a maximum of 512 polygon positions and 64 KiB request body, field projection, offer limit, timeout, bounded response, and sanitised mapping against controlled HTTP responses. Root/item/collection identity, AOI overlap, and both valid STAC 4- and 6-value bounding-box forms are checked before an offer crosses the boundary. The explicitly authorised no-redirect `Category=LiveCopernicus` check then passed `1` test with `0` failures: CDSE accepted OAuth and returned exactly one sanitised offer for the named bounded request in `823 ms`; the complete command took `1.3023 s`. This is real catalogue evidence only, not preview, Process API, order, Worker/Web, or persisted-provenance evidence.
 
-### AT-CHK-01 — Make checkout explicitly simulated
+### AT-CHK-01 — Make Purchase data explicitly fixture-backed
 
 **Trace:** `US-11` AC2; `FR-20`; `QR-12`\
 **Source / planned layers:** Fixture/default; browser acceptance
 
-**Given** a valid selection with one chosen available offer.\
-**When** the user opens checkout.\
-**Then** the AOI, date range, offer, simulated quote, and statement that no real payment is taken are visible; no payment-provider request is made.
+**Given** a valid selection with one exact or server-generated fixture demonstration offer.\
+**When** the user opens Purchase data.\
+**Then** the AOI, date range, option, quote, and the single notice `This is a fixture demonstration. No real payment is taken. Confirming creates a demonstration order.` are visible; no payment-provider request is made. Its fixed Back action returns to New data request rather than re-entering a direct-purchase redirect loop.
 
 ### AT-CHK-02 — Create exactly one order and queued investigation on confirmation
 
@@ -232,15 +241,15 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **Source / planned layers:** Fixture/default; persistence and worker integration
 
 **Given** a valid selection and selected available offer.\
-**When** the owner confirms the simulated checkout, including a repeated submission attempt.\
-**Then** one linked order and one investigation in `queued` exist; no duplicate logical order or job is created.
+**When** the owner confirms purchase, including a repeated submission attempt.\
+**Then** one linked order and one investigation in `queued` exist with the rediscovered immutable offer snapshot; no duplicate logical order or job is created; and the confirmation response lands at the protected `/orders` index, where only authorised safe summaries are shown.
 
-### AT-CHK-03 — Abandon checkout without creating work
+### AT-CHK-03 — Leave Purchase data without creating work
 
 **Trace:** `US-11` AC5; `FR-03`\
 **Source / planned layers:** Fixture/default; browser and integration
 
-**Given** a user has opened checkout but has not confirmed.\
+**Given** a user has opened Purchase data but has not confirmed.\
 **When** the user cancels or leaves the flow.\
 **Then** no order and no investigation are created.
 
@@ -460,4 +469,4 @@ The owner-created OAuth values exist only in the local Worker User Secrets store
 
 The 42 scenarios above cover all 48 P0 story acceptance criteria, including authentication, map-first navigation, denial, invalid input, no offer, `no_data`, failure, and simulated-marker paths. They remain deliberately technology-neutral. Foundation tests now provide partial evidence for server-side GeoJSON shape, structural WGS84 rings, unambiguous dates, requested collections, the fixture-only source policy, authentication/session claims, and the fixture processor. They also provide real-PostGIS evidence for a fresh `text[]`/source-mode/AOI round trip, geographic topology/area validation, trusted authenticated selection creation, safe no-write paths, resource filtering, and persisted review-route map HTML.
 
-The ordinary HTTP proof still complements—not replaces—the durable database result: malformed posts make zero recording-service calls, valid Buyer/Analyst posts carry trusted identity, and the authorised review route renders a narrow read-only AOI-map contract or safe fallback. The input map retains a labelled GeoJSON keyboard alternative with linked instructions/status, while the review-map markup has a no-JavaScript status fallback and its local script has static WGS84/non-degenerate-ring guards. `UX-02` now adds a shared layout, public-home safe-data contract, role-safe rendered links, no-JavaScript navigation/fallback text, and a Node disclosure contract for Escape and close-focus behaviour. Those local contracts do not prove browser keyboard or assistive-technology execution, responsive visual layout, contrast, tile availability, or full `AT-UX-04`; the small end-to-end browser suite remains deliberately deferred to Phase 3/`DEV-10`. `DEV-04` has a pure Domain offer catalogue, offline Infrastructure semantic matcher, and ordinary Web review contract. Tests prove that discovery occurs only after the visible-selection read, offers display fixture-labelled safe context, an empty result presents a generic no-offer state, and a non-visible selection does not invoke discovery. `DEV-05` adds an actual protected HTTP/PostGIS checkout path: valid GET has no durable side effect; confirmation creates one queued order/investigation under sequential and controlled concurrent retry; unavailable/invisible paths create neither record; and an owner can read the queued status. `DEV-06` now provides terminal result/provenance and safe failed-result boundaries. `DEV-07` provides a server/HTTP/PostGIS contract for the two known simulated fixture markers, their safe labels, and no-marker behaviour for noneligible results; it does not claim browser map execution. Live-provider behaviour, browser execution, and the remaining P0 scenarios remain incomplete.
+The ordinary HTTP proof still complements—not replaces—the durable database result: malformed and over-limit posts make zero recording-service calls, valid Buyer/Analyst posts carry trusted identity, and the authorised review route renders a narrow read-only AOI-map contract or safe fallback. The input map retains a labelled GeoJSON keyboard alternative and now mirrors the configured 31-inclusive-day policy before opening review. `UX-02` adds the shared shell and safe navigation contracts. Those local contracts do not prove browser keyboard or assistive-technology execution, responsive visual layout, contrast, tile availability, or full `AT-UX-04`; the small end-to-end browser suite remains `DEV-10`. `DEV-04` keeps the exact embedded semantic matcher and adds a fixture-only demonstration wrapper whose deterministic selection-bound options are derived only after exact lookup misses; explicit no-offer and invalid/live cases remain closed. `DEV-05` retains the protected checkout path and rediscovery boundary: valid GET has no durable side effect, confirmation creates one queued order/investigation, and unavailable/invisible paths create neither record. `DEV-06` and `DEV-07` retain terminal/provenance and marker boundaries; generated arbitrary-AOI demonstration options intentionally use `outcome-no-data` and do not reuse the fixed Denmark success preview/markers. Live-provider behaviour and formal browser execution remain incomplete.

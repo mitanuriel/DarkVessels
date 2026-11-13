@@ -1,5 +1,6 @@
 @using DarkVessels.Domain.Access
 @using DarkVessels.Web.Identity
+@using DarkVessels.Web.Navigation
 @inject DemoRegistrationPolicy DemoRegistrationPolicy
 @{
     var pageTitle = ViewData["Title"] as string ?? "DarkVessels";
@@ -13,6 +14,10 @@
     var isBuyer = isAuthenticated && User.IsInRole(nameof(PlatformRole.Buyer));
     var isMaritimeAnalyst = isAuthenticated && User.IsInRole(nameof(PlatformRole.MaritimeAnalyst));
     var canRegisterDemoAccount = !isAuthenticated && DemoRegistrationPolicy.IsEnabled;
+    var hierarchyBackLink = HierarchyBackLink.Resolve(
+        ViewContext.RouteData.Values["page"]?.ToString(),
+        ViewContext.RouteData.Values["selectionId"],
+        ViewContext.RouteData.Values["orderId"]);
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -34,6 +39,10 @@
         <span id="fixture-mode-badge" class="mode-badge" aria-label="Fixture demonstration using simulated data">
             Fixture demonstration <span aria-hidden="true">·</span> simulated data
         </span>
+        @if (hierarchyBackLink is not null)
+        {
+            <a id="site-hierarchy-back" class="site-hierarchy-back" href="@hierarchyBackLink.Href">@hierarchyBackLink.Label</a>
+        }
         <button id="site-navigation-trigger"
                 class="site-navigation-trigger"
                 type="button"
@@ -98,7 +107,8 @@
     </header>
 
     <main id="main-content" class="app-main app-main--@pageShell">
-        @if (string.Equals(pageShell, "home", StringComparison.Ordinal))
+        @if (string.Equals(pageShell, "home", StringComparison.Ordinal) ||
+             string.Equals(pageShell, "selection", StringComparison.Ordinal))
         {
             @RenderBody()
         }

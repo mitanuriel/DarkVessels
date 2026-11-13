@@ -99,9 +99,10 @@ builder.Services.AddSingleton(demoRegistrationPolicy);
 builder.Services.AddScoped<DemoAccountRegistrationService>();
 builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, ApplicationUserClaimsPrincipalFactory>();
 builder.Services.AddScoped<RequestingUserFactory>();
-builder.Services.AddSingleton(new SelectionValidationPolicy(
+var selectionValidationPolicy = new SelectionValidationPolicy(
     new DateRangeLimit(maximumInclusiveDays),
-    new AllowedCollections(allowedCollectionIds)));
+    new AllowedCollections(allowedCollectionIds));
+builder.Services.AddSingleton(selectionValidationPolicy);
 builder.Services.AddSingleton(new AoiAreaLimit(maximumAoiAreaSquareKilometres));
 builder.Services.AddSingleton(sourcePolicySnapshot);
 builder.Services.AddSingleton(liveProviderPolicy);
@@ -122,7 +123,13 @@ builder.Services
         tags: ["ready"],
         timeout: databaseReadinessPolicy.ProbeTimeout);
 builder.Services.AddScoped<IDataSelectionReadService, DataSelectionReadService>();
-builder.Services.AddSingleton<IDataSelectionOfferDiscoveryService>(FixtureOfferCatalog.LoadEmbedded());
+var exactFixtureOfferCatalog = FixtureOfferCatalog.LoadEmbedded();
+builder.Services.AddSingleton(exactFixtureOfferCatalog);
+builder.Services.AddSingleton<IDataSelectionOfferDiscoveryService>(
+    new FixtureDemonstrationOfferDiscoveryService(
+        exactFixtureOfferCatalog,
+        selectionValidationPolicy.DateRangeLimit,
+        selectionValidationPolicy.AllowedCollections));
 builder.Services.AddSingleton<ICheckoutConfirmationEnvelopeProtector, CheckoutConfirmationEnvelopeProtector>();
 builder.Services.AddScoped<ICheckoutConfirmationService>(serviceProvider => new CheckoutConfirmationService(
     serviceProvider.GetRequiredService<DbContextOptions<DataSelectionDbContext>>(),

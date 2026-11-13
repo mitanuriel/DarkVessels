@@ -10,7 +10,7 @@ public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
     : IClassFixture<SelectionCreationWebFactory>
 {
     [Fact]
-    public async Task GetNewSelection_WhenBuyerIsAuthenticated_RendersTheInteractiveMapContract()
+    public async Task GetNewSelection_WhenBuyerIsAuthenticated_RendersTheFullMapSelectionContract()
     {
         factory.CreationService.Reset();
         using var client = CreateNoRedirectClient();
@@ -22,18 +22,53 @@ public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
         var script = await scriptResponse.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, pageResponse.StatusCode);
+        Assert.Contains("class=\"app-shell app-shell--selection\"", html, StringComparison.Ordinal);
+        Assert.Contains("class=\"app-main app-main--selection\"", html, StringComparison.Ordinal);
+        Assert.Contains("class=\"selection-workspace\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"selection-heading\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"signed-in-user\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"signed-in-organisation\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"signed-in-role\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"selection-map\"", html, StringComparison.Ordinal);
         Assert.Contains("aria-describedby=\"selection-map-instructions selection-map-status\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"selection-map-instructions\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"selection-date-timeline\"", html, StringComparison.Ordinal);
+        Assert.Contains("Observation window", html, StringComparison.Ordinal);
+        Assert.Contains("data-maximum-inclusive-days=\"31\"", html, StringComparison.Ordinal);
+        Assert.Contains("Maximum 31 days, including both dates.", html, StringComparison.Ordinal);
+        Assert.Contains(
+            "aria-describedby=\"selection-date-limit selection-start-date-validation\"",
+            html,
+            StringComparison.Ordinal);
+        Assert.Contains("Purchase data", html, StringComparison.Ordinal);
+        Assert.Matches("<button[^>]*id=\"selection-request-review-draft\"[^>]*type=\"button\"", html);
+        Assert.Matches("<button[^>]*id=\"selection-load-demo-request\"[^>]*type=\"button\"[^>]*hidden", html);
+        Assert.Contains("Load a demo request", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"selection-area-actions\"", html, StringComparison.Ordinal);
+        Assert.Matches("<details[^>]*id=\"selection-area-actions\"[^>]*hidden", html);
+        Assert.Contains("<summary>Area actions</summary>", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"selection-map-clear-area\"", html, StringComparison.Ordinal);
+        Assert.Contains("Remove area", html, StringComparison.Ordinal);
+        Assert.Matches("<button[^>]*id=\"selection-map-review-draft\"[^>]*type=\"button\"", html);
+        Assert.Matches("<section[^>]*id=\"selection-map-draft-confirmation\"[^>]*hidden", html);
+        Assert.Matches("<button[^>]*id=\"selection-map-confirm-draft\"[^>]*type=\"submit\"[^>]*disabled", html);
+        Assert.Matches("<button[^>]*id=\"selection-map-edit-draft\"[^>]*type=\"button\"", html);
+        Assert.Contains("Change area, dates or collections", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"selection-map-alternative\"", html, StringComparison.Ordinal);
+        Assert.Contains("<summary>Alternative area input</summary>", html, StringComparison.Ordinal);
         Assert.Contains("GeoJSON area input (keyboard alternative)", html, StringComparison.Ordinal);
-        Assert.Contains("Use the map or enter one GeoJSON Polygon geometry below.", html, StringComparison.Ordinal);
-        Assert.Contains("id=\"selection-map-clear\"", html, StringComparison.Ordinal);
-        Assert.Contains("id=\"selection-map-undo\"", html, StringComparison.Ordinal);
-        Assert.Matches("<button[^>]*id=\"selection-map-undo\"[^>]*disabled", html);
-        Assert.Matches("<button[^>]*id=\"selection-map-clear\"[^>]*disabled", html);
+        Assert.Contains("Use the map or open this alternative to enter one GeoJSON Polygon geometry.", html, StringComparison.Ordinal);
+        Assert.Matches("<button[^>]*id=\"selection-map-alternative-confirm-draft\"[^>]*type=\"submit\"", html);
+        Assert.DoesNotContain("id=\"selection-map-clear\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"selection-map-undo\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"selection-request-panel\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"selection-map-review-offers\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("action=\"/checkout\"", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("role=\"dialog\"", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("leaflet@1.9.4", html, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.OK, scriptResponse.StatusCode);
         Assert.Contains("coordinates", script, StringComparison.Ordinal);
+        Assert.Contains("demoSelection", script, StringComparison.Ordinal);
         Assert.DoesNotContain("selection-map-fallback", script, StringComparison.Ordinal);
     }
 
@@ -63,6 +98,36 @@ public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
         Assert.Contains("Select a supported collection.", html, StringComparison.Ordinal);
         Assert.DoesNotContain("id=\"draft-validation-success\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("/selections/", response.Headers.Location?.OriginalString ?? string.Empty, StringComparison.Ordinal);
+        Assert.Empty(factory.CreationService.Requests);
+    }
+
+    [Fact]
+    public async Task PostCreate_WhenDateRangeExceedsThirtyOneInclusiveDays_ShowsConcreteErrorWithoutCreatingSelection()
+    {
+        factory.CreationService.Reset();
+        using var client = CreateNoRedirectClient();
+        await SignInAsync(client, "buyer-a");
+        var antiForgeryToken = await GetAntiForgeryTokenAsync(client);
+
+        var response = await client.PostAsync(
+            "/selections/new?handler=create",
+            new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["Input.AoiGeoJson"] = WebSelectionFixtureLoader.LoadGeometry("selection-valid-s1"),
+                ["Input.StartDate"] = "2026-09-27",
+                ["Input.EndDate"] = "2026-10-28",
+                ["Input.Collections"] = "sentinel-1",
+                ["__RequestVerificationToken"] = antiForgeryToken
+            }));
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains(
+            "Choose a date range of 31 days or fewer, including both dates.",
+            html,
+            StringComparison.Ordinal);
+        Assert.Contains("id=\"Input_EndDate\"", html, StringComparison.Ordinal);
+        Assert.Contains("aria-invalid=\"true\"", html, StringComparison.Ordinal);
         Assert.Empty(factory.CreationService.Requests);
     }
 
@@ -99,6 +164,67 @@ public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
         Assert.Equal(["sentinel-1", "sentinel-2"], capturedRequest.Collections.Values);
         Assert.Equal(10d, capturedRequest.AreaOfInterest.Positions[0].Longitude);
         Assert.Equal(56d, capturedRequest.AreaOfInterest.Positions[0].Latitude);
+    }
+
+    [Fact]
+    public async Task PostCreate_WhenDraftMatchesTheSingleSentinelOneFixture_RedirectsDirectlyToPurchase()
+    {
+        var createdSelectionId = Guid.Parse("7e727775-24cb-49e6-9cf5-7e885c43d3e5");
+        factory.CreationService.Reset(SelectionCreationResult.Created(createdSelectionId));
+        using var client = CreateNoRedirectClient();
+        await SignInAsync(client, "buyer-a");
+        var antiForgeryToken = await GetAntiForgeryTokenAsync(client);
+
+        var response = await client.PostAsync(
+            "/selections/new?handler=create",
+            new FormUrlEncodedContent(
+            [
+                new KeyValuePair<string, string>(
+                    "Input.AoiGeoJson",
+                    WebSelectionFixtureLoader.LoadGeometry("selection-valid-s1")),
+                new KeyValuePair<string, string>("Input.StartDate", "2024-09-09"),
+                new KeyValuePair<string, string>("Input.EndDate", "2024-10-09"),
+                new KeyValuePair<string, string>("Input.Collections", "sentinel-1"),
+                new KeyValuePair<string, string>("__RequestVerificationToken", antiForgeryToken)
+            ]));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(
+            $"/selections/{createdSelectionId:D}/purchase?offerId=offer-fixture-s1-001",
+            response.Headers.Location?.OriginalString);
+        Assert.Single(factory.CreationService.Requests);
+    }
+
+    [Fact]
+    public async Task PostCreate_WhenArbitraryFixtureRequestHasOneCollection_RedirectsToSeparatePurchasePage()
+    {
+        var createdSelectionId = Guid.Parse("7e727775-24cb-49e6-9cf5-7e885c43d3e5");
+        factory.CreationService.Reset(SelectionCreationResult.Created(createdSelectionId));
+        using var client = CreateNoRedirectClient();
+        await SignInAsync(client, "buyer-a");
+        var antiForgeryToken = await GetAntiForgeryTokenAsync(client);
+
+        var response = await client.PostAsync(
+            "/selections/new?handler=create",
+            new FormUrlEncodedContent(
+            [
+                new KeyValuePair<string, string>(
+                    "Input.AoiGeoJson",
+                    WebSelectionFixtureLoader.LoadGeometry("selection-valid-s1")),
+                new KeyValuePair<string, string>("Input.StartDate", "2026-09-27"),
+                new KeyValuePair<string, string>("Input.EndDate", "2026-10-27"),
+                new KeyValuePair<string, string>("Input.Collections", "sentinel-1"),
+                new KeyValuePair<string, string>("__RequestVerificationToken", antiForgeryToken)
+            ]));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(
+            $"/selections/{createdSelectionId:D}/purchase?offerId=offer-fixture-demonstration-{createdSelectionId:N}-s1",
+            response.Headers.Location?.OriginalString);
+        var capturedRequest = Assert.Single(factory.CreationService.Requests);
+        Assert.Equal(new DateOnly(2026, 9, 27), capturedRequest.DateRange.Start);
+        Assert.Equal(new DateOnly(2026, 10, 27), capturedRequest.DateRange.End);
+        Assert.Equal(["sentinel-1"], capturedRequest.Collections.Values);
     }
 
     [Fact]

@@ -76,7 +76,7 @@ public sealed class UnauthenticatedAccessPostGisTests(PostGisCheckoutWebFactory 
     }
 
     private static string CheckoutPath(Guid selectionId, string offerId) =>
-        $"/selections/{selectionId:D}/checkout?offerId={Uri.EscapeDataString(offerId)}";
+        $"/selections/{selectionId:D}/purchase?offerId={Uri.EscapeDataString(offerId)}";
 
     private static string OrderPath(Guid orderId) => $"/orders/{orderId:D}";
 

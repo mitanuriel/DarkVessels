@@ -104,7 +104,7 @@ public sealed class CheckoutModel(
 
         var result = await checkoutConfirmationService.ConfirmAsync(requester, confirmation, cancellationToken);
         return result.IsConfirmed
-            ? RedirectToPage("/Orders/Details", new { orderId = result.OrderId!.Value })
+            ? RedirectToPage("/Orders/Index")
             : NotFound();
     }
 }

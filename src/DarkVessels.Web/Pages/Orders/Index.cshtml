@@ -10,7 +10,11 @@
 
 @if (Model.Orders.Count == 0)
 {
-    <p id="orders-empty-state">No orders are available yet.</p>
+    <section id="orders-empty-state" aria-labelledby="orders-empty-state-heading">
+        <p id="orders-empty-state-heading">No orders are available yet.</p>
+        <p>After you confirm a purchase, it will appear here.</p>
+        <a id="orders-empty-state-new-request" asp-page="/Selections/New">Start a new data request</a>
+    </section>
 }
 else
 {
