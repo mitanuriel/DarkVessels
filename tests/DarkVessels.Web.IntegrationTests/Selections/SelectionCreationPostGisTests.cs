@@ -102,7 +102,7 @@ public sealed class SelectionCreationPostGisTests(PostGisSelectionWebFactory fac
         var selections = await factory.GetSelectionsAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("The AOI area exceeds the configured limit.", html, StringComparison.Ordinal);
+        Assert.Contains("The selected area is too large for this request. Zoom in and draw a smaller area.", html, StringComparison.Ordinal);
         Assert.Equal(3, selections.Count);
     }
 

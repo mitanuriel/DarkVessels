@@ -14,6 +14,7 @@
 4. Fixture preview references use the opaque `fixture://` scheme. UI code must not expose local filesystem paths.
 5. Test credentials are created by the test host or injected through an untracked test environment. No password is committed in a fixture file.
 6. Fixture data represents a simulated platform demonstration, not genuine vessel detection, AIS data, or an operational data source.
+7. A self-registered fixture-demo identity is a runtime Identity record, not a committed fixture user. It receives only Buyer and a server-generated private organisation identifier; no real personal data, password, role choice, or existing organisation membership is stored in fixture files.
 
 ## Approved initial test configuration
 
@@ -23,6 +24,7 @@ These values are deliberately small and configurable. They were approved at Gate
 | --- | ---: | --- |
 | `RequestBounds:MaxAoiAreaKm2` | `25` | Makes the source-side area limit visible and safe for a mock platform. |
 | `SourcePolicy:Mode` / `SourcePolicy:LiveEnabled` | `Fixture` / `false` | The current bounded source-policy snapshot is fixture-only; any live configuration is rejected until the controlled live-provider slice exists. |
+| `DemoRegistration:Enabled` | `false` by default; `true` only in an explicit seeded fixture-demo profile | Enables the narrow Buyer-only account route only when fixture identity seeding and fixture source mode are active; it is not production registration. |
 | `RequestBounds:MaxDateRangeDays` | `31` inclusive calendar days | Supports the validated `2024-09-09` through `2024-10-09` example. |
 | `RequestBounds:AllowedCollections` | `sentinel-1`, `sentinel-2` | Matches the validated product scope. |
 | `RequestBounds:MaxOffersPerSelection` | `5` | Keeps review and tests deterministic. |
@@ -52,6 +54,8 @@ These values are deliberately small and configurable. They were approved at Gate
 | `operator-a` | `platform` | Platform operator | Redacted operational diagnostics only. |
 
 The approved P0 operator boundary is deliberately conservative: an operator may inspect cross-organisation **redacted operational records and health**, but not customer AOIs, previews, or full result details. It still requires implementation and access tests.
+
+The embedded identities remain deterministic inputs for ownership tests. A user created through the explicit fixture-demo registration page is persisted only in that local Identity database, receives a fresh `demo-org-*` identifier, and must never be added to this committed fixture catalogue.
 
 ## Fixture cases
 
@@ -91,7 +95,9 @@ The approved P0 operator boundary is deliberately conservative: an operator may 
 - The fixture outcome catalogue embeds and validates the v1 manifest and `outcomes.json`, then resolves only trusted opaque outcome IDs. The executable processor handles `no_data`, successful fixture results, and the six supported normalised failure descriptors. For a success, result metadata comes from the descriptor, while source mode, source identifier, and acquisition time come only from the immutable selected-offer snapshot; descriptor-level provenance is validated for contract integrity but is not persisted. A failure persists only its required category and safe message code, creates no result, and cannot be reprocessed once terminal. Fixture descriptors contain no raw provider payload, credential, or exception text; proving redaction of those live inputs remains later controlled-provider and operations work.
 - The embedded safe-message catalogue validates the manifest's `safeErrors` reference and reads only the `messages` map. Its fixture `redactionSentinel` is validated but never returned. A controlled diagnostic boundary accepts transient raw input only to classify its closed diagnostic kind, drops the raw fields, resolves allow-listed code/text, and returns the fixed `diagnostic_details_unavailable` fallback for an unknown code or kind. Its local tests use the sentinel; this does not turn synthetic fixture input into a real-provider or real-secret claim.
 - The protected fixture result route resolves only the known opaque preview reference through an application-managed endpoint after reauthorising the order. The separately embedded marker catalogue validates `markers.geojson` and resolves a marker only for an exact persisted `fixture` source mode, result ID, and marker-set ID match. The Razor marker data attribute emits only the safe marker ID, WGS84 latitude/longitude, and fixed simulated-demo label; the page never renders a `fixture://` reference, marker-set ID, result ID, owner, organisation, or raw fixture path. Live, unknown, and mismatched results receive no markers.
-- `selection-no-offer` remains an explicit known fixture case: discovery reports that it matched while returning zero offers. A semantically unmatched selection is a separate fail-closed outcome.
+- The 12 November 2026 purchase-flow refinement is recorded as a compatible service-layer extension, not a mutation of the embedded v1 resources: `FixtureOfferCatalog` still exact-matches v1 and still returns an unmatched result for different semantics.
+- `FixtureDemonstrationOfferDiscoveryService` consumes that exact result. It preserves every matched case first, including `selection-no-offer`, then creates one deterministic option per requested collection only for an otherwise-unmatched selection that is still valid under fixture source mode, WGS84 topology, collection, and date-limit policies. Invalid or live selections remain fail-closed.
+- A generated option ID and source identifier are bound to the persisted selection ID and collection; its acquisition time lies deterministically inside the requested dates, its spatial context is the trusted AOI envelope, and its quote is fixed server-side. It uses opaque `outcome-no-data`, so an arbitrary AOI never inherits the known Denmark success preview or marker set. The browser supplies none of these fields.
 - A default test must fail if fixture mode tries to construct a live provider or make a network call.
 - Fixture timings may be absent or deterministic, but they must never be reported as measured production performance.
 - The protected result-map slice uses the same reauthorised result boundary and a read-only Leaflet contract. Its deterministic Node test executes the narrow client guards and safe fallback paths with fake DOM/Leaflet objects; it does not prove a browser-executed map, tile availability, or accessibility experience.

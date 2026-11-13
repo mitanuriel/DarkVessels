@@ -1,20 +1,24 @@
 @page "/selections/{selectionId:guid}"
 @model DarkVessels.Web.Pages.Selections.DetailsModel
 @using System.Globalization
+@{
+    ViewData["Title"] = "Available data";
+}
 
-<h1>Selection review</h1>
+@section Styles {
+    @if (Model.AoiGeoJson is not null)
+    {
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+              integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+              crossorigin="anonymous" />
+    }
+}
+
+<h1>Available data</h1>
 
 @if (Model.AoiGeoJson is not null)
 {
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
-          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-          crossorigin="anonymous" />
-    <style>
-        #selection-review-map { height: 360px; max-width: 760px; }
-        #selection-review-map-status { min-height: 1.5rem; }
-    </style>
-
     <section aria-labelledby="selection-review-map-heading">
         <h2 id="selection-review-map-heading">Selected area</h2>
         <div id="selection-review-map"
@@ -45,13 +49,13 @@ else
 @if (Model.OfferSearch is { HasOffers: true })
 {
     <section id="fixture-offers" aria-labelledby="fixture-offers-heading">
-        <h2 id="fixture-offers-heading">Fixture catalogue offers</h2>
-        <p>These are deterministic fixture catalogue offers, not fulfilled imagery or a live provider result.</p>
+        <h2 id="fixture-offers-heading">Data matching your selection</h2>
+        <p>Choose one option to continue to purchase. No order has been created yet.</p>
         <ul>
             @foreach (var offer in Model.OfferSearch.Offers)
             {
                 <li class="fixture-offer">
-                    <h3>Fixture catalogue offer</h3>
+                    <h3>Data option</h3>
                     <dl>
                         <dt>Collection</dt>
                         <dd>@offer.Collection</dd>
@@ -69,7 +73,7 @@ else
                     </dl>
                     <p><a asp-page="/Selections/Checkout"
                           asp-route-selectionId="@Model.Selection!.Id"
-                          asp-route-offerId="@offer.OfferId">Review simulated checkout</a></p>
+                          asp-route-offerId="@offer.OfferId">Purchase data</a></p>
                 </li>
             }
         </ul>
@@ -78,16 +82,19 @@ else
 else
 {
     <section id="selection-no-offers" aria-labelledby="selection-no-offers-heading">
-        <h2 id="selection-no-offers-heading">Fixture catalogue offers</h2>
-        <p>No fixture catalogue offers are available for this selection.</p>
+        <h2 id="selection-no-offers-heading">No data available</h2>
+        <p>No data matches this selection. No order has been created.</p>
+        <p><a id="selection-no-offers-new-request" asp-page="/Selections/New">Change the request</a></p>
     </section>
 }
 
-@if (Model.AoiGeoJson is not null)
-{
-    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
-            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-            crossorigin="anonymous"></script>
-    <script src="~/js/read-only-leaflet-map.js" asp-append-version="true"></script>
-    <script src="~/js/selection-review-map.js" asp-append-version="true"></script>
+@section Scripts {
+    @if (Model.AoiGeoJson is not null)
+    {
+        <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+                integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+                crossorigin="anonymous"></script>
+        <script src="~/js/read-only-leaflet-map.js" asp-append-version="true"></script>
+        <script src="~/js/selection-review-map.js" asp-append-version="true"></script>
+    }
 }

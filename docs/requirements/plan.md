@@ -48,7 +48,7 @@ Optional for public deployment: reverse proxy/TLS
 | --- | --- | --- |
 | Web application | ASP.NET Core Razor Pages. | Use server-rendered pages for sign-in, orders, checkout, and status instead of a separate frontend application. |
 | Interactive map | Leaflet plus a small drawing/map script. | Limit JavaScript to AOI drawing, image overlay, and clearly labelled demo markers. |
-| Identity | ASP.NET Core Identity with seeded demonstrator accounts. | No self-registration, password recovery, SSO, or generic identity provider in P0. |
+| Identity | ASP.NET Core Identity with seeded demonstrator accounts plus explicitly enabled fixture-demo registration. | A new demo account receives only Buyer and a server-generated private organisation identifier; no production/open registration, recovery, SSO, invitation, or role administration in P0. |
 | Ownership | Role policies plus resource-level checks. | Test buyer-own and analyst-organisation access on server-side records; do not rely on hiding UI controls. |
 | Spatial data | EF Core, Npgsql, PostgreSQL/PostGIS, and NetTopologySuite. | Store/validate a bounded AOI; do not build advanced GIS analysis. |
 | Async work | One Worker Service and a durable PostgreSQL investigation/job record. | One worker and one job type; no external broker in P0. |
@@ -73,7 +73,7 @@ Optional for public deployment: reverse proxy/TLS
 - Redis, RabbitMQ, Celery, Kubernetes, microservices, or a generic event platform.
 - Vessel detection, AIS matching, ML/CV/SNAP, model training, or super-resolution.
 - Native-product bulk download, object storage, multiple workers, autoscaling, or a full monitoring stack.
-- Real payment, registration, password recovery, procurement workflow, or external identity integration.
+- Real payment, production/open registration, email verification, password recovery, lockout, organisation invitation/approval, procurement workflow, or external identity integration.
 
 ### Scope-cut order if time becomes tight
 
@@ -128,7 +128,7 @@ Before feature implementation, create and validate:
 
 **Current Phase 0 artefacts:** [P0 traceability matrix](../testing/traceability.md), [P0 acceptance-test catalogue](../testing/acceptance-catalogue.md), [fixture contract v1](../testing/fixture-contract.md), and [test strategy](../testing/test-strategy.md). They remain the specification baseline. Selected foundation behaviour is now automated and evidenced in the logbook; the full P0 catalogue is not yet automated or passed.
 
-**Current architecture direction:** [minimal domain/lifecycle design](../architecture/minimal-domain-and-lifecycle.md), [security/UI/operations design](../architecture/security-ui-operations.md), [map-first web experience](../architecture/map-first-web-experience.md), and [Gate A review](../architecture/gate-a-review.md) were approved at Gate A or subsequently specified by the project owner. Their described web, worker, security, operational, and deployment behaviours remain implementation work rather than established runtime facts.
+**Current architecture direction:** [minimal domain/lifecycle design](../architecture/minimal-domain-and-lifecycle.md), [security/UI/operations design](../architecture/security-ui-operations.md), [map-first web experience](../architecture/map-first-web-experience.md), and [Gate A review](../architecture/gate-a-review.md) were approved at Gate A or subsequently specified by the project owner. `UX-02` to `UX-04` now provide locally tested map-first shell, safe order-index, full-map selection composition, and client/markup contracts; the described browser, worker, security, operational, live-provider, and deployment behaviours otherwise remain implementation work rather than established runtime facts.
 
 ## 5. Progressive delivery plan
 
@@ -187,6 +187,7 @@ For every row, write/extend the acceptance and automated tests first, then imple
 | Order | Vertical slice | Primary specification trace |
 | --- | --- | --- |
 | 1 | Sign-in, seeded accounts, buyer/analyst organisation visibility, and access denial. | US-00, FR-18, FR-23, QR-12, QR-14 |
+| 1a | Fixture-demo Buyer registration with a private server-generated organisation identifier and automatic entry to the protected map. | US-16, FR-27, QR-01, QR-03, QR-12, QR-14 |
 | 2 | Map shell, AOI/date/collection selection, and server-side bounds validation. | US-01, US-02, FR-01, FR-02, FR-19 |
 | 3 | Deterministic fixture offers and no-offer path. | US-12, FR-22 |
 | 4 | Simulated checkout, one logical order/investigation, and visible queued status. | US-11, US-05, FR-03, FR-09, FR-20 |
@@ -200,7 +201,9 @@ For every row, write/extend the acceptance and automated tests first, then imple
 
 **`DEV-08C` update (11 November 2026):** `AT-OPS-03` now has a separate .NET Worker executable, a one-row durable heartbeat written only after a successful fixture processor cycle, and safe Web health endpoints. `/health/live` proves only that the Web process can answer; `/health/ready` performs a bounded database reachability probe and requires the configured worker's heartbeat to be present, non-future, and recent. Its `database` and `worker` statuses are fixed safe strings, and a missing/stale worker or unavailable database produces `503` without serialising diagnostic detail. The local proofs cover a hosted-worker cycle seam, a real idle PostGIS cycle, and fresh/missing/stale/unreachable readiness paths. This does not provide a deployed Compose topology, migrations, multiple-worker atomic claims, a live-provider probe, browser/operator dashboard, or QR-10 measurement evidence.
 
-**Exit criterion:** A fixture-mode user can sign in, choose an AOI/date, receive an offer, complete the mock purchase, follow fulfilment, and view a labelled result on the map. This is the core presentation baseline.
+**`DEV-02B` update (12 November 2026):** The owner approved an explicitly configured fixture-demo onboarding exception. It is fail-closed unless both `DemoRegistration:Enabled=true` and seeded fixture identity are present. The route creates only a Buyer role with a server-generated `demo-org-*` private organisation identifier, never accepts a role or existing organisation value, signs the user in only after the identity transaction succeeds, and redirects only to the existing protected selection route. It remains distinct from production/open registration: no email, recovery, lockout, invitation, role administration, Identity migration, deployment configuration, or live-provider capability is implied.
+
+**Exit criterion:** A seeded fixture user or newly registered fixture-demo Buyer can sign in, choose an AOI/date, receive an offer, complete the mock purchase, follow fulfilment, and view a labelled result on the map. This is the core presentation baseline.
 
 ### Phase 3 — Presentation-safe deployment and quality evidence
 
@@ -212,14 +215,18 @@ The early verification workflow is intentionally an exception to timing, not a s
 
 - Run the default test suite in CI with no live credentials or internet dependency.
 - Run focused PostGIS integration tests and a small fixture-mode browser suite.
-- Implement the specified map-first shell, compact accessible navigation, and responsive workflow panels without weakening fixture, ownership, or no-network constraints.
+- Validate and refine the implemented map-first shell, compact accessible navigation, and responsive workflow panels through controlled browser evidence without weakening fixture, ownership, or no-network constraints.
 - Produce safe logs, health/readiness checks, status/provenance evidence, and the agreed performance measurements where available.
 - Deploy the fixture-mode stack reproducibly to Hetzner and document start, verify, stop, and restart procedures.
 - Prepare the presentation path and a backup local/container demonstration path.
 
 **Exit criterion:** The P0 fixture flow can be demonstrated from a clean, repeatable deployment with evidence for tests, roles, lifecycle, and operations.
 
-**`UX-01` design update (12 November 2026):** The project owner requested a full-page map-first experience with compact navigation. The resulting [map-first web experience](../architecture/map-first-web-experience.md) specifies a public global map overview, an always-discoverable accessible menu, role-aware navigation, responsive workflow panels, fixture/simulated labelling, and no-JavaScript/tile fallbacks. It does not add a browser live-mode control, an order browser for operators, a generic checkout path, external data access, or browser-test evidence. Shared-layout implementation, the separate ownership-filtered order index, and browser verification remain `UX-02`/`UX-03`/`DEV-10` work.
+**`UX-01`/`UX-02` update (12 November 2026):** The project owner requested a full-page map-first experience with compact navigation. The resulting [map-first web experience](../architecture/map-first-web-experience.md) specifies and now locally implements a public global map overview, an always-discoverable menu, role-aware rendered links, responsive workflow/map styling, fixture/simulated labelling, and no-JavaScript/tile fallback text. It does not add a browser live-mode control, an order browser for operators, a generic checkout path, external data access, or browser-test evidence.
+
+**`UX-03` update (12 November 2026):** The now-implemented protected `/orders` index reuses the canonical `RequestingUser` and `PurchaseOrderReadService` visibility boundary. Buyer receives only own summaries; Maritime Analyst receives same-organisation summaries; Platform Operator receives neither the route nor an order-navigation link. The index projects only an order link, collection, fixture source mode, lifecycle state, and acquisition timestamp. It adds no owner/organisation/selection/confirmation/correlation/preview data, generic checkout, bulk action, or browser proof; controlled browser and viewport evidence remain `DEV-10`.
+
+**`UX-04` refinement (12 November 2026):** The authorised new-selection route is a full-viewport, bounded non-wrapping map with a locked North Atlantic/European operating scale, compact native date/collection request controls, a small enhanced-only `Load a demo request` fixture prefill, and contextual non-hover-only candidate-area actions. The demo remains the exact single-offer `selection-valid-s1` fixture. The form now states the 31-inclusive-day maximum and client enhancement mirrors the server policy: missing, malformed, reversed, or over-limit dates keep the bottom rail disabled and receive visible focusable guidance, while the contextual action remains usable once an AOI exists. A valid `Review purchase details` step requires `Continue to purchase`. Exact named fixture cases remain authoritative; after an exact miss, another valid fixture-mode request gets one deterministic selection-bound demonstration option per requested collection. One collection therefore opens `/selections/{id}/purchase`, while multiple options and the explicit named no-offer fixture retain Available data. Generated option metadata is server-trusted and uses the safe `no_data` outcome, with no live call or fixed Denmark preview for an arbitrary AOI. Purchase data contains the only payment notice and `Confirm purchase` creates the existing order and returns to `/orders`. Its fixed Back parent is New data request. This adds no role, ownership, payment, or live-data capability; controlled browser/viewport/assistive-technology evidence remains `DEV-10`.
 
 ### Phase 4 — Controlled live Copernicus enhancement
 

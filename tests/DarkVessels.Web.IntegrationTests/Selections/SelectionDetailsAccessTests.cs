@@ -21,7 +21,7 @@ public sealed class SelectionDetailsAccessTests(PostGisSelectionWebFactory facto
         var html = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("Selection review", html, StringComparison.Ordinal);
+        Assert.Contains("Available data", html, StringComparison.Ordinal);
         Assert.Contains("id=\"selection-review-map\"", html, StringComparison.Ordinal);
         Assert.Contains("data-aoi-geojson", html, StringComparison.Ordinal);
         Assert.Contains("selection-review-map.js", html, StringComparison.Ordinal);
@@ -44,7 +44,7 @@ public sealed class SelectionDetailsAccessTests(PostGisSelectionWebFactory facto
         var html = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("Selection review", html, StringComparison.Ordinal);
+        Assert.Contains("Available data", html, StringComparison.Ordinal);
         Assert.Contains("id=\"selection-review-map\"", html, StringComparison.Ordinal);
         Assert.Contains("data-aoi-geojson", html, StringComparison.Ordinal);
         Assert.Contains("sentinel-1", html, StringComparison.Ordinal);

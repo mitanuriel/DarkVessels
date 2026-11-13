@@ -1,7 +1,7 @@
 # DarkVessels — Map-First Web Experience
 
-**Status:** Specified design direction — implementation and browser evidence pending
-**Tasks:** `UX-01`; planned implementation `UX-02` and browser evidence `DEV-10`
+**Status:** Local `UX-02` shell, `UX-03` ownership-filtered order index, and `UX-04` full-map selection composition/contract evidence complete — browser, visual, and assistive-technology evidence pending
+**Tasks:** `UX-01`, `UX-02`, `UX-03`, `UX-04`; browser evidence `DEV-10`
 **Purpose:** Turn the product owner's map-first visual direction into an accessible, scope-safe interface specification for the existing fixture-first workflow.
 
 **Related documents:** [product specification](../requirements/specs.md) · [security, UI flow, and operations design](security-ui-operations.md) · [technical plan](../requirements/plan.md) · [acceptance catalogue](../testing/acceptance-catalogue.md)
@@ -12,10 +12,10 @@ The public home route (`/`) becomes a **map-first world overview**, rather than 
 
 The application shell is deliberately quiet: a small brand/status cluster and compact upper-corner navigation sit above the map, while the current workflow appears in a readable panel. The navigation control must be visually subtle, but never literally invisible. It remains a persistent labelled button that is visible on focus and discoverable without hover or a pointer.
 
-This is a presentation and information-architecture refinement only. It does not:
+This is a presentation and information-architecture refinement. `UX-02` itself did not:
 
 - alter server-side authorisation, organisation isolation, or direct-route enforcement;
-- create self-service registration, a real payment route, a generic checkout shortcut, or a customer-record browser for operators;
+- create the later, separately gated fixture-demo registration route, a real payment route, a generic checkout shortcut, or a customer-record browser for operators;
 - expose a live-source browser toggle, credentials, Copernicus requests, or provider diagnostics;
 - change fixture/lifecycle/result semantics; or
 - claim that a browser, accessibility, visual, tile-service, or deployment test has already passed.
@@ -23,11 +23,13 @@ This is a presentation and information-architecture refinement only. It does not
 The functional workflow remains deliberately bounded:
 
 ```text
-home map → sign in → new data request → selection review/offers
-         → simulated checkout → order status → result map
+home map → create fixture-demo account or sign in → new data request
+         → full-map candidate AOI + request controls → Purchase data
+         → review purchase details → Purchase data → Confirm purchase
+         → My orders → authorised order status → result map
 ```
 
-“Purchase” in navigation is therefore named **New data request**. Checkout remains available only after the server has authorised a selection and rediscovered a valid offer.
+“Purchase” in navigation is therefore named **New data request**. A saved selection with exactly one trusted fixture option proceeds directly to Purchase data; Available data remains the review/fallback page for multiple or no options. In fixture mode, exact named cases remain authoritative and another valid request receives one deterministic server-generated demonstration option per requested collection, so an unmatched single-collection request also has a complete purchase path without a provider call.
 
 ## 2. Visual direction
 
@@ -35,12 +37,12 @@ The intended visual language is calm, maritime, and professional rather than das
 
 | Element | Direction | Constraint |
 | --- | --- | --- |
-| Map canvas | Full-bleed neutral world map, initially at a global overview (approximately zoom 2). | It must not imply unrestricted/global data acquisition. |
-| Shell | Deep navy/blue translucent panels above the map, with enough separation to read safely. | Actual foreground/background combinations must be checked for WCAG AA contrast before implementation is accepted. |
+| Map canvas | Full-bleed neutral maritime map, initially at a North Atlantic/European operating overview (zoom 3 minimum). | It must not imply unrestricted/global data acquisition. |
+| Shell | Deep navy/blue translucent panels above the map, with enough separation to read safely. | Actual foreground/background combinations still require WCAG AA contrast evaluation before browser acceptance. |
 | Primary action | Restrained cyan/teal accent with a text label, for example “Start data request”. | Colour is never the only signal. |
 | Fixture/demo state | Persistent text badge such as “Fixture demonstration — simulated data”. | It remains visible on offer, checkout, order, and result states; it cannot be hidden in navigation. |
 | Warning/error | Warm amber/red plus plain-language text and an appropriate status role. | No raw provider, credential, or internal diagnostic text is shown. |
-| Typography | One clear product title, page heading, readable body text, and concise metadata labels. | Do not shrink essential controls below a practical touch/keyboard target. |
+| Typography | One clear product title, page heading, readable body text, and concise metadata labels. Large display titles use a restrained medium weight, readable line height, and modest letter spacing rather than ultra-heavy treatment. | Do not shrink essential controls below a practical touch/keyboard target. |
 
 The visual treatment may evolve during implementation, but it must preserve the information hierarchy and semantic constraints in this document. A design token palette is an implementation detail; no unverified contrast claim or pixel-perfect screenshot is acceptance evidence.
 
@@ -48,37 +50,41 @@ The visual treatment may evolve during implementation, but it must preserve the 
 
 ### 3.1 Layered composition
 
-On map-oriented routes, the shell uses the map as the main canvas and layers only three stable elements above it:
+On map-oriented routes, the shell uses the map as the main canvas and layers only a small number of stable elements above it. The authorised new-selection route is intentionally not a conventional form in a card: it is a full-viewport map workspace.
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────┐
 │ DarkVessels                         [Fixture demonstration] [Menu ≡]     │
 │                                                                          │
-│                         full-viewport world/map canvas                  │
+│                  full-viewport interactive selection map                │
 │                                                                          │
-│  ┌──────── workflow panel ────────┐                                    │
-│  │ New data request                │                                    │
-│  │ Safe step context / form /      │                                    │
-│  │ validation / clear next action  │                                    │
-│  └─────────────────────────────────┘                                    │
+│             ┌ contextual candidate-area actions ┐                       │
+│             │ Review area/dates · remove area    │                       │
+│             └────────────────────────────────────┘                       │
+│                                                                          │
+│       [Alternative area input]                  [date/collection rail] │
 │                                                                          │
 │ map attribution and an accessible map-unavailable fallback              │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-The initial public map contains no selection, organisation, order, result, or operator data. It has a concise non-map explanation of the demonstration and a visible sign-in path. Map data is contextual only: an authorised selection, offer, order, or result route can add its own bounded AOI/preview/marker layer after its existing server-side access check succeeds.
+The initial public map contains no selection, organisation, order, result, or operator data. It has a concise non-map explanation of the demonstration and visible fixture-demo account/sign-in paths when the separate registration policy is enabled. Map data is contextual only: an authorised selection, offer, order, or result route can add its own bounded AOI/preview/marker layer after its existing server-side access check succeeds.
 
-The page uses dynamic viewport height (`100dvh`) rather than fixed pixel map heights. Panels scroll independently only when necessary; important actions and status remain visible without requiring a hover gesture.
+The new-selection canvas does not consume its primary visual space with a signed-in name, organisation identifier, role summary, or raw GeoJSON text. The compact menu remains the location for available navigation. A persistent request-control overlay provides labelled native dates, the visible 31-inclusive-day maximum, collection selection, a disabled-until-valid `Purchase data` rail action, and an enhanced-only exact-fixture loader. Once an AOI is complete, contextual `Purchase data` stays enabled. Missing, malformed, reversed, or over-limit request details are named, highlighted, and focused without opening an actionable review; the same policy blocks a server-returned invalid draft from reopening it. Valid details open `Review purchase details`, and `Continue to purchase` saves only the selection. The server first preserves an exact named fixture result, then derives deterministic server-trusted demonstration options for an otherwise-unmatched valid fixture request. Exactly one option opens Purchase data; multiple/none open Available data. Server-returned AOI errors keep the alternative input expanded. These controls remain usable by click, touch, keyboard, and the alternate GeoJSON route; none purchases automatically.
+
+The page uses dynamic viewport height (`100dvh`) rather than fixed pixel map heights. Panels scroll independently only when necessary; important actions and status remain visible without requiring a hover gesture. The labelled `Alternative area input` is a semantic disclosure: it de-emphasises the raw GeoJSON field in the normal pointer-led view while keeping a complete non-pointer/no-JavaScript route.
 
 ### 3.2 Page blueprints
 
 | Route/state | Map role | Panel content | Primary safe action |
 | --- | --- | --- | --- |
-| Public home | Global orientation only; no protected or catalogue data. | What the demonstration does, fixture/simulated explanation, sign-in invitation. | Sign in. |
+| Public home | Global orientation only; no protected or catalogue data. | What the demonstration does, fixture/simulated explanation, a gated demo-account invitation, and sign-in path. | Create demo account or sign in. |
+| Fixture-demo registration | No interactive selection required. | Display name, user ID, password/confirmation, clear Buyer-only simulation explanation, and safe validation message. | Create account, then enter New data request. |
 | Sign in | Optional quiet geographic backdrop; no interactive selection required. | Existing safe sign-in form and error message. | Sign in. |
-| New selection | Interactive bounded AOI map. | Date, collection, clear instructions, validation, and the existing labelled GeoJSON keyboard alternative. | Review request. |
-| Selection review/offers | Read-only AOI context. | Dates, collection, safe offer context or clear no-offer state. | Continue only for a valid discovered offer. |
-| Simulated checkout | Read-only selected AOI context where useful. | Quote, explicit no-payment/simulated label, confirmation/cancel path. | Confirm simulated order. |
+| New selection | Full-viewport interactive bounded AOI map at a non-wrapping, no-zoom-out North Atlantic/European operating overview. | Compact native date controls with a 31-inclusive-day maximum, collection chooser, exact single-offer demo loader, non-modal `Review purchase details`, contextual Purchase data/Remove area actions, and an explicit labelled GeoJSON alternative. | Load a demo request or draw an area, then Purchase data; missing/invalid details receive visible focusable guidance and valid single-collection fixture requests can continue to the separate purchase page. |
+| Available data | Read-only AOI context. | Dates, collection, multiple matching options or a clear no-data state. | Choose an option to purchase data. |
+| Purchase data | Read-only selected AOI context where useful. | Quote, the one fixture/no-payment notice, final confirmation, and safe map return. | Confirm purchase, then return to the protected order index. |
+| Orders index | No customer-wide map or cataloguing context. | Only the current Buyer’s own, or Analyst’s same-organisation, safe order summaries, including a newly simulated order after confirmation. | View an authorised order detail. |
 | Order status | Contextual AOI/result state only when authorised. | Persisted safe lifecycle state, timestamps, and next safe status. | View result only when a successful result exists. |
 | Result | Read-only preview/marker context only when authorised. | Safe provenance, source/fixture label, marker legend, and no-detection wording. | Return to order or start a new request. |
 | Operator route | No customer AOI, preview, order, or result map. | Existing redacted opaque operations detail only. | Return to safe operator/account context. |
@@ -100,31 +106,37 @@ The upper-corner control is a native button with a visible text alternative such
 
 The menu is a convenience layer, never the security boundary. Its links are server-rendered from the trusted session where possible, and every target still applies the existing server-side authentication, role, ownership, antiforgery, and resource checks.
 
-### 4.2 Navigation matrix
+### 4.2 Hierarchy back navigation
+
+Every non-home route presents the same visible **Back** link beside the compact menu. It is route-aware rather than a browser-history shortcut: sign-in, registration, access-denied, new selection, orders index, and operation detail return to Home; selection review returns to New data request; checkout returns to its selection review; order detail returns to the scoped order index; result detail returns to its order; and preview returns to its result. Unknown future routes fail safely to Home. The resolver accepts only the current server route values and fixed internal paths; it does not consume a caller-supplied return URL or bypass any destination authorisation check.
+
+### 4.3 Navigation matrix
 
 | Session state | Visible navigation | Explicit restriction |
 | --- | --- | --- |
-| Visitor | Home, concise demonstration information, Sign in. | No selection, checkout, order, result, or operations link; protected direct URLs still challenge safely. |
-| Buyer | Home, New data request, Sign out; My orders only after the planned protected index exists. | Never show another buyer's records; no generic checkout link. |
-| Maritime analyst | Home, New data request, Sign out; Organisation orders only after the planned protected index exists. | Only same-organisation customer records; no operator functions. |
-| Platform operator | Home, account/sign-out and any separately authorised safe operational entry point. | No customer selection/order/result browser, AOI, preview, or broadly enumerated operator records. |
+| Visitor | Home, concise demonstration information, Create demo account and Sign in only when fixture-demo registration is enabled. | No selection, checkout, order, result, or operations link; the registration form cannot select a role or existing organisation, and protected direct URLs still challenge safely. |
+| Buyer | Home, New data request, My orders; Sign out only after its route exists. | Never show another buyer's records; no generic checkout link. |
+| Maritime analyst | Home, New data request, Organisation orders; Sign out only after its route exists. | Only same-organisation customer records; no operator functions. |
+| Platform operator | Home; account/sign-out or any safe operational entry only after its route exists. | No customer selection/order/result browser, AOI, preview, or broadly enumerated operator records. |
 
-The current product has protected order details but no order-index route. The “My orders” and “Organisation orders” controls are therefore specified navigation targets, not a claim that those routes exist now. `UX-02` must omit them until `UX-03` has added a separately tested, ownership-filtered index; they must not be replaced by unfiltered browsing.
+The protected `/orders` index is the only list route for customer orders. It projects safe summary fields after applying Buyer-own or Analyst-same-organisation filtering in the server-side query; it is not a generic record browser. The “My orders” and “Organisation orders” controls therefore appear only for their corresponding roles, while Platform Operator remains excluded from both the route and navigation.
+
+The current shell deliberately renders only implemented routes: when the separate fixture-demo policy is enabled, Visitor sees Home, Create demo account, and Sign in; Buyer sees Home, New data request, and My orders; Maritime Analyst sees Home, New data request, and Organisation orders; Platform Operator sees Home. No sign-out or account page is currently implemented, so this slice does not invent one. Every omitted link remains an unmodified server-side authorisation decision, not a client-side restriction.
 
 ## 5. Responsive and accessible behaviour
 
 | Viewport | Map | Workflow panel | Navigation |
 | --- | --- | --- | --- |
-| Desktop (about 1024px and wider) | Occupies the entire viewport behind the shell. | Fixed-width side sheet with a readable maximum width; map remains visible. | Upper-corner disclosure menu. |
-| Tablet | Retains map context with a narrower side or bottom panel according to available width. | Does not cover every action or map attribution. | Same labelled control; links remain touch-sized. |
-| Compact/mobile | Retains a useful map region where appropriate. | Full-width bottom sheet/stacked panel with stable headings, visible close/back actions, and normal document scrolling. | Same control; no hover-only interaction or tiny icon-only critical action. |
+| Desktop (about 1024px and wider) | New selection occupies the full viewport behind the compact shell. | A bottom request-control rail keeps labelled native dates/collections visible; the candidate action card is positioned contextually above the completed AOI. | Upper-corner disclosure menu plus a hierarchy Back link on non-home routes. |
+| Tablet | Retains map context with narrower, bounded overlays. | Request controls and candidate actions do not cover every map action or attribution. | Same labelled controls; links remain touch-sized. |
+| Compact/mobile | Retains a useful map region where appropriate. | Request controls remain a full-width bottom rail; the candidate action card constrains or scrolls safely rather than relying on a hover sheet. | Same controls; no hover-only interaction or tiny icon-only critical action. |
 
 All viewport variants must retain:
 
 1. a skip link to the main workflow content;
 2. logical heading order and landmarks;
 3. visible focus, readable status text, and meaningful labels that do not depend on colour or position;
-4. the existing labelled GeoJSON field as the non-pointer way to define an AOI;
+4. the explicit labelled `Alternative area input` disclosure as the non-pointer way to define an AOI;
 5. a static server-rendered description/validation path when JavaScript is unavailable; and
 6. a readable map/tile-unavailable message when the basemap or client script cannot load.
 
@@ -138,13 +150,15 @@ Browser tests must run against the local fixture stack and must not depend on a 
 
 ## 7. Acceptance and delivery sequence
 
-The design adds the following planned acceptance scenarios:
+The following scenarios now have partial local contract evidence; fixture-browser proof remains planned:
 
 | Scenario | Intended proof | Evidence layer |
 | --- | --- | --- |
-| `AT-UX-01` | Public home is a full-viewport, global map-first shell with no protected data and a meaningful non-map fallback. | Fixture browser plus ordinary markup contract where practical. |
-| `AT-UX-02` | The compact menu is keyboard/screen-reader discoverable, closes predictably, and displays only the current role's permitted entry points; direct routes remain server-protected. | Fixture browser and authorisation integration. |
+| `AT-UX-01` | Public home is a full-viewport, global map-first shell with no protected data and a meaningful non-map fallback. | Implemented default-markup contract; fixture browser pending. |
+| `AT-UX-02` | The compact menu is keyboard/screen-reader discoverable, closes predictably, and displays only the current role's permitted entry points; direct routes remain server-protected. | Implemented authorisation/markup and Node disclosure contract; fixture browser pending. |
+| `AT-ORD-01` | Buyer and Analyst receive only scoped, safe order summaries; Visitor and Operator have no index access. | Implemented Web contract and PostGIS visibility query; fixture browser pending. |
 | `AT-UX-03` | Selection remains usable through labelled HTML/GeoJSON controls when pointer interaction, tiles, or JavaScript are unavailable. | Web contract and fixture browser. |
 | `AT-UX-04` | Desktop and compact layouts preserve a visible primary action, readable status, and usable navigation without a focus trap. | Fixture browser at controlled viewport sizes. |
+| `AT-UX-05` | A completed candidate AOI exposes contextual Purchase data/Remove area controls; missing, reversed, malformed, over-31-day, and server-returned AOI errors receive visible focusable guidance, then a valid selected-value review safely enters direct Purchase data or Available data without automatic order creation. | Implemented Web/client contract; fixture browser pending. |
 
-`UX-01` is a completed specification task once this document and the linked requirements are reviewed. `UX-02` is a future implementation slice: introduce a shared Razor layout, responsive stylesheet, compact menu behaviour, and page-by-page panel/map composition without changing product data rules. `UX-03` is the separate ownership-filtered orders-index slice that may make the Buyer/Analyst order links real. Browser execution and accessibility/visual evidence remain part of `DEV-10`; no browser framework or external map dependency is added by this documentation slice.
+`UX-01` is a completed specification task. `UX-02` provides the shared shell and `UX-03` the scoped order index. `UX-04` makes only the authorised selection page a full-map workspace, with an exact known demo request, policy-derived date guidance, a selected-value review, and a trusted server decision between direct Purchase data and Available data. Exact fixture cases remain unchanged; a valid exact miss receives one selection-bound `no_data` demonstration option per requested collection, never a live lookup or the fixed success preview. Purchase data retains the sole payment notice and fixed New data request parent. Formal browser/viewport/assistive-technology evidence remains `DEV-10`.

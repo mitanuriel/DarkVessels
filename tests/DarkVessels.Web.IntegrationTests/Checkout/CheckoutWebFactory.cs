@@ -130,13 +130,31 @@ public sealed class RecordingCheckoutConfirmationService(List<string> callSequen
 
 public sealed record RecordedOrderRead(Guid OrderId, RequestingUser Requester);
 
+public sealed record RecordedOrderListRead(RequestingUser Requester);
+
 public sealed class RecordingPurchaseOrderReadService(List<string> callSequence) : IPurchaseOrderReadService
 {
     private readonly List<RecordedOrderRead> _requests = [];
+    private readonly List<RecordedOrderListRead> _listRequests = [];
 
     public PurchaseOrder? Result { get; set; }
 
+    public IReadOnlyList<VisiblePurchaseOrderSummary> ListResult { get; set; } = [];
+
     public IReadOnlyList<RecordedOrderRead> Requests => _requests;
+
+    public IReadOnlyList<RecordedOrderListRead> ListRequests => _listRequests;
+
+    public Task<IReadOnlyList<VisiblePurchaseOrderSummary>> ListVisibleAsync(
+        RequestingUser requester,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(requester);
+
+        callSequence.Add("order-list-read");
+        _listRequests.Add(new RecordedOrderListRead(requester));
+        return Task.FromResult(ListResult);
+    }
 
     public Task<PurchaseOrder?> FindVisibleAsync(
         Guid orderId,
@@ -151,6 +169,8 @@ public sealed class RecordingPurchaseOrderReadService(List<string> callSequence)
     public void Reset()
     {
         _requests.Clear();
+        _listRequests.Clear();
         Result = null;
+        ListResult = [];
     }
 }

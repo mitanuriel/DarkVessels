@@ -2,7 +2,7 @@
 
 **Repository name:** `DarkVessels`\
 **Project description:** Maritime data-ordering and acquisition demonstration platform\
-**Status:** Validated baseline v1.1 — map-first experience refinement specified 12 November 2026\
+**Status:** Validated baseline v1.2 — map-first experience and fixture-demo registration refinement approved 12 November 2026\
 **Purpose:** Define the validated product behaviour, scope, user stories, functional requirements, and acceptance criteria.
 
 **Related documents:** [technical plan](plan.md) · [task backlog](tasks.md) · [map-first web experience](../architecture/map-first-web-experience.md)
@@ -32,7 +32,7 @@ The platform has two data modes. The enabled mode is an environment/operator pol
 ### In scope for the MVP
 
 - A user-defined area of interest (AOI) and date range.
-- Multi-role login and organisation ownership boundaries; self-service registration and password recovery are not part of the first release.
+- Multi-role login and organisation ownership boundaries, plus an explicitly configured fixture-demo registration path that creates only a Buyer account with a server-generated private organisation identifier. Production/open registration, email confirmation, recovery, lockout, invitations, and role administration are not part of the first release.
 - A map-first, responsive application shell: a public world-map overview; accessible, role-aware navigation; and an interactive map for AOI drawing/editing, catalogue/result context, and result presentation.
 - A single-item, explicitly simulated data-purchase flow: mark a valid place on the map, choose an unambiguous date range, discover an eligible data offer, review a mock price/quote, confirm an order, and follow asynchronous fulfilment. No real money changes hands.
 - A queued investigation lifecycle: validation, queued, acquiring, processing, succeeded, no-data, and failed; cancellation is optional follow-up scope.
@@ -49,6 +49,7 @@ The platform has two data modes. The enabled mode is an environment/operator pol
 - Reimplementing vessel detection, computer vision, SAR/wake detection, ML models, training pipelines, or AIS matching.
 - Copying historic company code, secrets, data, databases, branding, accounts, payment, or purchasing behaviour.
 - Real payment processing, invoicing, tax handling, refunds, procurement approval workflows, or satellite tasking.
+- Production/open self-service registration, email verification, password recovery, lockout, organisation invitations/approval, SSO, or client-selected roles.
 - Recreating the former production infrastructure or promising production-scale availability.
 - Exposing Copernicus credentials in a browser, source control, logs, or test fixtures.
 - An unrestricted bulk-download service.
@@ -76,7 +77,7 @@ Client-side validation happens before a record is created. An accepted investiga
 
 The P0 user flow is:
 
-`sign in -> select AOI/time/source on map -> review available data offers -> confirm mock purchase -> queued fulfilment -> result on map`
+`create demo account or sign in -> select AOI/time/source on map -> review available data offers -> confirm mock purchase -> queued fulfilment -> result on map`
 
 ### Epic 0 — Access and mock purchasing
 
@@ -92,6 +93,16 @@ As an organisation user, I want to sign in with my assigned role so that selecti
 4. Given an organisation buyer, maritime analyst, or platform operator, when each uses the platform, then each is granted only the actions appropriate to the assigned role.
 5. Given an organisation buyer and a maritime analyst from the same organisation, when they view orders and results, then the buyer can view only their own records while the analyst can view every organisation record.
 
+#### US-16 — Create an isolated demonstration account (P0)
+
+As a visitor evaluating the fixture demonstration, I want to create a safe Buyer-only account so that I can reach the interactive map workflow without receiving another user's access.
+
+**Acceptance criteria**
+
+1. Given explicitly enabled fixture-demo registration and valid display name, user ID, and password input, when a visitor registers, then the platform persists a new account with only the Buyer role and a server-generated private organisation identifier, creates a session, and redirects to the new-selection route.
+2. Given invalid or duplicate registration input, a disabled demo-registration policy, or an already authenticated visitor, when registration is attempted, then the platform returns a safe response without creating another account or session and without exposing a password.
+3. Given a visitor submits registration data, when the account is created, then the visitor cannot choose a role or an existing organisation identifier and cannot receive maritime-analyst or platform-operator capability through the registration path.
+
 #### US-15 — Navigate a map-first platform (P0)
 
 As a visitor or authorised organisation user, I want a map-first application shell and compact navigation so that I can begin or resume only the workflows available to me without losing geographic context.
@@ -105,6 +116,7 @@ As a visitor or authorised organisation user, I want a map-first application she
 5. Given a platform operator opens navigation, when actions are shown, then no customer selection, order, result, AOI, preview, or broad customer-record browse route is exposed; server-side authorisation remains decisive for every direct URL.
 6. Given an authorised user enters selection, offer review, simulated checkout, order, or result workflow, when the page renders, then the map remains the principal visual context while a responsive panel presents safe step context, validation, and the next action.
 7. Given JavaScript, map tiles, or pointer interaction are unavailable, when a supported workflow renders, then the user can still understand page state and complete supported form actions through labelled HTML controls and text alternatives.
+8. Given an authorised user completes a candidate AOI through the map or the labelled alternative input, when it is ready for request details, then the full-map selection route exposes compact date/collection controls and contextual non-hover-only `Purchase data`/remove-area actions. Once an AOI exists the contextual action remains available; missing, malformed, reversed, or over-limit dates and a missing collection are explained visibly, the responsible control is highlighted, and the first problem receives focus while the bottom rail remains disabled. The configured limit is shown as 31 inclusive days. After area, dates, and collection are valid, a non-modal `Review purchase details` summary shows the chosen values and requires explicit `Continue to purchase` submission. That action saves only the selection and, for exactly one trusted option, opens the dedicated Purchase data page; multiple or no options open the Available data fallback. Neither completion nor opening that summary purchases or creates an order.
 
 #### US-11 — Purchase data for a marked place and time (P0)
 
@@ -112,11 +124,11 @@ As an end user, I want to buy available satellite data for a place I marked on t
 
 **Acceptance criteria**
 
-1. Given an authenticated end user marks a valid AOI on the map and chooses a valid date range, when eligible data offers exist, then the platform allows the user to select one offer for purchase. The platform stores dates unambiguously; for example, 9 September to 9 October 2024 is recorded as `2024-09-09` through `2024-10-09`.
-2. Given a valid selection with an available data offer, when the user opens checkout, then the platform shows the selected AOI, time range, selected offer, a clearly simulated price/quote, and a statement that no real payment is taken.
-3. Given an authenticated user confirms the simulated purchase, when the order is placed, then the platform creates an order linked to the selection and queues its fulfilment investigation exactly once.
-4. Given no eligible offer exists, when the user tries to proceed to checkout, then the platform clearly explains that no data is available and does not create an order or job.
-5. Given the user abandons or cancels checkout before confirmation, when the user leaves checkout, then no order is placed and no fulfilment job is queued.
+1. Given an authenticated end user marks a valid AOI on the map, chooses no more than 31 inclusive days, and requests one collection in fixture mode, when no exact named fixture case matches, then the platform creates one deterministic server-trusted demonstration option and continues directly to the separate Purchase data page. Exact named fixtures remain authoritative; two requested collections produce multiple options and an explicit named no-offer fixture produces none, so those outcomes use Available data. The platform stores dates unambiguously; for example, 9 September to 9 October 2024 is recorded as `2024-09-09` through `2024-10-09`.
+2. Given a valid selection with an available data option, when the user opens Purchase data, then the platform shows the selected AOI, time range, selected option, quote, and the clear notice: `This is a fixture demonstration. No real payment is taken. Confirming creates a demonstration order.`
+3. Given an authenticated user confirms purchase, when the order is placed, then the platform creates an order linked to the selection and queues its fulfilment investigation exactly once before returning the owner to the protected appropriate order index.
+4. Given no eligible offer exists, when the user enters the Available data fallback, then the platform clearly explains that no data is available and does not create an order or job.
+5. Given the user abandons or leaves Purchase data before confirmation, when the user returns to the new request map, then no order is placed and no fulfilment job is queued.
 6. Given an order has been placed, when the owner views it, then the platform shows the associated investigation's fulfilment status and final outcome.
 
 ### Epic A — Create an investigation
@@ -140,7 +152,7 @@ As an organisation analyst/buyer, I want to review available satellite-data offe
 1. Given a valid live selection, when the user requests available offers, then the platform performs a bounded catalogue search using the selection's AOI, date range, and requested collection(s).
 2. Given matching products are available, when the offers are shown, then each offer includes source collection, acquisition time, source identifier, and usable spatial context; optional thumbnails must be clearly distinguished from the fulfilled result preview.
 3. Given no matching product is available, when the search completes, then the platform shows a clear no-offer state and prevents checkout for that selection.
-4. Given fixture mode, when the user requests offers, then the platform returns a deterministic fixture offer set without contacting Copernicus.
+4. Given fixture mode, when the user requests offers, then the platform first resolves the exact versioned fixture cases and otherwise creates one deterministic, selection-bound demonstration option per valid requested collection without contacting Copernicus. Its quote, source label, spatial context, acquisition time, and safe `no_data` outcome are derived server-side; the browser cannot supply them. A clearly labelled sample request may load the known versioned single-offer fixture into the map controls; loading it must not submit, create a selection, or create an order.
 
 #### US-02 — Choose a bounded data request (P0)
 
@@ -285,11 +297,12 @@ As a maritime analyst, I want to review a completed organisation order and recor
 | FR-19 | The system shall provide an interactive map that supports AOI selection and result/preview context. | US-01, US-07 |
 | FR-20 | The system shall present an explicitly simulated data offer and purchase confirmation without invoking a real payment provider. | US-11 |
 | FR-21 | The MVP live-data result shall be a human-readable clipped/rendered image preview with source provenance; native product download is not required. | US-04, US-07 |
-| FR-22 | The system shall return a bounded, owner-visible set of available live or fixture data offers for a valid selection and prevent checkout where no offer is available. | US-12 |
+| FR-22 | The system shall return a bounded, owner-visible set of available live or fixture data offers for a valid selection; fixture mode may derive deterministic server-trusted demonstration options after exact fixture lookup, and checkout remains prevented where no offer is available. | US-12 |
 | FR-23 | The system shall enforce role-based access for organisation buyers, maritime analysts, and platform operators, including an operational review record that does not alter source results. | US-00, US-13 |
 | FR-24 | The system shall display deterministic, explicitly simulated vessel-like markers for eligible fixture/demonstration results and shall not present them as real detections. | US-14 |
 | FR-25 | The system shall provide a map-first application shell with accessible, role-aware navigation that neither discloses protected records nor bypasses the existing workflow and ownership checks. | US-15, US-00 |
 | FR-26 | The system shall present map-supported workflows in a responsive layout with a keyboard-operable alternative for every pointer-dependent action needed to complete a supported workflow. | US-01, US-07, US-15 |
+| FR-27 | In explicitly enabled fixture-demo mode, the system shall create only Buyer accounts with server-generated private organisation identifiers, establish a cookie session, and route the new user to the protected selection workflow without accepting a client-selected role or existing organisation. | US-16 |
 
 ## 6. Quality and testability requirements
 
@@ -319,7 +332,7 @@ These are product constraints, not tool or framework choices.
 
 ### MVP / P0
 
-US-00, US-01, US-02, US-03, US-04, US-05, US-07, US-09, US-11, US-12, US-14, and US-15, plus QR-01 through QR-17.
+US-00, US-01, US-02, US-03, US-04, US-05, US-07, US-09, US-11, US-12, US-14, US-15, and US-16, plus QR-01 through QR-17.
 
 ### Deliberate follow-up / P1
 
@@ -343,6 +356,10 @@ Drawing markers on a map is small, normal web-application work. Producing a **cr
 
 The product requirements baseline was validated by the project owner on 29 October 2026. This confirms the P0 stories, their acceptance criteria, the performance experiment, and the MVP boundary described in this document.
 
-On 12 November 2026, the project owner requested a map-first full-page experience with compact navigation. `US-15`, `FR-25`, `FR-26`, and `QR-17` record that refinement together with the detailed [map-first web experience](../architecture/map-first-web-experience.md). It is a specified design direction, not evidence that the shared layout, responsive behaviour, browser execution, or accessibility evaluation has been implemented or passed.
+On 12 November 2026, the project owner requested a map-first full-page experience with compact navigation. `US-15`, `FR-25`, `FR-26`, and `QR-17` record that refinement together with the detailed [map-first web experience](../architecture/map-first-web-experience.md). The same-day `UX-02` slice implements the shared Razor shell, responsive stylesheet, role-safe rendered navigation, and local markup/client contracts. It is not evidence of browser viewport behaviour, keyboard or screen-reader execution, contrast evaluation, external tile availability, deployment, hosted CI, or a completed accessibility evaluation.
+
+Later on 12 November 2026, the project owner approved the narrow `US-16`/`FR-27` scope change: an explicitly configured fixture-demo registration path may create a Buyer-only account with a server-generated private organisation identifier and send that user to the existing protected map workflow. It is not approval for production/open registration, email verification, password recovery, lockout, invitations, role administration, SSO, or a deployment identity schema.
+
+Later on 12 November 2026, the project owner refined the authorised new-selection route into a full-viewport map canvas: the primary visual flow omits a signed-in identity block and always-exposed edit/code controls, uses compact native date/collection request controls over the map, and exposes contextual area actions only after a candidate polygon is ready. Its North Atlantic/European operating view is the minimum selectable zoom and does not wrap repeated copies of the world; users can zoom in and navigate the bounded world but cannot zoom farther out to an unhelpfully distant global view. A labelled GeoJSON route remains an explicit alternative disclosure for non-pointer or JavaScript-unavailable use. Before offer review, a client-side non-modal summary displays the selected AOI/date/collection inputs and requires an explicit confirmation; its server submission remains the existing trusted validation boundary. This refinement does not alter server-side selection validation, ownership, offer discovery, checkout authorisation, or the simulated-only payment boundary.
 
 Technical decisions are maintained in [plan.md](plan.md); delivery work is maintained in [tasks.md](tasks.md). Neither document may expand this validated scope without an explicit change here.

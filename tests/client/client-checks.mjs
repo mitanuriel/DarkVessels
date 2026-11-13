@@ -1,0 +1,4 @@
+import "./result-map.test.mjs";
+import "./home-map.test.mjs";
+import "./selection-map.test.mjs";
+import "./site-navigation.test.mjs";

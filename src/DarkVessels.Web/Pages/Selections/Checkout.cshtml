@@ -1,12 +1,15 @@
-@page "/selections/{selectionId:guid}/checkout"
+@page "/selections/{selectionId:guid}/purchase"
 @model DarkVessels.Web.Pages.Selections.CheckoutModel
 @using System.Globalization
+@{
+    ViewData["Title"] = "Purchase data";
+}
 
-<h1>Simulated checkout</h1>
+<h1>Purchase data</h1>
 
-<section id="simulated-checkout" aria-labelledby="simulated-checkout-heading">
-    <h2 id="simulated-checkout-heading">Review fixture data request</h2>
-    <p>This is a deterministic fixture offer. No real payment is taken.</p>
+<section id="purchase-data" aria-labelledby="purchase-data-heading">
+    <h2 id="purchase-data-heading">Confirm purchase</h2>
+    <p id="purchase-fixture-notice">This is a fixture demonstration. No real payment is taken. Confirming creates a demonstration order.</p>
 
     <dl>
         <dt>Selected area of interest</dt>
@@ -40,13 +43,13 @@
             east @Model.Offer.SpatialContext.MaximumLongitude.ToString("F4", CultureInfo.InvariantCulture),
             north @Model.Offer.SpatialContext.MaximumLatitude.ToString("F4", CultureInfo.InvariantCulture)
         </dd>
-        <dt>Simulated quote</dt>
-        <dd id="simulated-quote">@Model.Offer.SimulatedQuote.Currency @Model.Offer.SimulatedQuote.Amount.ToString("F2", CultureInfo.InvariantCulture) — @Model.Offer.SimulatedQuote.Label</dd>
+        <dt>Quote</dt>
+        <dd id="simulated-quote">@Model.Offer.SimulatedQuote.Currency @Model.Offer.SimulatedQuote.Amount.ToString("F2", CultureInfo.InvariantCulture)</dd>
     </dl>
 
     <form method="post">
         <input type="hidden" asp-for="ConfirmationEnvelope" />
-        <button id="confirm-simulated-checkout" type="submit">Confirm simulated checkout</button>
+        <button id="confirm-purchase" type="submit">Confirm purchase</button>
     </form>
-    <p><a id="checkout-cancel" asp-page="/Selections/Details" asp-route-selectionId="@Model.Selection.Id">Cancel and return to selection</a></p>
+    <p><a id="purchase-back" asp-page="/Selections/New">Back to new request</a></p>
 </section>

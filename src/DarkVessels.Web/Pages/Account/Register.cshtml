@@ -1,0 +1,33 @@
+@page "/account/register"
+@model DarkVessels.Web.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Create demo account";
+}
+
+<h1>Create a demo account</h1>
+<p>This creates an isolated Buyer account for the fixture demonstration. It does not create a real customer account or grant analyst or platform-operator access.</p>
+
+<form method="post">
+    <div asp-validation-summary="ModelOnly"></div>
+
+    <label asp-for="Input.DisplayName"></label>
+    <input asp-for="Input.DisplayName" autocomplete="name" />
+    <span asp-validation-for="Input.DisplayName"></span>
+
+    <label asp-for="Input.UserId"></label>
+    <input asp-for="Input.UserId" autocomplete="username" />
+    <span asp-validation-for="Input.UserId"></span>
+
+    <label asp-for="Input.Password"></label>
+    <input asp-for="Input.Password" autocomplete="new-password" />
+    <span asp-validation-for="Input.Password"></span>
+
+    <label asp-for="Input.ConfirmPassword"></label>
+    <input asp-for="Input.ConfirmPassword" autocomplete="new-password" />
+    <span asp-validation-for="Input.ConfirmPassword"></span>
+
+    <p>Use at least 12 characters, including upper- and lower-case letters, a number, and a symbol.</p>
+    <button type="submit">Create demo account</button>
+</form>
+
+<p>Already have a demonstration account? <a asp-page="/Account/Login">Sign in</a>.</p>
