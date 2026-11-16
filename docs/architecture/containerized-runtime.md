@@ -43,7 +43,7 @@ The local image gate measured:
 
 Web, Worker, and Migrator use a read-only root filesystem, drop all Linux capabilities, disable privilege escalation, bound `/tmp`, process count, CPU, memory, and JSON-log rotation, and disable .NET diagnostics in the runtime image. Web persists Data Protection keys in its own named volume so a container replacement does not immediately invalidate fixture sessions. The local Compose slice does not encrypt those keys at rest; a deployed secret/key-management design remains part of `DEV-11`.
 
-The database retains the upstream PostGIS runtime and adds only an initialization script that creates the separate Identity database on a fresh volume. Its data lives in a named volume, while access is limited to the internal Compose network. Web and Worker currently use the same local demonstration database role; least-privilege production roles remain deployment work.
+The database retains the upstream PostGIS runtime, adds only an initialization script that creates the separate Identity database on a fresh volume, and declares the upstream `postgres` account as its runtime user. Its data lives in a named volume, while access is limited to the internal Compose network. A fresh-volume smoke proves both databases initialize and become healthy under that non-root account. Web and Worker currently use the same local demonstration database role; least-privilege production roles remain deployment work.
 
 ## Shift-left verification
 
@@ -51,7 +51,7 @@ The independent `Containerize` CI job validates this deployment shape before mer
 
 1. resolve the Compose configuration with the documented non-secret example environment;
 2. build the PostGIS, Web, Worker, and Migrator images;
-3. reject application images that exceed the size budget, run as root, or contain a .NET SDK;
+3. reject application images that exceed the size budget, run as root, or contain a .NET SDK, and reject a root-configured PostGIS wrapper;
 4. start a fresh isolated PostGIS volume;
 5. run the explicit Migrator once;
 6. start separate Web and Worker containers;

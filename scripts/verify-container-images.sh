@@ -4,6 +4,7 @@ set -euo pipefail
 web_image="${1:-darkvessels/web:local}"
 worker_image="${2:-darkvessels/worker:local}"
 migrator_image="${3:-darkvessels/migrator:local}"
+postgis_image="${4:-darkvessels/postgis:local}"
 
 verify_image() {
   local image="$1"
@@ -35,6 +36,21 @@ verify_image() {
     "$image" "$((size_bytes / 1024 / 1024))" "$configured_user"
 }
 
+verify_non_root_image() {
+  local image="$1"
+  local configured_user
+
+  configured_user="$(docker image inspect "$image" --format '{{.Config.User}}')"
+
+  if [[ -z "$configured_user" || "$configured_user" == "0" || "$configured_user" == "root" ]]; then
+    echo "$image is not configured to run as a non-root user." >&2
+    exit 1
+  fi
+
+  printf '%s: user %s\n' "$image" "$configured_user"
+}
+
 verify_image "$web_image" 150
 verify_image "$worker_image" 110
 verify_image "$migrator_image" 110
+verify_non_root_image "$postgis_image"

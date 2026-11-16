@@ -30,7 +30,7 @@ On 11 November 2026, a read-only GitHub branch-protection request for this priva
 | Core CI TRX/OpenCover artifact | A failed or passed core run remains inspectable as .NET test evidence. | Contains no live credential or deployment configuration. |
 | Sonar OpenCover/LCOV artifact | A failed or passed Sonar run retains the imported .NET and client-map coverage evidence. | Contains no live credential or deployment configuration. |
 | Compose resolution and separated image build | The checked-in Web, Worker, Migrator, and PostGIS topology resolves from documented non-secret configuration and can be built from source. | Independent `Containerize` job; fixture policy only. |
-| Runtime image gate | Web, Worker, and Migrator remain below explicit size ceilings, declare a non-root user, and contain no .NET SDK. | Local Docker image inspection; no container mutation or external provider. |
+| Runtime image gate | Web, Worker, and Migrator remain below explicit size ceilings, declare a non-root user, and contain no .NET SDK; the PostGIS wrapper also declares its non-root `postgres` runtime user. | Local Docker image inspection; no container mutation or external provider. |
 | Fresh database, explicit migration, and health smoke | The Migrator can prepare a new isolated database before separate Web/Worker startup, and the published Web endpoint reports live and ready. | Fresh named Compose project and volumes removed in the job's unconditional teardown. |
 
 The PostGIS password is the existing, committed disposable test-harness value. It addresses only the loopback test services: `darkvessels_test` on `54329` and `darkvessels_migration_test` on `54349`. It is not a user, deployment, or Copernicus secret.

@@ -1,3 +1,7 @@
+using DarkVessels.Migrator;
+
+namespace DarkVessels.Infrastructure.IntegrationTests.Persistence;
+
 public sealed class OperationalMigrationCommandTests
 {
     [Fact]

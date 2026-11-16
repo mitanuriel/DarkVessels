@@ -3,7 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 
-return await OperationalMigrationCommand.RunAsync(args);
+namespace DarkVessels.Migrator;
+
+public static class Program
+{
+    public static Task<int> Main(string[] args) =>
+        OperationalMigrationCommand.RunAsync(args);
+}
 
 public static class OperationalMigrationCommand
 {
@@ -20,7 +26,7 @@ public static class OperationalMigrationCommand
                 AdoptLegacyBaselineArgument,
                 StringComparison.Ordinal)))
         {
-            Console.Error.WriteLine("Unsupported migration argument.");
+            await Console.Error.WriteLineAsync("Unsupported migration argument.");
             return 2;
         }
 
@@ -30,7 +36,8 @@ public static class OperationalMigrationCommand
         var connectionString = builder.Configuration.GetConnectionString("DarkVessels");
         if (string.IsNullOrWhiteSpace(connectionString))
         {
-            Console.Error.WriteLine("Operational database configuration is incomplete.");
+            await Console.Error.WriteLineAsync(
+                "Operational database configuration is incomplete.");
             return 2;
         }
 
@@ -43,25 +50,26 @@ public static class OperationalMigrationCommand
             {
                 var adoption = await new OperationalSchemaBaselineAdopter(database)
                     .AdoptAsync(cancellationToken);
-                Console.WriteLine(adoption == OperationalSchemaBaselineAdoptionStatus.Adopted
-                    ? "Operational baseline adopted."
-                    : "Operational baseline already adopted.");
+                await Console.Out.WriteLineAsync(
+                    adoption == OperationalSchemaBaselineAdoptionStatus.Adopted
+                        ? "Operational baseline adopted."
+                        : "Operational baseline already adopted.");
             }
 
             await database.Database.MigrateAsync(cancellationToken);
-            Console.WriteLine("Operational database migration completed.");
+            await Console.Out.WriteLineAsync("Operational database migration completed.");
             return 0;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            Console.Error.WriteLine("Operational database migration was cancelled.");
+            await Console.Error.WriteLineAsync("Operational database migration was cancelled.");
             return 1;
         }
         catch
         {
             // The maintenance boundary emits no exception text because provider and
             // connection failures can contain deployment-specific details.
-            Console.Error.WriteLine("Operational database migration failed.");
+            await Console.Error.WriteLineAsync("Operational database migration failed.");
             return 1;
         }
     }
