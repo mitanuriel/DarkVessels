@@ -4,7 +4,7 @@ DarkVessels is a controlled mock/test platform for the final Datamatiker project
 
 ## Current status
 
-Gate A and the .NET foundation safety gate have passed. The fixture-mode MVP is in Phase 2: authentication, selection, offers, simulated checkout, fixture fulfilment/results, redacted operations diagnostics, and a local worker-heartbeat/readiness boundary are implemented and evidenced. Separate lightweight Web, Worker, PostGIS, and one-shot Migrator containers now provide a locally and CI-verified predeployment foundation. Browser acceptance, customer live-Copernicus wiring, Hetzner deployment, and performance measurement remain incomplete. The owner-approved CI workflow protects the implemented test layers and includes an independent container smoke job without claiming Phase 3 or production readiness.
+Gate A and the .NET foundation safety gate have passed. The fixture-mode MVP is in Phase 2: PostgreSQL-backed accounts and orders, explicit session or bounded persistent login, safe sign-out, selection, offers, simulated checkout, fixture fulfilment/results, redacted operations diagnostics, and a local worker-heartbeat/readiness boundary are implemented and evidenced. Separate lightweight Web, Worker, PostGIS, and one-shot Migrator containers now provide a locally and CI-verified predeployment foundation. Browser acceptance, production Identity migrations and backup/restore, customer live-Copernicus wiring, Hetzner deployment, and performance measurement remain incomplete. The owner-approved CI workflow protects the implemented test layers and includes an independent container smoke job without claiming Phase 3 or production readiness.
 
 ## Project documentation
 
@@ -48,4 +48,4 @@ curl --fail http://127.0.0.1:5055/health/live
 curl --fail http://127.0.0.1:5055/health/ready
 ```
 
-The Migrator is an explicit maintenance step; Web and Worker never apply schema changes at startup. See the [containerized runtime decision](docs/architecture/containerized-runtime.md) for security controls, measured image sizes, cleanup commands, and remaining deployment limitations.
+The Migrator is an explicit operational-schema maintenance step; Web and Worker never apply those schema changes at startup. PostgreSQL and ASP.NET Core Data Protection use named volumes, so normal service restarts and container replacement preserve accounts, orders, and protected-login keys. `docker compose down -v` deliberately deletes those local volumes. See the [containerized runtime decision](docs/architecture/containerized-runtime.md) for security controls, measured image sizes, cleanup commands, and remaining deployment limitations.

@@ -27,6 +27,8 @@ var identityConnectionString = builder.Configuration.GetConnectionString("Identi
 var dataSelectionConnectionString = builder.Configuration.GetConnectionString("DarkVessels")
     ?? throw new InvalidOperationException("ConnectionStrings:DarkVessels must be configured.");
 var identityDatabaseProvider = builder.Configuration["IdentityDatabase:Provider"] ?? "postgresql";
+var persistentLoginPolicy = PersistentLoginPolicy.Create(
+    builder.Configuration.GetValue<int?>("Authentication:PersistentLoginDays"));
 var selectionValidationSection = builder.Configuration.GetSection("SelectionValidation");
 var maximumInclusiveDays = selectionValidationSection.GetValue<int?>("MaximumInclusiveDays")
     ?? throw new InvalidOperationException("SelectionValidation:MaximumInclusiveDays must be configured.");
@@ -90,6 +92,12 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/account/login";
     options.AccessDeniedPath = "/account/access-denied";
+    options.ExpireTimeSpan = persistentLoginPolicy.Lifetime;
+    options.SlidingExpiration = true;
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
 });
 builder.Services.AddSingleton<FixtureUserCatalog>();
 builder.Services.AddSingleton(TimeProvider.System);

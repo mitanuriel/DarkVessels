@@ -16,8 +16,8 @@
 
 | P0 story | Functional requirements | Quality requirements | Scenario IDs | Planned layers | Slice | Planned evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| `US-00` Access and roles | `FR-18`, P0 role portion of `FR-23` | `QR-01`, `QR-07`, `QR-12`, `QR-14` | `AT-AUTH-01..04`, `AT-ORD-01` | Browser, authorisation integration, domain policy | `DEV-02`, `UX-03` | Seeded users, denial assertions, scoped order-list evidence, CI result |
-| `US-16` Fixture-demo registration | `FR-27` | `QR-01`, `QR-03`, `QR-12`, `QR-14` | `AT-REG-01..02` | Fixture Web integration; browser route remains `DEV-10` | `DEV-02B` | Disabled-policy, antiforgery, Buyer-only/private-organisation, automatic-session, and safe-failure assertions |
+| `US-00` Access and roles | `FR-18`, P0 role portion of `FR-23`, `FR-28` | `QR-01`, `QR-07`, `QR-12`, `QR-14` | `AT-AUTH-01..05`, `AT-ORD-01` | Web/cookie and authorisation integration; browser remains `DEV-10` | `DEV-02`, `DEV-02C`, `UX-03` | Seeded/stored users, session/persistent-cookie and sign-out assertions, denial assertions, reauthenticated scoped order-list evidence, CI result |
+| `US-16` Fixture-demo registration | `FR-27`, `FR-28` | `QR-01`, `QR-03`, `QR-12`, `QR-14` | `AT-REG-01..02`, `AT-AUTH-05` | Fixture Web integration; browser route remains `DEV-10` | `DEV-02B`, `DEV-02C` | Disabled-policy, antiforgery, Buyer-only/private-organisation, explicit session choice, later reauthentication, and safe-failure assertions |
 | `US-15` Map-first navigation | `FR-25`, `FR-26` | `QR-01`, `QR-07`, `QR-12`, `QR-14`, `QR-17` | `AT-UX-01..05`, `AT-ORD-01` | Implemented markup/client contract and authorisation integration; fixture browser pending | `UX-02`, `UX-03`, `UX-04` done; `DEV-10` | Shared shell, exact demo prefill, 31-day/reversed/missing-field guidance, purchase-detail review, fixed hierarchy return, scoped order index, and role-safe-menu contract evidence; controlled viewport/browser evidence pending |
 | `US-01` Map selection | `FR-01`, `FR-02`, `FR-19` | `QR-01`, `QR-02`, `QR-03`, `QR-05` | `AT-SEL-01..03` | Browser, validation domain, PostGIS | `DEV-03` | GeoJSON fixture, validation result, map evidence |
 | `US-02` Bounded request | `FR-02`, `FR-07`, `FR-08` | `QR-01`, `QR-02`, `QR-03`, `QR-08`, `QR-09` | `AT-SEL-03..05`, `AT-OFFER-04`, `AT-CTL-01` | Domain, provider contract, worker, live opt-in | `DEV-03`, `DEV-09` | Effective-bounds record, captured request |
@@ -40,8 +40,9 @@
 | `FR-06..08`, `FR-15`, `FR-21` — controlled live provider and provenance | `AT-SEL-04..05`, `AT-OFFER-04`, `AT-LIVE-01..05`, `AT-CFG-01` |
 | `FR-11` — safe failure classification only | `AT-LIVE-04` |
 | `FR-14`, `FR-15`, `FR-16` — safe operations and health | `AT-OPS-01..03`, `AT-CFG-01` |
-| `FR-18`, P0 role portion of `FR-23` — access boundaries | `AT-AUTH-01..04`, `AT-ORD-01`, `AT-LIFE-03`, `AT-OPS-01` |
+| `FR-18`, P0 role portion of `FR-23` — access boundaries | `AT-AUTH-01..05`, `AT-ORD-01`, `AT-LIFE-03`, `AT-OPS-01` |
 | `FR-27` — fixture-demo registration boundary | `AT-REG-01..02` |
+| `FR-28` — bounded persistent session and safe sign-out | `AT-AUTH-05` |
 | `FR-25`, `FR-26` — map-first shell and non-pointer workflow | `AT-UX-01..05`, `AT-ORD-01`, `AT-SEL-01..02`, `AT-RES-01..02` |
 | `FR-22` — offers and no-offer prevention | `AT-OFFER-01..04` |
 | `FR-24` — simulated markers only | `AT-MAP-01..03` |
@@ -63,7 +64,7 @@
 | `QR-09` | `AT-CTL-01`; retry/cleanup behaviour remains P1 |
 | `QR-10` | `AT-LIFE-01`, `AT-OPS-01` |
 | `QR-11` | `AT-RES-02`, `AT-MAP-02..03` |
-| `QR-12` | `AT-AUTH-01..04`, `AT-REG-01..02`, `AT-ORD-01`, `AT-CHK-01..03` |
+| `QR-12` | `AT-AUTH-01..05`, `AT-REG-01..02`, `AT-ORD-01`, `AT-CHK-01..03` |
 | `QR-13` | `DV-DEP-01`: local `DEV-11A` Compose/image/migration/health/restart evidence and PR `#39` hosted container verification are partial predeployment evidence; registry publication and Hetzner deployment/recovery verification remain planned. |
 | `QR-14` | `AT-AUTH-03..04`, `AT-REG-01..02`, `AT-ORD-01`, `AT-LIFE-03`, `AT-OPS-01` |
 | `QR-15` | `AT-MAP-01..02` |
@@ -72,6 +73,6 @@
 
 ## Coverage result
 
-All 51 P0 user-story acceptance criteria are mapped to one or more named scenarios in the catalogue. The [fixture contract v1](fixture-contract.md) and [test strategy](test-strategy.md) were approved at Gate A. Local evidence now includes domain/lifecycle/purchase rules, the unchanged exact fixture catalogue plus its compatible deterministic demonstration-option wrapper, real-PostGIS selection persistence and access, fixture Identity/session claims, draft validation, authenticated safe no-write paths, input/review-map contracts, the exact demo prefill, 31/32-day and reversed-date client/server guidance, trusted single-option `/purchase` routing with Available data fallback, checkout/order-status paths, controlled checkout collision recovery, and role-safe shell contracts. This remains partial implementation evidence—not a claim that formal browser keyboard/screen-reader execution, responsive visual/contrast evaluation, live acquisition, deployment, or the complete P0 platform has passed.
+All 52 P0 user-story acceptance criteria are mapped to one or more named scenarios in the catalogue. The [fixture contract v1](fixture-contract.md) and [test strategy](test-strategy.md) were approved at Gate A. Local evidence now includes domain/lifecycle/purchase rules, the unchanged exact fixture catalogue plus its compatible deterministic demonstration-option wrapper, real-PostGIS selection/order persistence and access across a newly authenticated client, fixture Identity session-versus-persistent-cookie claims and safe sign-out, draft validation, authenticated safe no-write paths, input/review-map contracts, the exact demo prefill, 31/32-day and reversed-date client/server guidance, trusted single-option `/purchase` routing with Available data fallback, checkout/order-status paths, controlled checkout collision recovery, and role-safe shell contracts. This remains partial implementation evidence—not a claim that formal browser keyboard/screen-reader execution, responsive visual/contrast evaluation, production Identity migration/backup, live acquisition, deployment, or the complete P0 platform has passed.
 
 `DEV-09D` adds local offline evidence for the CDSE OAuth/Sentinel-1 catalogue adapter plus one authorised live OAuth/catalogue result. `DEV-09E` fixes catalogue discovery to IW/DV/HIGH and adds controlled Process/archive/exact-provenance/valid-pixel/canonical-PNG/store evidence plus one separately gated final live preview: 256×256, `28,668` bytes, `1,120 ms`, with its temporary store removed. `DEV-09F-A` adds a separate synthetic-provider persistence seam: it reconstructs the bounded request from one linked tracked order and selection, applies typed terminal outcomes, and persists only safe live metadata whose provenance is copied from the immutable selected offer. The disposable PostGIS proof does not persist a real CDSE result. `DEV-09F-B` proves local operational-schema migration compatibility for an empty database and the exact pre-live `EnsureCreated` baseline without changing the running demo. Because the adapter, processor, and adopter remain unregistered, this still does not add confirmed customer-order forwarding, Worker/Web composition, customer presentation, an automatic/production upgrade, deployment, native download, Sentinel-2, or an end-to-end `US-04` result.

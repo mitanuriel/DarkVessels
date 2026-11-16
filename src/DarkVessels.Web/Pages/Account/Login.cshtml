@@ -17,6 +17,11 @@
     <input asp-for="Input.Password" autocomplete="current-password" />
     <span asp-validation-for="Input.Password"></span>
 
+    <div class="form-check">
+        <input asp-for="Input.RememberMe" />
+        <label asp-for="Input.RememberMe"></label>
+    </div>
+
     <button type="submit">Sign in</button>
 </form>
 

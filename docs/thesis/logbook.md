@@ -2726,3 +2726,50 @@ The container work does not add Sentinel-2 or reuse optical cloud-percentage fil
 ### Impact and next action
 
 `DEV-11` moves from blocked to in progress with its local and hosted-CI container foundation verified. The remaining owner-present deployment slice must decide registry/digests and target architecture, create separate deployment secrets and least-privilege roles, add TLS/firewall/DNS where applicable, and prove backup/restore, stop/start, restart, rollback, and recovery on Hetzner. The separate live-provider plan remains unchanged: confirmed-order Worker wiring, source-aware result presentation, retention/compensation, and poison-work quarantine must be completed before any customer live path is enabled.
+
+## LOG-2026-11-16-04 — Stored accounts, bounded login continuity, and saved-order reuse proven locally
+
+**Phase/task:** Phase 2 fixture identity and durable purchase refinement, `DEV-02C`\
+**Specification trace:** `US-00` AC6, `US-16` AC1; `FR-18`, `FR-27`, `FR-28`; `QR-01`, `QR-03`, `QR-07`, `QR-12`, `QR-14`; `AT-AUTH-05`, `AT-ORD-01`, `AT-CHK-01`\
+**Thesis theme:** Durable customer state, explicit authentication continuity, container replacement, and claim control\
+**Environment:** Local `feature/persistent-accounts-orders`; .NET SDK `10.0.402`; ASP.NET Core Identity; PostgreSQL/PostGIS; xUnit; the existing isolated Compose project on `127.0.0.1:5075`; one separately named disposable ordinary integration database on `127.0.0.1:55429`; no live Copernicus call, credential disclosure, production Identity migration, remote deployment, or destructive test against the running demonstration database
+
+### Question or hypothesis
+
+Are fixture accounts and purchase orders actually durable database records, and can an explicit persistent-login choice improve continuity without storing a plaintext password or turning every login into a long-lived session?
+
+### Method or change
+
+The running isolated Compose databases were first inspected with read-only aggregate queries. Before this change they already contained one operational purchase order, one selection, six Identity users, and three Identity roles. The application therefore did not need an in-memory-to-database rewrite: accounts were already stored by ASP.NET Core Identity in `darkvessels_identity`, while selections and orders were stored in the operational `darkvessels` database. The continuity defect was narrower: both login and fixture-demo registration always passed `isPersistent: false`, so the protected Identity cookie ended with the browser session even though the account and orders remained in PostgreSQL.
+
+Login and registration now show an unchecked `Keep me signed in on this device` control. Leaving it unchecked preserves the session-only behaviour. Selecting it requests an expiring protected Identity cookie with a configuration-derived lifetime; `Authentication:PersistentLoginDays` defaults to 30 in the local profile and fails startup outside the accepted `1..90` range. The application cookie remains HttpOnly and essential, uses SameSite Lax, slides only within the bounded lifetime, and follows the request's secure transport policy. It contains a protected authentication ticket rather than the password. Password validation remains inside ASP.NET Core Identity, whose database record stores the password hash; the application neither returns nor places the password in a cookie.
+
+An antiforgery-protected POST-only `/account/logout` route was added. The shared authenticated navigation deliberately says only `Signed in` and `Sign out`, avoiding a new display-name, organisation, or role disclosure. GET logout is not an action. The order integration path was extended so a completely new HTTP client signs in after checkout and retrieves the already-persisted order index and detail rather than reusing the checkout client's cookie or in-memory state.
+
+The existing Compose Web service was rebuilt and force-recreated without replacing PostGIS or removing named volumes. The Web image changed, liveness returned healthy, and the four read-only counts remained exactly one order, one selection, six users, and three roles afterward. This establishes persistence across a real Web-container replacement for the inspected local state. It does not establish recovery after deleting the PostgreSQL volume; `docker compose down -v` intentionally removes that local data.
+
+### Evidence
+
+- Test-first red evidence produced five expected failures: login/registration lacked the continuity control, a requested persistent cookie lacked an expiry, and the logout route returned `404`.
+- The focused authentication/persistence suite then passed `30` tests with `0` failures. It covers unchecked session cookies, checked expiring cookies, the bounded policy, POST sign-out, GET no-action behaviour, and fixture-demo registration/session reuse without password echo.
+- The complete ordinary Web suite passed `130` tests with `0` failures and `18` explicit PostGIS skips.
+- The focused checkout persistence scenario passed `1/1` against a separately named disposable PostGIS service on port `55429`. It confirms checkout, starts a new client, authenticates again, and reads the previously stored order and protected detail.
+- Port `54329` was occupied by an existing SSH tunnel. The test profile's ordinary PostGIS host port was made configurable and moved to `55429` for this proof; the tunnel, native application, persistent container stack, and running demonstration database were not stopped or reset. The temporary test profile and volume were removed afterward.
+- The isolated Compose Web replacement returned a healthy `/health/live` response. Read-only counts were `orders=1`, `selections=1`, `users=6`, and `roles=3` both before and after replacement.
+- The updated local login page was opened at `http://127.0.0.1:5075/account/login` for direct inspection; this is not formal automated browser or accessibility evidence.
+- The final local gate passed: full Git object integrity had no corrupt or missing objects; formatter verification and the warning-as-error Release build passed; Domain passed `88/88`; ordinary Infrastructure passed `256` with `43` explicit PostGIS/live skips; ordinary Web passed `130` with `18` explicit PostGIS skips; client coverage and maintenance-profile Compose validation passed; and `git diff --check` reported no whitespace errors.
+- PR `#41` implementation revision `1dc61a8` passed the hosted Verify and independent Containerize jobs, Sonar Analyze, the published `SonarCloud Code Analysis` quality gate, and CodeRabbit. This is hosted build/test/image/quality evidence for the fixture persistence slice; it is not deployment, production Identity migration, backup/restore, or browser evidence.
+
+### Observed result
+
+Customer accounts and confirmed demonstration orders are genuine PostgreSQL records, not page-local or process-local collections. A returning user can authenticate in a fresh client and recover the stored order through the same ownership-scoped query used by the application. The new continuity choice changes only the lifetime of the protected authentication ticket. It does not store the password, bypass credential validation, weaken order ownership, or convert fixture registration into a production account-management surface.
+
+### Interpretation and limitation
+
+The phrase “remember credentials” must distinguish three mechanisms. DarkVessels stores the account as an Identity user with a password hash; an optional protected cookie remembers the authenticated session for a bounded time; saving or autofilling the actual email/password is a browser password-manager function outside the application. The implementation addresses the first two and intentionally does not create a credential vault.
+
+This is local fixture-profile persistence evidence, not production account readiness. Identity startup still relies on `EnsureCreatedAsync` rather than a reviewed production Identity migration chain. The local Data Protection volume survives normal container replacement but its keys are not encrypted at rest. Email confirmation, recovery, lockout policy, revocation/session inventory, rate limiting, organisation invitations, HTTPS-only deployed cookie proof, database backup/restore, remote restart/recovery, and formal browser accessibility execution remain incomplete. Deleting the named PostgreSQL volume deletes the local accounts and orders.
+
+### Impact and next action
+
+`DEV-02C` closes the observed login-continuity gap and adds direct evidence that stored users can recover stored orders after a fresh authentication and Web-container replacement. The next persistence hardening slice should introduce a controlled Identity migration history and tested backup/restore procedure before remote deployment, then add production account lifecycle controls without broadening the current fixture-demo registration policy.

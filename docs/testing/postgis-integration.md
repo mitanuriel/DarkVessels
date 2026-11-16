@@ -34,7 +34,7 @@ It does **not** prove a real-browser or external-authentication flow, browser Ja
 ## Deliberate runtime boundary
 
 - [`compose.test.yml`](../../compose.test.yml) defines the ordinary disposable `postgis` service and a separate reset-heavy `migration-postgis` service under the explicit `integration` profile.
-- The services bind only to `127.0.0.1:54329` and `127.0.0.1:54349`; neither is a public or server deployment profile. Migration tests require the second service's distinct `darkvessels_migration_test` database and reject the ordinary demo-compatible target.
+- By default the services bind only to `127.0.0.1:54329` and `127.0.0.1:54349`; neither is a public or server deployment profile. `DARKVESSELS_TEST_POSTGIS_PORT` may move only the ordinary disposable service when `54329` is occupied. Migration tests require the second service's distinct `darkvessels_migration_test` database on `54349` and reject the ordinary demo-compatible target.
 - Its health check probes PostgreSQL over TCP at `127.0.0.1:5432`, so `docker compose ... up --wait` does not report ready during the image's earlier Unix-socket-only bootstrap phase.
 - It uses the official `postgis/postgis:17-3.6` image. The locally verified image resolved to `sha256:1ac10b2551ba84ae05db8e7da477afcd0a3fede99bcb7705da2ee157390cb095` on the first proof run.
 - The image currently needs `linux/amd64`. `compose.test.yml` declares that platform so Apple Silicon/Colima can use local emulation. The run proves correctness only; it is not performance evidence.
@@ -62,6 +62,8 @@ Do not run this profile while the local demo is active, and do not assume `docke
 database because Compose can reuse an existing service and volume. If the demo must remain available, use a
 separately named disposable container on another loopback port and point both connection variables only at
 that disposable test setup.
+
+For example, the focused `DEV-02C` order-persistence proof left an existing SSH tunnel on `54329` untouched and started the ordinary disposable service on `55429` with `DARKVESSELS_TEST_POSTGIS_PORT=55429`; the test connection string used that same port, and the profile was removed immediately afterward.
 
 ```sh
 docker compose -f compose.test.yml --profile integration up -d --wait
