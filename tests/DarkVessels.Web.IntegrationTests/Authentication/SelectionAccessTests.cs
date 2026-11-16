@@ -7,6 +7,22 @@ namespace DarkVessels.Web.IntegrationTests.Authentication;
 public sealed class SelectionAccessTests(DarkVesselsWebFactory factory) : IClassFixture<DarkVesselsWebFactory>
 {
     [Fact]
+    public async Task GetLogin_RendersAnExplicitPersistentSessionChoice()
+    {
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+
+        var response = await client.GetAsync("/account/login");
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("name=\"Input.RememberMe\"", html, StringComparison.Ordinal);
+        Assert.Contains("Keep me signed in on this device", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task GetNewSelection_WhenAnonymous_RedirectsToTheSignInPage()
     {
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
@@ -43,6 +59,88 @@ public sealed class SelectionAccessTests(DarkVesselsWebFactory factory) : IClass
         Assert.Contains("id=\"site-navigation-my-orders\"", selectionPageHtml, StringComparison.Ordinal);
         Assert.DoesNotContain("Buyer A", selectionPageHtml, StringComparison.Ordinal);
         Assert.DoesNotContain("org-alpha", selectionPageHtml, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task PostLogin_WhenRememberMeIsSelected_IssuesAPersistentAuthenticationCookie()
+    {
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+
+        var response = await SignInAsync(client, "buyer-a", rememberMe: true);
+        var authenticationCookie = Assert.Single(
+            response.Headers.GetValues("Set-Cookie"),
+            value => value.Contains(".AspNetCore.Identity.Application=", StringComparison.Ordinal));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Contains("expires=", authenticationCookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("httponly", authenticationCookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("samesite=lax", authenticationCookie, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task PostLogin_WhenRememberMeIsNotSelected_IssuesOnlyASessionCookie()
+    {
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+
+        var response = await SignInAsync(client, "buyer-a", rememberMe: false);
+        var authenticationCookie = Assert.Single(
+            response.Headers.GetValues("Set-Cookie"),
+            value => value.Contains(".AspNetCore.Identity.Application=", StringComparison.Ordinal));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.DoesNotContain("expires=", authenticationCookie, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("max-age=", authenticationCookie, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task PostLogout_WhenAuthenticated_RemovesTheSessionAndProtectsWorkflowRoutes()
+    {
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+        await SignInAsync(client, "buyer-a", rememberMe: true);
+        var selectionPage = await client.GetAsync("/selections/new");
+        var selectionHtml = await selectionPage.Content.ReadAsStringAsync();
+        var antiForgeryToken = ExtractAntiForgeryToken(selectionHtml);
+
+        Assert.Contains("id=\"site-navigation-session-status\"", selectionHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"site-navigation-sign-out\"", selectionHtml, StringComparison.Ordinal);
+
+        var logoutResponse = await client.PostAsync(
+            "/account/logout",
+            new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = antiForgeryToken
+            }));
+        var protectedResponse = await client.GetAsync("/selections/new");
+
+        Assert.Equal(HttpStatusCode.Redirect, logoutResponse.StatusCode);
+        Assert.Equal("/", logoutResponse.Headers.Location?.OriginalString);
+        Assert.Equal(HttpStatusCode.Redirect, protectedResponse.StatusCode);
+        Assert.Equal("/account/login", protectedResponse.Headers.Location?.AbsolutePath, ignoreCase: true);
+    }
+
+    [Fact]
+    public async Task GetLogout_WhenAuthenticated_ReturnsNotFoundAndKeepsTheSession()
+    {
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            AllowAutoRedirect = false
+        });
+        await SignInAsync(client, "buyer-a", rememberMe: true);
+
+        var logoutResponse = await client.GetAsync("/account/logout");
+        var protectedResponse = await client.GetAsync("/selections/new");
+
+        Assert.Equal(HttpStatusCode.NotFound, logoutResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, protectedResponse.StatusCode);
     }
 
     [Fact]
@@ -121,7 +219,10 @@ public sealed class SelectionAccessTests(DarkVesselsWebFactory factory) : IClass
         Assert.DoesNotContain("org-alpha", body, StringComparison.Ordinal);
     }
 
-    private async Task<HttpResponseMessage> SignInAsync(HttpClient client, string userId)
+    private async Task<HttpResponseMessage> SignInAsync(
+        HttpClient client,
+        string userId,
+        bool rememberMe = false)
     {
         var loginPage = await client.GetAsync("/account/login?returnUrl=%2Fselections%2Fnew");
         var loginPageHtml = await loginPage.Content.ReadAsStringAsync();
@@ -135,6 +236,7 @@ public sealed class SelectionAccessTests(DarkVesselsWebFactory factory) : IClass
             {
                 ["Input.UserId"] = userId,
                 ["Input.Password"] = factory.FixturePassword,
+                ["Input.RememberMe"] = rememberMe.ToString(),
                 ["__RequestVerificationToken"] = antiForgeryToken
             }));
     }

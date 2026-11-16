@@ -65,6 +65,15 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** each requests records and role-protected actions.\
 **Then** each buyer sees only their own records, Analyst A sees all records from their organisation, permitted actions succeed, and unauthorised privileged actions are denied server-side.
 
+### AT-AUTH-05 — Choose bounded login continuity and sign out safely
+
+**Trace:** `US-00` AC6; `US-16` AC1; `FR-28`; `QR-12`\
+**Source / planned layers:** Fixture/default Web integration; fixture browser remains `DEV-10`
+
+**Given** a valid stored fixture account and the sign-in or registration form.\
+**When** the user submits without selecting `Keep me signed in on this device`, submits again with that explicit choice, and later signs out through the authenticated navigation.\
+**Then** the first response contains only a browser-session authentication cookie, the opted-in response contains a bounded HttpOnly persistent cookie protected by server-held keys, the sign-out POST invalidates the ticket, and no response or cookie contains the password.
+
 ### AT-REG-01 — Create an isolated fixture-demo Buyer account
 
 **Trace:** `US-16` AC1; `FR-27`; `QR-01`; `QR-03`; `QR-12`; `QR-14`\
@@ -110,7 +119,7 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 **Given** Buyer A, Analyst A, Buyer B in the same organisation, Buyer C in another organisation, and Operator have persisted fixture orders.\
 **When** each requests the protected `/orders` index or opens compact navigation.\
-**Then** Buyer A receives only their own safe order summaries, Analyst A receives only same-organisation safe summaries, and Buyer C never receives Buyer A's records. The anonymous visitor is challenged, Operator is denied with no customer list or navigation link, and no response exposes owner, organisation, selection, checkout confirmation, correlation, preview, or raw diagnostic values.
+**Then** Buyer A receives only their own safe order summaries, including after a new client reauthenticates to the same stored account; Analyst A receives only same-organisation safe summaries, and Buyer C never receives Buyer A's records. The anonymous visitor is challenged, Operator is denied with no customer list or navigation link, and no response exposes owner, organisation, selection, checkout confirmation, correlation, preview, or raw diagnostic values.
 
 ### AT-UX-03 — Retain a non-pointer path through map-supported selection
 

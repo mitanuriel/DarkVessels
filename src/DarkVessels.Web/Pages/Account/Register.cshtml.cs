@@ -51,7 +51,7 @@ public sealed class RegisterModel(
             return Page();
         }
 
-        await signInManager.SignInAsync(registration.User!, isPersistent: false);
+        await signInManager.SignInAsync(registration.User!, isPersistent: Input.RememberMe);
         return RedirectToPage("/Selections/New");
     }
 
@@ -127,5 +127,8 @@ public sealed class RegisterModel(
         [Compare(nameof(Password), ErrorMessage = "The passwords do not match.")]
         [Display(Name = "Confirm password")]
         public string ConfirmPassword { get; set; } = string.Empty;
+
+        [Display(Name = "Keep me signed in on this device")]
+        public bool RememberMe { get; set; }
     }
 }

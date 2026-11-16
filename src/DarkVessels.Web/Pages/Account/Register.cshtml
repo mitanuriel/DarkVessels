@@ -26,6 +26,11 @@
     <input asp-for="Input.ConfirmPassword" autocomplete="new-password" />
     <span asp-validation-for="Input.ConfirmPassword"></span>
 
+    <div class="form-check">
+        <input asp-for="Input.RememberMe" />
+        <label asp-for="Input.RememberMe"></label>
+    </div>
+
     <p>Use at least 12 characters, including upper- and lower-case letters, a number, and a symbol.</p>
     <button type="submit">Create demo account</button>
 </form>

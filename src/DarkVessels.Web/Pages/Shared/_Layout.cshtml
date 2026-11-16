@@ -77,6 +77,15 @@
                     }
                     <li><a id="site-navigation-sign-in" asp-page="/Account/Login">Sign in</a></li>
                 }
+                else
+                {
+                    <li><span id="site-navigation-session-status">Signed in</span></li>
+                    <li>
+                        <form method="post" asp-page="/Account/Logout">
+                            <button id="site-navigation-sign-out" type="submit">Sign out</button>
+                        </form>
+                    </li>
+                }
             </ul>
         </nav>
         <noscript>
@@ -101,6 +110,12 @@
                         <a asp-page="/Account/Register">Create demo account</a>
                     }
                     <a asp-page="/Account/Login">Sign in</a>
+                }
+                else
+                {
+                    <form method="post" asp-page="/Account/Logout">
+                        <button type="submit">Sign out</button>
+                    </form>
                 }
             </nav>
         </noscript>

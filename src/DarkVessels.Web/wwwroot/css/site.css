@@ -260,6 +260,32 @@ button:hover,
     background: rgba(61, 215, 232, 0.14);
 }
 
+.site-navigation #site-navigation-session-status {
+    color: var(--dv-muted);
+    display: block;
+    padding: 0.65rem 0.7rem;
+}
+
+.site-navigation form,
+.site-navigation-no-script form {
+    margin: 0;
+}
+
+.site-navigation form button,
+.site-navigation-no-script form button {
+    background: transparent;
+    border-color: var(--dv-border);
+    color: var(--dv-text);
+    text-align: left;
+    width: 100%;
+}
+
+.site-navigation form button:hover,
+.site-navigation-no-script form button:hover {
+    background: rgba(61, 215, 232, 0.18);
+    color: var(--dv-text);
+}
+
 .site-navigation-no-script {
     background: var(--dv-panel-strong);
     border: 1px solid var(--dv-border);
@@ -334,6 +360,12 @@ button:hover,
 .workflow-panel input[type="checkbox"] {
     accent-color: var(--dv-cyan);
     margin-right: 0.45rem;
+}
+
+.workflow-panel .form-check {
+    align-items: center;
+    display: flex;
+    gap: 0.25rem;
 }
 
 .workflow-panel .field-validation-error,
