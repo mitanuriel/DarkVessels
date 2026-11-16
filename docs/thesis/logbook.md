@@ -2758,6 +2758,7 @@ The existing Compose Web service was rebuilt and force-recreated without replaci
 - The isolated Compose Web replacement returned a healthy `/health/live` response. Read-only counts were `orders=1`, `selections=1`, `users=6`, and `roles=3` both before and after replacement.
 - The updated local login page was opened at `http://127.0.0.1:5075/account/login` for direct inspection; this is not formal automated browser or accessibility evidence.
 - The final local gate passed: full Git object integrity had no corrupt or missing objects; formatter verification and the warning-as-error Release build passed; Domain passed `88/88`; ordinary Infrastructure passed `256` with `43` explicit PostGIS/live skips; ordinary Web passed `130` with `18` explicit PostGIS skips; client coverage and maintenance-profile Compose validation passed; and `git diff --check` reported no whitespace errors.
+- PR `#41` implementation revision `1dc61a8` passed the hosted Verify and independent Containerize jobs, Sonar Analyze, the published `SonarCloud Code Analysis` quality gate, and CodeRabbit. This is hosted build/test/image/quality evidence for the fixture persistence slice; it is not deployment, production Identity migration, backup/restore, or browser evidence.
 
 ### Observed result
 
