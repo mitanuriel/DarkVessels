@@ -52,11 +52,22 @@ jobs:
       - name: Restore
         run: dotnet restore DarkVessels.sln
 
+      - name: Restore repository tools
+        run: dotnet tool restore
+
       - name: Verify formatting
         run: dotnet format DarkVessels.sln --verify-no-changes --no-restore
 
       - name: Build with warnings treated as errors
         run: dotnet build DarkVessels.sln --configuration "$CONFIGURATION" --no-restore --warnaserror
+
+      - name: Verify operational migration snapshot
+        run: >-
+          dotnet tool run dotnet-ef migrations has-pending-model-changes
+          --project src/DarkVessels.Infrastructure/DarkVessels.Infrastructure.csproj
+          --startup-project src/DarkVessels.Infrastructure/DarkVessels.Infrastructure.csproj
+          --context DataSelectionDbContext
+          --configuration "$CONFIGURATION" --no-build
 
       - name: Test domain rules
         run: >-
@@ -88,6 +99,7 @@ jobs:
       - name: Test real PostGIS infrastructure boundary
         env:
           DARKVESSELS_POSTGIS_CONNECTION: Host=127.0.0.1;Port=54329;Database=darkvessels_test;Username=darkvessels_test;Password=darkvessels-test-only
+          DARKVESSELS_MIGRATION_POSTGIS_CONNECTION: Host=127.0.0.1;Port=54349;Database=darkvessels_migration_test;Username=darkvessels_test;Password=darkvessels-test-only
         run: >-
           dotnet test tests/DarkVessels.Infrastructure.IntegrationTests/DarkVessels.Infrastructure.IntegrationTests.csproj
           --configuration "$CONFIGURATION" --no-build --filter "Category=PostGIS"

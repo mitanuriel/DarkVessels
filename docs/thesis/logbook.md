@@ -2633,3 +2633,47 @@ This is not evidence that a confirmed customer order reached CDSE or that the ea
 ### Impact and next action
 
 `DEV-09F-A` closes the narrow model/provenance/persistence design gap identified after `DEV-09E` without weakening fixture-first operation. A later separately authorised slice must add migration/evolution planning, load a confirmed live order/selection through a worker boundary, compose the guarded provider and persistence transaction safely, and implement source-aware authorised presentation before any customer live flow can be claimed.
+
+## LOG-2026-11-16-02 — Guarded operational-schema evolution proven
+
+**Phase/task:** Phase 4 controlled live-provider implementation, `DEV-09F-B`\
+**Specification trace:** `US-04` AC1–AC4; `FR-04`, `FR-06` to `FR-08`, `FR-15`, `FR-21`; `QR-02` to `QR-04`, `QR-08`, `QR-09`; partial `AT-LIVE-01..04`, `AT-CTL-01`\
+**Thesis theme:** Evolution safety, immutable schema evidence, data preservation, and controlled operational change\
+**Environment:** Local `feature/operational-schema-migrations`; .NET SDK `10.0.402`; EF Core tooling `10.0.13`; xUnit; one separately named disposable `postgis/postgis:17-3.6` container on `127.0.0.1:54349`; the fixture site/demo database remained on port `54329` and was not contacted; no CDSE request, credential access, Worker/Web live registration, automatic migration, production upgrade, deployment action, or customer live route
+
+### Question or hypothesis
+
+Can the exact pre-live operational schema be adopted into EF migration history and evolved to permit source-specific live nulls without losing existing fixture records, accepting unknown drift, or touching the running demonstration database?
+
+### Method or change
+
+Added `20261116143713_InitialOperationalSchemaBaseline`, generated from the pre-`DEV-09F-A` model where the selected-offer fixture outcome and result marker-set fields are required. Added `20261116143740_AllowLiveSourceSpecificNulls`, whose forward change only drops `NOT NULL` from those two source-specific fields. Its reverse path first checks for live nulls and refuses to restore fixture-only constraints if any exist; it does not fabricate empty fallback values.
+
+Added a repository-local EF tool manifest, design-time operational-context factory, and the explicit `OperationalSchemaBaselineAdopter`. The adopter does not fingerprint the evolving current model. It resolves the immutable baseline migration's target model and recorded EF product version, then compares PostgreSQL catalogue metadata for exactly the six managed tables: table persistence and RLS/forced-RLS state, columns, store types, nullability, defaults, identity/generated flags, primary/unique-key deferrability and validation, secondary-index access methods/readiness/validity, foreign-key target schema/update/delete/match/validation metadata, and the EF history shape. It runs inside a serializable transaction with a transaction-scoped advisory lock and table locks. Only an exact legacy schema with absent or exact-empty history may receive the baseline history entry; unknown schema/history drift rolls back without mutation. The integration proof creates that legacy schema from frozen pre-migration DDL independent of both the migrations and current model.
+
+This is a code-level explicit boundary only. Neither Web nor Worker registers or invokes the adopter or `Database.Migrate` at startup, and no command-line adoption runner exists yet. Direct `dotnet ef database update` is appropriate for an empty database or one already managed by this migration history. It must not be aimed at an older `EnsureCreated` database until a separately implemented runner invokes the guarded adopter during planned downtime after backup and verification.
+
+### Evidence
+
+- The full formatter verification passed before review hardening, the final targeted formatter verification covered every changed C# path, and the Release solution build passed with `0` warnings and `0` errors under `--warnaserror`.
+- Default fixture-first regression remained green without a database or live-provider opt-in: Domain `88` passed; Infrastructure `254` passed with `43` explicit PostGIS/live tests skipped; Web `117` passed with `18` PostGIS tests skipped. The client coverage command also passed.
+- The focused operational-schema/profile command passed `29` tests with `0` failures against only the separately named `darkvessels_migration_test` database on temporary port `54349`; the profile requires that exact database, loopback host, and port.
+- EF tooling reported no pending model change after the two migrations, and `git diff --check` passed.
+- Empty-database coverage applies both migrations, persists one valid live selection/order/investigation/result whose fixture-only fields are null, and proves reapplying latest is a no-op.
+- Legacy coverage creates the pre-migration `EnsureCreated` shape from frozen historical DDL with no migration history, seeds fixture selections, orders, investigations, results, lifecycle events, and worker heartbeat, invokes the guarded adopter, applies the nullable delta, and proves every fixture record plus its non-null fixture fields survived.
+- The same upgraded schema then accepts the live null-field shape, so the compatibility test covers both preservation and forward use.
+- The first consolidated frozen-DDL run exposed a stale Npgsql PostGIS type OID after recreating the database; the test helper now reloads PostgreSQL types after installing the frozen schema, and the complete rerun passed.
+- Negative tests reject either source-specific column already being nullable, missing/unexpected managed objects, malformed history schema, unknown history entries, a wrong product version, unlogged table persistence, enabled RLS, and forced RLS before history mutation. The real-PostGIS drift cases leave no history table.
+- A fixture-only down migration preserves the records and restores both required source-specific columns. A down-migration attempt after live rows exist raises the explicit guard and leaves both migrations, the live order/result, and nullable schema intact. A separate attempt to move the adopted baseline to migration `0` is also rejected before any legacy table or row can be dropped.
+
+### Observed result
+
+The project now has a tested operational migration chain for new databases and a fail-closed adoption mechanism for the exact known pre-live schema. Seeded fixture records survive adoption and the nullable delta; the resulting schema persists live records without fixture outcome or marker values. The isolated proof did not connect to or upgrade the running fixture demonstration database.
+
+### Interpretation and limitation
+
+This is migration/adoption compatibility evidence, not a production upgrade. The adopter has no CLI or startup registration, so an operator cannot accidentally trigger it through normal Web/Worker startup; an explicit planned-downtime runner and backup/restore procedure remain required before using it outside the isolated test. The verifier intentionally ignores unrelated tables but requires exact agreement for all six managed operational tables. The database still does not enforce every fixture/live cross-field rule as a check constraint; domain factories remain authoritative. No confirmed live customer order, Worker transaction, provider composition, real CDSE result persistence, authorised live preview page, preview-file compensation/retention, poison-work quarantine, browser test, deployment, native download, or Sentinel-2 support is proven.
+
+### Impact and next action
+
+`DEV-09F-B` removes the known schema-compatibility blocker without weakening fixture-first startup. The next bounded slice is an unregistered confirmed-live-order Worker transaction that fresh-loads the order, selection, and lifecycle events and prevents duplicate provider calls. After that, add source-aware authorised live-result presentation. Opt-in application composition must remain later until preview cleanup/retention and malformed-work quarantine are designed, and the explicit migration-adoption runner must be completed before any non-disposable upgrade.

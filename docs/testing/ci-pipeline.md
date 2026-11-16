@@ -22,14 +22,15 @@ On 11 November 2026, a read-only GitHub branch-protection request for this priva
 | --- | --- | --- |
 | Locked Node client-map contract test | The deterministic read-only Leaflet bootstrap and the result/selection-map safe-rendering and fallback paths execute with trusted narrow data. | Node VM with fake DOM/Leaflet objects; no browser, tile fetch, credential, or external service. |
 | Restore the SDK from `global.json` | The declared .NET SDK can resolve the solution dependencies. | Public package restore only. |
+| Restore the repository-local EF tool and verify the migration snapshot after build | The current operational model has no unrecorded schema change beyond the checked-in migrations. | Design-time context uses an intentionally unusable loopback placeholder and makes no database connection. |
 | `dotnet format --verify-no-changes` | C# formatting has not drifted from repository conventions. | No code mutation. |
 | Release build with `--warnaserror` | Production and test code, including the separate Worker executable, compiles without warnings. | No runtime dependency. |
 | Domain, fixture-infrastructure, and fixture-web suites | The fast default regression stays green and fixture-first, including the hosted-worker and safe health-check seams. | No Docker, credentials, or live provider. |
-| Disposable PostGIS profile and tagged Infrastructure/Web suites | Real spatial mapping, persistence, access, checkout, worker-heartbeat, and HTTP readiness boundaries keep working. | The loopback-only `compose.test.yml` database; test assemblies run sequentially. |
+| Disposable PostGIS profile and tagged Infrastructure/Web suites | Real spatial mapping, persistence, access, checkout, worker-heartbeat, HTTP readiness, and operational migration/adoption boundaries keep working. | The loopback-only `compose.test.yml` ordinary and separately named migration databases; test assemblies run sequentially. |
 | Core CI TRX/OpenCover artifact | A failed or passed core run remains inspectable as .NET test evidence. | Contains no live credential or deployment configuration. |
 | Sonar OpenCover/LCOV artifact | A failed or passed Sonar run retains the imported .NET and client-map coverage evidence. | Contains no live credential or deployment configuration. |
 
-The PostGIS password is the existing, committed disposable test-harness value. It only addresses `127.0.0.1:54329` and `darkvessels_test`; it is not a user, deployment, or Copernicus secret.
+The PostGIS password is the existing, committed disposable test-harness value. It addresses only the loopback test services: `darkvessels_test` on `54329` and `darkvessels_migration_test` on `54349`. It is not a user, deployment, or Copernicus secret.
 
 ## Explicit exclusions
 
