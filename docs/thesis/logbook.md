@@ -2678,3 +2678,49 @@ This is migration/adoption compatibility evidence, not a production upgrade. The
 ### Impact and next action
 
 `DEV-09F-B` removes the known schema-compatibility blocker without weakening fixture-first startup. The next bounded slice is an unregistered confirmed-live-order Worker transaction that fresh-loads the order, selection, and lifecycle events and prevents duplicate provider calls. After that, add source-aware authorised live-result presentation. Opt-in application composition must remain later until preview cleanup/retention and malformed-work quarantine are designed, and the explicit migration-adoption runner must be completed before any non-disposable upgrade.
+
+## LOG-2026-11-16-03 — Lightweight separated container runtime proven locally
+
+**Phase/task:** Phase 3 predeployment foundation, `DEV-11A`; early quality infrastructure, `CI-01`\
+**Specification trace:** `QR-03`, `QR-04`, `QR-09`, `QR-13`, `QR-16`; partial `DV-DEP-01`\
+**Thesis theme:** Shift-left operations, service isolation, lightweight runtime images, and reproducible fixture deployment\
+**Environment:** Local `feature/containerized-runtime-topology`; Docker Desktop `desktop-linux`; pinned .NET SDK `10.0.402`, ASP.NET runtime `10.0.13-noble-chiseled-extra`, .NET runtime `10.0.13-noble-chiseled-extra`, and `postgis/postgis:17-3.6`; separately named disposable Compose project; fixture policy only; no CDSE request, credential access, live-provider registration, native satellite download, production database upgrade, image registry, remote host, or Hetzner action
+
+### Question or hypothesis
+
+Can Web, Worker, and PostGIS be packaged as independently restartable services with small non-root application images, while keeping operational migration explicit and moving the same deployment checks into pull-request feedback?
+
+### Method or change
+
+Added a multi-stage root `Dockerfile` with one shared restore/source graph and separate Web, Worker, and Migrator publish/final stages. Build tooling remains in the pinned SDK stage; the final application images use only pinned chiseled runtime layers and published output. A narrow `.dockerignore` excludes repository metadata, tests, documentation, local secrets, data, build output, coverage, and Node dependencies from the runtime build context.
+
+Added Compose services for Web, Worker, and PostGIS plus a one-shot Migrator under the explicit `maintenance` profile. Web and Worker share only the internal data network with PostGIS and have a separate egress network for later authorised provider work; PostGIS publishes no host port. Application containers run as non-root with read-only root filesystems, all capabilities dropped, privilege escalation disabled, bounded `tmpfs`, CPU, memory, process, graceful-stop, and rotated-log limits. Web keeps Data Protection keys in a dedicated named volume. The PostGIS wrapper adds only the fresh-volume script that creates the separate Identity database.
+
+The Migrator reads only the operational connection string, rejects unknown arguments before database access, optionally exposes the previously guarded exact-schema adopter through `--adopt-legacy-baseline`, applies EF migrations, and emits only fixed safe status text. Web and Worker still never migrate during startup. The adoption switch remains a planned-downtime operation after target, backup, and schema review, not an ordinary container-start command.
+
+Added an independent `Containerize` CI job that validates Compose, builds all four images, enforces application image size/non-root/no-SDK gates, starts fresh PostGIS, runs the explicit Migrator, starts separate Web/Worker containers, verifies liveness/readiness and container presence, and removes the disposable project and volumes even after failure. Added the local runbook, topology, remaining deployment gaps, and the Danish thesis decision paragraph to the architecture documentation.
+
+### Evidence
+
+- Compose configuration resolution passed from `.env.example`, which contains only replaceable local demonstration values; no real secret entered an image or repository file.
+- The first local smoke exposed three operational defects before PR: a macOS bind-mounted PostGIS initialization script failed with `Resource deadlock avoided`, the fixture seed password lacked the required character composition, and the chiseled Npgsql runtime attempted unavailable GSS support. The initialization script was moved into the tiny PostGIS wrapper image, the example password was corrected, and the internal PostgreSQL connections explicitly disable GSS encryption for this isolated Compose network. The clean rerun passed.
+- Runtime image inspection measured Web at `83 MiB`, Worker at `55 MiB`, and Migrator at `55 MiB`, below their `150/110/110 MiB` ceilings. All three declare non-root user `1654`, and `dotnet --list-sdks` returns no installed SDK.
+- A fresh isolated PostGIS volume became healthy. The explicit Migrator returned success twice against the same database, proving repeat execution is idempotent. Separate Web, Worker, and PostGIS containers then started; `/health/live` returned healthy and `/health/ready` reported both `database` and `worker` healthy.
+- A Web-only restart left the Worker and PostGIS services running and readiness returned healthy. A second Docker Desktop-visible smoke reproduced the separated stack on loopback port `5075`; its initial `5065` attempt correctly failed because that host port was already occupied, without affecting the existing application on `5055`.
+- The EF model snapshot reported no pending model change. The warning-as-error Release solution build passed with `0` warnings and `0` errors.
+- Safe default regression explicitly excluded real PostGIS and live Copernicus categories: Domain `88` passed; Infrastructure `256` passed with one named live preview test skipped; Web `117` passed. `npm run test:client:coverage` passed. No reset-heavy test contacted the running local demonstration database.
+- `git diff --check` passed. Docker Desktop was opened for direct inspection of the three running services and the containerized site was opened at `http://127.0.0.1:5075`.
+
+### Observed result
+
+DarkVessels now has a reproducible local fixture topology in which Web, Worker, and PostGIS are independently visible and restartable and database evolution is a deliberate one-shot operation. The application runtime images are small, non-root, and free of the SDK. The same contract is encoded as an independent CI job so configuration, image, migration, and health defects can fail before merge.
+
+### Interpretation and limitation
+
+This is local predeployment and workflow-definition evidence, not hosted CI or a deployment result. The PostGIS image is necessarily larger than the application images because it contains the spatial database runtime; it is isolated as its own service rather than copied into either .NET image. The local Web Data Protection volume is persistent but not encrypted at rest, Web and Worker currently use one demonstration database role, and the stack has no reverse proxy, TLS, DNS, firewall, registry digest, remote secret injection, backup/restore, rollback, or recovery-time proof. The documented resource limits are guardrails, not performance measurements.
+
+The container work does not add Sentinel-2 or reuse optical cloud-percentage filtering for Sentinel-1, where that filter would be scientifically inappropriate. The existing data optimization remains source-side AOI/date/IW-DV-HIGH filtering plus a clipped 256×256 Process API preview; no full native Sentinel product is stored in an application container or local volume.
+
+### Impact and next action
+
+`DEV-11` moves from blocked to in progress for its local container foundation. After this feature revision passes hosted CI, the remaining owner-present deployment slice must decide registry/digests and target architecture, create separate deployment secrets and least-privilege roles, add TLS/firewall/DNS where applicable, and prove backup/restore, stop/start, restart, rollback, and recovery on Hetzner. The separate live-provider plan remains unchanged: confirmed-order Worker wiring, source-aware result presentation, retention/compensation, and poison-work quarantine must be completed before any customer live path is enabled.

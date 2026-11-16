@@ -129,12 +129,13 @@ The health endpoints are intentionally anonymous so an orchestrator can use them
 
 ```text
 Docker Compose
-  web + worker + PostGIS
-  named database volume + mounted preview volume
+  separate Web + Worker + PostGIS services
+  explicit one-shot Migrator maintenance profile
+  named database + Web Data Protection key volumes
   optional reverse proxy/TLS only if a public demonstration endpoint is needed
 ```
 
-Current CI restores, formats, builds with warnings as errors, runs default offline fixture suites, and runs explicit disposable PostGIS categories; its separate trusted SonarQube Cloud workflow imports coverage from the same layers. Browser tests, image build, deployment checks, and live-provider checks remain later work. A live provider must never become an implicit push-CI dependency.
+The implemented [containerized runtime topology](containerized-runtime.md) keeps the SDK and satellite data out of the application runtime images, runs application containers as non-root with read-only filesystems, exposes no host database port, and applies operational migrations only through an explicit maintenance command. Current CI restores, formats, builds with warnings as errors, runs default offline fixture suites and explicit disposable PostGIS categories, and independently builds and smoke-tests the separated containers; its trusted SonarQube Cloud workflow imports coverage from the test layers. Browser tests, registry publication, remote deployment checks, and live-provider checks remain later work. A live provider must never become an implicit push-CI dependency.
 
 The initial Hetzner recommendation is a private or temporarily exposed presentation environment. If public exposure is chosen, reverse proxy/TLS becomes mandatory before sharing the URL. This deployment-exposure choice is reserved for Gate A.
 

@@ -1,10 +1,10 @@
 # DarkVessels — Continuous-Integration Verification Profile
 
-**Status:** Owner-approved early quality gate; first hosted push/PR CI and SonarQube quality-gate results passed on 11 November 2026; branch protection awaits an owner account/repository decision\
+**Status:** Owner-approved early quality gate; first hosted push/PR CI and SonarQube quality-gate results passed on 11 November 2026; independent container job passed locally on 16 November and awaits hosted evidence; branch protection awaits an owner account/repository decision\
 **Tasks:** `CI-01`; `SON-01` complete\
-**Purpose:** Keep the existing test-first feedback loop enforceable in every pull request without turning incomplete browser, deployment, live-provider, or performance work into a false passing claim.
+**Purpose:** Keep the existing test-first feedback loop and local deployment shape verifiable in every pull request without turning incomplete browser, remote deployment, live-provider, or performance work into a false passing claim.
 
-**Related documents:** [technical plan](../requirements/plan.md) · [task backlog](../requirements/tasks.md) · [test strategy](test-strategy.md) · [local PostGIS profile](postgis-integration.md) · [thesis evidence logbook](../thesis/logbook.md)
+**Related documents:** [technical plan](../requirements/plan.md) · [task backlog](../requirements/tasks.md) · [test strategy](test-strategy.md) · [local PostGIS profile](postgis-integration.md) · [containerized runtime](../architecture/containerized-runtime.md) · [thesis evidence logbook](../thesis/logbook.md)
 
 ## Trigger and branch policy
 
@@ -24,17 +24,20 @@ On 11 November 2026, a read-only GitHub branch-protection request for this priva
 | Restore the SDK from `global.json` | The declared .NET SDK can resolve the solution dependencies. | Public package restore only. |
 | Restore the repository-local EF tool and verify the migration snapshot after build | The current operational model has no unrecorded schema change beyond the checked-in migrations. | Design-time context uses an intentionally unusable loopback placeholder and makes no database connection. |
 | `dotnet format --verify-no-changes` | C# formatting has not drifted from repository conventions. | No code mutation. |
-| Release build with `--warnaserror` | Production and test code, including the separate Worker executable, compiles without warnings. | No runtime dependency. |
+| Release build with `--warnaserror` | Production and test code, including the separate Worker and Migrator executables, compiles without warnings. | No runtime dependency. |
 | Domain, fixture-infrastructure, and fixture-web suites | The fast default regression stays green and fixture-first, including the hosted-worker and safe health-check seams. | No Docker, credentials, or live provider. |
 | Disposable PostGIS profile and tagged Infrastructure/Web suites | Real spatial mapping, persistence, access, checkout, worker-heartbeat, HTTP readiness, and operational migration/adoption boundaries keep working. | The loopback-only `compose.test.yml` ordinary and separately named migration databases; test assemblies run sequentially. |
 | Core CI TRX/OpenCover artifact | A failed or passed core run remains inspectable as .NET test evidence. | Contains no live credential or deployment configuration. |
 | Sonar OpenCover/LCOV artifact | A failed or passed Sonar run retains the imported .NET and client-map coverage evidence. | Contains no live credential or deployment configuration. |
+| Compose resolution and separated image build | The checked-in Web, Worker, Migrator, and PostGIS topology resolves from documented non-secret configuration and can be built from source. | Independent `Containerize` job; fixture policy only. |
+| Runtime image gate | Web, Worker, and Migrator remain below explicit size ceilings, declare a non-root user, and contain no .NET SDK. | Local Docker image inspection; no container mutation or external provider. |
+| Fresh database, explicit migration, and health smoke | The Migrator can prepare a new isolated database before separate Web/Worker startup, and the published Web endpoint reports live and ready. | Fresh named Compose project and volumes removed in the job's unconditional teardown. |
 
 The PostGIS password is the existing, committed disposable test-harness value. It addresses only the loopback test services: `darkvessels_test` on `54329` and `darkvessels_migration_test` on `54349`. It is not a user, deployment, or Copernicus secret.
 
 ## Explicit exclusions
 
-This workflow deliberately does **not** run browser tests (no meaningful fixture browser suite exists yet), live Copernicus checks, deployment, image publishing, Hetzner actions, or performance measurements. The Node client-map unit test executes scripts against fakes; it is not browser rendering, tile availability, keyboard, assistive-technology, or end-to-end evidence. Their acceptance artefacts and explicit controlled triggers must be added before they become CI gates. A passing run therefore validates the implemented test layers, not Phase 2 completion, Phase 3 completion, or production readiness.
+This workflow deliberately does **not** run browser tests (no meaningful fixture browser suite exists yet), live Copernicus checks, registry/image publishing, remote deployment, Hetzner actions, backup/restore, or performance measurements. The local Compose smoke is predeployment evidence only. The Node client-map unit test executes scripts against fakes; it is not browser rendering, tile availability, keyboard, assistive-technology, or end-to-end evidence. The missing acceptance artefacts and explicit controlled triggers must be added before those activities become CI/CD gates. A passing run therefore validates the implemented test layers and local container contract, not Phase 2 completion, Phase 3 completion, a deployed environment, or production readiness.
 
 ## SonarQube Cloud analysis
 

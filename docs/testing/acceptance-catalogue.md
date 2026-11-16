@@ -463,11 +463,13 @@ The owner-created OAuth values exist only in the local Worker User Secrets store
 ### DV-DEP-01 — Verify a reproducible fixture deployment
 
 **Trace:** `QR-13`\
-**Source / planned layers:** Phase 3 deployment verification, not a unit test
+**Source / layers:** Local Compose predeployment smoke plus planned Phase 3 Hetzner verification; not a unit test
 
 **Given** the approved deployment configuration and a powered-on Hetzner environment.\
 **When** the fixture-mode stack is deployed, verified, stopped, and restarted using the documented procedure.\
 **Then** the recorded checklist proves the procedure, health checks, and safe shutdown/startup result without exposing secrets.
+
+`DEV-11A` now provides partial local evidence: a fresh isolated Compose project built separate Web, Worker, PostGIS, and one-shot Migrator images; enforced application image size/non-root/no-SDK gates; applied the migration twice; returned healthy liveness/readiness; and kept Worker/PostGIS running through a Web-only restart. The same disposable contract is present as an independent CI job. This does not pass `DV-DEP-01`: hosted CI, registry/digest, powered-on Hetzner, TLS/firewall/DNS/secrets, persistent backup/restore, rollback/recovery, remote stop/start, and the complete fixture browser workflow remain unproven.
 
 ## Catalogue review result
 

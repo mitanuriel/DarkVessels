@@ -134,3 +134,76 @@ jobs:
           path: TestResults
           if-no-files-found: warn
           retention-days: 14
+
+  containerize:
+    name: Containerize
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Validate the Compose contract
+        run: docker compose --env-file .env.example --profile maintenance config --quiet
+
+      - name: Build separated runtime images
+        run: >-
+          docker compose --env-file .env.example --profile maintenance
+          build postgis web worker migrator
+
+      - name: Enforce image size, non-root, and runtime-only gates
+        run: scripts/verify-container-images.sh
+
+      - name: Start clean PostGIS
+        run: >-
+          docker compose --env-file .env.example -p darkvessels-ci
+          up -d --wait --wait-timeout 120 postgis
+
+      - name: Apply the explicit operational migration step
+        run: >-
+          docker compose --env-file .env.example -p darkvessels-ci --profile maintenance
+          run --rm migrator
+
+      - name: Start the fixture Web and Worker containers
+        run: >-
+          docker compose --env-file .env.example -p darkvessels-ci
+          up -d --no-build web worker
+
+      - name: Verify liveness and readiness through the published Web port
+        run: |
+          for attempt in {1..30}; do
+            if curl --fail --silent --show-error http://127.0.0.1:5055/health/live; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail --silent --show-error http://127.0.0.1:5055/health/live
+
+          for attempt in {1..30}; do
+            if curl --fail --silent --show-error http://127.0.0.1:5055/health/ready; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail --silent --show-error http://127.0.0.1:5055/health/ready
+
+      - name: Verify separate running service containers
+        run: |
+          test -n "$(docker compose --env-file .env.example -p darkvessels-ci ps -q postgis)"
+          test -n "$(docker compose --env-file .env.example -p darkvessels-ci ps -q web)"
+          test -n "$(docker compose --env-file .env.example -p darkvessels-ci ps -q worker)"
+          docker compose --env-file .env.example -p darkvessels-ci ps
+
+      - name: Collect container diagnostics after a failure
+        if: failure()
+        continue-on-error: true
+        run: >-
+          docker compose --env-file .env.example -p darkvessels-ci --profile maintenance
+          logs --no-color
+
+      - name: Tear down the disposable container smoke stack
+        if: always()
+        run: >-
+          docker compose --env-file .env.example -p darkvessels-ci --profile maintenance
+          down -v --remove-orphans
