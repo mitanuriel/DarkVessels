@@ -1,6 +1,6 @@
 # DarkVessels — Containerized Runtime Topology
 
-**Status:** Implemented and locally smoke-tested fixture foundation; hosted CI result and Hetzner deployment remain pending\
+**Status:** Implemented and locally/hosted-CI verified fixture foundation; Hetzner deployment remains pending\
 **Scope:** `DEV-11A`, partial `DEV-11`, `CI-01`, `QR-13`, `QR-16`
 
 ## Decision
@@ -58,7 +58,7 @@ The independent `Containerize` CI job validates this deployment shape before mer
 7. require successful `/health/live` and `/health/ready` responses; and
 8. remove the disposable containers and volumes even after failure.
 
-The local equivalent passed on 16 November 2026. The Migrator completed twice against the same disposable database, demonstrating idempotent repeat execution. Web, Worker, and PostGIS had distinct container IDs; restarting Web alone left Worker and PostGIS running, and readiness recovered as healthy. This is local predeployment evidence, not a hosted-CI or Hetzner result.
+The local equivalent passed on 16 November 2026. The Migrator completed twice against the same disposable database, demonstrating idempotent repeat execution. Web, Worker, and PostGIS had distinct container IDs; restarting Web alone left Worker and PostGIS running, and readiness recovered as healthy. PR `#39` revision `b912426` then passed the hosted `Verify` and `Containerize` jobs, Sonar analysis, and the published SonarCloud quality gate. This is local and hosted-CI predeployment evidence, not a Hetzner result.
 
 ## Local fixture runbook
 
@@ -100,7 +100,6 @@ This slice deliberately does not claim:
 - a Hetzner host, TLS/reverse proxy, firewall, DNS, or remote secret injection;
 - database backup/restore, rollback, recovery-time, or persistent-volume migration evidence;
 - encrypted Data Protection keys or separate least-privilege database roles;
-- hosted `Containerize` job evidence for the new revision; or
 - a deployed live Copernicus provider, native download, or Sentinel-2/cloud-filter path.
 
 Those items remain the owner-present part of `DEV-11` and the later explicitly authorised live-provider work.

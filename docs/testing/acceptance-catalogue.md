@@ -469,7 +469,7 @@ The owner-created OAuth values exist only in the local Worker User Secrets store
 **When** the fixture-mode stack is deployed, verified, stopped, and restarted using the documented procedure.\
 **Then** the recorded checklist proves the procedure, health checks, and safe shutdown/startup result without exposing secrets.
 
-`DEV-11A` now provides partial local evidence: a fresh isolated Compose project built separate Web, Worker, PostGIS, and one-shot Migrator images; enforced application image size/non-root/no-SDK gates; applied the migration twice; returned healthy liveness/readiness; and kept Worker/PostGIS running through a Web-only restart. The same disposable contract is present as an independent CI job. This does not pass `DV-DEP-01`: hosted CI, registry/digest, powered-on Hetzner, TLS/firewall/DNS/secrets, persistent backup/restore, rollback/recovery, remote stop/start, and the complete fixture browser workflow remain unproven.
+`DEV-11A` now provides partial local and hosted-CI evidence: a fresh isolated Compose project built separate Web, Worker, PostGIS, and one-shot Migrator images; enforced application image size/non-root/no-SDK gates; applied the migration twice; returned healthy liveness/readiness; and kept Worker/PostGIS running through a Web-only restart. PR `#39` revision `b912426` passed the same disposable contract in its independent `Containerize` job. This does not pass `DV-DEP-01`: registry/digest, powered-on Hetzner, TLS/firewall/DNS/secrets, persistent backup/restore, rollback/recovery, remote stop/start, and the complete fixture browser workflow remain unproven.
 
 ## Catalogue review result
 

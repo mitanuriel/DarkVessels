@@ -1,6 +1,6 @@
 # DarkVessels — Continuous-Integration Verification Profile
 
-**Status:** Owner-approved early quality gate; first hosted push/PR CI and SonarQube quality-gate results passed on 11 November 2026; independent container job passed locally on 16 November and awaits hosted evidence; branch protection awaits an owner account/repository decision\
+**Status:** Owner-approved early quality gate; hosted Verify/Sonar results first passed on 11 November 2026 and the independent container job passed locally and on PR `#39` on 16 November; branch protection awaits an owner account/repository decision\
 **Tasks:** `CI-01`; `SON-01` complete\
 **Purpose:** Keep the existing test-first feedback loop and local deployment shape verifiable in every pull request without turning incomplete browser, remote deployment, live-provider, or performance work into a false passing claim.
 
