@@ -163,6 +163,139 @@ public sealed class InvestigationTests
     }
 
     [Fact]
+    public void CompleteSucceeded_WhenResultSourceDoesNotMatchInvestigation_RejectsIt()
+    {
+        var acquiringTimestamp = new DateTimeOffset(2026, 11, 16, 15, 0, 0, TimeSpan.Zero);
+        var investigation = Investigation.CreateQueued(
+            Guid.Parse("f116ecf4-1f8b-48b6-97aa-8b0d2a0856d4"),
+            "fixture",
+            "outcome-success-s1");
+        var liveResult = InvestigationResult.CreateLive(
+            resultId: $"cdse-preview-{new string('a', 64)}",
+            sourceIdentifier: "S1A_IW_GRDH_1SDV_20240917T054321",
+            acquiredAtUtc: new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
+            previewReference: $"preview://v1/{new string('b', 64)}.png");
+        investigation.StartAcquiring(new FixedTimeProvider(acquiringTimestamp));
+        investigation.StartProcessing(new FixedTimeProvider(acquiringTimestamp.AddSeconds(1)));
+
+        var exception = Assert.Throws<InvalidOperationException>(() => investigation.CompleteSucceeded(
+            new FixedTimeProvider(acquiringTimestamp.AddSeconds(2)),
+            liveResult));
+
+        Assert.Contains("source mode", exception.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(InvestigationState.Processing, investigation.State);
+        Assert.Null(investigation.Result);
+        Assert.Equal(Guid.Empty, liveResult.InvestigationId);
+    }
+
+    [Fact]
+    public void InvestigationResult_WhenLiveAndMarkerSetIsAbsent_CreatesSourceSpecificResult()
+    {
+        var result = InvestigationResult.CreateLive(
+            resultId: $"cdse-preview-{new string('a', 64)}",
+            sourceIdentifier: "S1A_IW_GRDH_1SDV_20240917T054321",
+            acquiredAtUtc: new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
+            previewReference: $"preview://v1/{new string('b', 64)}.png");
+
+        Assert.Equal("live", result.SourceMode);
+        Assert.Equal(InvestigationResult.SafeLiveProcessingSummary, result.ProcessingSummary);
+        Assert.Null(result.MarkerSetId);
+    }
+
+    [Theory]
+    [InlineData("cdse-preview-short")]
+    [InlineData("cdse-preview-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")]
+    [InlineData("file://preview/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")]
+    public void InvestigationResult_WhenLiveResultIdentifierIsNotOpaque_RejectsIt(string resultId)
+    {
+        var exception = Assert.Throws<ArgumentException>(() => InvestigationResult.CreateLive(
+            resultId,
+            sourceIdentifier: "S1A_IW_GRDH_1SDV_20240917T054321",
+            acquiredAtUtc: new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
+            previewReference: $"preview://v1/{new string('b', 64)}.png"));
+
+        Assert.Equal("resultId", exception.ParamName);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("S1A/unsafe")]
+    [InlineData("S1A unsafe")]
+    public void InvestigationResult_WhenLiveSourceIdentifierIsUnsafe_RejectsIt(string sourceIdentifier)
+    {
+        var exception = Assert.Throws<ArgumentException>(() => InvestigationResult.CreateLive(
+            resultId: $"cdse-preview-{new string('a', 64)}",
+            sourceIdentifier,
+            acquiredAtUtc: new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
+            previewReference: $"preview://v1/{new string('b', 64)}.png"));
+
+        Assert.Equal("sourceIdentifier", exception.ParamName);
+    }
+
+    [Fact]
+    public void InvestigationResult_WhenLiveSourceIdentifierExceedsLimit_RejectsIt()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => InvestigationResult.CreateLive(
+            resultId: $"cdse-preview-{new string('a', 64)}",
+            sourceIdentifier: new string('a', 257),
+            acquiredAtUtc: new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
+            previewReference: $"preview://v1/{new string('b', 64)}.png"));
+
+        Assert.Equal("sourceIdentifier", exception.ParamName);
+    }
+
+    [Theory]
+    [InlineData("preview://v1/short.png")]
+    [InlineData("preview://v1/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB.png")]
+    [InlineData("/tmp/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png")]
+    public void InvestigationResult_WhenLivePreviewReferenceIsNotOpaque_RejectsIt(string previewReference)
+    {
+        var exception = Assert.Throws<ArgumentException>(() => InvestigationResult.CreateLive(
+            resultId: $"cdse-preview-{new string('a', 64)}",
+            sourceIdentifier: "S1A_IW_GRDH_1SDV_20240917T054321",
+            acquiredAtUtc: new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
+            previewReference));
+
+        Assert.Equal("previewReference", exception.ParamName);
+    }
+
+    [Fact]
+    public void InvestigationResult_WhenLiveAcquisitionTimeIsNotUtc_RejectsIt()
+    {
+        var exception = Assert.Throws<ArgumentException>(() => InvestigationResult.CreateLive(
+            resultId: $"cdse-preview-{new string('a', 64)}",
+            sourceIdentifier: "S1A_IW_GRDH_1SDV_20240917T054321",
+            acquiredAtUtc: new DateTimeOffset(2024, 9, 17, 7, 43, 21, TimeSpan.FromHours(2)),
+            previewReference: $"preview://v1/{new string('b', 64)}.png"));
+
+        Assert.Equal("acquiredAtUtc", exception.ParamName);
+    }
+
+    [Theory]
+    [InlineData("fixture", null, "markerSetId")]
+    [InlineData("fixture", "", "markerSetId")]
+    [InlineData("live", "markers-fixture-s1-success", "sourceMode")]
+    [InlineData("live", "", "sourceMode")]
+    [InlineData("unknown", null, "sourceMode")]
+    [InlineData("Live", null, "sourceMode")]
+    public void InvestigationResult_WhenSourceAndMarkerShapeIsMixedOrUnknown_RejectsIt(
+        string sourceMode,
+        string? markerSetId,
+        string expectedParameter)
+    {
+        var exception = Assert.Throws<ArgumentException>(() => InvestigationResult.Create(
+            resultId: "result-001",
+            sourceMode,
+            sourceIdentifier: "source-001",
+            acquiredAtUtc: new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
+            previewReference: "preview-reference-001",
+            processingSummary: "Safe processing summary.",
+            markerSetId));
+
+        Assert.Equal(expectedParameter, exception.ParamName);
+    }
+
+    [Fact]
     public void StartAcquiring_WhenTerminal_RejectsTheTransition()
     {
         var clock = new FixedTimeProvider(new DateTimeOffset(2026, 11, 2, 12, 0, 0, TimeSpan.Zero));

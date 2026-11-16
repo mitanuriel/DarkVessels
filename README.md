@@ -4,7 +4,7 @@ DarkVessels is a controlled mock/test platform for the final Datamatiker project
 
 ## Current status
 
-Gate A and the .NET foundation safety gate have passed. The fixture-mode MVP is in Phase 2: authentication, selection, offers, simulated checkout, fixture fulfilment/results, redacted operations diagnostics, and a local worker-heartbeat/readiness boundary are implemented and evidenced. Browser acceptance, live Copernicus, deployment, and performance measurement remain incomplete. An owner-approved CI verification gate now protects the implemented test layers without claiming Phase 3 or deployment readiness.
+Gate A and the .NET foundation safety gate have passed. The fixture-mode MVP is in Phase 2: authentication, selection, offers, simulated checkout, fixture fulfilment/results, redacted operations diagnostics, and a local worker-heartbeat/readiness boundary are implemented and evidenced. Separate lightweight Web, Worker, PostGIS, and one-shot Migrator containers now provide a locally and CI-verified predeployment foundation. Browser acceptance, customer live-Copernicus wiring, Hetzner deployment, and performance measurement remain incomplete. The owner-approved CI workflow protects the implemented test layers and includes an independent container smoke job without claiming Phase 3 or production readiness.
 
 ## Project documentation
 
@@ -20,6 +20,7 @@ Gate A and the .NET foundation safety gate have passed. The fixture-mode MVP is 
 - [Minimal domain and lifecycle design](docs/architecture/minimal-domain-and-lifecycle.md)
 - [Security, UI flow, and operations design](docs/architecture/security-ui-operations.md)
 - [Map-first web experience](docs/architecture/map-first-web-experience.md)
+- [Containerized runtime topology and local runbook](docs/architecture/containerized-runtime.md)
 - [Gate A review](docs/architecture/gate-a-review.md)
 - [Thesis evidence logbook](docs/thesis/logbook.md)
 - [Thesis evidence index](docs/thesis/evidence-index.md)
@@ -33,3 +34,18 @@ Gate A and the .NET foundation safety gate have passed. The fixture-mode MVP is 
 - Docker Compose, CI/CD, and deployable Hetzner environment
 
 The implementation remains intentionally small: no production CV/AIS detection, real payments, microservices, external message broker, or bulk native satellite downloads in the initial release.
+
+## Local container fixture stack
+
+Copy `.env.example` to `.env`, replace both demonstration passwords, then run:
+
+```bash
+docker compose build postgis web worker migrator
+docker compose up -d --wait postgis
+docker compose --profile maintenance run --rm migrator
+docker compose up -d web worker
+curl --fail http://127.0.0.1:5055/health/live
+curl --fail http://127.0.0.1:5055/health/ready
+```
+
+The Migrator is an explicit maintenance step; Web and Worker never apply schema changes at startup. See the [containerized runtime decision](docs/architecture/containerized-runtime.md) for security controls, measured image sizes, cleanup commands, and remaining deployment limitations.

@@ -1,31 +1,36 @@
+using System.Text.Json;
+using DarkVessels.Domain.Checkout;
 using DarkVessels.Domain.Investigations;
 using DarkVessels.Domain.Offers;
-using DarkVessels.Domain.Selections;
 using DarkVessels.Infrastructure.Operations;
+using DarkVessels.Infrastructure.Persistence;
 using DarkVessels.Infrastructure.Providers;
 using Microsoft.Extensions.Logging.Abstractions;
+using NetTopologySuite.Geometries;
 
 namespace DarkVessels.Infrastructure.IntegrationTests.Providers;
 
 public sealed class ProviderTerminalOutcomeProcessorTests
 {
+    private static readonly Guid SelectionId = Guid.Parse("28c62cc9-fe0a-459a-a7ee-11aac3be7ecb");
+
     [Fact]
     public async Task ProcessAsync_WhenProviderReturnsNoData_MarksTheActiveInvestigationNoData()
     {
         var terminalAtUtc = new DateTimeOffset(2026, 11, 12, 12, 30, 0, TimeSpan.Zero);
-        var investigation = CreateAcquiringInvestigation(terminalAtUtc.AddSeconds(-1));
+        var order = CreateOrder(terminalAtUtc.AddSeconds(-1));
         var provider = new RecordingDataProvider(new ProviderAcquisitionNoData());
         var processor = CreateProcessor(provider, terminalAtUtc);
 
-        var applied = await processor.ProcessAsync(investigation, CreateAcquisitionRequest());
+        var applied = await processor.ProcessAsync(order, CreateSelection());
 
         Assert.True(applied);
         Assert.Equal(1, provider.AcquisitionCalls);
-        Assert.Equal(InvestigationState.NoData, investigation.State);
-        Assert.Equal(terminalAtUtc, investigation.TerminalAtUtc);
-        Assert.Equal("no_matching_renderable_result", investigation.SafeMessageCode);
-        Assert.Null(investigation.FailureCategory);
-        Assert.Null(investigation.Result);
+        Assert.Equal(InvestigationState.NoData, order.Investigation.State);
+        Assert.Equal(terminalAtUtc, order.Investigation.TerminalAtUtc);
+        Assert.Equal("no_matching_renderable_result", order.Investigation.SafeMessageCode);
+        Assert.Null(order.Investigation.FailureCategory);
+        Assert.Null(order.Investigation.Result);
     }
 
     [Theory]
@@ -41,86 +46,231 @@ public sealed class ProviderTerminalOutcomeProcessorTests
         string expectedSafeMessageCode)
     {
         var terminalAtUtc = new DateTimeOffset(2026, 11, 12, 12, 30, 0, TimeSpan.Zero);
-        var investigation = CreateAcquiringInvestigation(terminalAtUtc.AddSeconds(-1));
+        var order = CreateOrder(terminalAtUtc.AddSeconds(-1));
         var provider = new RecordingDataProvider(new ProviderAcquisitionFailure(kind));
         var processor = CreateProcessor(provider, terminalAtUtc);
 
-        var applied = await processor.ProcessAsync(investigation, CreateAcquisitionRequest());
+        var applied = await processor.ProcessAsync(order, CreateSelection());
 
         Assert.True(applied);
         Assert.Equal(1, provider.AcquisitionCalls);
-        Assert.Equal(InvestigationState.Failed, investigation.State);
-        Assert.Equal(terminalAtUtc, investigation.TerminalAtUtc);
-        Assert.Equal(expectedCategory, investigation.FailureCategory);
-        Assert.Equal(expectedSafeMessageCode, investigation.SafeMessageCode);
-        Assert.Null(investigation.Result);
+        Assert.Equal(InvestigationState.Failed, order.Investigation.State);
+        Assert.Equal(terminalAtUtc, order.Investigation.TerminalAtUtc);
+        Assert.Equal(expectedCategory, order.Investigation.FailureCategory);
+        Assert.Equal(expectedSafeMessageCode, order.Investigation.SafeMessageCode);
+        Assert.Null(order.Investigation.Result);
     }
 
     [Fact]
     public async Task ProcessAsync_WhenTheInvestigationIsAlreadyTerminal_DoesNotContactTheProviderOrApplyAnotherEffect()
     {
         var terminalAtUtc = new DateTimeOffset(2026, 11, 12, 12, 30, 0, TimeSpan.Zero);
-        var investigation = CreateAcquiringInvestigation(terminalAtUtc.AddSeconds(-1));
+        var order = CreateOrder(terminalAtUtc.AddSeconds(-1));
+        var selection = CreateSelection();
         var provider = new RecordingDataProvider(new ProviderAcquisitionNoData());
         var processor = CreateProcessor(provider, terminalAtUtc);
 
-        var firstApplied = await processor.ProcessAsync(investigation, CreateAcquisitionRequest());
-        var repeatedApplied = await processor.ProcessAsync(investigation, CreateAcquisitionRequest());
+        var firstApplied = await processor.ProcessAsync(order, selection);
+        var repeatedApplied = await processor.ProcessAsync(order, selection);
 
         Assert.True(firstApplied);
         Assert.False(repeatedApplied);
         Assert.Equal(1, provider.AcquisitionCalls);
-        Assert.Equal(InvestigationState.NoData, investigation.State);
-        Assert.Equal(terminalAtUtc, investigation.TerminalAtUtc);
-        Assert.Equal("no_matching_renderable_result", investigation.SafeMessageCode);
-        Assert.Null(investigation.FailureCategory);
+        Assert.Equal(InvestigationState.NoData, order.Investigation.State);
+        Assert.Equal(terminalAtUtc, order.Investigation.TerminalAtUtc);
+        Assert.Equal("no_matching_renderable_result", order.Investigation.SafeMessageCode);
+        Assert.Null(order.Investigation.FailureCategory);
     }
 
     [Fact]
-    public async Task ProcessAsync_WhenProviderReturnsSuccess_RefusesToPersistAnUnmodelledLivePreview()
+    public async Task ProcessAsync_WhenProviderReturnsValidatedSuccess_PersistsSelectedOfferProvenanceAndIgnoresReplay()
     {
         var terminalAtUtc = new DateTimeOffset(2026, 11, 12, 12, 30, 0, TimeSpan.Zero);
-        var investigation = CreateAcquiringInvestigation(terminalAtUtc.AddSeconds(-1));
-        var provider = new RecordingDataProvider(new ProviderAcquisitionSucceeded(
-            "provider-result-001",
-            "S1A_IW_GRDH_1SDV_20240917T054321",
-            new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
-            "provider-preview-001",
-            "image/png",
-            1024,
-            "clipped_rendered_preview"));
+        var order = CreateOrder(terminalAtUtc.AddSeconds(-1));
+        var selection = CreateSelection();
+        var provider = new RecordingDataProvider(CreateSucceededOutcome());
+        var bounds = CreateBounds();
+        var processor = CreateProcessor(provider, terminalAtUtc, bounds);
+
+        var applied = await processor.ProcessAsync(order, selection);
+        var replayApplied = await processor.ProcessAsync(order, selection);
+
+        Assert.True(applied);
+        Assert.False(replayApplied);
+        Assert.Equal(1, provider.AcquisitionCalls);
+        var request = Assert.IsType<ProviderAcquisitionRequest>(provider.AcquisitionRequest);
+        Assert.Same(bounds, request.Bounds);
+        Assert.Equal(selection.StartDate, request.DateRange.Start);
+        Assert.Equal(selection.EndDate, request.DateRange.End);
+        Assert.Equal(
+            selection.AreaOfInterest.ExteriorRing.Coordinates.Select(coordinate => (coordinate.X, coordinate.Y)),
+            request.AreaOfInterest.Positions.Select(position => (position.Longitude, position.Latitude)));
+        Assert.Equal(order.SelectedOffer.OfferId, request.Offer.OfferId);
+        Assert.Equal(InvestigationState.Succeeded, order.Investigation.State);
+        Assert.Equal(terminalAtUtc, order.Investigation.TerminalAtUtc);
+        Assert.Null(order.Investigation.SafeMessageCode);
+        Assert.Null(order.Investigation.FailureCategory);
+        var result = Assert.IsType<InvestigationResult>(order.Investigation.Result);
+        Assert.Equal($"cdse-preview-{new string('a', 64)}", result.ResultId);
+        Assert.Equal("live", result.SourceMode);
+        Assert.Equal(order.SelectedOffer.SourceIdentifier, result.SourceIdentifier);
+        Assert.Equal(order.SelectedOffer.AcquiredAtUtc, result.AcquiredAtUtc);
+        Assert.Equal($"preview://v1/{new string('b', 64)}.png", result.PreviewReference);
+        Assert.Equal(
+            "Rendered Sentinel-1 GRD preview. No vessel-detection analysis was performed.",
+            result.ProcessingSummary);
+        Assert.Null(result.MarkerSetId);
+    }
+
+    [Theory]
+    [InlineData("result_id")]
+    [InlineData("source_identifier")]
+    [InlineData("acquisition_time")]
+    [InlineData("preview_reference")]
+    [InlineData("content_type")]
+    [InlineData("empty_preview")]
+    [InlineData("oversized_preview")]
+    [InlineData("processing_summary")]
+    public async Task ProcessAsync_WhenProviderSuccessIsUnsafeOrMismatched_FailsClosedWithoutPersistingRawValues(
+        string invalidField)
+    {
+        const string redactionSentinel = "TEST_SECRET_SENTINEL_6F2B";
+        var terminalAtUtc = new DateTimeOffset(2026, 11, 12, 12, 30, 0, TimeSpan.Zero);
+        var order = CreateOrder(terminalAtUtc.AddSeconds(-1));
+        var success = invalidField switch
+        {
+            "result_id" => CreateSucceededOutcome() with { ResultId = redactionSentinel },
+            "source_identifier" => CreateSucceededOutcome() with { SourceIdentifier = redactionSentinel },
+            "acquisition_time" => CreateSucceededOutcome() with
+            {
+                AcquiredAtUtc = new DateTimeOffset(2024, 9, 18, 5, 43, 21, TimeSpan.Zero)
+            },
+            "preview_reference" => CreateSucceededOutcome() with
+            {
+                PreviewReference = $"file:///tmp/{redactionSentinel}.png"
+            },
+            "content_type" => CreateSucceededOutcome() with { ContentType = "application/octet-stream" },
+            "empty_preview" => CreateSucceededOutcome() with { PreviewByteCount = 0 },
+            "oversized_preview" => CreateSucceededOutcome() with { PreviewByteCount = (2 * 1024 * 1024) + 1 },
+            "processing_summary" => CreateSucceededOutcome() with { ProcessingSummary = redactionSentinel },
+            _ => throw new InvalidOperationException("Unexpected invalid success field.")
+        };
+        var provider = new RecordingDataProvider(success);
         var processor = CreateProcessor(provider, terminalAtUtc);
 
-        await Assert.ThrowsAsync<NotSupportedException>(() => processor.ProcessAsync(investigation, CreateAcquisitionRequest()));
+        var applied = await processor.ProcessAsync(order, CreateSelection());
 
+        Assert.True(applied);
         Assert.Equal(1, provider.AcquisitionCalls);
-        Assert.Equal(InvestigationState.Acquiring, investigation.State);
-        Assert.Null(investigation.TerminalAtUtc);
-        Assert.Null(investigation.Result);
+        Assert.Equal(InvestigationState.Failed, order.Investigation.State);
+        Assert.Equal(terminalAtUtc, order.Investigation.TerminalAtUtc);
+        Assert.Equal("malformed_response", order.Investigation.FailureCategory);
+        Assert.Equal("source_response_invalid", order.Investigation.SafeMessageCode);
+        Assert.Null(order.Investigation.Result);
+        Assert.DoesNotContain(
+            redactionSentinel,
+            JsonSerializer.Serialize(order.Investigation),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ProcessAsync_WhenSameOrganisationOrderAndSelectionHaveDifferentOwners_AppliesOutcome()
+    {
+        var acquiringAtUtc = new DateTimeOffset(2026, 11, 12, 12, 29, 59, TimeSpan.Zero);
+        var order = CreateOrder(acquiringAtUtc, ownerUserId: "analyst-a");
+        var selection = CreateSelection();
+        var provider = new RecordingDataProvider(new ProviderAcquisitionNoData());
+        var processor = CreateProcessor(provider, acquiringAtUtc.AddSeconds(1));
+
+        var applied = await processor.ProcessAsync(order, selection);
+
+        Assert.True(applied);
+        Assert.Equal(1, provider.AcquisitionCalls);
+        Assert.Equal(InvestigationState.NoData, order.Investigation.State);
+    }
+
+    [Theory]
+    [InlineData("selection_id")]
+    [InlineData("organisation")]
+    [InlineData("selection_source")]
+    [InlineData("collection")]
+    [InlineData("date_range")]
+    [InlineData("offer_outside_date_range")]
+    [InlineData("aoi_srid")]
+    [InlineData("aoi_hole")]
+    public async Task ProcessAsync_WhenPersistedContextDoesNotMatchOrder_RejectsBeforeProviderContact(
+        string mismatchedField)
+    {
+        var acquiringAtUtc = new DateTimeOffset(2026, 11, 12, 12, 29, 59, TimeSpan.Zero);
+        var order = CreateOrder(acquiringAtUtc);
+        var selection = CreateSelection();
+        switch (mismatchedField)
+        {
+            case "selection_id":
+                selection.Id = Guid.Parse("d2c3b166-44d6-4b27-a1b9-e34a2686041f");
+                break;
+            case "organisation":
+                selection.OrganisationId = "org-beta";
+                break;
+            case "selection_source":
+                selection.SourceMode = "fixture";
+                break;
+            case "collection":
+                selection.RequestedCollections = ["sentinel-2"];
+                break;
+            case "date_range":
+                selection.EndDate = selection.StartDate.AddDays(31);
+                break;
+            case "offer_outside_date_range":
+                selection.StartDate = new DateOnly(2024, 9, 18);
+                selection.EndDate = new DateOnly(2024, 9, 19);
+                break;
+            case "aoi_srid":
+                selection.AreaOfInterest.SRID = 3857;
+                break;
+            case "aoi_hole":
+                selection.AreaOfInterest = CreatePolygonWithHole();
+                break;
+            default:
+                throw new InvalidOperationException("Unexpected persisted-context mismatch field.");
+        }
+
+        var provider = new RecordingDataProvider(CreateSucceededOutcome());
+        var processor = CreateProcessor(provider, acquiringAtUtc.AddSeconds(1));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            processor.ProcessAsync(order, selection));
+
+        Assert.Equal(0, provider.AcquisitionCalls);
+        Assert.Equal(InvestigationState.Acquiring, order.Investigation.State);
+        Assert.Null(order.Investigation.TerminalAtUtc);
+        Assert.Null(order.Investigation.Result);
     }
 
     [Fact]
     public async Task ProcessAsync_WhenTheInvestigationIsNotActive_DoesNotContactTheProvider()
     {
-        var investigation = Investigation.CreateQueued(
-            Guid.Parse("55a114fe-cc48-4904-9c81-b7433e399563"),
-            "live");
+        var order = CreateOrder(
+            new DateTimeOffset(2026, 11, 12, 12, 29, 59, TimeSpan.Zero),
+            startAcquiring: false);
         var provider = new RecordingDataProvider(new ProviderAcquisitionNoData());
         var processor = CreateProcessor(
             provider,
             new DateTimeOffset(2026, 11, 12, 12, 30, 0, TimeSpan.Zero));
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => processor.ProcessAsync(investigation, CreateAcquisitionRequest()));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            processor.ProcessAsync(order, CreateSelection()));
 
         Assert.Equal(0, provider.AcquisitionCalls);
-        Assert.Equal(InvestigationState.Queued, investigation.State);
-        Assert.Null(investigation.TerminalAtUtc);
+        Assert.Equal(InvestigationState.Queued, order.Investigation.State);
+        Assert.Null(order.Investigation.TerminalAtUtc);
     }
 
     [Theory]
     [InlineData("provider")]
     [InlineData("diagnosticRecorder")]
     [InlineData("timeProvider")]
+    [InlineData("bounds")]
     public void CreateProcessor_WhenARequiredDependencyIsNull_RejectsItAtTheBoundary(string dependency)
     {
         var provider = new RecordingDataProvider(new ProviderAcquisitionNoData());
@@ -128,15 +278,18 @@ public sealed class ProviderTerminalOutcomeProcessorTests
             FixtureSafeMessageCatalog.LoadEmbedded(),
             NullLogger<SafeOperationalDiagnosticRecorder>.Instance);
         var timeProvider = new FixedTimeProvider(new DateTimeOffset(2026, 11, 12, 12, 30, 0, TimeSpan.Zero));
+        var bounds = CreateBounds();
 
         var exception = dependency switch
         {
             "provider" => Assert.Throws<ArgumentNullException>(() =>
-                new ProviderTerminalOutcomeProcessor(null!, diagnosticRecorder, timeProvider)),
+                new ProviderTerminalOutcomeProcessor(null!, diagnosticRecorder, timeProvider, bounds)),
             "diagnosticRecorder" => Assert.Throws<ArgumentNullException>(() =>
-                new ProviderTerminalOutcomeProcessor(provider, null!, timeProvider)),
+                new ProviderTerminalOutcomeProcessor(provider, null!, timeProvider, bounds)),
             "timeProvider" => Assert.Throws<ArgumentNullException>(() =>
-                new ProviderTerminalOutcomeProcessor(provider, diagnosticRecorder, null!)),
+                new ProviderTerminalOutcomeProcessor(provider, diagnosticRecorder, null!, bounds)),
+            "bounds" => Assert.Throws<ArgumentNullException>(() =>
+                new ProviderTerminalOutcomeProcessor(provider, diagnosticRecorder, timeProvider, null!)),
             _ => throw new InvalidOperationException("Unexpected dependency test case.")
         };
 
@@ -144,68 +297,173 @@ public sealed class ProviderTerminalOutcomeProcessorTests
     }
 
     [Fact]
-    public async Task ProcessAsync_WhenTheInvestigationUsesFixtureMode_DoesNotContactTheProvider()
+    public async Task ProcessAsync_WhenOrderUsesFixtureMode_DoesNotContactTheProvider()
     {
         var acquiringAtUtc = new DateTimeOffset(2026, 11, 12, 12, 29, 59, TimeSpan.Zero);
-        var investigation = Investigation.CreateQueued(
-            Guid.Parse("8738f85e-c197-4935-b1ae-93b62dd5b56b"),
-            "fixture");
-        investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
+        var order = CreateFixtureOrder(acquiringAtUtc);
         var provider = new RecordingDataProvider(new ProviderAcquisitionNoData());
         var processor = CreateProcessor(provider, acquiringAtUtc.AddSeconds(1));
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => processor.ProcessAsync(investigation, CreateAcquisitionRequest()));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            processor.ProcessAsync(order, CreateSelection()));
 
         Assert.Equal(0, provider.AcquisitionCalls);
-        Assert.Equal(InvestigationState.Acquiring, investigation.State);
-        Assert.Null(investigation.TerminalAtUtc);
+        Assert.Equal(InvestigationState.Acquiring, order.Investigation.State);
+        Assert.Null(order.Investigation.TerminalAtUtc);
+    }
+
+    [Fact]
+    public async Task ProcessAsync_WhenTheInvestigationIsAlreadyProcessing_DoesNotContactTheProvider()
+    {
+        var acquiringAtUtc = new DateTimeOffset(2026, 11, 12, 12, 29, 58, TimeSpan.Zero);
+        var order = CreateOrder(acquiringAtUtc);
+        order.Investigation.StartProcessing(new FixedTimeProvider(acquiringAtUtc.AddSeconds(1)));
+        var provider = new RecordingDataProvider(CreateSucceededOutcome());
+        var processor = CreateProcessor(provider, acquiringAtUtc.AddSeconds(2));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            processor.ProcessAsync(order, CreateSelection()));
+
+        Assert.Equal(0, provider.AcquisitionCalls);
+        Assert.Equal(InvestigationState.Processing, order.Investigation.State);
+        Assert.Null(order.Investigation.TerminalAtUtc);
+        Assert.Null(order.Investigation.Result);
     }
 
     private static ProviderTerminalOutcomeProcessor CreateProcessor(
         IInvestigationDataProvider provider,
-        DateTimeOffset terminalAtUtc) => new(
+        DateTimeOffset terminalAtUtc,
+        ProviderRequestBounds? bounds = null) => new(
             provider,
             new SafeOperationalDiagnosticRecorder(
                 FixtureSafeMessageCatalog.LoadEmbedded(),
                 NullLogger<SafeOperationalDiagnosticRecorder>.Instance),
-            new FixedTimeProvider(terminalAtUtc));
+            new FixedTimeProvider(terminalAtUtc),
+            bounds ?? CreateBounds());
 
-    private static Investigation CreateAcquiringInvestigation(DateTimeOffset acquiringAtUtc)
+    private static PurchaseOrder CreateOrder(
+        DateTimeOffset acquiringAtUtc,
+        bool startAcquiring = true,
+        string ownerUserId = "buyer-a")
     {
-        var investigation = Investigation.CreateQueued(
-            Guid.Parse("d2e4530a-4b75-442b-bfea-2b3b551e663d"),
-            "live");
-        investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
-        return investigation;
+        var selectedOffer = CreateSelectedOfferSnapshot();
+        var order = PurchaseOrder.Create(
+            id: Guid.Parse("08e2eb5e-7d60-42bb-bb5c-4d97d3c71ea3"),
+            confirmation: new CheckoutConfirmation(
+                Guid.Parse("75ee7e17-2828-408c-9170-8bfb1782f8bd"),
+                SelectionId,
+                selectedOffer.OfferId),
+            ownerUserId,
+            organisationId: "org-alpha",
+            selectedOffer,
+            investigationId: Guid.Parse("d2e4530a-4b75-442b-bfea-2b3b551e663d"),
+            correlationId: Guid.Parse("16a528a6-ac7e-461a-9e4d-54ee34ec159f"),
+            timeProvider: new FixedTimeProvider(acquiringAtUtc.AddSeconds(-1)));
+        if (startAcquiring)
+        {
+            order.Investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
+        }
+
+        return order;
     }
 
-    private static ProviderAcquisitionRequest CreateAcquisitionRequest() => new(
-        new ProviderOffer(
-            "s1-offer-001",
-            "sentinel-1",
-            "S1A_IW_GRDH_1SDV_20240917T054321",
-            new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
-            new OfferSpatialContext(10, 56, 10.01, 56.01)),
-        Assert.IsType<Wgs84PolygonInput>(
-            Wgs84PolygonInput.TryCreate(
+    private static PurchaseOrder CreateFixtureOrder(DateTimeOffset acquiringAtUtc)
+    {
+        var selectedOffer = new SelectedOfferSnapshot(
+            SourceMode: "fixture",
+            OfferId: "fixture-offer",
+            Collection: "sentinel-1",
+            AcquiredAtUtc: new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
+            SourceIdentifier: "fixture-source",
+            SpatialContext: new OfferSpatialContext(10, 56, 10.01, 56.01),
+            SimulatedQuote: CreateQuote(),
+            FixtureOutcomeId: "success");
+        var order = PurchaseOrder.Create(
+            Guid.Parse("a244c2bf-f14d-427e-bb1b-d1ad2854cd31"),
+            new CheckoutConfirmation(
+                Guid.Parse("ef4526bd-c8c1-4388-b938-2d971c9d407a"),
+                SelectionId,
+                selectedOffer.OfferId),
+            "buyer-a",
+            "org-alpha",
+            selectedOffer,
+            Guid.Parse("8738f85e-c197-4935-b1ae-93b62dd5b56b"),
+            Guid.Parse("6d255a4b-2a34-42e8-a81a-56e2af88aa75"),
+            new FixedTimeProvider(acquiringAtUtc.AddSeconds(-1)));
+        order.Investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
+        return order;
+    }
+
+    private static PersistedDataSelection CreateSelection() => new()
+    {
+        Id = SelectionId,
+        OwnerUserId = "buyer-a",
+        OrganisationId = "org-alpha",
+        SourceMode = "live",
+        StartDate = new DateOnly(2024, 9, 9),
+        EndDate = new DateOnly(2024, 10, 9),
+        RequestedCollections = ["sentinel-1"],
+        AreaOfInterest = CreatePolygon()
+    };
+
+    private static Polygon CreatePolygon() =>
+        new GeometryFactory(new PrecisionModel(), srid: 4326).CreatePolygon(
+        [
+            new Coordinate(10, 56),
+            new Coordinate(10.01, 56),
+            new Coordinate(10.01, 56.01),
+            new Coordinate(10, 56.01),
+            new Coordinate(10, 56)
+        ]);
+
+    private static Polygon CreatePolygonWithHole()
+    {
+        var factory = new GeometryFactory(new PrecisionModel(), srid: 4326);
+        return factory.CreatePolygon(
+            factory.CreateLinearRing(CreatePolygon().ExteriorRing.Coordinates),
+            [
+                factory.CreateLinearRing(
                 [
-                    new Wgs84Position(10, 56),
-                    new Wgs84Position(10.01, 56),
-                    new Wgs84Position(10.01, 56.01),
-                    new Wgs84Position(10, 56)
-                ]).Value),
-        Assert.IsType<DateRange>(
-            DateRange.TryCreate(
-                new DateOnly(2024, 9, 9),
-                new DateOnly(2024, 10, 9),
-                new DateRangeLimit(31)).Value),
-        new ProviderRequestBounds(
-            maximumOffersPerSelection: 5,
-            offerSearchTimeout: TimeSpan.FromSeconds(20),
-            acquisitionTimeout: TimeSpan.FromSeconds(90),
-            maximumPreviewWidthPixels: 1024,
-            maximumPreviewHeightPixels: 1024,
-            maximumPreviewBytes: 2 * 1024 * 1024));
+                    new Coordinate(10.002, 56.002),
+                    new Coordinate(10.004, 56.002),
+                    new Coordinate(10.004, 56.004),
+                    new Coordinate(10.002, 56.004),
+                    new Coordinate(10.002, 56.002)
+                ])
+            ]);
+    }
+
+    private static SelectedOfferSnapshot CreateSelectedOfferSnapshot() => new(
+            SourceMode: "live",
+            OfferId: "s1-offer-001",
+            Collection: "sentinel-1",
+            AcquiredAtUtc: new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
+            SourceIdentifier: "S1A_IW_GRDH_1SDV_20240917T054321",
+            SpatialContext: new OfferSpatialContext(10, 56, 10.01, 56.01),
+            SimulatedQuote: CreateQuote(),
+            FixtureOutcomeId: null);
+
+    private static SimulatedQuote CreateQuote() => new(
+        Currency: "DKK",
+        Amount: 1250m,
+        Label: "Simulated quote — no payment is taken");
+
+    private static ProviderRequestBounds CreateBounds() => new(
+        maximumOffersPerSelection: 5,
+        offerSearchTimeout: TimeSpan.FromSeconds(20),
+        acquisitionTimeout: TimeSpan.FromSeconds(90),
+        maximumPreviewWidthPixels: 1024,
+        maximumPreviewHeightPixels: 1024,
+        maximumPreviewBytes: 2 * 1024 * 1024);
+
+    private static ProviderAcquisitionSucceeded CreateSucceededOutcome() => new(
+        $"cdse-preview-{new string('a', 64)}",
+        "S1A_IW_GRDH_1SDV_20240917T054321",
+        new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
+        $"preview://v1/{new string('b', 64)}.png",
+        "image/png",
+        1024,
+        "Rendered Sentinel-1 GRD preview. No vessel-detection analysis was performed.");
 
     private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
     {
@@ -215,6 +473,8 @@ public sealed class ProviderTerminalOutcomeProcessorTests
     private sealed class RecordingDataProvider(ProviderAcquisitionOutcome acquisitionOutcome) : IInvestigationDataProvider
     {
         public int AcquisitionCalls { get; private set; }
+
+        public ProviderAcquisitionRequest? AcquisitionRequest { get; private set; }
 
         public Task<ProviderOfferSearchOutcome> FindOffersAsync(
             ProviderOfferSearchRequest request,
@@ -226,6 +486,7 @@ public sealed class ProviderTerminalOutcomeProcessorTests
             CancellationToken cancellationToken = default)
         {
             AcquisitionCalls++;
+            AcquisitionRequest = request;
             return Task.FromResult(acquisitionOutcome);
         }
     }

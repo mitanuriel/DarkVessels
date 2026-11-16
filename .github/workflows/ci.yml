@@ -52,11 +52,22 @@ jobs:
       - name: Restore
         run: dotnet restore DarkVessels.sln
 
+      - name: Restore repository tools
+        run: dotnet tool restore
+
       - name: Verify formatting
         run: dotnet format DarkVessels.sln --verify-no-changes --no-restore
 
       - name: Build with warnings treated as errors
         run: dotnet build DarkVessels.sln --configuration "$CONFIGURATION" --no-restore --warnaserror
+
+      - name: Verify operational migration snapshot
+        run: >-
+          dotnet tool run dotnet-ef migrations has-pending-model-changes
+          --project src/DarkVessels.Infrastructure/DarkVessels.Infrastructure.csproj
+          --startup-project src/DarkVessels.Infrastructure/DarkVessels.Infrastructure.csproj
+          --context DataSelectionDbContext
+          --configuration "$CONFIGURATION" --no-build
 
       - name: Test domain rules
         run: >-
@@ -88,6 +99,7 @@ jobs:
       - name: Test real PostGIS infrastructure boundary
         env:
           DARKVESSELS_POSTGIS_CONNECTION: Host=127.0.0.1;Port=54329;Database=darkvessels_test;Username=darkvessels_test;Password=darkvessels-test-only
+          DARKVESSELS_MIGRATION_POSTGIS_CONNECTION: Host=127.0.0.1;Port=54349;Database=darkvessels_migration_test;Username=darkvessels_test;Password=darkvessels-test-only
         run: >-
           dotnet test tests/DarkVessels.Infrastructure.IntegrationTests/DarkVessels.Infrastructure.IntegrationTests.csproj
           --configuration "$CONFIGURATION" --no-build --filter "Category=PostGIS"
@@ -122,3 +134,76 @@ jobs:
           path: TestResults
           if-no-files-found: warn
           retention-days: 14
+
+  containerize:
+    name: Containerize
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Validate the Compose contract
+        run: docker compose --env-file .env.example --profile maintenance config --quiet
+
+      - name: Build separated runtime images
+        run: >-
+          docker compose --env-file .env.example --profile maintenance
+          build postgis web worker migrator
+
+      - name: Enforce image size, non-root, and runtime-only gates
+        run: scripts/verify-container-images.sh
+
+      - name: Start clean PostGIS
+        run: >-
+          docker compose --env-file .env.example -p darkvessels-ci
+          up -d --wait --wait-timeout 120 postgis
+
+      - name: Apply the explicit operational migration step
+        run: >-
+          docker compose --env-file .env.example -p darkvessels-ci --profile maintenance
+          run --rm migrator
+
+      - name: Start the fixture Web and Worker containers
+        run: >-
+          docker compose --env-file .env.example -p darkvessels-ci
+          up -d --no-build web worker
+
+      - name: Verify liveness and readiness through the published Web port
+        run: |
+          for attempt in {1..30}; do
+            if curl --fail --silent --show-error http://127.0.0.1:5055/health/live; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail --silent --show-error http://127.0.0.1:5055/health/live
+
+          for attempt in {1..30}; do
+            if curl --fail --silent --show-error http://127.0.0.1:5055/health/ready; then
+              break
+            fi
+            sleep 2
+          done
+          curl --fail --silent --show-error http://127.0.0.1:5055/health/ready
+
+      - name: Verify separate running service containers
+        run: |
+          test -n "$(docker compose --env-file .env.example -p darkvessels-ci ps -q postgis)"
+          test -n "$(docker compose --env-file .env.example -p darkvessels-ci ps -q web)"
+          test -n "$(docker compose --env-file .env.example -p darkvessels-ci ps -q worker)"
+          docker compose --env-file .env.example -p darkvessels-ci ps
+
+      - name: Collect container diagnostics after a failure
+        if: failure()
+        continue-on-error: true
+        run: >-
+          docker compose --env-file .env.example -p darkvessels-ci --profile maintenance
+          logs --no-color
+
+      - name: Tear down the disposable container smoke stack
+        if: always()
+        run: >-
+          docker compose --env-file .env.example -p darkvessels-ci --profile maintenance
+          down -v --remove-orphans

@@ -47,6 +47,51 @@ public sealed class PurchaseOrderTests
     }
 
     [Fact]
+    public void Create_WhenLiveOfferHasNoFixtureOutcome_CreatesALiveInvestigationWithoutFixtureState()
+    {
+        var selectedOffer = CreateLiveSelectedOffer();
+        var confirmation = new CheckoutConfirmation(
+            ConfirmationId: Guid.Parse("21adca8c-5a63-4ca9-84b8-26699e1845f0"),
+            SelectionId: Guid.Parse("7327245b-d722-4d84-8e74-8b351397317b"),
+            SelectedOfferId: selectedOffer.OfferId);
+
+        var order = PurchaseOrder.Create(
+            id: Guid.Parse("57b6286c-bae5-4195-a05b-05e12fced4ce"),
+            confirmation,
+            ownerUserId: "buyer-a",
+            organisationId: "org-alpha",
+            selectedOffer,
+            investigationId: Guid.Parse("60524c96-2afb-4d6d-9c61-8c67c35816c7"),
+            correlationId: Guid.Parse("44123909-4d5c-4c13-8dbb-eb9e38e7c28b"),
+            new FixedTimeProvider(new DateTimeOffset(2026, 11, 16, 10, 0, 0, TimeSpan.Zero)));
+
+        Assert.Equal("live", order.SelectedOffer.SourceMode);
+        Assert.Null(order.SelectedOffer.FixtureOutcomeId);
+        Assert.Equal("live", order.Investigation.SourceMode);
+        Assert.Null(order.Investigation.FixtureOutcome);
+        Assert.Equal(InvestigationState.Queued, order.Investigation.State);
+    }
+
+    [Theory]
+    [InlineData("fixture", null, "FixtureOutcomeId")]
+    [InlineData("fixture", "", "FixtureOutcomeId")]
+    [InlineData("live", "outcome-success-s1", "FixtureOutcomeId")]
+    [InlineData("live", "", "FixtureOutcomeId")]
+    [InlineData("unknown", null, "SourceMode")]
+    [InlineData("Fixture", "outcome-success-s1", "SourceMode")]
+    public void SelectedOfferSnapshot_WhenSourceAndFixtureOutcomeShapeIsMixedOrUnknown_RejectsIt(
+        string sourceMode,
+        string? fixtureOutcomeId,
+        string expectedParameter)
+    {
+        var exception = Assert.Throws<ArgumentException>(() => CreateSelectedOffer(
+            sourceMode,
+            fixtureOutcomeId));
+
+        Assert.Equal(expectedParameter, exception.ParamName);
+    }
+
+    [Fact]
     public void CheckoutConfirmation_WhenConfirmationOrSelectionIdIsEmpty_RejectsTheUnusableCommand()
     {
         var validConfirmationId = Guid.Parse("13d29f41-24a8-4c81-a460-6e1c032290c6");
@@ -72,8 +117,10 @@ public sealed class PurchaseOrderTests
         Assert.Contains("simulated", exception.Message, StringComparison.OrdinalIgnoreCase);
     }
 
-    private static SelectedOfferSnapshot CreateSelectedOffer() => new(
-        SourceMode: "fixture",
+    private static SelectedOfferSnapshot CreateSelectedOffer(
+        string sourceMode = "fixture",
+        string? fixtureOutcomeId = "outcome-success-s1") => new(
+        SourceMode: sourceMode,
         OfferId: "offer-fixture-s1-002",
         Collection: "sentinel-1",
         AcquiredAtUtc: new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
@@ -83,7 +130,20 @@ public sealed class PurchaseOrderTests
             Currency: "DKK",
             Amount: 1250m,
             Label: "Simulated quote — no payment is taken"),
-        FixtureOutcomeId: "outcome-success-s1");
+        FixtureOutcomeId: fixtureOutcomeId);
+
+    private static SelectedOfferSnapshot CreateLiveSelectedOffer() => new(
+        SourceMode: "live",
+        OfferId: "offer-live-s1-001",
+        Collection: "sentinel-1",
+        AcquiredAtUtc: new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
+        SourceIdentifier: "S1A_IW_GRDH_1SDV_20240917T054321",
+        SpatialContext: new OfferSpatialContext(10.02, 56, 10.03, 56.01),
+        SimulatedQuote: new SimulatedQuote(
+            Currency: "DKK",
+            Amount: 1250m,
+            Label: "Simulated quote — no payment is taken"),
+        FixtureOutcomeId: null);
 
     private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
     {

@@ -2506,3 +2506,223 @@ The generated option is deliberately a fixture demonstration, not evidence that 
 ### Impact and next action
 
 The reported route blocker is resolved within the fixture-first scope. Keep the local site available for owner review, preserve the exact demo loader as the most predictable success-preview fixture, and leave CDSE credential/server work blocked until access is restored and the owner explicitly authorises that milestone.
+
+## LOG-2026-11-13-01 — Bounded CDSE OAuth and Sentinel-1 catalogue check proven
+
+**Phase/task:** Phase 4 controlled live-provider implementation, `DEV-09D`\
+**Specification trace:** `US-04` AC1, AC4–AC5; `FR-06`, `FR-07`, `FR-15`; `QR-03`, `QR-04`, `QR-06`, `QR-08`; `AT-OFFER-04`, partial `AT-LIVE-01`, `AT-LIVE-04`, `AT-CFG-01`\
+**Thesis theme:** Test-driven external integration, bounded HTTP design, secret isolation, and evidence-led claim control\
+**Environment:** Local `feature/copernicus-live-adapter`; .NET SDK `10.0.402`; xUnit; controlled `HttpMessageHandler`; one explicitly authorised `Category=LiveCopernicus` run; CDSE dashboard access resolved and owner-created backend OAuth client stored only in local Worker User Secrets; no credential value recorded; no preview, Process API, order wiring, deployment, or hosted-PR result
+
+### Question or hypothesis
+
+Can the project implement the real CDSE authentication and Sentinel-1 catalogue protocol behind its existing provider contract while retaining fixture-default composition, bounding every request/response, and preventing credential, token, or raw-provider detail from escaping?
+
+### Method or change
+
+The owner confirmed that CDSE dashboard access now works and that a backend OAuth client has been created. Its identifier and secret were injected only into the local Worker User Secrets store and do not appear in source, test data, command output, or this evidence record.
+
+The new unregistered `CopernicusDataProvider` uses only the fixed CDSE identity token endpoint and fixed Sentinel Hub catalogue endpoint. It posts the client-credentials grant, validates the bearer token against a narrow token grammar, caches it before its refresh window, invalidates the matching cached value after a catalogue `401`/`403`, and classifies token-endpoint `400` as authentication/configuration. It posts a catalogue search containing no more than 512 trusted WGS84 polygon positions, the fractional-second-inclusive UTC date interval, `sentinel-1-grd` collection, selected maximum-offer limit, and a narrow field projection. Token responses are capped at 16 KiB, catalogue requests at 64 KiB, and catalogue responses at 1 MiB.
+
+Returned JSON must identify the root as `FeatureCollection`, each item as `Feature` in the requested `sentinel-1-grd` collection, and each source identifier must be unique, length-bounded, and contain only the approved characters. Both valid STAC four-value 2D and six-value 3D bounding boxes are accepted, but their horizontal extent must be geographic, ordered, and overlap the requested AOI. The acquisition time must be UTC and inside the inclusive range. The application offer ID is a deterministic hash rather than a provider URL or raw browser value.
+
+HTTP and parsing outcomes map only to the existing closed diagnostic kinds. Raw error bodies are discarded. Caller cancellation is propagated, while the adapter's own bounded timeout becomes the closed timeout outcome. `AcquireAsync` deliberately returns `authentication_or_configuration` without network contact because Process API rendering, preview storage, provenance persistence, and safe result presentation remain a separate boundary.
+
+The explicit `LiveCopernicusFact` requires `RUN_LIVE_COPERNICUS_TESTS=true`; its test then separately requires canonical live mode, explicit enablement, and complete credentials from the Worker User Secrets store or environment. Its named request is limited to one Sentinel-1 offer, the 9 September through the fractional-second-inclusive end of 9 October 2024, a small fixed polygon, and the previously approved time/size caps. Its `HttpClient` disables automatic redirects.
+
+### Evidence
+
+- Focused offline provider verification passed `36` cases with `0` failures. It covers the exact token form, bearer catalogue request, AOI/date/collection/field/limit payload, fractional end time, 512-position cap, token reuse/refresh/`401` invalidation, token/source-ID characters, token-endpoint `400`, root/item/collection identity, AOI overlap, 4-/6-value bounding boxes, sanitised offer mapping, empty results, all closed HTTP classifications, malformed and oversized responses, timeout, caller cancellation, and the no-network acquisition guard. The implementation also guards the serialised request at 64 KiB, but that guard is not directly reachable after the stricter AOI-position limit.
+- The tests use only inert `TEST_*` credential/token sentinels. Serialised outcomes are asserted not to contain the client identifier, secret, or access token.
+- The separately authorised `Category=LiveCopernicus` command passed `1` test with `0` failures. CDSE accepted the OAuth exchange and returned exactly one sanitised Sentinel-1 offer for the fixed AOI/date request. The check reported `823 ms`; the complete test command took `1.3023 s`.
+- Live output contained only the sanitised count and duration. The client identifier, secret, bearer token, provider source identifier, and raw payload were not printed or copied into evidence.
+- The adapter is not registered in Web or Worker composition. Existing fixture/default execution therefore has no route to construct it or contact CDSE.
+
+### Observed result
+
+Against controlled HTTP responses, the adapter emitted the approved bounded OAuth and Sentinel-1 catalogue protocol, reused and invalidated tokens safely, rejected unsafe characters, identity/spatial mismatches, malformed or excessive data, accepted both valid STAC bounding-box forms, returned sanitised offers in deterministic order, and reduced external failures to closed diagnostic kinds. The explicit no-redirect live run then established that CDSE accepted the real local OAuth credentials and returned exactly one matching sanitised catalogue offer.
+
+### Interpretation and limitation
+
+This proves only that CDSE accepted the credentials and served one bounded Sentinel-1 catalogue result through the adapter. It is not evidence of imagery acquisition, Process API execution, a confirmed live order, Worker/Web composition, selected-offer persistence, preview rendering/storage, provenance persistence, customer result presentation, browser behaviour, repeatable performance, deployment, or real failure handling. The single `823 ms` observation is factual timing, not a benchmark. Consequently, `AT-LIVE-01` remains partial and `AT-LIVE-02`/`FR-21` remain unproven.
+
+### Impact and next action
+
+`DEV-09D` removes the former dashboard-access, OAuth-compatibility, and missing-catalogue-adapter blockers without weakening the fixture demonstration. The next implementation boundary is the safe Process API/preview-storage/provenance design followed by separately controlled order/lifecycle wiring. The local credentials remain outside the repository; the catalogue adapter remains unregistered and fixture mode remains default.
+
+## LOG-2026-11-13-02 — Bounded CDSE Sentinel-1 preview acquisition and opaque storage proven
+
+**Phase/task:** Phase 4 controlled live-provider implementation, `DEV-09E`\
+**Specification trace:** `US-04` AC1–AC2 and AC4–AC5; `FR-06`, `FR-07`, `FR-15`, `FR-21`; `QR-02` to `QR-04`, `QR-08`, `QR-09`; partial `AT-LIVE-01..04`, `AT-CFG-01`, `AT-CTL-01`\
+**Thesis theme:** Test-driven external integration, selected-source provenance, bounded preview storage, and claim control\
+**Environment:** Local `feature/copernicus-preview-acquisition`; .NET SDK `10.0.402`; xUnit; controlled `HttpMessageHandler`; filesystem preview-store temporary roots; one separately authorised `Category=LiveCopernicusPreview` run; owner-created backend OAuth values remained only in local Worker User Secrets. No customer order, result persistence, Worker/Web registration, deployment, native product download, Sentinel-2 request, or committed preview artefact is claimed.
+
+### Question or hypothesis
+
+Can the unregistered provider acquire one human-readable Sentinel-1 preview for its selected catalogue offer, prove that the returned imagery belongs only to that offer, and store it without leaking a provider payload or filesystem path—while fixture composition remains unchanged?
+
+### Method or change
+
+The existing catalogue request now filters and validates Sentinel-1 GRD discovery to IW acquisition mode, dual polarisation, and high resolution. Before Process acquisition, the adapter verifies that the selected offer uses the permitted identifier grammar, falls inside the original trusted inclusive date range, and spatially overlaps the trusted AOI. It then fixes the Process endpoint and sends a server-owned 256×256 request for the selected offer's UTC acquisition day. The request uses `sentinel-1-grd`, IW/DV/HIGH, most-recent mosaicking, gamma-zero ellipsoid backscatter, orthorectification, and the Copernicus 30 m DEM. Its fixed evalscript renders VV plus `dataMask` and projects only `sentinel1ProductId`, exact tile time, and whether any rendered pixel had valid data into user metadata; no browser-controlled URL or evalscript enters the request.
+
+The complete Process response is capped at 2 MiB and must be `application/x-tar`. A dedicated non-eager parser accepts only two regular members named exactly `default.png` and `userdata.json`; it rejects missing, extra, duplicate, linked, path-qualified, malformed, declared-oversize, or oversized entries before copying their data. Valid metadata with no products or no valid rendered pixels becomes typed no-data; an undocumented `204` fails as malformed. Otherwise every projected source identifier and exact UTC acquisition time must match the selected offer and trusted date range before any preview reaches storage.
+
+A new `IProviderPreviewStore` keeps preview bytes outside the provider outcome. Its filesystem implementation accepts only `image/png`; validates chunk framing/order/types, CRCs, an exact 256×256 RGBA8 header, contiguous IDAT data, bounded zlib scanlines/filter bytes, and final IEND; then canonically re-encodes only those decoded scanlines so compressed trailing data cannot survive. It keeps the bounded input and canonical rewrite on one exclusive temporary handle, uses private Unix root/file permissions, and atomically publishes a random lowercase-hex name. Callers receive only `preview://v1/{token}.png`. Reads accept only that exact reference grammar, reject reparse points and excessive content, and return the revalidated canonical PNG. Rejected writes and cancellation remove partial temporary files.
+
+The implementation began with the expected compile-red boundaries: storage tests could not resolve the new store types (`CS0246`), and acquisition tests could not call a five-argument provider constructor (`CS1729`). The smallest storage and Process adapter implementations then made the focused cases green.
+
+### Evidence
+
+- The focused provider/process/storage suite passed `97` tests with `0` failures. It covers the existing OAuth/catalogue contract plus IW/DV/HIGH filtering; exact Process headers/body and rejection when trusted bounds cannot admit 256×256; selected-offer date/spatial validation; typed no-data/valid-pixel semantics; all closed HTTP classes including undocumented `204`; token invalidation; timeout/caller cancellation; response type/size bounds; unsafe and declared-oversize TAR shapes; malformed/empty/mismatched/multiple-source metadata; preview-store rejection/unavailability; opaque-reference and hostile-file-metadata validation; bounded exact-dimension canonical PNG write/read; trailing-IDAT removal; traversal/reparse-point refusal; private Unix modes; and cleanup after rejected or cancelled writes.
+- The safe non-PostGIS/non-live solution regression passed `396` tests with `0` failures: `62` Domain, `216` Infrastructure, and `118` Web. The Release build completed with `0` warnings and `0` errors, and the client coverage command passed. The `396` count deliberately excludes the separately gated PostGIS and live categories rather than implying they ran as default dependencies.
+- The final separately gated `Category=LiveCopernicusPreview` check passed `1` test with `0` failures. It performed the fixed bounded IW/DV/HIGH catalogue lookup, acquired the returned offer through the Process API, and validated/canonically re-encoded/reread one 256×256 PNG of `28,668` bytes in `1,120 ms`.
+- The live check used a unique operating-system temporary root, found no partial `.tmp` file, removed the complete root in `finally`, and verified that the directory no longer existed. No preview image was committed.
+- Live output contained only dimensions, byte count, and duration. It did not print the client identifier, secret, bearer token, provider source identifier, opaque preview reference, raw metadata/archive, storage root, or local path.
+- The adapter, HTTP client, and preview store remain absent from Web and Worker composition, so default fixture operation has no route to contact CDSE or expose the preview.
+
+### Observed result
+
+Against controlled inputs, the provider now emits one fixed bounded Process request, admits only an archive whose projected provenance matches the selected offer, and returns a typed success carrying safe metadata plus an opaque app-managed preview reference. Unsafe external or storage outcomes fail closed. The explicit live run established that CDSE accepted the fixed Sentinel-1 request and returned a valid 256×256 PNG that survived the same archive, provenance, storage, and reread boundaries before cleanup.
+
+### Interpretation and limitation
+
+This is real Process API and temporary preview-storage evidence, and it advances the acquisition/storage portion of `AT-LIVE-01`/`AT-LIVE-02` and `FR-21`. It is not an end-to-end `US-04` result. No confirmed customer order selects the live adapter; no Worker claims or advances a live investigation; no database stores the live result, opaque preview reference, or selected-offer provenance; and no authorised customer page serves it. The `1,120 ms` value is one factual observation covering the bounded catalogue-plus-preview path, not a benchmark. The canonical PNG is a human-readable SAR preview, not a native Sentinel product and not evidence of vessel detection. Sentinel-2, retry automation, quota/retention automation, deployment, and infrastructure configuration remain outside this slice and must be resolved before registration.
+
+### Impact and next action
+
+`DEV-09E` removes the Process-protocol and safe local-preview-store unknowns without weakening the fixture demonstration. The next separately controlled slice must reconcile fixture-only result fields, persist success from the immutable selected offer, serve the opaque preview through an authorised source-aware result boundary, and only then consider Worker/Web/live-order composition. Keep live mode opt-in, keep credentials in server-side secrets, and do not introduce native download, Sentinel-2, deployment, or customer live access without their own approved scope and evidence.
+
+## LOG-2026-11-16-01 — Live-result persistence seam proven without application wiring
+
+**Phase/task:** Phase 4 controlled live-provider implementation, `DEV-09F-A`\
+**Specification trace:** `US-04` AC1–AC4; `FR-04`, `FR-06` to `FR-08`, `FR-15`, `FR-21`; `QR-02` to `QR-04`, `QR-08`, `QR-09`; partial `AT-LIVE-01..04`, `AT-CTL-01`\
+**Thesis theme:** Aggregate linkage, source-specific invariants, safe provenance persistence, and claim control\
+**Environment:** Local `feature/copernicus-result-boundary`; .NET SDK `10.0.402`; xUnit; synthetic `IInvestigationDataProvider`; one separately named disposable `postgis/postgis:17-3.6` container on `127.0.0.1:54339`; no CDSE request, credential access, Worker/Web registration, customer live route, deployment action, or retained preview artefact
+
+### Question or hypothesis
+
+Can a typed provider terminal outcome be applied to exactly one linked live order and selection, persist only safe selected-offer provenance, and round-trip through PostGIS without exposing the unfinished live provider to the application or disturbing the fixture demonstration database?
+
+### Method or change
+
+The fixture-only persistence fields were first made source-specific. An exact `fixture` selected offer requires an opaque fixture outcome and an exact `fixture` result requires a marker-set ID. Exact `live` requires both fields to be `null`; unknown or mixed source shapes are rejected. The fixture marker catalogue now returns no markers when the source is not exact fixture or no marker set exists. `Investigation.CompleteSucceeded` independently refuses a result whose source mode differs from the investigation, leaving the investigation in `Processing` with no result.
+
+The unregistered `ProviderTerminalOutcomeProcessor` no longer accepts an independent investigation, selected-offer snapshot, or caller-created acquisition request. It receives one tracked `PurchaseOrder` and one persisted selection while its bounded `ProviderRequestBounds` are constructor-injected. Before provider contact it requires the investigation to belong to that order, the order to reference that selection, the order and selection organisations to match, exact live source modes, one selected Sentinel-1 collection, a valid inclusive range of at most 31 days containing the selected acquisition day, and a valid hole-free SRID-4326 persisted polygon. It deliberately permits a same-organisation Analyst-owned order for a Buyer-owned selection, preserving the established checkout rule. Only after those checks does it reconstruct the provider offer, WGS84 AOI, date range, and complete acquisition request internally.
+
+Typed no-data and closed failures use the existing terminal lifecycle and allow-listed diagnostic recorder. A success must have the approved lowercase-hex result ID and `preview://v1/...png` reference, exact selected source/time, `image/png`, a positive byte count within the injected limit, and the fixed statement that no vessel-detection analysis ran. Persisted source identifier/time are copied from the immutable selected offer, not free provider output. `InvestigationResult.CreateLive` independently enforces the opaque formats, safe source-identifier grammar, UTC, fixed summary, exact live source, and null fixture marker set.
+
+The real-database test manually creates one linked tracked live selection/order, starts its investigation acquiring, invokes the processor through a synthetic recording provider, explicitly saves, reloads, and checks the aggregate plus lifecycle events. The test database is recreated because the current project still uses `EnsureCreatedAsync`; that is disposable-schema evidence, not migration compatibility.
+
+### Evidence
+
+- Warning-as-error Release build completed with `0` warnings and `0` errors; `dotnet format --verify-no-changes` and `git diff --check` passed during local verification.
+- Domain verification passed `88` tests, including source-specific selected-offer/result construction and the result/investigation source-match invariant.
+- Focused processor/model/marker verification passed `53` tests. Negative cases prove mismatched selection/organisation/source/collection/date/SRID/hole context fails before provider contact, while the positive Analyst-owned/same-organisation Buyer-selection case remains permitted.
+- The ordinary offline regression passed `236` Infrastructure tests and `117` Web tests with PostGIS and both live categories explicitly excluded. `npm run test:client:coverage` passed. No live category was enabled.
+- The focused `ProviderTerminalOutcomePersistenceTests` PostGIS command passed `1/1` in about four seconds against the temporary port-`54339` container. The pre-existing demo container/database on port `54329` was neither reset nor contacted. The temporary container was stopped and automatically removed afterward.
+- The PostGIS assertion reloads one result with the immutable selected source identifier/time, opaque preview reference, fixed safe summary, null fixture marker/outcome fields, and ordered `Queued`, `Acquiring`, `Processing`, `Succeeded` events. Sequential replay makes no second provider call or result.
+
+### Observed result
+
+The persistence seam now rejects cross-wired order/selection context before I/O, preserves the valid same-organisation Analyst purchase model, and can apply typed no-data, failure, or strictly validated success to the tracked live aggregate. One synthetic success survived an explicit PostGIS save/reload with provenance taken from the immutable selected offer and without fixture-only fields. The fixture processor, Web routes, Worker composition, and default source policy were not changed.
+
+### Interpretation and limitation
+
+This is not evidence that a confirmed customer order reached CDSE or that the earlier real live preview was persisted. The test provider is synthetic and the tracked order/selection are constructed for the test. The processor validates result/reference grammar, size, source/time equality, and the fixed summary; it does not re-read preview content or prove deterministic result-ID derivation. Conditional nullability is enforced by domain factories rather than database cross-field constraints, and recreating the disposable schema does not prove an existing database can be upgraded. No provider/processor is registered in Worker or Web, no authorised customer page serves a live preview, and no browser, deployment, native product, Sentinel-2, retry, concurrency, or retention claim is made.
+
+### Impact and next action
+
+`DEV-09F-A` closes the narrow model/provenance/persistence design gap identified after `DEV-09E` without weakening fixture-first operation. A later separately authorised slice must add migration/evolution planning, load a confirmed live order/selection through a worker boundary, compose the guarded provider and persistence transaction safely, and implement source-aware authorised presentation before any customer live flow can be claimed.
+
+## LOG-2026-11-16-02 — Guarded operational-schema evolution proven
+
+**Phase/task:** Phase 4 controlled live-provider implementation, `DEV-09F-B`\
+**Specification trace:** `US-04` AC1–AC4; `FR-04`, `FR-06` to `FR-08`, `FR-15`, `FR-21`; `QR-02` to `QR-04`, `QR-08`, `QR-09`; partial `AT-LIVE-01..04`, `AT-CTL-01`\
+**Thesis theme:** Evolution safety, immutable schema evidence, data preservation, and controlled operational change\
+**Environment:** Local `feature/operational-schema-migrations`; .NET SDK `10.0.402`; EF Core tooling `10.0.13`; xUnit; one separately named disposable `postgis/postgis:17-3.6` container on `127.0.0.1:54349`; the fixture site/demo database remained on port `54329` and was not contacted; no CDSE request, credential access, Worker/Web live registration, automatic migration, production upgrade, deployment action, or customer live route
+
+### Question or hypothesis
+
+Can the exact pre-live operational schema be adopted into EF migration history and evolved to permit source-specific live nulls without losing existing fixture records, accepting unknown drift, or touching the running demonstration database?
+
+### Method or change
+
+Added `20261116143713_InitialOperationalSchemaBaseline`, generated from the pre-`DEV-09F-A` model where the selected-offer fixture outcome and result marker-set fields are required. Added `20261116143740_AllowLiveSourceSpecificNulls`, whose forward change only drops `NOT NULL` from those two source-specific fields. Its reverse path first checks for live nulls and refuses to restore fixture-only constraints if any exist; it does not fabricate empty fallback values.
+
+Added a repository-local EF tool manifest, design-time operational-context factory, and the explicit `OperationalSchemaBaselineAdopter`. The adopter does not fingerprint the evolving current model. It resolves the immutable baseline migration's target model and recorded EF product version, then compares PostgreSQL catalogue metadata for exactly the six managed tables: table persistence and RLS/forced-RLS state, columns, store types, nullability, defaults, identity/generated flags, primary/unique-key deferrability and validation, secondary-index access methods/readiness/validity, foreign-key target schema/update/delete/match/validation metadata, and the EF history shape. It runs inside a serializable transaction with a transaction-scoped advisory lock and table locks. Only an exact legacy schema with absent or exact-empty history may receive the baseline history entry; unknown schema/history drift rolls back without mutation. The integration proof creates that legacy schema from frozen pre-migration DDL independent of both the migrations and current model.
+
+This is a code-level explicit boundary only. Neither Web nor Worker registers or invokes the adopter or `Database.Migrate` at startup, and no command-line adoption runner exists yet. Direct `dotnet ef database update` is appropriate for an empty database or one already managed by this migration history. It must not be aimed at an older `EnsureCreated` database until a separately implemented runner invokes the guarded adopter during planned downtime after backup and verification.
+
+### Evidence
+
+- The full formatter verification passed before review hardening, the final targeted formatter verification covered every changed C# path, and the Release solution build passed with `0` warnings and `0` errors under `--warnaserror`.
+- Default fixture-first regression remained green without a database or live-provider opt-in: Domain `88` passed; Infrastructure `254` passed with `43` explicit PostGIS/live tests skipped; Web `117` passed with `18` PostGIS tests skipped. The client coverage command also passed.
+- The focused operational-schema/profile command passed `29` tests with `0` failures against only the separately named `darkvessels_migration_test` database on temporary port `54349`; the profile requires that exact database, loopback host, and port.
+- EF tooling reported no pending model change after the two migrations, and `git diff --check` passed.
+- The first hosted Sonar quality gate identified rule `S2068` on the non-connecting design-time factory's literal dummy password. The placeholder password field was removed instead of suppressing the rule; no credential value replaced it.
+- Empty-database coverage applies both migrations, persists one valid live selection/order/investigation/result whose fixture-only fields are null, and proves reapplying latest is a no-op.
+- Legacy coverage creates the pre-migration `EnsureCreated` shape from frozen historical DDL with no migration history, seeds fixture selections, orders, investigations, results, lifecycle events, and worker heartbeat, invokes the guarded adopter, applies the nullable delta, and proves every fixture record plus its non-null fixture fields survived.
+- The same upgraded schema then accepts the live null-field shape, so the compatibility test covers both preservation and forward use.
+- The first consolidated frozen-DDL run exposed a stale Npgsql PostGIS type OID after recreating the database; the test helper now reloads PostgreSQL types after installing the frozen schema, and the complete rerun passed.
+- Negative tests reject either source-specific column already being nullable, missing/unexpected managed objects, malformed history schema, unknown history entries, a wrong product version, unlogged table persistence, enabled RLS, and forced RLS before history mutation. The real-PostGIS drift cases leave no history table.
+- A fixture-only down migration preserves the records and restores both required source-specific columns. A down-migration attempt after live rows exist raises the explicit guard and leaves both migrations, the live order/result, and nullable schema intact. A separate attempt to move the adopted baseline to migration `0` is also rejected before any legacy table or row can be dropped.
+
+### Observed result
+
+The project now has a tested operational migration chain for new databases and a fail-closed adoption mechanism for the exact known pre-live schema. Seeded fixture records survive adoption and the nullable delta; the resulting schema persists live records without fixture outcome or marker values. The isolated proof did not connect to or upgrade the running fixture demonstration database.
+
+### Interpretation and limitation
+
+This is migration/adoption compatibility evidence, not a production upgrade. The adopter has no CLI or startup registration, so an operator cannot accidentally trigger it through normal Web/Worker startup; an explicit planned-downtime runner and backup/restore procedure remain required before using it outside the isolated test. The verifier intentionally ignores unrelated tables but requires exact agreement for all six managed operational tables. The database still does not enforce every fixture/live cross-field rule as a check constraint; domain factories remain authoritative. No confirmed live customer order, Worker transaction, provider composition, real CDSE result persistence, authorised live preview page, preview-file compensation/retention, poison-work quarantine, browser test, deployment, native download, or Sentinel-2 support is proven.
+
+### Impact and next action
+
+`DEV-09F-B` removes the known schema-compatibility blocker without weakening fixture-first startup. The next bounded slice is an unregistered confirmed-live-order Worker transaction that fresh-loads the order, selection, and lifecycle events and prevents duplicate provider calls. After that, add source-aware authorised live-result presentation. Opt-in application composition must remain later until preview cleanup/retention and malformed-work quarantine are designed, and the explicit migration-adoption runner must be completed before any non-disposable upgrade.
+
+## LOG-2026-11-16-03 — Lightweight separated container runtime proven locally
+
+**Phase/task:** Phase 3 predeployment foundation, `DEV-11A`; early quality infrastructure, `CI-01`\
+**Specification trace:** `QR-03`, `QR-04`, `QR-09`, `QR-13`, `QR-16`; partial `DV-DEP-01`\
+**Thesis theme:** Shift-left operations, service isolation, lightweight runtime images, and reproducible fixture deployment\
+**Environment:** Local `feature/containerized-runtime-topology`; Docker Desktop `desktop-linux`; pinned .NET SDK `10.0.402`, ASP.NET runtime `10.0.13-noble-chiseled-extra`, .NET runtime `10.0.13-noble-chiseled-extra`, and `postgis/postgis:17-3.6`; separately named disposable Compose project; fixture policy only; no CDSE request, credential access, live-provider registration, native satellite download, production database upgrade, image registry, remote host, or Hetzner action
+
+### Question or hypothesis
+
+Can Web, Worker, and PostGIS be packaged as independently restartable services with small non-root application images, while keeping operational migration explicit and moving the same deployment checks into pull-request feedback?
+
+### Method or change
+
+Added a multi-stage root `Dockerfile` with one shared restore/source graph and separate Web, Worker, and Migrator publish/final stages. Build tooling remains in the pinned SDK stage; the final application images use only pinned chiseled runtime layers and published output. A narrow `.dockerignore` excludes repository metadata, tests, documentation, local secrets, data, build output, coverage, and Node dependencies from the runtime build context.
+
+Added Compose services for Web, Worker, and PostGIS plus a one-shot Migrator under the explicit `maintenance` profile. Web and Worker share only the internal data network with PostGIS and have a separate egress network for later authorised provider work; PostGIS publishes no host port. Application containers run as non-root with read-only root filesystems, all capabilities dropped, privilege escalation disabled, bounded `tmpfs`, CPU, memory, process, graceful-stop, and rotated-log limits. Web keeps Data Protection keys in a dedicated named volume. The PostGIS wrapper adds only the fresh-volume script that creates the separate Identity database and explicitly selects the upstream non-root `postgres` runtime user.
+
+The Migrator reads only the operational connection string, rejects unknown arguments before database access, optionally exposes the previously guarded exact-schema adopter through `--adopt-legacy-baseline`, applies EF migrations, and emits only fixed safe status text. Web and Worker still never migrate during startup. The adoption switch remains a planned-downtime operation after target, backup, and schema review, not an ordinary container-start command.
+
+Added an independent `Containerize` CI job that validates Compose, builds all four images, enforces application image size/non-root/no-SDK gates, starts fresh PostGIS, runs the explicit Migrator, starts separate Web/Worker containers, verifies liveness/readiness and container presence, and removes the disposable project and volumes even after failure. Added the local runbook, topology, remaining deployment gaps, and the Danish thesis decision paragraph to the architecture documentation.
+
+### Evidence
+
+- Compose configuration resolution passed from `.env.example`, which contains only replaceable local demonstration values; no real secret entered an image or repository file.
+- The first local smoke exposed three operational defects before PR: a macOS bind-mounted PostGIS initialization script failed with `Resource deadlock avoided`, the fixture seed password lacked the required character composition, and the chiseled Npgsql runtime attempted unavailable GSS support. The initialization script was moved into the tiny PostGIS wrapper image, the example password was corrected, and the internal PostgreSQL connections explicitly disable GSS encryption for this isolated Compose network. The clean rerun passed.
+- Runtime image inspection measured Web at `83 MiB`, Worker at `55 MiB`, and Migrator at `55 MiB`, below their `150/110/110 MiB` ceilings. All three declare non-root user `1654`, and `dotnet --list-sdks` returns no installed SDK. The PostGIS wrapper declares user `postgres`; a separately named fresh-volume check became healthy and created both the operational and Identity databases under that configuration.
+- A fresh isolated PostGIS volume became healthy. The explicit Migrator returned success twice against the same database, proving repeat execution is idempotent. Separate Web, Worker, and PostGIS containers then started; `/health/live` returned healthy and `/health/ready` reported both `database` and `worker` healthy.
+- A Web-only restart left the Worker and PostGIS services running and readiness returned healthy. A second Docker Desktop-visible smoke reproduced the separated stack on loopback port `5075`; its initial `5065` attempt correctly failed because that host port was already occupied, without affecting the existing application on `5055`.
+- The EF model snapshot reported no pending model change. The warning-as-error Release solution build passed with `0` warnings and `0` errors.
+- Safe default regression explicitly excluded real PostGIS and live Copernicus categories: Domain `88` passed; Infrastructure `256` passed with one named live preview test skipped; Web `117` passed. `npm run test:client:coverage` passed. No reset-heavy test contacted the running local demonstration database.
+- `git diff --check` passed. Docker Desktop was opened for direct inspection of the three running services and the containerized site was opened at `http://127.0.0.1:5075`.
+- The first hosted PR `#39` revision `c355d9e` passed Verify, Containerize, and Sonar analysis, but its published SonarCloud quality gate failed with Reliability `C` and Security `B`. The repair retained the gate: the Migrator moved from the global namespace to `DarkVessels.Migrator`, asynchronous execution stopped using synchronous console writes, the PostGIS wrapper explicitly selected `USER postgres`, and the image-verification script added a non-root PostGIS assertion.
+- Repair revision `b912426` passed all five reported PR checks: Verify, Containerize, Sonar analysis, the published `SonarCloud Code Analysis` quality gate, and CodeRabbit. This is hosted verification of the disposable container contract, not registry or remote deployment evidence.
+
+### Observed result
+
+DarkVessels now has a reproducible fixture topology in which Web, Worker, and PostGIS are independently visible and restartable and database evolution is a deliberate one-shot operation. The application runtime images are small, non-root, and free of the SDK. The same contract passed as an independent hosted CI job, so configuration, image, migration, and health defects can fail before merge.
+
+### Interpretation and limitation
+
+This is local and hosted-CI predeployment evidence, not a registry or deployment result. The PostGIS image is necessarily larger than the application images because it contains the spatial database runtime; it is isolated as its own service rather than copied into either .NET image. The local Web Data Protection volume is persistent but not encrypted at rest, Web and Worker currently use one demonstration database role, and the stack has no reverse proxy, TLS, DNS, firewall, registry digest, remote secret injection, backup/restore, rollback, or recovery-time proof. The documented resource limits are guardrails, not performance measurements.
+
+The container work does not add Sentinel-2 or reuse optical cloud-percentage filtering for Sentinel-1, where that filter would be scientifically inappropriate. The existing data optimization remains source-side AOI/date/IW-DV-HIGH filtering plus a clipped 256×256 Process API preview; no full native Sentinel product is stored in an application container or local volume.
+
+### Impact and next action
+
+`DEV-11` moves from blocked to in progress with its local and hosted-CI container foundation verified. The remaining owner-present deployment slice must decide registry/digests and target architecture, create separate deployment secrets and least-privilege roles, add TLS/firewall/DNS where applicable, and prove backup/restore, stop/start, restart, rollback, and recovery on Hetzner. The separate live-provider plan remains unchanged: confirmed-order Worker wiring, source-aware result presentation, retention/compensation, and poison-work quarantine must be completed before any customer live path is enabled.

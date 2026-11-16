@@ -1,0 +1,151 @@
+name: darkvessels
+
+x-application-security: &application-security
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  init: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=64m
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+x-operational-connection: &operational-connection
+  ConnectionStrings__DarkVessels: >-
+    Host=postgis;Port=5432;Database=darkvessels;Username=darkvessels;Password=${DARKVESSELS_DB_PASSWORD:?Set DARKVESSELS_DB_PASSWORD};GSS Encryption Mode=Disable
+
+services:
+  postgis:
+    image: darkvessels/postgis:${DARKVESSELS_IMAGE_TAG:-local}
+    build:
+      context: ./docker/postgis
+      dockerfile: Dockerfile
+    platform: linux/amd64
+    environment:
+      POSTGRES_DB: darkvessels
+      POSTGRES_USER: darkvessels
+      POSTGRES_PASSWORD: ${DARKVESSELS_DB_PASSWORD:?Set DARKVESSELS_DB_PASSWORD}
+    volumes:
+      - postgis-data:/var/lib/postgresql/data
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U darkvessels -d darkvessels"]
+      interval: 5s
+      timeout: 5s
+      retries: 18
+      start_period: 15s
+    restart: unless-stopped
+    stop_grace_period: 30s
+    shm_size: 128m
+    mem_limit: 768m
+    cpus: 1.5
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  migrator:
+    profiles:
+      - maintenance
+    image: darkvessels/migrator:${DARKVESSELS_IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: migrator
+    environment:
+      <<: *operational-connection
+    depends_on:
+      postgis:
+        condition: service_healthy
+    networks:
+      - data
+    <<: *application-security
+    restart: "no"
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 96
+
+  worker:
+    image: darkvessels/worker:${DARKVESSELS_IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: worker
+    environment:
+      <<: *operational-connection
+      SourcePolicy__Mode: Fixture
+      SourcePolicy__LiveEnabled: "false"
+      Worker__Name: fixture-investigation-worker
+      Worker__PollIntervalSeconds: "2"
+    depends_on:
+      postgis:
+        condition: service_healthy
+    networks:
+      - data
+      - egress
+    <<: *application-security
+    restart: unless-stopped
+    stop_grace_period: 20s
+    mem_limit: 384m
+    cpus: 1.0
+    pids_limit: 128
+
+  web:
+    image: darkvessels/web:${DARKVESSELS_IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    environment:
+      <<: *operational-connection
+      ConnectionStrings__Identity: >-
+        Host=postgis;Port=5432;Database=darkvessels_identity;Username=darkvessels;Password=${DARKVESSELS_DB_PASSWORD:?Set DARKVESSELS_DB_PASSWORD};GSS Encryption Mode=Disable
+      IdentityDatabase__Provider: postgresql
+      SourcePolicy__Mode: Fixture
+      SourcePolicy__LiveEnabled: "false"
+      DemoRegistration__Enabled: "true"
+      FixtureIdentity__SeedEnabled: "true"
+      FixtureIdentity__SeedPassword: ${DARKVESSELS_FIXTURE_PASSWORD:?Set DARKVESSELS_FIXTURE_PASSWORD}
+      SelectionValidation__MaximumInclusiveDays: "31"
+      SelectionValidation__AllowedCollections__0: sentinel-1
+      SelectionValidation__AllowedCollections__1: sentinel-2
+      RequestBounds__MaxAoiAreaKm2: "25"
+      Worker__Name: fixture-investigation-worker
+      Readiness__WorkerHeartbeatMaximumAgeSeconds: "60"
+      Readiness__DatabaseProbeTimeoutSeconds: "2"
+      Logging__LogLevel__Microsoft.EntityFrameworkCore.Database.Command: Warning
+    depends_on:
+      postgis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${DARKVESSELS_WEB_PORT:-5055}:8080"
+    volumes:
+      - web-data-protection:/home/app/.aspnet/DataProtection-Keys
+    networks:
+      - data
+      - egress
+    <<: *application-security
+    restart: unless-stopped
+    stop_grace_period: 20s
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+
+networks:
+  data:
+    internal: true
+  egress:
+
+volumes:
+  postgis-data:
+  web-data-protection:

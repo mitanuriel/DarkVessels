@@ -1,43 +1,61 @@
+using DarkVessels.Domain.Checkout;
 using DarkVessels.Domain.Investigations;
+using DarkVessels.Domain.Selections;
 using DarkVessels.Infrastructure.Operations;
+using DarkVessels.Infrastructure.Persistence;
 
 namespace DarkVessels.Infrastructure.Providers;
 
 /// <summary>
-/// Applies only terminal, non-success provider outcomes to an already-active
-/// live investigation. It is deliberately not registered in application
-/// composition: live success needs a separate preview-storage and presentation
-/// boundary before it can become a persisted result.
+/// Applies a bounded provider outcome to an already-active live investigation.
+/// It is deliberately not registered in application composition: a later
+/// worker boundary must load the immutable order/selection context, invoke this
+/// processor, and durably save the tracked aggregate.
 /// </summary>
 public sealed class ProviderTerminalOutcomeProcessor
 {
     private const string LiveSourceMode = "live";
     private const string NoDataSafeMessageCode = "no_matching_renderable_result";
+    private const string PreviewContentType = "image/png";
+    private const string ResultIdPrefix = "cdse-preview-";
+    private const string PreviewReferencePrefix = "preview://v1/";
+    private const string PreviewReferenceSuffix = ".png";
+    private const int OpaqueTokenLength = 64;
+    private const int MaximumSourceIdentifierLength = 256;
     private readonly IInvestigationDataProvider _provider;
     private readonly ISafeOperationalDiagnosticRecorder _diagnosticRecorder;
     private readonly TimeProvider _timeProvider;
+    private readonly ProviderRequestBounds _bounds;
 
     public ProviderTerminalOutcomeProcessor(
         IInvestigationDataProvider provider,
         ISafeOperationalDiagnosticRecorder diagnosticRecorder,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        ProviderRequestBounds bounds)
     {
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(diagnosticRecorder);
         ArgumentNullException.ThrowIfNull(timeProvider);
+        ArgumentNullException.ThrowIfNull(bounds);
 
         _provider = provider;
         _diagnosticRecorder = diagnosticRecorder;
         _timeProvider = timeProvider;
+        _bounds = bounds;
     }
 
     public async Task<bool> ProcessAsync(
-        Investigation investigation,
-        ProviderAcquisitionRequest request,
+        PurchaseOrder order,
+        PersistedDataSelection selection,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(investigation);
-        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(order);
+        ArgumentNullException.ThrowIfNull(selection);
+
+        var investigation = order.Investigation ??
+            throw new InvalidOperationException("The purchase order must include its investigation.");
+        var selectedOffer = order.SelectedOffer ??
+            throw new InvalidOperationException("The purchase order must include its selected offer.");
 
         if (IsTerminal(investigation.State))
         {
@@ -54,7 +72,13 @@ public sealed class ProviderTerminalOutcomeProcessor
             throw new InvalidOperationException("Only acquiring investigations can receive a provider outcome.");
         }
 
-        var outcome = await _provider.AcquireAsync(request, cancellationToken);
+        if (!TryCreateTrustedRequest(order, selection, out var request))
+        {
+            throw new InvalidOperationException(
+                "The live provider context must match one persisted order and selection.");
+        }
+
+        var outcome = await _provider.AcquireAsync(request!, cancellationToken);
 
         switch (outcome)
         {
@@ -69,9 +93,23 @@ public sealed class ProviderTerminalOutcomeProcessor
                     new RawDiagnosticInput(failure.Kind, string.Empty, string.Empty));
                 return true;
 
-            case ProviderAcquisitionSucceeded:
-                throw new NotSupportedException(
-                    "A live provider success requires the separate preview-storage and presentation boundary.");
+            case ProviderAcquisitionSucceeded success when !IsValidSuccess(success, selectedOffer, request!.Bounds):
+                _diagnosticRecorder.RecordFailure(
+                    investigation,
+                    _timeProvider,
+                    new RawDiagnosticInput(DiagnosticKind.MalformedResponse, string.Empty, string.Empty));
+                return true;
+
+            case ProviderAcquisitionSucceeded success:
+                investigation.StartProcessing(_timeProvider);
+                investigation.CompleteSucceeded(
+                    _timeProvider,
+                    InvestigationResult.CreateLive(
+                        resultId: success.ResultId,
+                        sourceIdentifier: selectedOffer.SourceIdentifier,
+                        acquiredAtUtc: selectedOffer.AcquiredAtUtc,
+                        previewReference: success.PreviewReference));
+                return true;
 
             default:
                 throw new InvalidOperationException("The provider returned an unsupported acquisition outcome.");
@@ -80,4 +118,140 @@ public sealed class ProviderTerminalOutcomeProcessor
 
     private static bool IsTerminal(InvestigationState state) =>
         state is InvestigationState.Succeeded or InvestigationState.NoData or InvestigationState.Failed;
+
+    private bool TryCreateTrustedRequest(
+        PurchaseOrder order,
+        PersistedDataSelection selection,
+        out ProviderAcquisitionRequest? request)
+    {
+        request = null;
+        var investigation = order.Investigation;
+        var selectedOffer = order.SelectedOffer;
+
+        if (investigation is null ||
+            selectedOffer is null ||
+            order.Id == Guid.Empty ||
+            investigation.PurchaseOrderId != order.Id ||
+            selection.Id == Guid.Empty ||
+            order.SelectionId != selection.Id ||
+            !string.Equals(order.OrganisationId, selection.OrganisationId, StringComparison.Ordinal) ||
+            !string.Equals(investigation.SourceMode, LiveSourceMode, StringComparison.Ordinal) ||
+            !string.Equals(selectedOffer.SourceMode, LiveSourceMode, StringComparison.Ordinal) ||
+            !string.Equals(selection.SourceMode, LiveSourceMode, StringComparison.Ordinal) ||
+            selectedOffer.FixtureOutcomeId is not null ||
+            !string.Equals(selectedOffer.Collection, "sentinel-1", StringComparison.Ordinal) ||
+            selection.RequestedCollections is not [var requestedCollection] ||
+            !string.Equals(requestedCollection, selectedOffer.Collection, StringComparison.Ordinal) ||
+            !IsSafeSourceIdentifier(selectedOffer.SourceIdentifier) ||
+            selectedOffer.AcquiredAtUtc.Offset != TimeSpan.Zero ||
+            DateOnly.FromDateTime(selectedOffer.AcquiredAtUtc.UtcDateTime) < selection.StartDate ||
+            DateOnly.FromDateTime(selectedOffer.AcquiredAtUtc.UtcDateTime) > selection.EndDate ||
+            !TryCreateDateRange(selection, out var dateRange) ||
+            !TryCreateAreaOfInterest(selection, out var areaOfInterest))
+        {
+            return false;
+        }
+
+        try
+        {
+            request = new ProviderAcquisitionRequest(
+                new ProviderOffer(
+                    selectedOffer.OfferId,
+                    selectedOffer.Collection,
+                    selectedOffer.SourceIdentifier,
+                    selectedOffer.AcquiredAtUtc,
+                    selectedOffer.SpatialContext),
+                areaOfInterest!,
+                dateRange!,
+                _bounds);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    private static bool TryCreateDateRange(
+        PersistedDataSelection selection,
+        out DateRange? dateRange)
+    {
+        var result = DateRange.TryCreate(
+            selection.StartDate,
+            selection.EndDate,
+            new DateRangeLimit(maximumInclusiveDays: 31));
+        dateRange = result.Value;
+        return result.IsValid;
+    }
+
+    private static bool TryCreateAreaOfInterest(
+        PersistedDataSelection selection,
+        out Wgs84PolygonInput? areaOfInterest)
+    {
+        areaOfInterest = null;
+        var polygon = selection.AreaOfInterest;
+        if (polygon is null ||
+            polygon.SRID != 4326 ||
+            polygon.IsEmpty ||
+            !polygon.IsValid ||
+            polygon.NumInteriorRings != 0)
+        {
+            return false;
+        }
+
+        var result = Wgs84PolygonInput.TryCreate(
+            polygon.ExteriorRing.Coordinates
+                .Select(coordinate => new Wgs84Position(coordinate.X, coordinate.Y))
+                .ToArray());
+        areaOfInterest = result.Value;
+        return result.IsValid;
+    }
+
+    private static bool IsValidSuccess(
+        ProviderAcquisitionSucceeded success,
+        SelectedOfferSnapshot selectedOffer,
+        ProviderRequestBounds bounds) =>
+        IsOpaqueValue(success.ResultId, ResultIdPrefix, suffix: string.Empty) &&
+        string.Equals(
+            success.SourceIdentifier,
+            selectedOffer.SourceIdentifier,
+            StringComparison.Ordinal) &&
+        success.AcquiredAtUtc.Offset == TimeSpan.Zero &&
+        success.AcquiredAtUtc.EqualsExact(selectedOffer.AcquiredAtUtc) &&
+        IsOpaqueValue(success.PreviewReference, PreviewReferencePrefix, PreviewReferenceSuffix) &&
+        string.Equals(success.ContentType, PreviewContentType, StringComparison.Ordinal) &&
+        success.PreviewByteCount > 0 &&
+        success.PreviewByteCount <= bounds.MaximumPreviewBytes &&
+        string.Equals(
+            success.ProcessingSummary,
+            ProviderAcquisitionSucceeded.SafeSentinelOneProcessingSummary,
+            StringComparison.Ordinal);
+
+    private static bool IsOpaqueValue(string? value, string prefix, string suffix)
+    {
+        if (value is null ||
+            value.Length != prefix.Length + OpaqueTokenLength + suffix.Length ||
+            !value.StartsWith(prefix, StringComparison.Ordinal) ||
+            !value.EndsWith(suffix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var token = value.AsSpan(prefix.Length, OpaqueTokenLength);
+        foreach (var character in token)
+        {
+            if (!char.IsAsciiDigit(character) && character is not (>= 'a' and <= 'f'))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsSafeSourceIdentifier(string? sourceIdentifier) =>
+        !string.IsNullOrWhiteSpace(sourceIdentifier) &&
+        sourceIdentifier.Length <= MaximumSourceIdentifierLength &&
+        sourceIdentifier.All(character =>
+            char.IsAsciiLetterOrDigit(character) || character is '_' or '-' or '.');
 }

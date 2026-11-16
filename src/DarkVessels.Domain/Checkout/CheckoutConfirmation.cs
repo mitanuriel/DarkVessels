@@ -80,6 +80,9 @@ public sealed record SimulatedQuote
 /// </summary>
 public sealed record SelectedOfferSnapshot
 {
+    private const string FixtureSourceMode = "fixture";
+    private const string LiveSourceMode = "live";
+
     private SelectedOfferSnapshot()
     {
     }
@@ -92,8 +95,32 @@ public sealed record SelectedOfferSnapshot
         string SourceIdentifier,
         OfferSpatialContext SpatialContext,
         SimulatedQuote SimulatedQuote,
-        string FixtureOutcomeId)
+        string? FixtureOutcomeId)
     {
+        if (!string.Equals(SourceMode, FixtureSourceMode, StringComparison.Ordinal) &&
+            !string.Equals(SourceMode, LiveSourceMode, StringComparison.Ordinal))
+        {
+            throw new ArgumentException(
+                "The selected offer source mode must be fixture or live.",
+                nameof(SourceMode));
+        }
+
+        if (string.Equals(SourceMode, FixtureSourceMode, StringComparison.Ordinal) &&
+            string.IsNullOrWhiteSpace(FixtureOutcomeId))
+        {
+            throw new ArgumentException(
+                "A fixture selected offer requires a fixture outcome identifier.",
+                nameof(FixtureOutcomeId));
+        }
+
+        if (string.Equals(SourceMode, LiveSourceMode, StringComparison.Ordinal) &&
+            FixtureOutcomeId is not null)
+        {
+            throw new ArgumentException(
+                "A live selected offer cannot carry a fixture outcome identifier.",
+                nameof(FixtureOutcomeId));
+        }
+
         this.SourceMode = SourceMode;
         this.OfferId = OfferId;
         this.Collection = Collection;
@@ -118,7 +145,7 @@ public sealed record SelectedOfferSnapshot
 
     public SimulatedQuote SimulatedQuote { get; private set; } = null!;
 
-    public string FixtureOutcomeId { get; private set; } = string.Empty;
+    public string? FixtureOutcomeId { get; private set; }
 }
 
 /// <summary>
@@ -223,7 +250,10 @@ public sealed class PurchaseOrder
         ArgumentException.ThrowIfNullOrWhiteSpace(selectedOffer.SourceIdentifier);
         ArgumentNullException.ThrowIfNull(selectedOffer.SpatialContext);
         ArgumentNullException.ThrowIfNull(selectedOffer.SimulatedQuote);
-        ArgumentException.ThrowIfNullOrWhiteSpace(selectedOffer.FixtureOutcomeId);
+        if (string.Equals(selectedOffer.SourceMode, "fixture", StringComparison.Ordinal))
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(selectedOffer.FixtureOutcomeId);
+        }
 
         if (!string.Equals(
                 confirmation.SelectedOfferId,
