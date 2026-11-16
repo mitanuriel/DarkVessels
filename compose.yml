@@ -114,6 +114,7 @@ services:
       SourcePolicy__Mode: Fixture
       SourcePolicy__LiveEnabled: "false"
       DemoRegistration__Enabled: "true"
+      Authentication__PersistentLoginDays: "30"
       FixtureIdentity__SeedEnabled: "true"
       FixtureIdentity__SeedPassword: ${DARKVESSELS_FIXTURE_PASSWORD:?Set DARKVESSELS_FIXTURE_PASSWORD}
       SelectionValidation__MaximumInclusiveDays: "31"

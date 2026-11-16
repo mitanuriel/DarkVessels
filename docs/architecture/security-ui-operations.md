@@ -8,7 +8,7 @@
 
 ## Authentication, roles, and ownership
 
-Use ASP.NET Core Identity with cookie authentication and seeded demonstrator accounts. In an explicitly enabled seeded-fixture profile only, an unauthenticated visitor may create a Buyer-only demonstration account with a server-generated private organisation identifier. P0 still excludes production/open registration, email verification, password recovery, lockout, organisation invitations/approval, SSO, and external identity providers.
+Use ASP.NET Core Identity with cookie authentication and seeded demonstrator accounts. In an explicitly enabled seeded-fixture profile only, an unauthenticated visitor may create a Buyer-only demonstration account with a server-generated private organisation identifier. Session cookies remain the default; login and registration may explicitly request a bounded persistent ticket, and authenticated navigation provides POST-only sign-out. Identity stores password hashes rather than plaintext credentials. P0 still excludes production/open registration, email verification, password recovery, lockout, organisation invitations/approval, SSO, and external identity providers.
 
 | Role | P0 capabilities | Explicit denial |
 | --- | --- | --- |
@@ -44,6 +44,7 @@ Bind validated options once at application startup; application/domain code rece
 SourcePolicy__Mode=Fixture
 SourcePolicy__LiveEnabled=false
 DemoRegistration__Enabled=false
+Authentication__PersistentLoginDays=30
 ConnectionStrings__DarkVessels=...
 Worker__Name=fixture-investigation-worker
 Worker__PollIntervalSeconds=10
@@ -57,6 +58,7 @@ Copernicus__ClientSecret=...
 - The web application can report `fixture`, `live-disabled`, `not-configured`, or degraded provider state. It must not expose a browser toggle that enables live access.
 - Web and worker processes receive live credentials only through their server/test environment when live mode is enabled.
 - `DemoRegistration:Enabled` defaults to false and is valid only alongside seeded fixture identity and fixture source mode. It is not an environment selector for production registration.
+- `Authentication:PersistentLoginDays` is bounded to `1..90`; it controls only an explicitly requested persistent cookie. Unchecked login/registration remains session-only, and passwords never enter cookie configuration.
 - Never log request headers, credential values, raw provider payloads, full connection strings, or local preview paths.
 - Every error becomes a normalised category plus safe message code before it reaches a user or durable event record.
 - Redaction tests use the inert fixture sentinel `TEST_SECRET_SENTINEL_6F2B`, never a real secret.

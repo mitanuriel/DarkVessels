@@ -41,7 +41,7 @@ The local image gate measured:
 | Worker | 55 MiB | 110 MiB | non-root `1654` | No |
 | Migrator | 55 MiB | 110 MiB | non-root `1654` | No |
 
-Web, Worker, and Migrator use a read-only root filesystem, drop all Linux capabilities, disable privilege escalation, bound `/tmp`, process count, CPU, memory, and JSON-log rotation, and disable .NET diagnostics in the runtime image. Web persists Data Protection keys in its own named volume so a container replacement does not immediately invalidate fixture sessions. The local Compose slice does not encrypt those keys at rest; a deployed secret/key-management design remains part of `DEV-11`.
+Web, Worker, and Migrator use a read-only root filesystem, drop all Linux capabilities, disable privilege escalation, bound `/tmp`, process count, CPU, memory, and JSON-log rotation, and disable .NET diagnostics in the runtime image. Web persists Data Protection keys in its own named volume so a container replacement does not invalidate an explicitly remembered fixture session. The operational and Identity PostgreSQL databases share the separate `postgis-data` volume, so accounts, selections, and orders survive ordinary Web/Worker/PostGIS container replacement and `docker compose down`. The local Compose slice does not encrypt those keys at rest; a deployed secret/key-management design remains part of `DEV-11`.
 
 The database retains the upstream PostGIS runtime, adds only an initialization script that creates the separate Identity database on a fresh volume, and declares the upstream `postgres` account as its runtime user. Its data lives in a named volume, while access is limited to the internal Compose network. A fresh-volume smoke proves both databases initialize and become healthy under that non-root account. Web and Worker currently use the same local demonstration database role; least-privilege production roles remain deployment work.
 
@@ -85,6 +85,8 @@ Delete local demonstration volumes only when their data is intentionally disposa
 ```bash
 docker compose down -v
 ```
+
+The `-v` form intentionally deletes stored local accounts, orders, and cookie keys. It must not be used for an ordinary restart when persistence is expected.
 
 The legacy-baseline adoption flag must not be used as an ordinary startup command. It is allowed only after the database target, backup, downtime, and immutable schema fingerprint have been reviewed according to the operational migration evidence.
 

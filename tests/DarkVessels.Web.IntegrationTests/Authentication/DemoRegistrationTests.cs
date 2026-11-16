@@ -27,8 +27,37 @@ public sealed class DemoRegistrationTests(DarkVesselsWebFactory factory) : IClas
         Assert.Contains("name=\"Input.DisplayName\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"Input.Password\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"Input.ConfirmPassword\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"Input.RememberMe\"", html, StringComparison.Ordinal);
+        Assert.Contains("Keep me signed in on this device", html, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"Input.Role\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"Input.OrganisationId\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task PostRegister_WhenRememberMeIsSelected_PersistsTheAccountAndAuthenticationCookie()
+    {
+        const string userId = "persistent-demo-registration";
+        using var registrationClient = CreateNoRedirectClient(factory);
+
+        var registrationResponse = await RegisterAsync(
+            registrationClient,
+            userId,
+            "Persistent demo buyer",
+            DemoPassword,
+            rememberMe: true);
+        var authenticationCookie = Assert.Single(
+            registrationResponse.Headers.GetValues("Set-Cookie"),
+            value => value.Contains(".AspNetCore.Identity.Application=", StringComparison.Ordinal));
+
+        Assert.Equal(HttpStatusCode.Redirect, registrationResponse.StatusCode);
+        Assert.Contains("expires=", authenticationCookie, StringComparison.OrdinalIgnoreCase);
+
+        using var laterClient = CreateNoRedirectClient(factory);
+        var loginResponse = await SignInAsync(laterClient, userId, DemoPassword);
+        var protectedPage = await laterClient.GetAsync("/selections/new");
+
+        Assert.Equal(HttpStatusCode.Redirect, loginResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, protectedPage.StatusCode);
     }
 
     [Fact]
@@ -313,7 +342,8 @@ public sealed class DemoRegistrationTests(DarkVesselsWebFactory factory) : IClas
         HttpClient client,
         string userId,
         string displayName,
-        string password)
+        string password,
+        bool rememberMe = false)
     {
         var token = await GetAntiForgeryTokenAsync(client, "/account/register");
 
@@ -325,6 +355,24 @@ public sealed class DemoRegistrationTests(DarkVesselsWebFactory factory) : IClas
                 ["Input.DisplayName"] = displayName,
                 ["Input.Password"] = password,
                 ["Input.ConfirmPassword"] = password,
+                ["Input.RememberMe"] = rememberMe.ToString(),
+                ["__RequestVerificationToken"] = token
+            }));
+    }
+
+    private static async Task<HttpResponseMessage> SignInAsync(
+        HttpClient client,
+        string userId,
+        string password)
+    {
+        var token = await GetAntiForgeryTokenAsync(client, "/account/login");
+
+        return await client.PostAsync(
+            "/account/login",
+            new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["Input.UserId"] = userId,
+                ["Input.Password"] = password,
                 ["__RequestVerificationToken"] = token
             }));
     }

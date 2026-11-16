@@ -27,7 +27,7 @@ public sealed class LoginModel(SignInManager<ApplicationUser> signInManager) : P
         var signInResult = await signInManager.PasswordSignInAsync(
             Input.UserId,
             Input.Password,
-            isPersistent: false,
+            isPersistent: Input.RememberMe,
             lockoutOnFailure: false);
 
         if (!signInResult.Succeeded)
@@ -52,5 +52,8 @@ public sealed class LoginModel(SignInManager<ApplicationUser> signInManager) : P
         [Required]
         [DataType(DataType.Password)]
         public string Password { get; set; } = string.Empty;
+
+        [Display(Name = "Keep me signed in on this device")]
+        public bool RememberMe { get; set; }
     }
 }

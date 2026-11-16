@@ -63,14 +63,16 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
         Assert.Equal("fixture-s1-dk-001", order.SelectedOffer.SourceIdentifier);
         Assert.Equal(InvestigationState.Queued, order.Investigation.State);
 
-        var ordersPage = await client.GetAsync("/orders");
+        using var laterSession = CreateNoRedirectClient();
+        await SignInAsync(laterSession, "buyer-a", "/orders");
+        var ordersPage = await laterSession.GetAsync("/orders");
         var ordersHtml = await ordersPage.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, ordersPage.StatusCode);
         Assert.Contains($"href=\"/orders/{order.Id:D}\"", ordersHtml, StringComparison.Ordinal);
         Assert.Contains("Queued", ordersHtml, StringComparison.Ordinal);
 
-        var orderPage = await client.GetAsync($"/orders/{order.Id:D}");
+        var orderPage = await laterSession.GetAsync($"/orders/{order.Id:D}");
         var orderHtml = await orderPage.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, orderPage.StatusCode);

@@ -25,6 +25,7 @@ These values are deliberately small and configurable. They were approved at Gate
 | `RequestBounds:MaxAoiAreaKm2` | `25` | Makes the source-side area limit visible and safe for a mock platform. |
 | `SourcePolicy:Mode` / `SourcePolicy:LiveEnabled` | `Fixture` / `false` | The current bounded source-policy snapshot is fixture-only; any live configuration is rejected until the controlled live-provider slice exists. |
 | `DemoRegistration:Enabled` | `false` by default; `true` only in an explicit seeded fixture-demo profile | Enables the narrow Buyer-only account route only when fixture identity seeding and fixture source mode are active; it is not production registration. |
+| `Authentication:PersistentLoginDays` | `30` in the local fixture profile; accepted range `1..90` | Gives an explicit `Keep me signed in` choice a bounded protected-cookie lifetime; leaving it unchecked remains session-only and never stores a password in the cookie. |
 | `RequestBounds:MaxDateRangeDays` | `31` inclusive calendar days | Supports the validated `2024-09-09` through `2024-10-09` example. |
 | `RequestBounds:AllowedCollections` | `sentinel-1`, `sentinel-2` | Matches the validated product scope. |
 | `RequestBounds:MaxOffersPerSelection` | `5` | Keeps review and tests deterministic. |
