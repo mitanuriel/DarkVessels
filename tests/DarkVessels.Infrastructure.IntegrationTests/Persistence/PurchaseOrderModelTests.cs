@@ -57,4 +57,25 @@ public sealed class PurchaseOrderModelTests
         Assert.True(resultRelationship.IsUnique);
         Assert.Equal(DeleteBehavior.Cascade, resultRelationship.DeleteBehavior);
     }
+
+    [Fact]
+    public void SourceSpecificFixtureFields_AreOptionalAtThePersistenceBoundary()
+    {
+        var options = DataSelectionDbContextOptions.CreateForPostgres(
+            "Host=127.0.0.1;Database=not_used;Username=not_used;Password=not_used");
+
+        using var database = new DataSelectionDbContext(options);
+        var selectedOfferType = Assert.Single(
+            database.Model.GetEntityTypes(),
+            type => type.ClrType == typeof(SelectedOfferSnapshot));
+        var fixtureOutcomeProperty = Assert.IsAssignableFrom<IProperty>(
+            selectedOfferType.FindProperty(nameof(SelectedOfferSnapshot.FixtureOutcomeId)));
+        var resultType = Assert.IsAssignableFrom<IEntityType>(
+            database.Model.FindEntityType(typeof(InvestigationResult)));
+        var markerSetProperty = Assert.IsAssignableFrom<IProperty>(
+            resultType.FindProperty(nameof(InvestigationResult.MarkerSetId)));
+
+        Assert.True(fixtureOutcomeProperty.IsNullable);
+        Assert.True(markerSetProperty.IsNullable);
+    }
 }

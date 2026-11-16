@@ -70,7 +70,6 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
     }
 
     [Theory]
-    [InlineData("live", "fixture-result-s1-success", "markers-fixture-s1-success")]
     [InlineData("fixture", "fixture-result-not-known", "markers-fixture-s1-success")]
     [InlineData("fixture", "fixture-result-s1-success", "markers-not-known")]
     public async Task GetResult_WhenSucceededOrderDoesNotMatchTrustedFixtureMarkers_RendersNoMarkerMap(

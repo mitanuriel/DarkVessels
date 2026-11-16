@@ -7,6 +7,17 @@ namespace DarkVessels.Domain.Investigations;
 /// </summary>
 public sealed class InvestigationResult
 {
+    private const string FixtureSourceMode = "fixture";
+    private const string LiveSourceMode = "live";
+    private const string LiveResultIdPrefix = "cdse-preview-";
+    private const string LivePreviewReferencePrefix = "preview://v1/";
+    private const string LivePreviewReferenceSuffix = ".png";
+    private const int LiveOpaqueTokenLength = 64;
+    private const int MaximumLiveSourceIdentifierLength = 256;
+
+    public const string SafeLiveProcessingSummary =
+        "Rendered Sentinel-1 GRD preview. No vessel-detection analysis was performed.";
+
     private InvestigationResult()
     {
     }
@@ -18,14 +29,37 @@ public sealed class InvestigationResult
         DateTimeOffset acquiredAtUtc,
         string previewReference,
         string processingSummary,
-        string markerSetId)
+        string? markerSetId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(resultId);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceMode);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceIdentifier);
         ArgumentException.ThrowIfNullOrWhiteSpace(previewReference);
         ArgumentException.ThrowIfNullOrWhiteSpace(processingSummary);
-        ArgumentException.ThrowIfNullOrWhiteSpace(markerSetId);
+
+        if (!string.Equals(sourceMode, FixtureSourceMode, StringComparison.Ordinal) &&
+            !string.Equals(sourceMode, LiveSourceMode, StringComparison.Ordinal))
+        {
+            throw new ArgumentException(
+                "The result source mode must be fixture or live.",
+                nameof(sourceMode));
+        }
+
+        if (string.Equals(sourceMode, FixtureSourceMode, StringComparison.Ordinal) &&
+            string.IsNullOrWhiteSpace(markerSetId))
+        {
+            throw new ArgumentException(
+                "A fixture result requires a marker-set identifier.",
+                nameof(markerSetId));
+        }
+
+        if (string.Equals(sourceMode, LiveSourceMode, StringComparison.Ordinal) &&
+            markerSetId is not null)
+        {
+            throw new ArgumentException(
+                "A live result cannot carry a fixture marker-set identifier.",
+                nameof(markerSetId));
+        }
 
         if (acquiredAtUtc.Offset != TimeSpan.Zero)
         {
@@ -63,7 +97,7 @@ public sealed class InvestigationResult
 
     public string ProcessingSummary { get; private set; } = string.Empty;
 
-    public string MarkerSetId { get; private set; } = string.Empty;
+    public string? MarkerSetId { get; private set; }
 
     public static InvestigationResult Create(
         string resultId,
@@ -72,7 +106,16 @@ public sealed class InvestigationResult
         DateTimeOffset acquiredAtUtc,
         string previewReference,
         string processingSummary,
-        string markerSetId) => new(
+        string? markerSetId)
+    {
+        if (!string.Equals(sourceMode, FixtureSourceMode, StringComparison.Ordinal))
+        {
+            throw new ArgumentException(
+                "The general result factory supports fixture results only.",
+                nameof(sourceMode));
+        }
+
+        return new(
             resultId,
             sourceMode,
             sourceIdentifier,
@@ -80,6 +123,80 @@ public sealed class InvestigationResult
             previewReference,
             processingSummary,
             markerSetId);
+    }
+
+    /// <summary>
+    /// Creates safe persisted metadata for a live Sentinel-1 preview. Provider
+    /// output cannot supply a path, URI, free-text summary, or fixture marker
+    /// through this boundary.
+    /// </summary>
+    public static InvestigationResult CreateLive(
+        string resultId,
+        string sourceIdentifier,
+        DateTimeOffset acquiredAtUtc,
+        string previewReference)
+    {
+        if (!IsOpaqueValue(resultId, LiveResultIdPrefix, suffix: string.Empty))
+        {
+            throw new ArgumentException(
+                "A live result identifier must use the approved opaque format.",
+                nameof(resultId));
+        }
+
+        if (!IsSafeLiveSourceIdentifier(sourceIdentifier))
+        {
+            throw new ArgumentException(
+                "A live source identifier contains unsupported characters or exceeds the limit.",
+                nameof(sourceIdentifier));
+        }
+
+        if (!IsOpaqueValue(
+                previewReference,
+                LivePreviewReferencePrefix,
+                LivePreviewReferenceSuffix))
+        {
+            throw new ArgumentException(
+                "A live preview reference must use the approved opaque format.",
+                nameof(previewReference));
+        }
+
+        return new(
+            resultId,
+            LiveSourceMode,
+            sourceIdentifier,
+            acquiredAtUtc,
+            previewReference,
+            SafeLiveProcessingSummary,
+            markerSetId: null);
+    }
+
+    private static bool IsOpaqueValue(string? value, string prefix, string suffix)
+    {
+        if (value is null ||
+            value.Length != prefix.Length + LiveOpaqueTokenLength + suffix.Length ||
+            !value.StartsWith(prefix, StringComparison.Ordinal) ||
+            !value.EndsWith(suffix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var token = value.AsSpan(prefix.Length, LiveOpaqueTokenLength);
+        foreach (var character in token)
+        {
+            if (!char.IsAsciiDigit(character) && character is not (>= 'a' and <= 'f'))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsSafeLiveSourceIdentifier(string? sourceIdentifier) =>
+        !string.IsNullOrWhiteSpace(sourceIdentifier) &&
+        sourceIdentifier.Length <= MaximumLiveSourceIdentifierLength &&
+        sourceIdentifier.All(character =>
+            char.IsAsciiLetterOrDigit(character) || character is '_' or '-' or '.');
 
     internal void AttachToInvestigation(Guid investigationId)
     {
