@@ -112,7 +112,6 @@ public sealed class FixtureResultMarkerCatalogTests
     }
 
     [Theory]
-    [InlineData("live", "fixture-result-s1-success", "markers-fixture-s1-success")]
     [InlineData("fixture", "fixture-result-not-known", "markers-fixture-s1-success")]
     [InlineData("fixture", "fixture-result-s1-success", "markers-not-known")]
     public void FindFor_WhenResultIsNotTheEligibleTrustedFixture_ReturnsNoMarkers(
@@ -123,6 +122,20 @@ public sealed class FixtureResultMarkerCatalogTests
         var catalog = FixtureResultMarkerCatalog.LoadEmbedded();
 
         var markers = catalog.FindFor(CreateResult(sourceMode, resultId, markerSetId));
+
+        Assert.Empty(markers);
+    }
+
+    [Fact]
+    public void FindFor_WhenLiveResultHasNoFixtureMarkerSet_ReturnsNoMarkers()
+    {
+        var catalog = FixtureResultMarkerCatalog.LoadEmbedded();
+
+        var markers = catalog.FindFor(InvestigationResult.CreateLive(
+            resultId: $"cdse-preview-{new string('a', 64)}",
+            sourceIdentifier: "S1A_IW_GRDH_1SDV_20240917T054321",
+            acquiredAtUtc: new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
+            previewReference: $"preview://v1/{new string('b', 64)}.png"));
 
         Assert.Empty(markers);
     }
@@ -202,7 +215,7 @@ public sealed class FixtureResultMarkerCatalogTests
     private static InvestigationResult CreateResult(
         string sourceMode = "fixture",
         string resultId = "fixture-result-s1-success",
-        string markerSetId = "markers-fixture-s1-success") => InvestigationResult.Create(
+        string? markerSetId = "markers-fixture-s1-success") => InvestigationResult.Create(
         resultId,
         sourceMode,
         sourceIdentifier: "fixture-s1-dk-001",

@@ -268,7 +268,11 @@ public sealed record ProviderAcquisitionSucceeded(
     string PreviewReference,
     string ContentType,
     long PreviewByteCount,
-    string ProcessingSummary) : ProviderAcquisitionOutcome;
+    string ProcessingSummary) : ProviderAcquisitionOutcome
+{
+    public const string SafeSentinelOneProcessingSummary =
+        DarkVessels.Domain.Investigations.InvestigationResult.SafeLiveProcessingSummary;
+}
 
 public sealed record ProviderAcquisitionNoData : ProviderAcquisitionOutcome;
 

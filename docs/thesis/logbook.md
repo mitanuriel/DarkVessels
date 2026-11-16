@@ -2591,3 +2591,45 @@ This is real Process API and temporary preview-storage evidence, and it advances
 ### Impact and next action
 
 `DEV-09E` removes the Process-protocol and safe local-preview-store unknowns without weakening the fixture demonstration. The next separately controlled slice must reconcile fixture-only result fields, persist success from the immutable selected offer, serve the opaque preview through an authorised source-aware result boundary, and only then consider Worker/Web/live-order composition. Keep live mode opt-in, keep credentials in server-side secrets, and do not introduce native download, Sentinel-2, deployment, or customer live access without their own approved scope and evidence.
+
+## LOG-2026-11-16-01 — Live-result persistence seam proven without application wiring
+
+**Phase/task:** Phase 4 controlled live-provider implementation, `DEV-09F-A`\
+**Specification trace:** `US-04` AC1–AC4; `FR-04`, `FR-06` to `FR-08`, `FR-15`, `FR-21`; `QR-02` to `QR-04`, `QR-08`, `QR-09`; partial `AT-LIVE-01..04`, `AT-CTL-01`\
+**Thesis theme:** Aggregate linkage, source-specific invariants, safe provenance persistence, and claim control\
+**Environment:** Local `feature/copernicus-result-boundary`; .NET SDK `10.0.402`; xUnit; synthetic `IInvestigationDataProvider`; one separately named disposable `postgis/postgis:17-3.6` container on `127.0.0.1:54339`; no CDSE request, credential access, Worker/Web registration, customer live route, deployment action, or retained preview artefact
+
+### Question or hypothesis
+
+Can a typed provider terminal outcome be applied to exactly one linked live order and selection, persist only safe selected-offer provenance, and round-trip through PostGIS without exposing the unfinished live provider to the application or disturbing the fixture demonstration database?
+
+### Method or change
+
+The fixture-only persistence fields were first made source-specific. An exact `fixture` selected offer requires an opaque fixture outcome and an exact `fixture` result requires a marker-set ID. Exact `live` requires both fields to be `null`; unknown or mixed source shapes are rejected. The fixture marker catalogue now returns no markers when the source is not exact fixture or no marker set exists. `Investigation.CompleteSucceeded` independently refuses a result whose source mode differs from the investigation, leaving the investigation in `Processing` with no result.
+
+The unregistered `ProviderTerminalOutcomeProcessor` no longer accepts an independent investigation, selected-offer snapshot, or caller-created acquisition request. It receives one tracked `PurchaseOrder` and one persisted selection while its bounded `ProviderRequestBounds` are constructor-injected. Before provider contact it requires the investigation to belong to that order, the order to reference that selection, the order and selection organisations to match, exact live source modes, one selected Sentinel-1 collection, a valid inclusive range of at most 31 days containing the selected acquisition day, and a valid hole-free SRID-4326 persisted polygon. It deliberately permits a same-organisation Analyst-owned order for a Buyer-owned selection, preserving the established checkout rule. Only after those checks does it reconstruct the provider offer, WGS84 AOI, date range, and complete acquisition request internally.
+
+Typed no-data and closed failures use the existing terminal lifecycle and allow-listed diagnostic recorder. A success must have the approved lowercase-hex result ID and `preview://v1/...png` reference, exact selected source/time, `image/png`, a positive byte count within the injected limit, and the fixed statement that no vessel-detection analysis ran. Persisted source identifier/time are copied from the immutable selected offer, not free provider output. `InvestigationResult.CreateLive` independently enforces the opaque formats, safe source-identifier grammar, UTC, fixed summary, exact live source, and null fixture marker set.
+
+The real-database test manually creates one linked tracked live selection/order, starts its investigation acquiring, invokes the processor through a synthetic recording provider, explicitly saves, reloads, and checks the aggregate plus lifecycle events. The test database is recreated because the current project still uses `EnsureCreatedAsync`; that is disposable-schema evidence, not migration compatibility.
+
+### Evidence
+
+- Warning-as-error Release build completed with `0` warnings and `0` errors; `dotnet format --verify-no-changes` and `git diff --check` passed during local verification.
+- Domain verification passed `88` tests, including source-specific selected-offer/result construction and the result/investigation source-match invariant.
+- Focused processor/model/marker verification passed `53` tests. Negative cases prove mismatched selection/organisation/source/collection/date/SRID/hole context fails before provider contact, while the positive Analyst-owned/same-organisation Buyer-selection case remains permitted.
+- The ordinary offline regression passed `236` Infrastructure tests and `117` Web tests with PostGIS and both live categories explicitly excluded. `npm run test:client:coverage` passed. No live category was enabled.
+- The focused `ProviderTerminalOutcomePersistenceTests` PostGIS command passed `1/1` in about four seconds against the temporary port-`54339` container. The pre-existing demo container/database on port `54329` was neither reset nor contacted. The temporary container was stopped and automatically removed afterward.
+- The PostGIS assertion reloads one result with the immutable selected source identifier/time, opaque preview reference, fixed safe summary, null fixture marker/outcome fields, and ordered `Queued`, `Acquiring`, `Processing`, `Succeeded` events. Sequential replay makes no second provider call or result.
+
+### Observed result
+
+The persistence seam now rejects cross-wired order/selection context before I/O, preserves the valid same-organisation Analyst purchase model, and can apply typed no-data, failure, or strictly validated success to the tracked live aggregate. One synthetic success survived an explicit PostGIS save/reload with provenance taken from the immutable selected offer and without fixture-only fields. The fixture processor, Web routes, Worker composition, and default source policy were not changed.
+
+### Interpretation and limitation
+
+This is not evidence that a confirmed customer order reached CDSE or that the earlier real live preview was persisted. The test provider is synthetic and the tracked order/selection are constructed for the test. The processor validates result/reference grammar, size, source/time equality, and the fixed summary; it does not re-read preview content or prove deterministic result-ID derivation. Conditional nullability is enforced by domain factories rather than database cross-field constraints, and recreating the disposable schema does not prove an existing database can be upgraded. No provider/processor is registered in Worker or Web, no authorised customer page serves a live preview, and no browser, deployment, native product, Sentinel-2, retry, concurrency, or retention claim is made.
+
+### Impact and next action
+
+`DEV-09F-A` closes the narrow model/provenance/persistence design gap identified after `DEV-09E` without weakening fixture-first operation. A later separately authorised slice must add migration/evolution planning, load a confirmed live order/selection through a worker boundary, compose the guarded provider and persistence transaction safely, and implement source-aware authorised presentation before any customer live flow can be claimed.

@@ -31,8 +31,6 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
     private const string PreviewReferencePrefix = "preview://v1/";
     private const string PreviewReferenceSuffix = ".png";
     private const int PreviewReferenceTokenLength = 64;
-    private const string ProcessingSummary =
-        "Rendered Sentinel-1 GRD preview. No vessel-detection analysis was performed.";
     private static readonly Uri TokenEndpoint = new(
         "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token");
     private static readonly Uri CatalogSearchEndpoint = new(
@@ -313,7 +311,7 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
                 stored.PreviewReference,
                 stored.ContentType,
                 stored.ByteCount,
-                ProcessingSummary);
+                ProviderAcquisitionSucceeded.SafeSentinelOneProcessingSummary);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {

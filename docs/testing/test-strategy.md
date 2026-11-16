@@ -29,6 +29,8 @@
 | Live integration | Actual bounded Copernicus adapter contract. | Explicit credentials and live policy. | Never default | Phase 4 only. |
 | Deployment verification | Start/health/stop/restart on Hetzner. | Compose and redacted environment. | Manual/controlled CI | Phase 3. |
 
+`DEV-09F-A` deliberately splits live-result evidence across two non-network layers. Fast offline domain/Infrastructure tests prove fixture/live nullability, source-matched terminal success, tracked-order/selection linkage, internal AOI/date/offer reconstruction, and typed terminal outcomes with a synthetic provider. One explicitly tagged PostGIS test then recreates only a dedicated disposable `darkvessels_test` database and round-trips the resulting live order, lifecycle events, provenance, opaque preview reference, fixed non-detection summary, and null fixture fields. It does not load credentials or contact CDSE. This layer is not Worker/Web composition, customer presentation, migration compatibility, or a substitute for the separately gated live checks.
+
 ## Project and execution sequence
 
 The solution remains intentionally empty until Gate A. After approval, create only this first small scaffold:

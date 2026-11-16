@@ -158,6 +158,12 @@ public sealed class Investigation
             throw new InvalidOperationException("An investigation already has a result.");
         }
 
+        if (!string.Equals(SourceMode, result.SourceMode, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                "The result source mode must match the investigation source mode.");
+        }
+
         var occurredAtUtc = timeProvider.GetUtcNow();
         result.AttachToInvestigation(Id);
         Result = result;

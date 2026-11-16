@@ -67,7 +67,8 @@ public sealed class FixtureResultMarkerCatalog : IFixtureResultMarkerCatalog
     {
         ArgumentNullException.ThrowIfNull(result);
 
-        if (!string.Equals(result.SourceMode, FixtureSourceMode, StringComparison.Ordinal))
+        if (!string.Equals(result.SourceMode, FixtureSourceMode, StringComparison.Ordinal) ||
+            string.IsNullOrWhiteSpace(result.MarkerSetId))
         {
             return NoMarkers;
         }

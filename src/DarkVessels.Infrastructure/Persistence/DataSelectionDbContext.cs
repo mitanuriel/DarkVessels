@@ -75,7 +75,7 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
         selectedOffer.Property(snapshot => snapshot.FixtureOutcomeId)
             .HasColumnName("selected_offer_fixture_outcome_id")
             .HasMaxLength(128)
-            .IsRequired();
+            .IsRequired(false);
         selectedOffer.Navigation(snapshot => snapshot.SpatialContext).IsRequired();
         var spatialContext = selectedOffer.OwnsOne(snapshot => snapshot.SpatialContext);
         spatialContext.Property(context => context.MinimumLongitude)
@@ -161,7 +161,7 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
         investigationResult.Property(result => result.AcquiredAtUtc).IsRequired();
         investigationResult.Property(result => result.PreviewReference).HasMaxLength(512).IsRequired();
         investigationResult.Property(result => result.ProcessingSummary).HasMaxLength(1024).IsRequired();
-        investigationResult.Property(result => result.MarkerSetId).HasMaxLength(128).IsRequired();
+        investigationResult.Property(result => result.MarkerSetId).HasMaxLength(128).IsRequired(false);
         investigation.HasOne(item => item.Result)
             .WithOne()
             .HasForeignKey<InvestigationResult>(result => result.InvestigationId)
