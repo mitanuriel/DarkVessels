@@ -36,6 +36,8 @@ public sealed class PerformanceEvidencePostGisTests(PostGisCheckoutWebFactory fa
         Assert.Contains("<strong>live</strong> · sentinel-1", buyerHtml, StringComparison.Ordinal);
         Assert.Contains("842 ms", buyerHtml, StringComparison.Ordinal);
         Assert.Contains("3000 ms", buyerHtml, StringComparison.Ordinal);
+        Assert.Contains("60000 ms", buyerHtml, StringComparison.Ordinal);
+        Assert.Matches(@"<dt>Automatic retries</dt>\s*<dd>0</dd>", buyerHtml);
         Assert.Contains("28668", buyerHtml, StringComparison.Ordinal);
         Assert.Contains("preview max 256", buyerHtml, StringComparison.Ordinal);
         Assert.Contains("2097152 bytes", buyerHtml, StringComparison.Ordinal);

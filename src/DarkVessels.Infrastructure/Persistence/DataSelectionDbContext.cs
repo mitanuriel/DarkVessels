@@ -197,6 +197,8 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
         performanceEvidence.Property(item => item.AcquisitionDuration);
         performanceEvidence.Property(item => item.ProcessingDuration);
         performanceEvidence.Property(item => item.TotalJobDuration);
+        performanceEvidence.Property(item => item.QueueAge);
+        performanceEvidence.Property(item => item.RetryCount);
         performanceEvidence.Property(item => item.ProductCount);
         performanceEvidence.Property(item => item.TransferredOrProducedByteCount);
         performanceEvidence.Property(item => item.MaximumPreviewWidthPixels);

@@ -2962,3 +2962,39 @@ This is a local fixture and synthetic persistence proof, not a scientific review
 ### Impact and next action
 
 `P1-04` is complete as the smallest persisted analyst-review slice. The remaining P1 retry and temporary-retention work still lack the required configured policy decisions (retry kinds/count/schedule, and retained-file age/store/cleanup contract) and remain parked rather than inferred. `P2-01` remains gated on completion of all P1 work and unambiguous labelling.
+
+## LOG-2026-11-17-06 — Safe lifecycle measurements implemented without fixture timing claims
+
+**Phase/task:** Phase 2 operations follow-up, `DEV-08D`\
+**Specification trace:** `US-09`; `QR-10`; `FR-13` evidence support; `AT-OPS-04`\
+**Thesis theme:** Measurement validity, observable queueing, uncertainty, and migration safety\
+**Environment:** Local `feature/operational-lifecycle-measures`; .NET SDK `10.0.402`; xUnit; deterministic fixture and synthetic live-provider seams; no Copernicus call, credential access, live Worker/Web composition, customer live order, deployment, or retained container
+
+### Question or hypothesis
+
+Can the existing terminal evidence model record observable queue age and current retry behaviour without converting fixture clocks, missing event history, or an absent retry policy into claimed measurements?
+
+### Method or change
+
+`Investigation` now derives queue age only when its persisted event collection contains sequence `0` in `Queued` state and a later `Acquiring` timestamp. If either point is absent or chronologically inconsistent, it returns no value. The live terminal-outcome processor carries that nullable value into its existing evidence record and explicitly records retry count `0`: it performs no automatic retry. The already captured monotonic acquisition duration remains the provider-duration measure where available.
+
+Fixture processing is intentionally unchanged: its terminal evidence remains all-unavailable, so a deterministic test clock is never presented as performance evidence. The protected `/performance` report adds queue age and automatic-retry fields while retaining `Unavailable` semantics and the existing Buyer-own/Analyst-same-organisation boundary. A new nullable-column migration protects previously recorded queue/retry values from a destructive downgrade.
+
+### Evidence
+
+- Domain tests passed `98/98`, including positive queue-age derivation, missing-history unavailability, and rejection of negative queue/retry values.
+- The warning-as-error Release solution build passed with `0` warnings and `0` errors. Default Infrastructure regression passed `259` with `56` intentional PostGIS/live skips; default Web regression passed `137` with `21` intentional PostGIS skips.
+- The synthetic live-outcome component test asserts one-second queue age and zero automatic retries. The protected PostGIS report contract and nine migration tests are included for the explicit real-database profile.
+- The local Docker Desktop daemon became unresponsive while starting the uniquely named disposable profile; the real-PostGIS run therefore failed before test setup with connection refusal on `54349`. This is an environment limitation, not a product assertion failure. The disposable profile did not start, and no existing container was changed. The database checks remain required in hosted CI before merge.
+
+### Observed result
+
+The code path now distinguishes an observed live queue interval and a known no-retry count from unavailable values. It does not turn the fixture path into a performance source, and it prevents a downgrade from silently discarding either new measurement when recorded.
+
+### Interpretation and limitation
+
+This is local component/default-suite evidence, not a benchmark, deployed telemetry result, live-provider measurement, queue-scheduling system, or retry policy. The current `0` means that the implemented worker made no automatic retry; it does not specify what failures should later be retryable, how many retries are allowed, or their schedule. Real-PostGIS migration and protected HTTP confirmation remains pending the independent hosted gate because the local daemon was unavailable.
+
+### Impact and next action
+
+`DEV-08D` closes the bounded code/documentation part of the QR-10 measurement gap while preserving unavailable semantics. The feature must pass its real-PostGIS hosted checks before merge. `P1-01` retry scheduling and `P1-03` retention still require their explicit policy decisions and remain parked.

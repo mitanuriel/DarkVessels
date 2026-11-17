@@ -102,6 +102,8 @@ Queued → Acquiring → Processing → Succeeded
 
 `Succeeded`, `NoData`, and `Failed` are immutable terminal states. `Cancelled` remains reserved for P1 and has no P0 transition. Each transition writes an `InvestigationEvent` with source mode and correlation ID.
 
+The terminal evidence record may retain measured lifecycle context without fabricating a timing: current live-worker processing derives queue age only from sequence `0` (`Queued`) and the persisted `Acquiring` claim, retains the monotonic provider-acquisition duration when available, and records `0` automatic retries because the current worker does not schedule retries. Missing event history and fixture timings stay `unavailable`; neither is backfilled from a test clock or treated as zero. The nullable values are migration-protected so a downgrade cannot silently discard recorded queue/retry observations.
+
 ## Exactly-once boundaries
 
 1. An authorised checkout GET re-reads the visible persisted selection, rediscovers the exact or deterministic fixture demonstration offer, creates a server-generated checkout-confirmation ID, and data-protects it together with the requester user ID, organisation ID, and role.

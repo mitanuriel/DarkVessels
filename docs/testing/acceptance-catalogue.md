@@ -459,6 +459,15 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** health or readiness is requested.\
 **Then** `/health/live` remains a successful Web-process response while `/health/ready` reports the `database` and `worker` dependency status separately and returns `503` until both are healthy. The response contains only fixed status strings. Fixture/live-disabled mode does not contact a provider; live-provider availability remains `DEV-09` work.
 
+### AT-OPS-04 — Preserve measured lifecycle timing without inventing fixture performance
+
+**Trace:** `US-09`; `QR-10`; `FR-13` evidence support\
+**Source / implemented local layers:** Live-worker outcome component; domain evidence record; guarded PostGIS migration; protected performance report
+
+**Given** a controlled live investigation with a persisted `Queued` lifecycle event that is later durably claimed as `Acquiring`.\
+**When** the provider outcome reaches a terminal state.\
+**Then** the evidence record retains the observed queue age, provider acquisition duration where measured, source/state, and an explicit zero automatic-retry count for the current no-retry worker. Fixture flows retain unavailable timings, and missing lifecycle history stays unavailable rather than being estimated. The protected report applies the existing Buyer-own/Analyst-same-organisation visibility boundary; it is local/synthetic evidence, not a benchmark, retry scheduler, or deployed metric sink.
+
 ### AT-CTL-01 — Keep core behaviour controllable and bounded in offline tests
 
 **Trace:** `QR-02`; `QR-09`\

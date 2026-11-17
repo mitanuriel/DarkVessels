@@ -238,6 +238,28 @@ public sealed class Investigation
         PerformanceEvidence = performanceEvidence;
     }
 
+    /// <summary>
+    /// Derives an observed queue interval only when the persisted lifecycle
+    /// contains its original queued event and the later acquiring claim. It
+    /// never substitutes a clock reading or estimates missing history.
+    /// </summary>
+    public TimeSpan? TryGetQueueAge()
+    {
+        if (AcquiringAtUtc is not { } acquiringAtUtc)
+        {
+            return null;
+        }
+
+        var queuedEvent = _events.SingleOrDefault(item =>
+            item.Sequence == 0 && item.State == InvestigationState.Queued);
+        if (queuedEvent is null || queuedEvent.OccurredAtUtc > acquiringAtUtc)
+        {
+            return null;
+        }
+
+        return acquiringAtUtc - queuedEvent.OccurredAtUtc;
+    }
+
     private void EnsureNotTerminal()
     {
         if (IsTerminal(State))

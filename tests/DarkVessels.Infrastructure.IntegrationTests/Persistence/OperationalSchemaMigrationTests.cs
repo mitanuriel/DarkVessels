@@ -21,6 +21,8 @@ public sealed class OperationalSchemaMigrationTests
         "20261117102251_AddPerformanceEvidence";
     private const string OperationalReviewsMigration =
         "20261117104808_AddOperationalReviews";
+    private const string OperationalLifecycleMeasurementsMigration =
+        "20261117111536_AddOperationalLifecycleMeasurements";
 
     [OperationalMigrationPostGisFact]
     [Trait("Category", "PostGIS")]
@@ -33,7 +35,7 @@ public sealed class OperationalSchemaMigrationTests
             await database.Database.MigrateAsync();
 
             Assert.Equal(
-                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration],
+                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration],
                 await database.Database.GetAppliedMigrationsAsync());
             Assert.Empty(await database.Database.GetPendingMigrationsAsync());
 
@@ -42,6 +44,8 @@ public sealed class OperationalSchemaMigrationTests
             liveOrder.Investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(
                 acquisitionDuration: TimeSpan.FromMilliseconds(842),
                 totalJobDuration: TimeSpan.FromSeconds(2),
+                queueAge: TimeSpan.FromMinutes(1),
+                retryCount: 0,
                 transferredOrProducedByteCount: 28668,
                 maximumPreviewWidthPixels: 256,
                 maximumPreviewHeightPixels: 256,
@@ -66,6 +70,8 @@ public sealed class OperationalSchemaMigrationTests
         Assert.Null(evidence.CatalogueQueryDuration);
         Assert.Equal(TimeSpan.FromMilliseconds(842), evidence.AcquisitionDuration);
         Assert.Equal(TimeSpan.FromSeconds(2), evidence.TotalJobDuration);
+        Assert.Equal(TimeSpan.FromMinutes(1), evidence.QueueAge);
+        Assert.Equal(0, evidence.RetryCount);
         Assert.Equal(28668, evidence.TransferredOrProducedByteCount);
         Assert.Equal(256, evidence.MaximumPreviewWidthPixels);
         Assert.Equal(TimeSpan.FromSeconds(90), evidence.AcquisitionTimeout);
@@ -125,7 +131,7 @@ public sealed class OperationalSchemaMigrationTests
 
             Assert.Equal(OperationalSchemaBaselineAdoptionStatus.Adopted, adoptionStatus);
             Assert.Equal(
-                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration],
+                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration],
                 await database.Database.GetAppliedMigrationsAsync());
 
             database.DataSelections.Add(CreateLiveSelection());
@@ -277,6 +283,41 @@ public sealed class OperationalSchemaMigrationTests
             await verificationDatabase.Database.GetAppliedMigrationsAsync());
         Assert.Equal(1, await verificationDatabase.InvestigationPerformanceEvidence.CountAsync());
         Assert.Equal(1, await verificationDatabase.PurchaseOrders.CountAsync());
+    }
+
+    [OperationalMigrationPostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task MigrateAsync_DownWhenOperationalLifecycleMeasurementsExist_RefusesToDiscardTheRecordedValues()
+    {
+        var options = CreateOptions();
+        await using (var database = new DataSelectionDbContext(options))
+        {
+            await database.Database.EnsureDeletedAsync();
+            await database.Database.MigrateAsync();
+            database.DataSelections.Add(CreateLiveSelection());
+            var liveOrder = CreateSucceededLiveOrder();
+            liveOrder.Investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(
+                queueAge: TimeSpan.FromMinutes(1),
+                retryCount: 0));
+            database.PurchaseOrders.Add(liveOrder);
+            await database.SaveChangesAsync();
+
+            var exception = await Assert.ThrowsAsync<PostgresException>(() =>
+                database.GetService<IMigrator>().MigrateAsync(OperationalReviewsMigration));
+
+            Assert.Contains(
+                "Cannot remove recorded operational lifecycle measurements by down migration.",
+                exception.MessageText,
+                StringComparison.Ordinal);
+        }
+
+        await using var verificationDatabase = new DataSelectionDbContext(options);
+        Assert.Equal(
+            [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration],
+            await verificationDatabase.Database.GetAppliedMigrationsAsync());
+        var evidence = await verificationDatabase.InvestigationPerformanceEvidence.SingleAsync();
+        Assert.Equal(TimeSpan.FromMinutes(1), evidence.QueueAge);
+        Assert.Equal(0, evidence.RetryCount);
     }
 
     [OperationalMigrationPostGisFact]

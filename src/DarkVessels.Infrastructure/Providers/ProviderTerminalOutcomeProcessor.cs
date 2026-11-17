@@ -143,6 +143,8 @@ public sealed class ProviderTerminalOutcomeProcessor
             totalJobDuration: TryGetLifecycleDuration(
                 investigation.AcquiringAtUtc,
                 investigation.TerminalAtUtc),
+            queueAge: investigation.TryGetQueueAge(),
+            retryCount: 0,
             transferredOrProducedByteCount: producedByteCount,
             maximumPreviewWidthPixels: bounds.MaximumPreviewWidthPixels,
             maximumPreviewHeightPixels: bounds.MaximumPreviewHeightPixels,
