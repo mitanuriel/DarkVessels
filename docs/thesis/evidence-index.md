@@ -41,6 +41,8 @@
 
 **Current controlled-redaction evidence:** `LOG-2026-11-11-17` proves that the inert sentinel and token-/configuration-like strings do not cross the new controlled boundary into captured structured logging, persisted operator events, serialised projections, or the authorised operator HTML. It is deliberately distinct from `DEV-09` live-provider work and from deployment logging.
 
+**Lifecycle-measurement and quality update:** [`LOG-2026-11-17-06`](logbook.md#log-2026-11-17-06--safe-lifecycle-measurements-implemented-without-fixture-timing-claims) records observed-or-unavailable queue/retry evidence and guarded schema evolution. [`LOG-2026-11-17-07`](logbook.md#log-2026-11-17-07--quality-gate-refactor-of-lifecycle-evidence-construction) records the subsequent API-readability refactor and its green PR `#51` gates. Neither entry claims live customer processing, a retry schedule, preview retention, browser evidence, or deployment.
+
 ## Evidence quality checklist
 
 Before treating an item as report evidence, confirm that it:

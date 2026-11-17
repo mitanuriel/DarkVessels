@@ -2999,3 +2999,39 @@ This is component, default-suite, and clean hosted integration evidence, not a b
 ### Impact and next action
 
 `DEV-08D` closes the bounded code, documentation, and clean hosted verification part of the QR-10 measurement gap while preserving unavailable semantics. `P1-01` retry scheduling and `P1-03` retention still require their explicit policy decisions and remain parked.
+
+## LOG-2026-11-17-07 — Quality-gate refactor of lifecycle-evidence construction
+
+**Phase/task:** Continuous thesis evidence, `THS-02`; quality follow-up to `DEV-08D`\
+**Specification trace:** `QR-01`, `QR-07`, `QR-10`, `QR-16`; `AT-OPS-04`\
+**Thesis theme:** Small-batch delivery, static analysis as feedback, and preservation of measurement semantics\
+**Environment:** Local `feature/performance-evidence-input-model`; .NET SDK `10.0.402`; default test profiles; hosted GitHub Actions and SonarQube Cloud; no Copernicus call, Docker daemon use, credential access, live Worker/Web composition, deployment, or retained test container
+
+### Question or hypothesis
+
+Can a quality finding about a cumbersome twelve-argument construction API be removed without changing the nullable measurement model, its validation behaviour, or the established unavailable-versus-zero distinction?
+
+### Method or change
+
+The lifecycle-evidence feature was first merged only after its required checks passed. The subsequent static analysis identified a maintainability concern in the internal construction path: a private constructor and public factory accepted twelve optional measurements. Rather than suppressing the finding, the follow-up uses a named `InvestigationPerformanceEvidenceInput` object. Production code and test fixtures now state each measurement by property name, so a reader can see which observations exist and which are deliberately omitted.
+
+Validation remains inside the evidence aggregate. Caller-expression support retains the lower-camel-case parameter names used by existing validation failures without passing manual name strings into the helper methods. The refactor did not change persistence columns, migration history, report output, queue-age derivation, the explicit zero-retry value, or fixture rows' all-unavailable representation.
+
+### Evidence
+
+- The warning-as-error Release solution build passed with `0` warnings and `0` errors.
+- Default local regression passed: Domain `98/98`; Infrastructure `259` passed with `56` explicit PostGIS/live skips; Web `137` passed with `21` explicit PostGIS skips.
+- PR `#51` passed all required hosted gates before merge: Verify in `3m31s`, Containerize in `1m41s`, Analyze in `4m07s`, and the SonarCloud analysis in `39s`. Hosted Verify includes formatting, the migration snapshot, and fresh disposable PostGIS Infrastructure/Web categories.
+- The branch was merged to `develop` as `f6de23e` and deleted both remotely and locally under the normal feature-branch routine.
+
+### Observed result
+
+The evidence record is now assembled through explicit named fields while retaining the same validation and nullable semantics. The delivery history also shows that static analysis can initiate a small corrective slice after functional work has already passed, rather than being treated only as a release veto.
+
+### Interpretation and limitation
+
+This is an API-readability and maintainability refactor, not new operational functionality. It does not produce a new performance measurement, retry policy, retention rule, browser result, live-provider result, or deployment observation. The passed hosted checks demonstrate the existing test and quality gates for this change; they do not remove the documented need for owner-approved policy and deployment work.
+
+### Impact and next action
+
+The lifecycle-evidence implementation and its construction API are now both cleanly verified. The remaining product work stays deliberately parked: retry behaviour needs retryable-failure, attempt-count, and schedule decisions; retention needs a duration, storage scope, cleanup/audit semantics; `DEV-10` and Hetzner work remain owner-present.
