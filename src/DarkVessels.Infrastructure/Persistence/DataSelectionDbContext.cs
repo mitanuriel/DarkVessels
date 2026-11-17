@@ -24,6 +24,9 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
 
     public DbSet<WorkerHeartbeat> WorkerHeartbeats => Set<WorkerHeartbeat>();
 
+    public DbSet<PreviewTemporaryFileCleanupAudit> PreviewTemporaryFileCleanupAudits =>
+        Set<PreviewTemporaryFileCleanupAudit>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasPostgresExtension("postgis");
@@ -224,6 +227,20 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
             .IsRequired();
         workerHeartbeat.Property(heartbeat => heartbeat.LastSuccessfulCycleAtUtc)
             .IsRequired();
+
+        var previewTemporaryFileCleanupAudit = modelBuilder.Entity<PreviewTemporaryFileCleanupAudit>();
+        previewTemporaryFileCleanupAudit.ToTable("preview_temporary_file_cleanup_audits");
+        previewTemporaryFileCleanupAudit.HasKey(audit => audit.Id);
+        previewTemporaryFileCleanupAudit.Property(audit => audit.RecordedAtUtc).IsRequired();
+        previewTemporaryFileCleanupAudit.Property(audit => audit.StaleBeforeUtc).IsRequired();
+        previewTemporaryFileCleanupAudit.Property(audit => audit.EligibleFileCount).IsRequired();
+        previewTemporaryFileCleanupAudit.Property(audit => audit.DeletedFileCount).IsRequired();
+        previewTemporaryFileCleanupAudit.Property(audit => audit.FailedFileCount).IsRequired();
+        previewTemporaryFileCleanupAudit.Property(audit => audit.OutcomeCode)
+            .HasMaxLength(32)
+            .IsRequired();
+        previewTemporaryFileCleanupAudit.HasIndex(audit => audit.RecordedAtUtc)
+            .HasDatabaseName("ix_preview_temporary_file_cleanup_audits_recorded_at_utc");
     }
 }
 

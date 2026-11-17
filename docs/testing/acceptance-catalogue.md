@@ -333,7 +333,7 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** the acquisition succeeds.\
 **Then** a clipped/rendered preview reference, provenance, and acquisition time are stored and shown without exposing an internal file-system path or credentials.
 
-`DEV-09E` proves strict TAR, exact selected-source/time metadata, positive valid-pixel evidence, exact 256×256 output, and pre-publication canonical CRC/IDAT/zlib PNG validation before the app-managed store returns a random `preview://v1/...` reference rather than a path. The focused provider/process/storage suite passed `97`; the separately gated final live check stored and reread a canonical 256×256 PNG of `28,668` bytes in `1,120 ms`, then deleted its temporary store. `DEV-09F-A` then proves that a synthetic valid success can advance an acquiring tracked live investigation through Processing to Succeeded and round-trip the opaque reference, selected-offer source/time, fixed non-detection summary, and null fixture marker set in disposable PostGIS. `DEV-09F-B` adds the migration/adoption proof for those null fields, including fixture-row preservation and unsafe-down refusal. `DEV-09F-D` adds protected source-aware presentation for that persisted shape: Buyer-own and same-organisation Analyst receive the safe live provenance/timing/non-detection context, no fixture markers or labels, and no opaque result/reference value. Until the explicitly unregistered live store is composed under later retention policy, its preview endpoint remains the safe fixture-provider `404`. It does not re-read preview content, prove deterministic result-ID derivation, persist the earlier real CDSE preview, enable a live customer order, or prove an automatic/production database upgrade.
+`DEV-09E` proves strict TAR, exact selected-source/time metadata, positive valid-pixel evidence, exact 256×256 output, and pre-publication canonical CRC/IDAT/zlib PNG validation before the app-managed store returns a random `preview://v1/...` reference rather than a path. The focused provider/process/storage suite passed `97`; the separately gated final live check stored and reread a canonical 256×256 PNG of `28,668` bytes in `1,120 ms`, then deleted its temporary store. `DEV-09F-A` then proves that a synthetic valid success can advance an acquiring tracked live investigation through Processing to Succeeded and round-trip the opaque reference, selected-offer source/time, fixed non-detection summary, and null fixture marker set in disposable PostGIS. `DEV-09F-B` adds the migration/adoption proof for those null fields, including fixture-row preservation and unsafe-down refusal. `DEV-09F-D` adds protected source-aware presentation for that persisted shape: Buyer-own and same-organisation Analyst receive the safe live provenance/timing/non-detection context, no fixture markers or labels, and no opaque result/reference value. A separate unregistered private staging-retention seam now exists, but no live filesystem store is composed into the preview route; it therefore remains the safe fixture-provider `404`. It does not re-read preview content, prove deterministic result-ID derivation, persist the earlier real CDSE preview, enable a live customer order, or prove an automatic/production database upgrade.
 
 ### AT-LIVE-03 — Treat no matching product as `no_data`
 
@@ -371,6 +371,19 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **Then** the investigation returns to `Queued` with an allow-listed category/code, a durable retry count, and a due instant of 30 seconds and then 60 seconds; the claim path cannot contact the provider before that instant. A third such failure is terminal. `RequestRejected`, authentication/configuration, and malformed-response failures are terminal immediately.
 
 `P1-01` proves the policy and retry transition with deterministic clocks, including the exact 30/60-second schedule, the transient allow-list, non-retryable refusal, exhaustion, safe diagnostic fields, and preserved initial acquisition timestamp. The controlled PostGIS worker test exercises three due deliveries and proves two scheduled retries, no early claim, one final safe failure, and no duplicate final effect. Its migration test refuses a downgrade once retry state exists. The worker is still unregistered from Web/Worker application composition; it does not activate a customer live queue or a real provider retry.
+
+### AT-RET-01 — Retain final previews while expiring only stale private staging files
+
+**Trace:** `US-10` AC1–AC3; `FR-17`; `QR-09`; `QR-10`\
+**Source / implemented local layers:** Filesystem preview store; injected retention policy; unregistered recurring worker/cycle; guarded operational migration
+
+**Given** a private preview-store root containing an exact stale `.preview-{guid}.tmp` staging file, a newer staging file, an unknown file, and a published opaque preview.\
+**When** the configured 24-hour retention cutoff is swept.\
+**Then** only the stale exact staging file is eligible for deletion; the published preview and all other entries remain. A reparse-point candidate is never followed or deleted.
+
+**Given** the cleanup store returns an I/O or access failure.\
+**When** the retention cycle completes.\
+**Then** it persists a separate fixed `cleanup_failed` audit without a path, reference, or exception text, and it does not change a successful investigation or its result. The cycle uses a one-hour policy interval but neither it nor the preview filesystem store is registered into the current Web/Worker application composition.
 
 ### AT-LIVE-05 — Block a live request when policy disables live mode
 
