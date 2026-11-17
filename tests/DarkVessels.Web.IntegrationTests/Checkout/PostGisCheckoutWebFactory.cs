@@ -294,16 +294,18 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
                 sourceIdentifier: "S1A_IW_GRDH_1SDV_20240919T101500_20240919T101525_055555_06ABCDE_1234",
                 acquiredAtUtc: new DateTimeOffset(2024, 9, 19, 10, 15, 0, TimeSpan.Zero),
                 previewReference: $"preview://v1/{new string('b', 64)}.png"));
-        order.Investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(
-            acquisitionDuration: TimeSpan.FromMilliseconds(842),
-            totalJobDuration: TimeSpan.FromSeconds(3),
-            queueAge: TimeSpan.FromMinutes(1),
-            retryCount: 0,
-            transferredOrProducedByteCount: 28668,
-            maximumPreviewWidthPixels: 256,
-            maximumPreviewHeightPixels: 256,
-            maximumPreviewBytes: 2 * 1024 * 1024,
-            acquisitionTimeout: TimeSpan.FromSeconds(90)));
+        order.Investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(new()
+        {
+            AcquisitionDuration = TimeSpan.FromMilliseconds(842),
+            TotalJobDuration = TimeSpan.FromSeconds(3),
+            QueueAge = TimeSpan.FromMinutes(1),
+            RetryCount = 0,
+            TransferredOrProducedByteCount = 28668,
+            MaximumPreviewWidthPixels = 256,
+            MaximumPreviewHeightPixels = 256,
+            MaximumPreviewBytes = 2 * 1024 * 1024,
+            AcquisitionTimeout = TimeSpan.FromSeconds(90)
+        }));
         return order;
     }
 
