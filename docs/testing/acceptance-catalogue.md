@@ -110,7 +110,7 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 **Given** a visitor, Buyer A, Analyst A, and Operator each open the compact navigation with a keyboard.\
 **When** they open it, navigate its links, close it through `Escape` or the explicit close control, and request a protected URL directly.\
-**Then** the trigger reports its state and returns focus predictably; a fixture-demo visitor sees Create demo account and Sign in only when the registration policy is enabled; each menu otherwise exposes only the appropriate implemented entry points (including an order view once its ownership-filtered index exists); and direct-route server authorisation continues to deny inaccessible actions regardless of whether a link was visible.
+**Then** the trigger reports its state and returns focus predictably; a fixture-demo visitor sees Create demo account and Sign in only when the registration policy is enabled; each authenticated role sees only its appropriate implemented entry points, including its POST-only antiforgery-protected Sign out action and an order view where authorised; and direct-route server authorisation continues to deny inaccessible actions regardless of whether a link was visible.
 
 ### AT-ORD-01 — List only orders visible to the current organisation user
 
@@ -322,6 +322,8 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 `DEV-09D` proves the adapter's bounded OAuth/catalogue request and sanitised offer mapping against controlled HTTP responses, and one explicit live check proves that CDSE accepted OAuth and returned one sanitised offer. `DEV-09E` fixes discovery to IW/DV/HIGH and proves that a trusted selected offer alone can drive a bounded Process request whose returned product identifier/exact time and valid-pixel marker must match before storage. The separately gated live preview check exercised that selected-offer path. `DEV-09F-A` adds a separate unregistered applicator: it accepts only a tracked order and matching persisted selection, reconstructs AOI/date/offer/bounds internally after linkage and policy checks, and copies persisted provenance from the immutable selected offer. `DEV-09F-B` proves that the exact legacy operational schema can be guardedly adopted and evolved to store that source-specific live shape without losing seeded fixture rows. Its disposable-PostGIS evidence still uses manually prepared data rather than a confirmed customer order or real CDSE outcome, so this scenario remains incomplete.
 
+`DEV-09F-C` adds the next unregistered persistence boundary: a confirmed live order is claimed from persisted `Queued/live` state with `FOR UPDATE SKIP LOCKED`, committed as `Acquiring`, then reloaded with its selection and lifecycle events before the controlled provider is called. Five sequential disposable-PostGIS tests prove one success/replay, concurrent claim exclusion, no-data, a closed failure, and no provider replay after an untyped post-claim exception. This is controlled-worker evidence only: no application route can yet forward a customer order into this boundary, and no real provider call or customer presentation occurred.
+
 ### AT-LIVE-02 — Store and display a safe preview with provenance
 
 **Trace:** `US-04` AC2; `FR-21`\
@@ -344,6 +346,8 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 `DEV-09E` proves the unregistered adapter returns typed no-data only from a valid `200` Process archive whose projected metadata contains no products or reports no valid rendered pixels, without invoking preview storage. The undocumented `204` response fails closed as malformed. `DEV-09F-A` proves the unregistered persistence-only processor maps typed no-data to the existing terminal lifecycle without contacting Web/Worker composition. Confirmed-order forwarding and application registration remain incomplete.
 
+`DEV-09F-C` proves the same typed no-data outcome after a durable queued-to-acquiring claim and fresh order/selection reload, with no duplicate provider call on later delivery. The transaction is still unregistered, so application forwarding and customer presentation remain incomplete.
+
 ### AT-LIVE-04 — Normalise failures and redact sensitive values
 
 **Trace:** `US-04` AC4; safe-classification portion of `FR-11`; `FR-15`; `QR-08`\
@@ -354,6 +358,8 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **Then** it has a meaningful terminal failure category and safe actionable message, while the seeded secret-like values do not appear in user, operational, or log output.
 
 `DEV-09D` adds offline HTTP-status, malformed/oversized-response, timeout, cancellation, token/source-identifier character, cached-token invalidation, response-identity/spatial, and credential-sentinel coverage at the adapter boundary. Token-endpoint `400` is classified as authentication/configuration; a catalogue `401`/`403` invalidates only the rejected cached token. `DEV-09E` extends the same closed boundary to Process status/type/size failures, unexpected successful statuses, unsafe/missing/extra/duplicate/declared-oversize TAR members, malformed or mismatched source/time/valid-pixel metadata, strict PNG/store rejection, store unavailability, timeout, caller cancellation, and Process `401`/`403` token invalidation. `DEV-09F-A` applies closed provider failures through the established allow-listed diagnostic recorder and maps malformed success metadata to the safe malformed-response path; unsafe raw success values are not persisted. The bridge remains unregistered, and neither authorised live run emitted a credential, token, source identifier, raw payload, local path, or retained preview.
+
+`DEV-09F-C` adds a controlled-worker proof that a typed closed failure reaches its terminal safe category/code after the durable claim. It also proves an untyped post-claim exception is not retried automatically, leaving `Acquiring` for the later quarantine/recovery policy rather than duplicating a provider effect.
 
 ### AT-LIVE-05 — Block a live request when policy disables live mode
 
