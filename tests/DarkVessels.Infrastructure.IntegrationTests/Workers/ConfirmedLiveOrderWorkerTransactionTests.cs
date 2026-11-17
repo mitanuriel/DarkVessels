@@ -141,6 +141,68 @@ public sealed class ConfirmedLiveOrderWorkerTransactionTests
 
     [PostGisFact]
     [Trait("Category", "PostGIS")]
+    public async Task ProcessOneAsync_WhenTransientFailuresRemain_SchedulesOnlyDueRetriesThenFailsOnceExhausted()
+    {
+        var options = await CreateQueuedLiveOrderAsync();
+        var clock = new MutableTimeProvider(new DateTimeOffset(2026, 11, 17, 9, 0, 0, TimeSpan.Zero));
+        var provider = new SequenceDataProvider(
+            new ProviderAcquisitionFailure(DiagnosticKind.RequestTimedOut),
+            new ProviderAcquisitionFailure(DiagnosticKind.RateLimited),
+            new ProviderAcquisitionFailure(DiagnosticKind.ProviderUnavailable));
+        var worker = CreateWorker(
+            options,
+            provider,
+            retryPolicy: new ProviderRetryPolicy(
+                maximumRetries: 2,
+                initialDelay: TimeSpan.FromSeconds(30)),
+            timeProvider: clock);
+
+        var firstAttempt = await worker.ProcessOneAsync();
+        var earlyDelivery = await worker.ProcessOneAsync();
+        clock.Advance(TimeSpan.FromSeconds(30));
+        var secondAttempt = await worker.ProcessOneAsync();
+        clock.Advance(TimeSpan.FromSeconds(60));
+        var finalAttempt = await worker.ProcessOneAsync();
+        var replayDelivery = await worker.ProcessOneAsync();
+
+        await using var verificationDatabase = new DataSelectionDbContext(options);
+        var investigation = await verificationDatabase.Investigations
+            .AsNoTracking()
+            .Include(item => item.PerformanceEvidence)
+            .SingleAsync(item => item.Id == InvestigationId);
+        var events = await verificationDatabase.InvestigationEvents
+            .AsNoTracking()
+            .Where(item => item.InvestigationId == InvestigationId)
+            .OrderBy(item => item.Sequence)
+            .ToArrayAsync();
+
+        Assert.True(firstAttempt);
+        Assert.False(earlyDelivery);
+        Assert.True(secondAttempt);
+        Assert.True(finalAttempt);
+        Assert.False(replayDelivery);
+        Assert.Equal(3, provider.AcquisitionCalls);
+        Assert.Equal(InvestigationState.Failed, investigation.State);
+        Assert.Equal(2, investigation.RetryCount);
+        Assert.Null(investigation.NextAttemptAtUtc);
+        Assert.Equal("provider_unavailable", investigation.FailureCategory);
+        Assert.Equal("source_temporarily_unavailable", investigation.SafeMessageCode);
+        Assert.Equal(2, investigation.PerformanceEvidence?.RetryCount);
+        Assert.Equal(
+            [
+                InvestigationState.Queued,
+                InvestigationState.Acquiring,
+                InvestigationState.Queued,
+                InvestigationState.Acquiring,
+                InvestigationState.Queued,
+                InvestigationState.Acquiring,
+                InvestigationState.Failed
+            ],
+            events.Select(item => item.State));
+    }
+
+    [PostGisFact]
+    [Trait("Category", "PostGIS")]
     public async Task ProcessOneAsync_WhenProviderThrowsAfterClaim_DoesNotReplayTheProvider()
     {
         var options = await CreateQueuedLiveOrderAsync();
@@ -211,18 +273,26 @@ public sealed class ConfirmedLiveOrderWorkerTransactionTests
     private static ConfirmedLiveOrderWorkerTransaction CreateWorker(
         DbContextOptions<DataSelectionDbContext> options,
         IInvestigationDataProvider provider,
-        IProviderPreviewStore? previewStore = null) => new(
+        IProviderPreviewStore? previewStore = null,
+        ProviderRetryPolicy? retryPolicy = null,
+        TimeProvider? timeProvider = null)
+    {
+        var effectiveTimeProvider = timeProvider ?? new FixedTimeProvider(
+            new DateTimeOffset(2026, 11, 17, 9, 0, 0, TimeSpan.Zero));
+        return new ConfirmedLiveOrderWorkerTransaction(
             options,
             new ProviderTerminalOutcomeProcessor(
                 provider,
                 new SafeOperationalDiagnosticRecorder(
                     FixtureSafeMessageCatalog.LoadEmbedded(),
                     NullLogger<SafeOperationalDiagnosticRecorder>.Instance),
-                new FixedTimeProvider(new DateTimeOffset(2026, 11, 17, 9, 1, 0, TimeSpan.Zero)),
-                CreateBounds()),
-            new FixedTimeProvider(new DateTimeOffset(2026, 11, 17, 9, 0, 0, TimeSpan.Zero)),
+                effectiveTimeProvider,
+                CreateBounds(),
+                retryPolicy),
+            effectiveTimeProvider,
             previewStore ?? new RecordingPreviewStore(),
             NullLogger<ConfirmedLiveOrderWorkerTransaction>.Instance);
+    }
 
     private static async Task<DbContextOptions<DataSelectionDbContext>> CreateOptionsThatFailOnTerminalSaveAsync()
     {
@@ -313,6 +383,15 @@ public sealed class ConfirmedLiveOrderWorkerTransactionTests
         public override DateTimeOffset GetUtcNow() => utcNow;
     }
 
+    private sealed class MutableTimeProvider(DateTimeOffset utcNow) : TimeProvider
+    {
+        private DateTimeOffset _utcNow = utcNow;
+
+        public override DateTimeOffset GetUtcNow() => _utcNow;
+
+        public void Advance(TimeSpan elapsed) => _utcNow = _utcNow.Add(elapsed);
+    }
+
     private class RecordingDataProvider(ProviderAcquisitionOutcome outcome) : IInvestigationDataProvider
     {
         private int _acquisitionCalls;
@@ -370,6 +449,27 @@ public sealed class ConfirmedLiveOrderWorkerTransactionTests
         {
             Interlocked.Increment(ref _acquisitionCalls);
             throw new InvalidOperationException("Controlled provider fault.");
+        }
+    }
+
+    private sealed class SequenceDataProvider(
+        params ProviderAcquisitionOutcome[] outcomes) : IInvestigationDataProvider
+    {
+        private readonly Queue<ProviderAcquisitionOutcome> _outcomes = new(outcomes);
+        private int _acquisitionCalls;
+
+        public int AcquisitionCalls => _acquisitionCalls;
+
+        public Task<ProviderOfferSearchOutcome> FindOffersAsync(
+            ProviderOfferSearchRequest request,
+            CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task<ProviderAcquisitionOutcome> AcquireAsync(
+            ProviderAcquisitionRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            Interlocked.Increment(ref _acquisitionCalls);
+            return Task.FromResult(_outcomes.Dequeue());
         }
     }
 

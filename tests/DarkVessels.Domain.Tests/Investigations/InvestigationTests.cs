@@ -431,6 +431,57 @@ public sealed class InvestigationTests
         Assert.Null(investigation.TerminalAtUtc);
     }
 
+    [Fact]
+    public void ScheduleRetry_WhenAcquiring_RecordsTheSafeFailureAndWaitsUntilTheConfiguredDueTime()
+    {
+        var queuedAtUtc = new DateTimeOffset(2026, 11, 17, 9, 0, 0, TimeSpan.Zero);
+        var acquiringAtUtc = queuedAtUtc.AddSeconds(1);
+        var retryAtUtc = acquiringAtUtc.AddSeconds(30);
+        var investigation = Investigation.CreateQueued(
+            Guid.Parse("d3b8f24f-6fb2-4d59-8978-e4d09a0d51eb"),
+            Guid.Parse("7d73f6bc-c2a6-4cac-9a8c-f09ca7c2ea0f"),
+            "live",
+            fixtureOutcome: null,
+            new FixedTimeProvider(queuedAtUtc));
+        investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
+
+        investigation.ScheduleRetry(
+            new FixedTimeProvider(acquiringAtUtc),
+            failureCategory: "timeout",
+            safeMessageCode: "source_request_timed_out",
+            retryDelay: TimeSpan.FromSeconds(30));
+
+        Assert.Equal(InvestigationState.Queued, investigation.State);
+        Assert.Equal(1, investigation.RetryCount);
+        Assert.Equal(retryAtUtc, investigation.NextAttemptAtUtc);
+        Assert.Equal(acquiringAtUtc, investigation.AcquiringAtUtc);
+        Assert.Equal("timeout", investigation.FailureCategory);
+        Assert.Equal("source_request_timed_out", investigation.SafeMessageCode);
+        Assert.Null(investigation.TerminalAtUtc);
+        Assert.Throws<InvalidOperationException>(() =>
+            investigation.StartAcquiring(new FixedTimeProvider(retryAtUtc.AddTicks(-1))));
+
+        investigation.StartAcquiring(new FixedTimeProvider(retryAtUtc));
+
+        Assert.Equal(InvestigationState.Acquiring, investigation.State);
+        Assert.Equal(1, investigation.RetryCount);
+        Assert.Equal(acquiringAtUtc, investigation.AcquiringAtUtc);
+        Assert.Null(investigation.NextAttemptAtUtc);
+        Assert.Null(investigation.FailureCategory);
+        Assert.Null(investigation.SafeMessageCode);
+        Assert.Collection(
+            investigation.Events,
+            queued => Assert.Equal(InvestigationState.Queued, queued.State),
+            acquiring => Assert.Equal(InvestigationState.Acquiring, acquiring.State),
+            retryScheduled =>
+            {
+                Assert.Equal(InvestigationState.Queued, retryScheduled.State);
+                Assert.Equal("timeout", retryScheduled.FailureCategory);
+                Assert.Equal("source_request_timed_out", retryScheduled.SafeMessageCode);
+            },
+            retryClaimed => Assert.Equal(InvestigationState.Acquiring, retryClaimed.State));
+    }
+
     private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => utcNow;

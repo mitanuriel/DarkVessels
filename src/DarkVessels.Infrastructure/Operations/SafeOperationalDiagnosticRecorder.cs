@@ -41,6 +41,12 @@ public interface ISafeOperationalDiagnosticRecorder
         Investigation investigation,
         TimeProvider timeProvider,
         RawDiagnosticInput rawDiagnostic);
+
+    SafeOperationalDiagnostic RecordRetry(
+        Investigation investigation,
+        TimeProvider timeProvider,
+        RawDiagnosticInput rawDiagnostic,
+        TimeSpan retryDelay);
 }
 
 /// <summary>
@@ -60,18 +66,56 @@ public sealed class SafeOperationalDiagnosticRecorder(
         ArgumentNullException.ThrowIfNull(timeProvider);
         ArgumentNullException.ThrowIfNull(rawDiagnostic);
 
-        var definition = SafeDiagnosticDefinitions.FromKind(rawDiagnostic.Kind);
-        var safeMessage = safeMessageCatalog.ResolveUntrusted(definition.SafeMessageCode);
+        var diagnostic = CreateSafeDiagnostic(rawDiagnostic);
 
-        investigation.MarkFailed(timeProvider, definition.FailureCategory, safeMessage.Code);
+        investigation.MarkFailed(
+            timeProvider,
+            diagnostic.FailureCategory,
+            diagnostic.SafeMessageCode);
         logger.LogWarning(
             "Investigation {CorrelationId} recorded safe diagnostic category {FailureCategory}, code {SafeMessageCode}, and message {SafeMessageText}.",
             investigation.CorrelationId,
+            diagnostic.FailureCategory,
+            diagnostic.SafeMessageCode,
+            diagnostic.SafeMessageText);
+
+        return diagnostic;
+    }
+
+    public SafeOperationalDiagnostic RecordRetry(
+        Investigation investigation,
+        TimeProvider timeProvider,
+        RawDiagnosticInput rawDiagnostic,
+        TimeSpan retryDelay)
+    {
+        ArgumentNullException.ThrowIfNull(investigation);
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        ArgumentNullException.ThrowIfNull(rawDiagnostic);
+
+        var diagnostic = CreateSafeDiagnostic(rawDiagnostic);
+        investigation.ScheduleRetry(
+            timeProvider,
+            diagnostic.FailureCategory,
+            diagnostic.SafeMessageCode,
+            retryDelay);
+        logger.LogWarning(
+            "Investigation {CorrelationId} scheduled retry {RetryCount} after safe diagnostic category {FailureCategory} and code {SafeMessageCode}.",
+            investigation.CorrelationId,
+            investigation.RetryCount,
+            diagnostic.FailureCategory,
+            diagnostic.SafeMessageCode);
+
+        return diagnostic;
+    }
+
+    private SafeOperationalDiagnostic CreateSafeDiagnostic(RawDiagnosticInput rawDiagnostic)
+    {
+        var definition = SafeDiagnosticDefinitions.FromKind(rawDiagnostic.Kind);
+        var safeMessage = safeMessageCatalog.ResolveUntrusted(definition.SafeMessageCode);
+        return new SafeOperationalDiagnostic(
             definition.FailureCategory,
             safeMessage.Code,
             safeMessage.Text);
-
-        return new SafeOperationalDiagnostic(definition.FailureCategory, safeMessage.Code, safeMessage.Text);
     }
 }
 

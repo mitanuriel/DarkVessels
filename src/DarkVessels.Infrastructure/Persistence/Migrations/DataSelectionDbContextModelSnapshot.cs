@@ -100,8 +100,16 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
+                    b.Property<DateTimeOffset?>("NextAttemptAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("PurchaseOrderId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("RetryCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.Property<string>("SafeMessageCode")
                         .HasMaxLength(128)
@@ -127,6 +135,9 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
                     b.HasIndex("PurchaseOrderId")
                         .IsUnique()
                         .HasDatabaseName("ux_investigations_purchase_order_id");
+
+                    b.HasIndex("SourceMode", "State", "NextAttemptAtUtc")
+                        .HasDatabaseName("ix_investigations_live_retry_claim");
 
                     b.ToTable("investigations", (string)null);
                 });

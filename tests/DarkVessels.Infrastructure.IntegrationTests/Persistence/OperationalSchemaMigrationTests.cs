@@ -23,6 +23,8 @@ public sealed class OperationalSchemaMigrationTests
         "20261117104808_AddOperationalReviews";
     private const string OperationalLifecycleMeasurementsMigration =
         "20261117111536_AddOperationalLifecycleMeasurements";
+    private const string BoundedLiveRetriesMigration =
+        "20261117171130_AddBoundedLiveRetries";
 
     [OperationalMigrationPostGisFact]
     [Trait("Category", "PostGIS")]
@@ -35,7 +37,7 @@ public sealed class OperationalSchemaMigrationTests
             await database.Database.MigrateAsync();
 
             Assert.Equal(
-                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration],
+                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration, BoundedLiveRetriesMigration],
                 await database.Database.GetAppliedMigrationsAsync());
             Assert.Empty(await database.Database.GetPendingMigrationsAsync());
 
@@ -133,7 +135,7 @@ public sealed class OperationalSchemaMigrationTests
 
             Assert.Equal(OperationalSchemaBaselineAdoptionStatus.Adopted, adoptionStatus);
             Assert.Equal(
-                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration],
+                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration, BoundedLiveRetriesMigration],
                 await database.Database.GetAppliedMigrationsAsync());
 
             database.DataSelections.Add(CreateLiveSelection());
@@ -328,6 +330,37 @@ public sealed class OperationalSchemaMigrationTests
 
     [OperationalMigrationPostGisFact]
     [Trait("Category", "PostGIS")]
+    public async Task MigrateAsync_DownWhenBoundedRetryStateExists_RefusesToDiscardTheRecordedValues()
+    {
+        var options = CreateOptions();
+        await using (var database = new DataSelectionDbContext(options))
+        {
+            await database.Database.EnsureDeletedAsync();
+            await database.Database.MigrateAsync();
+            database.DataSelections.Add(CreateLiveSelection());
+            database.PurchaseOrders.Add(CreateRetryScheduledLiveOrder());
+            await database.SaveChangesAsync();
+
+            var exception = await Assert.ThrowsAsync<PostgresException>(() =>
+                database.GetService<IMigrator>().MigrateAsync(OperationalLifecycleMeasurementsMigration));
+
+            Assert.Contains(
+                "Cannot remove recorded bounded retry state by down migration.",
+                exception.MessageText,
+                StringComparison.Ordinal);
+        }
+
+        await using var verificationDatabase = new DataSelectionDbContext(options);
+        Assert.Equal(
+            [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration, BoundedLiveRetriesMigration],
+            await verificationDatabase.Database.GetAppliedMigrationsAsync());
+        var investigation = await verificationDatabase.Investigations.SingleAsync();
+        Assert.Equal(1, investigation.RetryCount);
+        Assert.NotNull(investigation.NextAttemptAtUtc);
+    }
+
+    [OperationalMigrationPostGisFact]
+    [Trait("Category", "PostGIS")]
     public async Task MigrateAsync_DownWhenOperationalReviewsExist_RefusesToDiscardTheRecordedValues()
     {
         var options = CreateOptions();
@@ -513,6 +546,41 @@ public sealed class OperationalSchemaMigrationTests
                 previewReference: "fixture-preview://success-s1",
                 processingSummary: "Fixture processing completed.",
                 markerSetId: "markers-success-s1"));
+        return order;
+    }
+
+    private static PurchaseOrder CreateRetryScheduledLiveOrder()
+    {
+        var order = PurchaseOrder.Create(
+            id: TestIds.Order,
+            confirmation: new CheckoutConfirmation(
+                TestIds.Confirmation,
+                TestIds.Selection,
+                "s1-offer-001"),
+            ownerUserId: "buyer-a",
+            organisationId: "org-alpha",
+            selectedOffer: new SelectedOfferSnapshot(
+                SourceMode: "live",
+                OfferId: "s1-offer-001",
+                Collection: "sentinel-1",
+                AcquiredAtUtc: new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
+                SourceIdentifier: "S1A_IW_GRDH_1SDV_20240917T054321",
+                SpatialContext: new OfferSpatialContext(10, 56, 10.01, 56.01),
+                SimulatedQuote: new SimulatedQuote(
+                    "DKK",
+                    1250m,
+                    "Simulated quote — no payment is taken"),
+                FixtureOutcomeId: null),
+            investigationId: TestIds.Investigation,
+            correlationId: TestIds.Correlation,
+            timeProvider: new FixedTimeProvider(new DateTimeOffset(2026, 11, 17, 10, 0, 0, TimeSpan.Zero)));
+        var acquiringAtUtc = new DateTimeOffset(2026, 11, 17, 10, 0, 1, TimeSpan.Zero);
+        order.Investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
+        order.Investigation.ScheduleRetry(
+            new FixedTimeProvider(acquiringAtUtc),
+            failureCategory: "timeout",
+            safeMessageCode: "source_request_timed_out",
+            retryDelay: TimeSpan.FromSeconds(30));
         return order;
     }
 

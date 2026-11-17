@@ -38,7 +38,8 @@
 | `FR-03`, `FR-04`, `FR-09`, `FR-20` — order and lifecycle | `AT-CHK-01..03`, `AT-LIFE-01..03` |
 | `FR-05`, `FR-10` — fixtures and labels | `AT-OFFER-01`, `AT-FIX-01..02`, `AT-RES-01..02` |
 | `FR-06..08`, `FR-15`, `FR-21` — controlled live provider and provenance | `AT-SEL-04..05`, `AT-OFFER-04`, `AT-LIVE-01..05`, `AT-CFG-01` |
-| `FR-11` — safe failure classification only | `AT-LIVE-04` |
+| `FR-11` — safe failure classification and bounded retry | `AT-LIVE-04`, `AT-RETRY-01` |
+| `FR-12` — prevent duplicate final effects on repeated delivery/retry | `AT-RETRY-01`, `AT-LIVE-03..04` |
 | `FR-14`, `FR-15`, `FR-16` — safe operations and health | `AT-OPS-01..03`, `AT-CFG-01` |
 | `FR-18`, P0 role portion of `FR-23` — access boundaries | `AT-AUTH-01..05`, `AT-ORD-01`, `AT-LIFE-03`, `AT-OPS-01` |
 | `FR-27` — fixture-demo registration boundary | `AT-REG-01..02` |
@@ -54,6 +55,7 @@
 | P1 story | Functional requirements | Implemented verification | Evidence and limitation |
 | --- | --- | --- | --- |
 | `US-08` Compare acquisition performance | `FR-13` | Domain evidence-shape tests; focused controlled-provider and fixture-worker PostGIS persistence tests; protected Buyer/Analyst PostGIS HTTP report test; isolated migration test | A terminal run gets one persisted record. Fixture values are explicitly unavailable. The unregistered live bridge records observed acquisition duration, lifecycle duration, produced preview bytes, and effective preview limits. The report exposes source plus AOI/date/collection context and never substitutes zero/fixture timing for missing catalogue/product/processing values. It is not an end-to-end live customer benchmark. |
+| `US-06` Recover safely from transient failure | `FR-11`, `FR-12` | Deterministic domain retry-transition test; closed retry-policy/component tests; controlled confirmed-live PostGIS worker transaction test; guarded migration downgrade test | The unregistered live seam permits only unavailable, timeout, and rate-limit outcomes to take two durable retries (30 seconds then 60 seconds). Due-time claim filtering, terminal exhaustion/non-retry outcomes, safe diagnostic mapping, and no replay are covered. It is not normal Worker/Web composition, a hosted scheduler, or a real provider run. |
 | `US-13` Verify a fulfilled result operationally | persisted-review portion of `FR-23` | Domain immutability/terminal-state tests; focused PostGIS service persistence tests; protected Razor form contracts; protected PostGIS HTTP test; guarded migration test | A same-organisation Maritime Analyst can record exactly one `Usable` or `Requires follow-up` review on a terminal order. The database retains trusted reviewer ID, UTC time, and status in a separate one-to-one record; the source result stays unchanged. Authorised users see only its explicit operational-usability label and status, not a detection conclusion or reviewer identity. |
 
 ## Quality-requirement coverage
@@ -68,7 +70,7 @@
 | `QR-06` | `AT-CFG-01`, `AT-OPS-02` |
 | `QR-07` | This matrix, `AT-POL-01`, future logbook/evidence links |
 | `QR-08` | `AT-LIVE-03..04` |
-| `QR-09` | `AT-CTL-01`; retry/cleanup behaviour remains P1 |
+| `QR-09` | `AT-CTL-01`, `AT-RETRY-01`; temporary-file retention/cleanup remains P1 |
 | `QR-10` | `AT-LIFE-01`, `AT-OPS-01`, `AT-OPS-04` |
 | `QR-11` | `AT-RES-02`, `AT-MAP-02..03` |
 | `QR-12` | `AT-AUTH-01..05`, `AT-REG-01..02`, `AT-ORD-01`, `AT-CHK-01..03` |

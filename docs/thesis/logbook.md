@@ -3035,3 +3035,40 @@ This is an API-readability and maintainability refactor, not new operational fun
 ### Impact and next action
 
 The lifecycle-evidence implementation and its construction API are now both cleanly verified. The remaining product work stays deliberately parked: retry behaviour needs retryable-failure, attempt-count, and schedule decisions; retention needs a duration, storage scope, cleanup/audit semantics; `DEV-10` and Hetzner work remain owner-present.
+
+## LOG-2026-11-17-08 — Bounded transient retry scheduling implemented without live composition
+
+**Phase/task:** Follow-up reliability, `P1-01`\
+**Specification trace:** `US-06` AC1–AC3; `FR-11`; `FR-12`; `QR-09`; `QR-10`; `AT-RETRY-01`\
+**Thesis theme:** Explicit failure policy, durable scheduling, idempotency, and safe operational evidence\
+**Environment:** Local `feature/bounded-live-retry-policy`; .NET SDK `10.0.402`; deterministic clocks; closed synthetic provider outcomes; no Copernicus request, credential access, Web/Worker composition, customer live order, retained container, or deployment action
+
+### Question or hypothesis
+
+Can a temporary provider outage be retried without creating an implicit replay loop, exposing diagnostics, or allowing an early or duplicate provider call?
+
+### Method or change
+
+The policy is deliberately small and explicit. Only `ProviderUnavailable`, `RequestTimedOut`, and `RateLimited` may be retried. It permits at most two retries, with a 30-second first delay and a 60-second second delay. Rejected requests, authentication/configuration failures, malformed responses, and any exhausted transient failure use the existing terminal safe-failure path.
+
+When a retry is scheduled, the domain aggregate returns from `Acquiring` to `Queued` and persists a safe category/code, `RetryCount`, and `NextAttemptAtUtc`; it does not fabricate a terminal event, result, or performance record. The confirmed-live claim adds the same due-time condition to its PostgreSQL selection and the domain transition independently refuses a premature start. The original acquisition timestamp remains the lifecycle start, so a later terminal outcome can preserve the total observed queue interval and durable retry count. The retry columns and claim index have a dedicated migration whose downgrade refuses to discard recorded retry state.
+
+### Evidence
+
+- The warning-as-error Release solution build passed with `0` warnings and `0` errors, and EF reported no pending model changes after the generated migration.
+- Domain regression passed `99/99`. The added deterministic transition test covers safe scheduling, first-attempt timestamp preservation, premature-claim refusal, retry claim cleanup, and lifecycle events.
+- Default Infrastructure regression passed `269` with `58` explicit PostGIS/live skips. The focused policy and terminal-processor cases are part of that run and cover the transient allow-list, 30/60-second backoff, safe configuration bounds, scheduled category/code, and terminal non-retry behaviour.
+- The unaffected protected Web regression passed `137` with `21` explicit PostGIS skips.
+- The controlled PostgreSQL worker sequence and guarded down-migration test are included in the explicit PostGIS profile. The local Docker daemon was unavailable, so they were skipped rather than treated as a product failure; no existing container was changed. Hosted CI remains the required independent execution of those cases.
+
+### Observed result
+
+The controlled seam now has a durable, bounded retry schedule rather than an inferred retry counter. It cannot retry an allow-listed failure more than twice, cannot claim it before its due UTC instant, and sends every excluded or exhausted outcome through the established terminal safe-diagnostic path. Repeated delivery after a terminal outcome remains a no-op.
+
+### Interpretation and limitation
+
+This is deterministic domain/component/default-suite evidence, not a real provider outage, hosted queue service, customer-order retry, or deployment result. The policy is constructor-injected into the unregistered confirmed-live transaction; it is not a new default Worker configuration and does not supply poison-work quarantine, operator intervention, preview retention, or live-preview delivery. The safe category/code remains an operational classification, not raw provider diagnostic content.
+
+### Impact and next action
+
+`P1-01` closes the bounded retry-policy slice pending the normal hosted PR gate. The remaining requested P1 work is `P1-03`: a separately designed retention policy must distinguish temporary staging artefacts from retained successful previews, record cleanup outcomes safely, and preserve result metadata when cleanup fails. `DEV-10` and Hetzner remain owner-present work.
