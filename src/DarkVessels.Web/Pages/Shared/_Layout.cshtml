@@ -69,6 +69,10 @@
                 {
                     <li><a id="site-navigation-organisation-orders" asp-page="/Orders/Index">Organisation orders</a></li>
                 }
+                @if (canStartDataRequest)
+                {
+                    <li><a id="site-navigation-performance" asp-page="/Performance/Index">Performance evidence</a></li>
+                }
                 @if (!isAuthenticated)
                 {
                     @if (canRegisterDemoAccount)
@@ -102,6 +106,10 @@
                 else if (isMaritimeAnalyst)
                 {
                     <a asp-page="/Orders/Index">Organisation orders</a>
+                }
+                @if (canStartDataRequest)
+                {
+                    <a asp-page="/Performance/Index">Performance evidence</a>
                 }
                 @if (!isAuthenticated)
                 {

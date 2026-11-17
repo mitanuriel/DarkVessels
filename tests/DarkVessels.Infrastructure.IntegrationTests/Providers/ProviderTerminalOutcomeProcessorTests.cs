@@ -120,6 +120,17 @@ public sealed class ProviderTerminalOutcomeProcessorTests
             "Rendered Sentinel-1 GRD preview. No vessel-detection analysis was performed.",
             result.ProcessingSummary);
         Assert.Null(result.MarkerSetId);
+        var evidence = Assert.IsType<InvestigationPerformanceEvidence>(order.Investigation.PerformanceEvidence);
+        Assert.Null(evidence.CatalogueQueryDuration);
+        Assert.Null(evidence.ProcessingDuration);
+        Assert.Null(evidence.ProductCount);
+        Assert.NotNull(evidence.AcquisitionDuration);
+        Assert.Equal(TimeSpan.FromSeconds(1), evidence.TotalJobDuration);
+        Assert.Equal(1024, evidence.TransferredOrProducedByteCount);
+        Assert.Equal(bounds.MaximumPreviewWidthPixels, evidence.MaximumPreviewWidthPixels);
+        Assert.Equal(bounds.MaximumPreviewHeightPixels, evidence.MaximumPreviewHeightPixels);
+        Assert.Equal(bounds.MaximumPreviewBytes, evidence.MaximumPreviewBytes);
+        Assert.Equal(bounds.AcquisitionTimeout, evidence.AcquisitionTimeout);
     }
 
     [Theory]

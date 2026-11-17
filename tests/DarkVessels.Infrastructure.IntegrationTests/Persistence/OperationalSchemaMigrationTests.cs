@@ -17,6 +17,8 @@ public sealed class OperationalSchemaMigrationTests
         "20261116143713_InitialOperationalSchemaBaseline";
     private const string NullableSourceFieldsMigration =
         "20261116143740_AllowLiveSourceSpecificNulls";
+    private const string PerformanceEvidenceMigration =
+        "20261117102251_AddPerformanceEvidence";
 
     [OperationalMigrationPostGisFact]
     [Trait("Category", "PostGIS")]
@@ -29,12 +31,21 @@ public sealed class OperationalSchemaMigrationTests
             await database.Database.MigrateAsync();
 
             Assert.Equal(
-                [BaselineMigration, NullableSourceFieldsMigration],
+                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration],
                 await database.Database.GetAppliedMigrationsAsync());
             Assert.Empty(await database.Database.GetPendingMigrationsAsync());
 
             database.DataSelections.Add(CreateLiveSelection());
-            database.PurchaseOrders.Add(CreateSucceededLiveOrder());
+            var liveOrder = CreateSucceededLiveOrder();
+            liveOrder.Investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(
+                acquisitionDuration: TimeSpan.FromMilliseconds(842),
+                totalJobDuration: TimeSpan.FromSeconds(2),
+                transferredOrProducedByteCount: 28668,
+                maximumPreviewWidthPixels: 256,
+                maximumPreviewHeightPixels: 256,
+                maximumPreviewBytes: 2 * 1024 * 1024,
+                acquisitionTimeout: TimeSpan.FromSeconds(90)));
+            database.PurchaseOrders.Add(liveOrder);
             await database.SaveChangesAsync();
 
             await database.Database.MigrateAsync();
@@ -49,6 +60,13 @@ public sealed class OperationalSchemaMigrationTests
 
         Assert.Null(order.SelectedOffer.FixtureOutcomeId);
         Assert.Null(Assert.IsType<InvestigationResult>(order.Investigation.Result).MarkerSetId);
+        var evidence = await verificationDatabase.InvestigationPerformanceEvidence.SingleAsync();
+        Assert.Null(evidence.CatalogueQueryDuration);
+        Assert.Equal(TimeSpan.FromMilliseconds(842), evidence.AcquisitionDuration);
+        Assert.Equal(TimeSpan.FromSeconds(2), evidence.TotalJobDuration);
+        Assert.Equal(28668, evidence.TransferredOrProducedByteCount);
+        Assert.Equal(256, evidence.MaximumPreviewWidthPixels);
+        Assert.Equal(TimeSpan.FromSeconds(90), evidence.AcquisitionTimeout);
         Assert.Empty(await verificationDatabase.Database.GetPendingMigrationsAsync());
     }
 
@@ -104,7 +122,7 @@ public sealed class OperationalSchemaMigrationTests
 
             Assert.Equal(OperationalSchemaBaselineAdoptionStatus.Adopted, adoptionStatus);
             Assert.Equal(
-                [BaselineMigration, NullableSourceFieldsMigration],
+                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration],
                 await database.Database.GetAppliedMigrationsAsync());
 
             database.DataSelections.Add(CreateLiveSelection());
@@ -133,6 +151,7 @@ public sealed class OperationalSchemaMigrationTests
         Assert.Equal(2, await verificationDatabase.DataSelections.CountAsync());
         Assert.Equal(2, await verificationDatabase.PurchaseOrders.CountAsync());
         Assert.Equal(2, await verificationDatabase.InvestigationResults.CountAsync());
+        Assert.Empty(await verificationDatabase.InvestigationPerformanceEvidence.ToListAsync());
         Assert.Equal(8, await verificationDatabase.InvestigationEvents.CountAsync());
         Assert.Equal(1, await verificationDatabase.WorkerHeartbeats.CountAsync());
     }
@@ -215,6 +234,45 @@ public sealed class OperationalSchemaMigrationTests
             verificationDatabase,
             "investigation_results",
             "MarkerSetId"));
+    }
+
+    [OperationalMigrationPostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task MigrateAsync_DownWhenPerformanceEvidenceExists_RefusesToDiscardTheRecordedValues()
+    {
+        var options = CreateOptions();
+        await using (var database = new DataSelectionDbContext(options))
+        {
+            await database.Database.EnsureDeletedAsync();
+            await database.Database.MigrateAsync();
+            database.DataSelections.Add(CreateLiveSelection());
+            var liveOrder = CreateSucceededLiveOrder();
+            liveOrder.Investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(
+                acquisitionDuration: TimeSpan.FromMilliseconds(842),
+                totalJobDuration: TimeSpan.FromSeconds(2),
+                transferredOrProducedByteCount: 28668,
+                maximumPreviewWidthPixels: 256,
+                maximumPreviewHeightPixels: 256,
+                maximumPreviewBytes: 2 * 1024 * 1024,
+                acquisitionTimeout: TimeSpan.FromSeconds(90)));
+            database.PurchaseOrders.Add(liveOrder);
+            await database.SaveChangesAsync();
+
+            var exception = await Assert.ThrowsAsync<PostgresException>(() =>
+                database.GetService<IMigrator>().MigrateAsync(NullableSourceFieldsMigration));
+
+            Assert.Contains(
+                "Cannot remove recorded performance evidence by down migration.",
+                exception.MessageText,
+                StringComparison.Ordinal);
+        }
+
+        await using var verificationDatabase = new DataSelectionDbContext(options);
+        Assert.Equal(
+            [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration],
+            await verificationDatabase.Database.GetAppliedMigrationsAsync());
+        Assert.Equal(1, await verificationDatabase.InvestigationPerformanceEvidence.CountAsync());
+        Assert.Equal(1, await verificationDatabase.PurchaseOrders.CountAsync());
     }
 
     [OperationalMigrationPostGisFact]

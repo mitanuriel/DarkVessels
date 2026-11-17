@@ -2884,3 +2884,42 @@ This is a synthetic controlled fault result, not end-to-end live delivery. It do
 ### Impact and next action
 
 `DEV-09F-E` resolves the known orphan-preview window while preserving the fixture-first application composition. The next unlocked reliability decision is malformed/poison-work quarantine. Automated retention/expiry remains the separately parked `P1-03`; actual customer live composition still requires an explicit owner-approved scope after those safeguards.
+
+## LOG-2026-11-17-04 — Nullable performance evidence and protected comparison report proven locally
+
+**Phase/task:** Follow-up performance evidence, `P1-02`\
+**Specification trace:** `US-08` AC1–AC3; `FR-13`; `QR-03`, `QR-07`, `QR-12`, `QR-14`, `QR-16`\
+**Thesis theme:** Measurement validity, explicit uncertainty, ownership-scoped reporting, and schema evolution\
+**Environment:** Local `feature/performance-evidence`; .NET SDK `10.0.402`; xUnit; synthetic provider; fresh separately named disposable PostGIS services at `127.0.0.1:55457` and `127.0.0.1:54349` through the existing Colima daemon; no Copernicus call, credential access, Worker/Web live composition, retained test container, demonstration-database access, or deployment action
+
+### Question or hypothesis
+
+Can a completed investigation retain and compare performance information without treating deterministic fixture clock values, missing catalogue statistics, or absent processing measurements as real observations?
+
+### Method or change
+
+`InvestigationPerformanceEvidence` is a one-to-one terminal record with nullable duration, product-count, byte-count, and effective-preview-bound fields. Its null representation has an explicit meaning: unavailable, never zero and never an estimate. A record may be attached only once an investigation is terminal. The fixture worker writes that explicit all-unavailable record for succeeded, no-data, and failed fixture outcomes, so test fixtures prove record shape but do not manufacture timings.
+
+The still-unregistered live terminal processor samples only a monotonic acquisition interval around its controlled provider call. It also records the validated preview byte count on success, the acquiring-to-terminal lifecycle duration when ordered timestamps exist, and the exact configured preview dimensions, byte limit, and acquisition timeout. It does not invent catalogue-query duration, catalogue product count, or processing duration because checkout discovery does not currently persist and link those observations to the eventual order.
+
+The new protected `/performance` report reuses the established Buyer-own/Maritime-Analyst-same-organisation visibility rule. Each completed evidence row shows source mode, collection, AOI envelope, requested date range, effective preview bounds, and each measured field. Missing fields render `Unavailable`. Platform Operators do not receive this customer-record route. A third migration creates the evidence table; its down path refuses to discard retained evidence.
+
+### Evidence
+
+- Domain evidence-shape tests passed `92/92`, including terminal-only attachment, explicit unavailable values, zero-versus-unavailable preservation, observed-value validation, and the all-or-nothing acquisition-bound rule.
+- Four focused ordinary provider/fixture-worker tests passed against the new disposable ordinary PostGIS database. They prove that synthetic live persistence retains the observed byte/bound fields while fixture terminal records retain null metrics.
+- One focused protected PostGIS HTTP test passed. It proves the owning Buyer and same-organisation Analyst see the live synthetic record with its source/context, `842 ms` acquisition, `3000 ms` lifecycle, `28,668` bytes, and 256×256/2 MiB/90-second bounds; a cross-organisation Buyer receives the safe empty report.
+- Seven isolated operational-migration tests passed against the separate migration database. They prove creation of the evidence table, nullable metric persistence, legacy-baseline adoption plus migration, and refusal to down-migrate when evidence would be removed.
+- Formatter verification and the warning-as-error Release solution build completed with `0` warnings and `0` errors. The default credential-free regression passed Domain `92/92`, Infrastructure `258` with `51` explicit PostGIS/live skips, Web `131` with `20` explicit PostGIS skips, and client-script coverage. The isolated containers are removed after verification; existing smoke and default test containers were not changed.
+
+### Observed result
+
+The application can retain a clearly typed distinction between measured and unavailable performance values, then display comparable request context without broadening customer visibility. A fixture run now produces a reportable evidence record precisely because every unavailable value remains visibly unavailable. The current live seam preserves the limited observations it actually owns.
+
+### Interpretation and limitation
+
+This is measurement plumbing and controlled local evidence, not a benchmark. The `842 ms` and `3000 ms` values are synthetic test inputs that prove persistence and presentation, not a claim about Copernicus performance. The earlier single authorised catalogue/preview observations remain distinct factual runs. Current checkout discovery still lacks durable catalogue duration/product-count linkage; current processing has no independent timed operation; the live worker is unregistered; and no customer live order, real preview delivery, retention, poison-work quarantine, deployment, or repeated comparable benchmark exists.
+
+### Impact and next action
+
+`P1-02` is complete as a bounded report/evidence slice: it records and reports only values that exist at the current boundaries. The remaining P1 retry, retention, and analyst-review work remains separate. The next unlocked product work cannot infer retention or poison-work policy; those require their documented decision before implementation. Any future live-composition change must keep the unavailable semantics and add collection points for catalogue/product/processing metrics rather than backfilling estimates.

@@ -133,6 +133,71 @@ public sealed class InvestigationTests
     }
 
     [Fact]
+    public void RecordPerformanceEvidence_WhenTerminal_AttachesExplicitUnavailableAndMeasuredValues()
+    {
+        var investigationId = Guid.Parse("d95a5b9e-97c9-495c-bf11-85b95f37b7c5");
+        var acquiringTimestamp = new DateTimeOffset(2026, 11, 17, 9, 0, 0, TimeSpan.Zero);
+        var investigation = Investigation.CreateQueued(investigationId, "live");
+        investigation.StartAcquiring(new FixedTimeProvider(acquiringTimestamp));
+        investigation.MarkNoData(new FixedTimeProvider(acquiringTimestamp.AddSeconds(3)));
+        var evidence = InvestigationPerformanceEvidence.Create(
+            acquisitionDuration: TimeSpan.FromMilliseconds(842),
+            totalJobDuration: TimeSpan.FromSeconds(3),
+            transferredOrProducedByteCount: 28668,
+            maximumPreviewWidthPixels: 256,
+            maximumPreviewHeightPixels: 256,
+            maximumPreviewBytes: 2 * 1024 * 1024,
+            acquisitionTimeout: TimeSpan.FromSeconds(90));
+
+        investigation.RecordPerformanceEvidence(evidence);
+
+        Assert.Same(evidence, investigation.PerformanceEvidence);
+        Assert.Equal(investigationId, evidence.InvestigationId);
+        Assert.Null(evidence.CatalogueQueryDuration);
+        Assert.Null(evidence.ProcessingDuration);
+        Assert.Null(evidence.ProductCount);
+        Assert.Equal(TimeSpan.FromMilliseconds(842), evidence.AcquisitionDuration);
+        Assert.Equal(TimeSpan.FromSeconds(3), evidence.TotalJobDuration);
+        Assert.Equal(28668, evidence.TransferredOrProducedByteCount);
+        Assert.Equal(256, evidence.MaximumPreviewWidthPixels);
+        Assert.Equal(TimeSpan.FromSeconds(90), evidence.AcquisitionTimeout);
+    }
+
+    [Fact]
+    public void RecordPerformanceEvidence_WhenInvestigationIsNotTerminal_RejectsTheRecord()
+    {
+        var investigation = Investigation.CreateQueued();
+        investigation.StartAcquiring(new FixedTimeProvider(
+            new DateTimeOffset(2026, 11, 17, 9, 0, 0, TimeSpan.Zero)));
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create()));
+
+        Assert.Contains("terminal", exception.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Null(investigation.PerformanceEvidence);
+    }
+
+    [Fact]
+    public void InvestigationPerformanceEvidence_WhenOnlySomeAcquisitionBoundsAreRecorded_RejectsThem()
+    {
+        var exception = Assert.Throws<ArgumentException>(() =>
+            InvestigationPerformanceEvidence.Create(maximumPreviewWidthPixels: 256));
+
+        Assert.Contains("together", exception.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void InvestigationPerformanceEvidence_WhenAZeroProductOrByteCountWasObserved_PreservesIt()
+    {
+        var evidence = InvestigationPerformanceEvidence.Create(
+            productCount: 0,
+            transferredOrProducedByteCount: 0);
+
+        Assert.Equal(0, evidence.ProductCount);
+        Assert.Equal(0, evidence.TransferredOrProducedByteCount);
+    }
+
+    [Fact]
     public void CompleteSucceeded_WhenProcessing_AttachesOneResultAndRecordsTerminalTimestamp()
     {
         var acquiringTimestamp = new DateTimeOffset(2026, 11, 11, 15, 0, 0, TimeSpan.Zero);

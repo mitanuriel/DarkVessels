@@ -151,6 +151,46 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
                     b.ToTable("investigation_events", (string)null);
                 });
 
+            modelBuilder.Entity("DarkVessels.Domain.Investigations.InvestigationPerformanceEvidence", b =>
+                {
+                    b.Property<Guid>("InvestigationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<TimeSpan?>("AcquisitionDuration")
+                        .HasColumnType("interval");
+
+                    b.Property<TimeSpan?>("AcquisitionTimeout")
+                        .HasColumnType("interval");
+
+                    b.Property<TimeSpan?>("CatalogueQueryDuration")
+                        .HasColumnType("interval");
+
+                    b.Property<long?>("MaximumPreviewBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("MaximumPreviewHeightPixels")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MaximumPreviewWidthPixels")
+                        .HasColumnType("integer");
+
+                    b.Property<TimeSpan?>("ProcessingDuration")
+                        .HasColumnType("interval");
+
+                    b.Property<int?>("ProductCount")
+                        .HasColumnType("integer");
+
+                    b.Property<TimeSpan?>("TotalJobDuration")
+                        .HasColumnType("interval");
+
+                    b.Property<long?>("TransferredOrProducedByteCount")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("InvestigationId");
+
+                    b.ToTable("investigation_performance_evidence", (string)null);
+                });
+
             modelBuilder.Entity("DarkVessels.Domain.Investigations.InvestigationResult", b =>
                 {
                     b.Property<Guid>("InvestigationId")
@@ -391,6 +431,16 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_investigation_events_investigations_investigation_id");
                 });
 
+            modelBuilder.Entity("DarkVessels.Domain.Investigations.InvestigationPerformanceEvidence", b =>
+                {
+                    b.HasOne("DarkVessels.Domain.Investigations.Investigation", null)
+                        .WithOne("PerformanceEvidence")
+                        .HasForeignKey("DarkVessels.Domain.Investigations.InvestigationPerformanceEvidence", "InvestigationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_investigation_performance_evidence_investigations_investigation_id");
+                });
+
             modelBuilder.Entity("DarkVessels.Domain.Investigations.InvestigationResult", b =>
                 {
                     b.HasOne("DarkVessels.Domain.Investigations.Investigation", null)
@@ -410,6 +460,8 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("DarkVessels.Domain.Investigations.Investigation", b =>
                 {
                     b.Navigation("Events");
+
+                    b.Navigation("PerformanceEvidence");
 
                     b.Navigation("Result");
                 });

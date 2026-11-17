@@ -13,6 +13,9 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
 
     public DbSet<InvestigationResult> InvestigationResults => Set<InvestigationResult>();
 
+    public DbSet<InvestigationPerformanceEvidence> InvestigationPerformanceEvidence =>
+        Set<InvestigationPerformanceEvidence>();
+
     public DbSet<InvestigationEvent> InvestigationEvents => Set<InvestigationEvent>();
 
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
@@ -166,6 +169,26 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
             .WithOne()
             .HasForeignKey<InvestigationResult>(result => result.InvestigationId)
             .HasConstraintName("fk_investigation_results_investigations_investigation_id")
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
+
+        var performanceEvidence = modelBuilder.Entity<InvestigationPerformanceEvidence>();
+        performanceEvidence.ToTable("investigation_performance_evidence");
+        performanceEvidence.HasKey(item => item.InvestigationId);
+        performanceEvidence.Property(item => item.CatalogueQueryDuration);
+        performanceEvidence.Property(item => item.AcquisitionDuration);
+        performanceEvidence.Property(item => item.ProcessingDuration);
+        performanceEvidence.Property(item => item.TotalJobDuration);
+        performanceEvidence.Property(item => item.ProductCount);
+        performanceEvidence.Property(item => item.TransferredOrProducedByteCount);
+        performanceEvidence.Property(item => item.MaximumPreviewWidthPixels);
+        performanceEvidence.Property(item => item.MaximumPreviewHeightPixels);
+        performanceEvidence.Property(item => item.MaximumPreviewBytes);
+        performanceEvidence.Property(item => item.AcquisitionTimeout);
+        investigation.HasOne(item => item.PerformanceEvidence)
+            .WithOne()
+            .HasForeignKey<InvestigationPerformanceEvidence>(item => item.InvestigationId)
+            .HasConstraintName("fk_investigation_performance_evidence_investigations_investigation_id")
             .OnDelete(DeleteBehavior.Cascade)
             .IsRequired();
 
