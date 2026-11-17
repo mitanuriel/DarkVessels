@@ -117,6 +117,66 @@ public sealed class PurchaseOrderTests
         Assert.Contains("simulated", exception.Message, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public void RecordOperationalReview_WhenTerminalOrderIsReviewed_PreservesTheSeparateReviewerTimestampAndStatus()
+    {
+        var order = CreateTerminalOrder();
+        var reviewedAtUtc = new DateTimeOffset(2026, 11, 17, 11, 30, 0, TimeSpan.Zero);
+
+        order.RecordOperationalReview(OperationalReview.Record(
+            reviewerUserId: "analyst-a",
+            reviewedAtUtc,
+            OperationalReviewStatus.RequiresFollowUp));
+
+        var review = Assert.IsType<OperationalReview>(order.OperationalReview);
+        Assert.Equal(order.Id, review.PurchaseOrderId);
+        Assert.Equal("analyst-a", review.ReviewerUserId);
+        Assert.Equal(reviewedAtUtc, review.ReviewedAtUtc);
+        Assert.Equal(OperationalReviewStatus.RequiresFollowUp, review.Status);
+        Assert.Null(order.Investigation.Result);
+        Assert.Equal(InvestigationState.NoData, order.Investigation.State);
+    }
+
+    [Fact]
+    public void RecordOperationalReview_WhenOrderIsNotTerminalOrAlreadyReviewed_RejectsMutation()
+    {
+        var queuedOrder = CreateOrder();
+        var review = OperationalReview.Record(
+            "analyst-a",
+            new DateTimeOffset(2026, 11, 17, 11, 30, 0, TimeSpan.Zero),
+            OperationalReviewStatus.Usable);
+
+        var queuedException = Assert.Throws<InvalidOperationException>(
+            () => queuedOrder.RecordOperationalReview(review));
+        Assert.Contains("terminal", queuedException.Message, StringComparison.OrdinalIgnoreCase);
+
+        var terminalOrder = CreateTerminalOrder();
+        terminalOrder.RecordOperationalReview(OperationalReview.Record(
+            "analyst-a",
+            new DateTimeOffset(2026, 11, 17, 11, 30, 0, TimeSpan.Zero),
+            OperationalReviewStatus.Usable));
+
+        var repeatedException = Assert.Throws<InvalidOperationException>(() => terminalOrder.RecordOperationalReview(
+            OperationalReview.Record(
+                "analyst-b",
+                new DateTimeOffset(2026, 11, 17, 11, 31, 0, TimeSpan.Zero),
+                OperationalReviewStatus.RequiresFollowUp)));
+        Assert.Contains("already", repeatedException.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(2)]
+    public void OperationalReview_WhenStatusIsUnknown_RejectsIt(int statusValue)
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => OperationalReview.Record(
+            "analyst-a",
+            new DateTimeOffset(2026, 11, 17, 11, 30, 0, TimeSpan.Zero),
+            (OperationalReviewStatus)statusValue));
+
+        Assert.Equal("status", exception.ParamName);
+    }
+
     private static SelectedOfferSnapshot CreateSelectedOffer(
         string sourceMode = "fixture",
         string? fixtureOutcomeId = "outcome-success-s1") => new(
@@ -131,6 +191,28 @@ public sealed class PurchaseOrderTests
             Amount: 1250m,
             Label: "Simulated quote — no payment is taken"),
         FixtureOutcomeId: fixtureOutcomeId);
+
+    private static PurchaseOrder CreateOrder() => PurchaseOrder.Create(
+        id: Guid.Parse("2a78b03d-2141-4316-a1db-296c9ed2a010"),
+        confirmation: new CheckoutConfirmation(
+            ConfirmationId: Guid.Parse("13d29f41-24a8-4c81-a460-6e1c032290c6"),
+            SelectionId: Guid.Parse("a3770d98-0a2b-41aa-a79d-03c4e1ef571f"),
+            SelectedOfferId: "offer-fixture-s1-002"),
+        ownerUserId: "buyer-a",
+        organisationId: "org-alpha",
+        selectedOffer: CreateSelectedOffer(),
+        investigationId: Guid.Parse("03897653-1836-4cf3-b770-a8ed9d13d280"),
+        correlationId: Guid.Parse("ab447c1c-5d0d-45f7-8ae3-78036be3542b"),
+        timeProvider: new FixedTimeProvider(new DateTimeOffset(2026, 11, 11, 19, 20, 0, TimeSpan.Zero)));
+
+    private static PurchaseOrder CreateTerminalOrder()
+    {
+        var order = CreateOrder();
+        var acquiringAtUtc = new DateTimeOffset(2026, 11, 17, 11, 0, 0, TimeSpan.Zero);
+        order.Investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
+        order.Investigation.MarkNoData(new FixedTimeProvider(acquiringAtUtc.AddSeconds(1)));
+        return order;
+    }
 
     private static SelectedOfferSnapshot CreateLiveSelectedOffer() => new(
         SourceMode: "live",

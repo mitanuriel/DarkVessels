@@ -2773,3 +2773,265 @@ This is local fixture-profile persistence evidence, not production account readi
 ### Impact and next action
 
 `DEV-02C` closes the observed login-continuity gap and adds direct evidence that stored users can recover stored orders after a fresh authentication and Web-container replacement. The next persistence hardening slice should introduce a controlled Identity migration history and tested backup/restore procedure before remote deployment, then add production account lifecycle controls without broadening the current fixture-demo registration policy.
+
+## LOG-2026-11-17-01 — Atomic live-order Worker transaction proven without application composition
+
+**Phase/task:** Phase 4 controlled live-provider implementation, `DEV-09F-C`\
+**Specification trace:** `US-04` AC1–AC5; `FR-04`, `FR-06` to `FR-08`, `FR-15`, `FR-21`; `QR-02` to `QR-04`, `QR-08`, `QR-09`; partial `AT-LIVE-01..05`, `AT-CTL-01`\
+**Thesis theme:** Durable worker claims, replay/concurrency control, safe terminal outcomes, and bounded failure semantics\
+**Environment:** Local `feature/confirmed-live-worker-transaction`; .NET SDK `10.0.402`; xUnit; controlled in-memory provider; separately named disposable PostGIS Compose project through the already-running Colima Docker daemon at `127.0.0.1:55449`; no CDSE request, credential access, Worker/Web live registration, customer live route, retained preview artefact, deployment action, or change to the demonstration database
+
+### Question or hypothesis
+
+Can one Worker-facing boundary atomically claim a confirmed live order from persisted queued state, prevent a concurrent/replayed delivery from calling the provider again, reconstruct the request only from trusted persistence, and durably apply the controlled terminal outcome?
+
+### Method or change
+
+The first test was compile-red with `CS0246`, confirming that `ConfirmedLiveOrderWorkerTransaction` did not exist. The new Infrastructure-only boundary accepts only EF options, the existing unregistered `ProviderTerminalOutcomeProcessor`, and a clock. It accepts neither an order/selection/investigation identifier nor a browser/provider request.
+
+It uses a short read-committed PostgreSQL transaction and `FOR UPDATE SKIP LOCKED` to select one exact-`live`, `Queued` investigation. After loading its events it records `Acquiring`, saves, and commits before provider I/O. A new context then reloads the order, selected-offer snapshot, linked selection, investigation, and events. The existing processor reconstructs the bounded provider request and applies only typed success, no-data, or closed failure outcomes; `SaveChanges` persists the resulting terminal event and, on success, the safe result in one database transaction.
+
+The claim deliberately persists before provider I/O. If cancellation, an untyped exception, or terminal persistence failure happens afterwards, the database record remains `Acquiring` and a later delivery does not replay the provider. Preview compensation, retention, and poison-work quarantine remain intentionally unimplemented and the boundary is not registered into either application composition.
+
+### Evidence
+
+- The initial focused test command failed only with the expected missing-type `CS0246`; it passed after implementation.
+- Five focused `ConfirmedLiveOrderWorkerTransactionTests` passed sequentially against the isolated `darkvessels_test` database: success plus replay no-op, two-worker concurrent claim exclusion, typed no-data, a typed timeout failure with only safe category/code, and an untyped post-claim exception with no provider replay.
+- The full ordinary Infrastructure `Category=PostGIS` profile completed successfully against the same isolated database. Migration/adoption-profile cases remained explicitly skipped because they require their separate dedicated migration database and this slice does not change migrations.
+- Required local verification passed: formatter verification; warning-as-error Release build with `0` warnings and `0` errors; Domain `88/88`; ordinary Infrastructure `256` passed with `48` explicit PostGIS/live skips; Web `130` passed with `18` explicit PostGIS skips; and `git diff --check` found no whitespace errors.
+- The first attempted database run used the unavailable `desktop-linux` Docker context and received connection refusals on the dedicated port. Inspection found the existing Colima daemon; the final test used only its new `darkvessels-live-worker-transaction-test` Compose project and port `55449`. That container and its project network were removed after verification; the existing demonstration and smoke containers were not stopped, reset, or removed.
+
+### Observed result
+
+The transaction claims one persisted live investigation exactly once before it calls the provider. The controlled concurrency test proves the second Worker receives no work while the first claim is active, and later replays observe non-queued work. Safe provider outcomes persist their expected terminal state, while an untyped post-claim fault cannot create a duplicate provider effect.
+
+### Interpretation and limitation
+
+This is a controlled local PostGIS proof, not a real Copernicus or customer-flow result. The test order is explicitly prepared through the domain factory; the Web application still cannot create a live selection/order and neither Web nor Worker resolves this transaction or the real adapter. A result preview can remain unreferenced if provider storage succeeds and terminal persistence later fails; no compensation/cleanup policy, retention process, or poison-work quarantine exists yet. The retained `Acquiring` state is a deliberate no-duplicate-call boundary, not a recovery mechanism.
+
+### Impact and next action
+
+`DEV-09F-C` closes the atomic claim/fresh-reload foundation for a future live Worker path while preserving the fixture-first composition. The next separately scoped work is source-aware authorised live-result presentation and the operational decisions/tests for preview compensation, retention, and malformed/poison-work quarantine. Only after those safeguards may an explicit owner-approved change consider application composition; no live network check is authorised by this slice.
+
+## LOG-2026-11-17-02 — Source-aware live-result presentation remains safe without live-store composition
+
+**Phase/task:** Phase 4 controlled live-provider implementation, `DEV-09F-D`\
+**Specification trace:** `US-04` AC2; `US-07` AC1–AC3; `FR-08` to `FR-10`, `FR-21`, `FR-24`; `QR-03`, `QR-11`, `QR-12`, `QR-14`; partial `AT-LIVE-02`, `AT-RES-01..02`, `AT-MAP-03`\
+**Thesis theme:** Source provenance, ownership-scoped presentation, and secure default capability composition\
+**Environment:** Local `feature/live-result-presentation`; .NET SDK `10.0.402`; ASP.NET Core test host; xUnit; a fresh separately named disposable PostGIS Compose project through the already-running Colima daemon at `127.0.0.1:55450`; no CDSE request, credential access, preview filesystem store, Worker/Web provider registration, deployment action, or retained test container
+
+### Question or hypothesis
+
+Can the customer result route distinguish a persisted safe live preview from a fixture simulation while preserving the existing ownership boundary and ensuring opaque storage identifiers cannot become browser-visible paths or URLs?
+
+### Method or change
+
+The first focused HTTP test was red: a valid synthetic completed live aggregate rendered the fixture heading because the result page treated every successful result as a fixture. The page model now derives a source-aware presentation state. Fixture results retain the existing fixture title, simulated notice, protected embedded preview, and trusted marker map. Live results use a distinct Sentinel-1 preview title, show only the already safe persisted provenance/timing and fixed non-detection summary, and state that no vessel-detection analysis or markers are available.
+
+The customer-facing view model has no result ID or preview-reference member. The Razor page therefore cannot emit the persisted `cdse-preview-…` identifier or `preview://v1/...` key. The fixture preview provider remains the only Web composition. A live result's protected preview route calls that fixture-only boundary and returns the same safe `404` as an unavailable preview; it does not infer a path, create a storage root, read a file, or instantiate a provider.
+
+### Evidence
+
+- The focused ordinary `ResultDetailsTests` suite passed `9/9`, including the initial red-to-green live result contract and the protected live preview `404` assertion.
+- One tagged real-PostGIS Web test passed against a fresh `darkvessels-live-result-presentation-test` project: the Buyer owner and same-organisation Analyst received the safe live page, while an unowned same-organisation Buyer received the usual safe `404`. The page and preview response contained neither the opaque preview reference nor the result identifier, and no fixture map was present.
+- The first attempt against a pre-existing reusable test database revealed that it used the pre-live `EnsureCreated` shape and rejects nullable live fixture fields. Its reset affected only that disposable test database; no demo, smoke, or application container was used afterwards. The successful proof used the fresh dedicated current-model container, which was removed together with its network and volume after the test.
+- Final local verification passed: formatter verification; warning-as-error Release build with `0` warnings and `0` errors; Domain `88/88`; ordinary Infrastructure `256` passed with `48` explicit PostGIS/live skips; ordinary Web `131` passed with `19` explicit PostGIS skips; client-script coverage; and `git diff --check`. A separate fresh Web-only PostGIS regression project passed all `19/19` tagged scenarios after the reset-heavy Infrastructure profile was kept on its own disposable database.
+
+### Observed result
+
+The route now accurately separates simulation from a persisted live Sentinel-1 preview without implying a vessel-detection conclusion. Access remains constrained by the existing authoritative purchase-order filter, and an unavailable live preview fails closed rather than exposing an opaque reference or filesystem capability.
+
+### Interpretation and limitation
+
+This is presentation of a synthetic persisted result, not end-to-end live acquisition. The application still cannot create a live customer order, resolve the confirmed-live Worker transaction, or serve live preview bytes. The safe `404` is a deliberate absence of composition, not evidence that a retained preview can be delivered. Preview compensation/cleanup, retention, malformed/poison-work quarantine, actual live image delivery, browser accessibility, production migration, and deployment remain unproven.
+
+### Impact and next action
+
+`DEV-09F-D` closes the source-aware protected rendering prerequisite while preserving fixture-first behaviour. The next unlocked live reliability work is an explicit, testable preview-compensation/retention decision followed by malformed/poison-work quarantine; only then can an owner-approved application-composition change be considered.
+
+## LOG-2026-11-17-03 — Orphaned live-preview compensation proven without retention or composition
+
+**Phase/task:** Phase 4 controlled live-provider implementation, `DEV-09F-E`\
+**Specification trace:** `US-04` AC2–AC5; `US-10` design boundary; `FR-04`, `FR-08`, `FR-15`, `FR-17`, `FR-21`; `QR-03`, `QR-04`, `QR-08`, `QR-09`; partial `AT-LIVE-02`, `AT-CTL-01`\
+**Thesis theme:** Bounded failure compensation, opaque storage safety, and replay prevention\
+**Environment:** Local `feature/live-preview-retention`; .NET SDK `10.0.402`; xUnit; synthetic provider; fresh separately named disposable PostGIS Compose project at `127.0.0.1:55454` through the already-running Colima daemon; no CDSE request, credentials, application composition, customer live-preview route, retained test container, demo-database access, or deployment action
+
+### Question or hypothesis
+
+When the live provider has stored a safe opaque preview but the terminal database save fails, can the unregistered worker remove only that now-unreferenced file while preserving the durable no-replay boundary and the original persistence error?
+
+### Method or change
+
+The first focused filesystem tests were added before the store exposed deletion, making the new contract compile-red. `IProviderPreviewStore` now has `DeleteAsync`; the filesystem implementation accepts only the existing exact lowercase `preview://v1/{64-hex}.png` grammar, revalidates the private non-reparse root, refuses missing or symbolic-link candidates, and deletes only the derived file.
+
+`ConfirmedLiveOrderWorkerTransaction` now receives that store but remains unregistered. After a typed success, it attempts the terminal save exactly as before. Only if that save throws does it request deletion of the result's preview reference with `CancellationToken.None`, preventing caller cancellation from skipping this one compensation. A deletion failure emits only a fixed safe warning and the original terminal persistence exception is rethrown. The stored claim remains `Acquiring`, so another worker delivery does not replay the provider. A successful terminal save performs no deletion; this is not a retention policy.
+
+### Evidence
+
+- The focused filesystem/provider suite passed `60/60`, including removal of exactly one valid opaque preview while preserving a second file and refusal of malformed, absent, and symbolic-link paths.
+- Two fresh disposable-PostGIS fault-path tests passed `2/2`: a controlled second `SaveChanges` failure issued one delete request, retained `Acquiring`, and avoided a duplicate provider call; when that delete itself threw, the observed exception remained the controlled terminal persistence failure.
+- Required local verification passed: formatter verification; warning-as-error Release build with `0` warnings and `0` errors; Domain `88/88`; ordinary Infrastructure `258` passed with `50` explicit PostGIS/live skips; ordinary Web `131` passed with `19` explicit PostGIS skips; client-script coverage; and `git diff --check`.
+- A full shared-database `Category=PostGIS` command remains unsuitable as one aggregate regression because pre-existing reset-heavy test classes collide while creating/resetting the same database. The targeted proof therefore used its own named container. The `darkvessels-preview-compensation` container, network, and volume were removed after verification; existing demo and smoke containers were not changed.
+
+### Observed result
+
+The narrow persistence-failure path cannot leave a successfully stored preview referenced nowhere without first attempting safe deletion. It neither creates a retry loop nor widens the filesystem capability: unsafe references and reparse-point paths are refused, and a cleanup fault cannot overwrite the primary database failure.
+
+### Interpretation and limitation
+
+This is a synthetic controlled fault result, not end-to-end live delivery. It does not prove a real CDSE preview was persisted, that Web can serve live preview bytes, that a cleanup warning reaches a reviewed operational sink, or that every storage failure can be recovered. Successful previews remain intentionally retained; there is no configurable age, sweep job, retention audit event, poison-work quarantine, customer live-order path, production migration, browser evidence, or deployment claim.
+
+### Impact and next action
+
+`DEV-09F-E` resolves the known orphan-preview window while preserving the fixture-first application composition. The next unlocked reliability decision is malformed/poison-work quarantine. Automated retention/expiry remains the separately parked `P1-03`; actual customer live composition still requires an explicit owner-approved scope after those safeguards.
+
+## LOG-2026-11-17-04 — Nullable performance evidence and protected comparison report proven locally
+
+**Phase/task:** Follow-up performance evidence, `P1-02`\
+**Specification trace:** `US-08` AC1–AC3; `FR-13`; `QR-03`, `QR-07`, `QR-12`, `QR-14`, `QR-16`\
+**Thesis theme:** Measurement validity, explicit uncertainty, ownership-scoped reporting, and schema evolution\
+**Environment:** Local `feature/performance-evidence`; .NET SDK `10.0.402`; xUnit; synthetic provider; fresh separately named disposable PostGIS services at `127.0.0.1:55457` and `127.0.0.1:54349` through the existing Colima daemon; no Copernicus call, credential access, Worker/Web live composition, retained test container, demonstration-database access, or deployment action
+
+### Question or hypothesis
+
+Can a completed investigation retain and compare performance information without treating deterministic fixture clock values, missing catalogue statistics, or absent processing measurements as real observations?
+
+### Method or change
+
+`InvestigationPerformanceEvidence` is a one-to-one terminal record with nullable duration, product-count, byte-count, and effective-preview-bound fields. Its null representation has an explicit meaning: unavailable, never zero and never an estimate. A record may be attached only once an investigation is terminal. The fixture worker writes that explicit all-unavailable record for succeeded, no-data, and failed fixture outcomes, so test fixtures prove record shape but do not manufacture timings.
+
+The still-unregistered live terminal processor samples only a monotonic acquisition interval around its controlled provider call. It also records the validated preview byte count on success, the acquiring-to-terminal lifecycle duration when ordered timestamps exist, and the exact configured preview dimensions, byte limit, and acquisition timeout. It does not invent catalogue-query duration, catalogue product count, or processing duration because checkout discovery does not currently persist and link those observations to the eventual order.
+
+The new protected `/performance` report reuses the established Buyer-own/Maritime-Analyst-same-organisation visibility rule. Each completed evidence row shows source mode, collection, AOI envelope, requested date range, effective preview bounds, and each measured field. Missing fields render `Unavailable`. Platform Operators do not receive this customer-record route. A third migration creates the evidence table; its down path refuses to discard retained evidence.
+
+### Evidence
+
+- Domain evidence-shape tests passed `92/92`, including terminal-only attachment, explicit unavailable values, zero-versus-unavailable preservation, observed-value validation, and the all-or-nothing acquisition-bound rule.
+- Four focused ordinary provider/fixture-worker tests passed against the new disposable ordinary PostGIS database. They prove that synthetic live persistence retains the observed byte/bound fields while fixture terminal records retain null metrics.
+- One focused protected PostGIS HTTP test passed. It proves the owning Buyer and same-organisation Analyst see the live synthetic record with its source/context, `842 ms` acquisition, `3000 ms` lifecycle, `28,668` bytes, and 256×256/2 MiB/90-second bounds; a cross-organisation Buyer receives the safe empty report.
+- Seven isolated operational-migration tests passed against the separate migration database. They prove creation of the evidence table, nullable metric persistence, legacy-baseline adoption plus migration, and refusal to down-migrate when evidence would be removed.
+- Formatter verification and the warning-as-error Release solution build completed with `0` warnings and `0` errors. The default credential-free regression passed Domain `92/92`, Infrastructure `258` with `51` explicit PostGIS/live skips, Web `131` with `20` explicit PostGIS skips, and client-script coverage. The isolated containers are removed after verification; existing smoke and default test containers were not changed.
+
+### Observed result
+
+The application can retain a clearly typed distinction between measured and unavailable performance values, then display comparable request context without broadening customer visibility. A fixture run now produces a reportable evidence record precisely because every unavailable value remains visibly unavailable. The current live seam preserves the limited observations it actually owns.
+
+### Interpretation and limitation
+
+This is measurement plumbing and controlled local evidence, not a benchmark. The `842 ms` and `3000 ms` values are synthetic test inputs that prove persistence and presentation, not a claim about Copernicus performance. The earlier single authorised catalogue/preview observations remain distinct factual runs. Current checkout discovery still lacks durable catalogue duration/product-count linkage; current processing has no independent timed operation; the live worker is unregistered; and no customer live order, real preview delivery, retention, poison-work quarantine, deployment, or repeated comparable benchmark exists.
+
+### Impact and next action
+
+`P1-02` is complete as a bounded report/evidence slice: it records and reports only values that exist at the current boundaries. The remaining P1 retry, retention, and analyst-review work remains separate. The next unlocked product work cannot infer retention or poison-work policy; those require their documented decision before implementation. Any future live-composition change must keep the unavailable semantics and add collection points for catalogue/product/processing metrics rather than backfilling estimates.
+
+## LOG-2026-11-17-05 — Persisted analyst operational review proven without changing acquisition results
+
+**Phase/task:** P1 follow-up, `P1-04`\
+**Specification trace:** `US-13` AC1–AC3; persisted-review portion of `FR-23`; `QR-01`, `QR-07`, `QR-12`, `QR-14`, `QR-16`\
+**Thesis theme:** Role-bounded operational verification, immutability, audit retention, and test-first schema evolution\
+**Environment:** Local `feature/analyst-review-foundation`; .NET SDK `10.0.402`; xUnit; fixture identities; a fresh separately named disposable PostGIS Compose project at `127.0.0.1:55457` plus migration database at `127.0.0.1:54349` through the existing Colima daemon; no Copernicus call, credential access, live worker composition, demonstration-database access, retained test container, or deployment action
+
+### Question or hypothesis
+
+Can a same-organisation maritime analyst record whether a completed delivery is operationally usable while retaining the original acquisition result and avoiding any scientific or vessel-detection conclusion?
+
+### Method or change
+
+The first domain tests specified that a review is possible only after `Succeeded`, `NoData`, or `Failed`; it must carry a UTC timestamp and one of the two closed statuses `Usable` or `RequiresFollowUp`; and neither a queued order nor a second review can mutate the record. `OperationalReview` is therefore a one-to-one record keyed by `PurchaseOrderId`, separate from `Investigation` and `InvestigationResult`.
+
+The Infrastructure write boundary accepts only an order ID, trusted `RequestingUser`, and closed status. It accepts only the Maritime Analyst role, filters the order to the analyst's organisation, loads its persisted lifecycle, derives reviewer identity and time server-side, and treats invisible/non-terminal records as one unavailable result. A competing/repeated submission cannot overwrite the first review. The customer-facing read boundary materialises the review with an otherwise visible order, so an authorised Buyer or same-organisation Analyst can see its labelled status but not the reviewer identity.
+
+The Analyst-only, antiforgery-protected `/orders/{id}/operational-review` page shows selected-offer provenance, safe lifecycle events, an authorised preview where available, and normalised failure category/message code only when the order failed. Its form offers only `Usable` and `Requires follow-up`, explicitly calls the record an operational usability check, and states that it is not a scientific detection conclusion. A generated fourth migration creates `operational_reviews`; its down path refuses to remove the table if a review exists.
+
+### Evidence
+
+- Domain tests passed `96/96`, including terminal-only creation, UTC/closed-status validation, single-record immutability, and preservation of the terminal acquisition state.
+- Protected default Web contracts passed `9/9` for the review/order-detail surface: Analyst-only entry, trusted identity forwarding, antiforgery validation, safe status visibility, and reviewer-identity non-disclosure. The complete default Web regression passed `137` with `21` explicit PostGIS skips.
+- Three focused disposable-PostGIS service tests passed: same-organisation record persistence, role/organisation/lifecycle rejection with no review, and repeated-submission non-overwrite.
+- One protected disposable-PostGIS HTTP test passed: an Analyst recorded `Usable`, the original fixture result remained unchanged, the owner saw the status but no analyst identity, and the owner's direct review route was denied.
+- Eight isolated operational-migration tests passed. They include latest-schema migration/adoption coverage and the new refusal to down-migrate when an `operational_reviews` row would be discarded. The ordinary Infrastructure regression passed `259` with `55` explicit PostGIS/live skips; the client coverage suite and formatter verification passed.
+
+### Observed result
+
+The platform now stores a narrow, auditable operational delivery check without allowing it to rewrite source provenance, preview metadata, lifecycle state, or the result's non-detection claim. The reviewer, time, and closed status exist durably; authorised users receive only the status needed to understand the organisation's usability check.
+
+### Interpretation and limitation
+
+This is a local fixture and synthetic persistence proof, not a scientific review, a vessel-detection result, a multi-review workflow, or an organisational approval process. There is intentionally no free-text note, amendment/history capability, cross-organisation review, reviewer-identity display, notification, operator browse route, browser usability study, live customer order, or deployment claim. The review's `Usable` status means the delivery can be checked operationally; it does not validate imagery quality for research or detect any vessel.
+
+### Impact and next action
+
+`P1-04` is complete as the smallest persisted analyst-review slice. The remaining P1 retry and temporary-retention work still lack the required configured policy decisions (retry kinds/count/schedule, and retained-file age/store/cleanup contract) and remain parked rather than inferred. `P2-01` remains gated on completion of all P1 work and unambiguous labelling.
+
+## LOG-2026-11-17-06 — Safe lifecycle measurements implemented without fixture timing claims
+
+**Phase/task:** Phase 2 operations follow-up, `DEV-08D`\
+**Specification trace:** `US-09`; `QR-10`; `FR-13` evidence support; `AT-OPS-04`\
+**Thesis theme:** Measurement validity, observable queueing, uncertainty, and migration safety\
+**Environment:** Local `feature/operational-lifecycle-measures`; .NET SDK `10.0.402`; xUnit; deterministic fixture and synthetic live-provider seams; no Copernicus call, credential access, live Worker/Web composition, customer live order, deployment, or retained container
+
+### Question or hypothesis
+
+Can the existing terminal evidence model record observable queue age and current retry behaviour without converting fixture clocks, missing event history, or an absent retry policy into claimed measurements?
+
+### Method or change
+
+`Investigation` now derives queue age only when its persisted event collection contains sequence `0` in `Queued` state and a later `Acquiring` timestamp. If either point is absent or chronologically inconsistent, it returns no value. The live terminal-outcome processor carries that nullable value into its existing evidence record and explicitly records retry count `0`: it performs no automatic retry. The already captured monotonic acquisition duration remains the provider-duration measure where available.
+
+Fixture processing is intentionally unchanged: its terminal evidence remains all-unavailable, so a deterministic test clock is never presented as performance evidence. The protected `/performance` report adds queue age and automatic-retry fields while retaining `Unavailable` semantics and the existing Buyer-own/Analyst-same-organisation boundary. A new nullable-column migration protects previously recorded queue/retry values from a destructive downgrade.
+
+### Evidence
+
+- Domain tests passed `98/98`, including positive queue-age derivation, missing-history unavailability, and rejection of negative queue/retry values.
+- The warning-as-error Release solution build passed with `0` warnings and `0` errors. Default Infrastructure regression passed `259` with `56` intentional PostGIS/live skips; default Web regression passed `137` with `21` intentional PostGIS skips.
+- The synthetic live-outcome component test asserts one-second queue age and zero automatic retries. The protected PostGIS report contract and nine migration tests are included for the explicit real-database profile.
+- The local Docker Desktop daemon became unresponsive while starting the uniquely named disposable profile; the real-PostGIS run therefore failed before test setup with connection refusal on `54349`. This was an environment limitation, not a product assertion failure. The disposable profile did not start, and no existing container was changed.
+- Hosted PR `#50` supplied the independent clean-run confirmation: Verify passed in `3m24s`, Containerize in `1m30s`, Analyze in `3m03s`, and the SonarCloud quality gate passed. Verify runs the full formatter, default suites, and fresh disposable Infrastructure/Web PostGIS categories, so it covered the nine guarded migration tests and protected performance-report contract that the local daemon could not run.
+
+### Observed result
+
+The code path now distinguishes an observed live queue interval and a known no-retry count from unavailable values. It does not turn the fixture path into a performance source, and it prevents a downgrade from silently discarding either new measurement when recorded.
+
+### Interpretation and limitation
+
+This is component, default-suite, and clean hosted integration evidence, not a benchmark, deployed telemetry result, live-provider measurement, queue-scheduling system, or retry policy. The current `0` means that the implemented worker made no automatic retry; it does not specify what failures should later be retryable, how many retries are allowed, or their schedule.
+
+### Impact and next action
+
+`DEV-08D` closes the bounded code, documentation, and clean hosted verification part of the QR-10 measurement gap while preserving unavailable semantics. `P1-01` retry scheduling and `P1-03` retention still require their explicit policy decisions and remain parked.
+
+## LOG-2026-11-17-07 — Quality-gate refactor of lifecycle-evidence construction
+
+**Phase/task:** Continuous thesis evidence, `THS-02`; quality follow-up to `DEV-08D`\
+**Specification trace:** `QR-01`, `QR-07`, `QR-10`, `QR-16`; `AT-OPS-04`\
+**Thesis theme:** Small-batch delivery, static analysis as feedback, and preservation of measurement semantics\
+**Environment:** Local `feature/performance-evidence-input-model`; .NET SDK `10.0.402`; default test profiles; hosted GitHub Actions and SonarQube Cloud; no Copernicus call, Docker daemon use, credential access, live Worker/Web composition, deployment, or retained test container
+
+### Question or hypothesis
+
+Can a quality finding about a cumbersome twelve-argument construction API be removed without changing the nullable measurement model, its validation behaviour, or the established unavailable-versus-zero distinction?
+
+### Method or change
+
+The lifecycle-evidence feature was first merged only after its required checks passed. The subsequent static analysis identified a maintainability concern in the internal construction path: a private constructor and public factory accepted twelve optional measurements. Rather than suppressing the finding, the follow-up uses a named `InvestigationPerformanceEvidenceInput` object. Production code and test fixtures now state each measurement by property name, so a reader can see which observations exist and which are deliberately omitted.
+
+Validation remains inside the evidence aggregate. Caller-expression support retains the lower-camel-case parameter names used by existing validation failures without passing manual name strings into the helper methods. The refactor did not change persistence columns, migration history, report output, queue-age derivation, the explicit zero-retry value, or fixture rows' all-unavailable representation.
+
+### Evidence
+
+- The warning-as-error Release solution build passed with `0` warnings and `0` errors.
+- Default local regression passed: Domain `98/98`; Infrastructure `259` passed with `56` explicit PostGIS/live skips; Web `137` passed with `21` explicit PostGIS skips.
+- PR `#51` passed all required hosted gates before merge: Verify in `3m31s`, Containerize in `1m41s`, Analyze in `4m07s`, and the SonarCloud analysis in `39s`. Hosted Verify includes formatting, the migration snapshot, and fresh disposable PostGIS Infrastructure/Web categories.
+- The branch was merged to `develop` as `f6de23e` and deleted both remotely and locally under the normal feature-branch routine.
+
+### Observed result
+
+The evidence record is now assembled through explicit named fields while retaining the same validation and nullable semantics. The delivery history also shows that static analysis can initiate a small corrective slice after functional work has already passed, rather than being treated only as a release veto.
+
+### Interpretation and limitation
+
+This is an API-readability and maintainability refactor, not new operational functionality. It does not produce a new performance measurement, retry policy, retention rule, browser result, live-provider result, or deployment observation. The passed hosted checks demonstrate the existing test and quality gates for this change; they do not remove the documented need for owner-approved policy and deployment work.
+
+### Impact and next action
+
+The lifecycle-evidence implementation and its construction API are now both cleanly verified. The remaining product work stays deliberately parked: retry behaviour needs retryable-failure, attempt-count, and schedule decisions; retention needs a duration, storage scope, cleanup/audit semantics; `DEV-10` and Hetzner work remain owner-present.

@@ -71,7 +71,9 @@ public sealed class PurchaseOrderReadService(DbContextOptions<DataSelectionDbCon
         await using var database = new DataSelectionDbContext(options);
         var orders = database.PurchaseOrders
             .AsNoTracking()
-            .Include(order => order.Investigation.Result);
+            .Include(order => order.Investigation.Result)
+            .Include(order => order.Investigation.Events)
+            .Include(order => order.OperationalReview);
 
         var visibleOrders = GetVisibleOrders(orders, requester);
         return visibleOrders is null

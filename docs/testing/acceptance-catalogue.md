@@ -110,7 +110,7 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 **Given** a visitor, Buyer A, Analyst A, and Operator each open the compact navigation with a keyboard.\
 **When** they open it, navigate its links, close it through `Escape` or the explicit close control, and request a protected URL directly.\
-**Then** the trigger reports its state and returns focus predictably; a fixture-demo visitor sees Create demo account and Sign in only when the registration policy is enabled; each menu otherwise exposes only the appropriate implemented entry points (including an order view once its ownership-filtered index exists); and direct-route server authorisation continues to deny inaccessible actions regardless of whether a link was visible.
+**Then** the trigger reports its state and returns focus predictably; a fixture-demo visitor sees Create demo account and Sign in only when the registration policy is enabled; each authenticated role sees only its appropriate implemented entry points, including its POST-only antiforgery-protected Sign out action and an order view where authorised; and direct-route server authorisation continues to deny inaccessible actions regardless of whether a link was visible.
 
 ### AT-ORD-01 — List only orders visible to the current organisation user
 
@@ -322,6 +322,8 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 `DEV-09D` proves the adapter's bounded OAuth/catalogue request and sanitised offer mapping against controlled HTTP responses, and one explicit live check proves that CDSE accepted OAuth and returned one sanitised offer. `DEV-09E` fixes discovery to IW/DV/HIGH and proves that a trusted selected offer alone can drive a bounded Process request whose returned product identifier/exact time and valid-pixel marker must match before storage. The separately gated live preview check exercised that selected-offer path. `DEV-09F-A` adds a separate unregistered applicator: it accepts only a tracked order and matching persisted selection, reconstructs AOI/date/offer/bounds internally after linkage and policy checks, and copies persisted provenance from the immutable selected offer. `DEV-09F-B` proves that the exact legacy operational schema can be guardedly adopted and evolved to store that source-specific live shape without losing seeded fixture rows. Its disposable-PostGIS evidence still uses manually prepared data rather than a confirmed customer order or real CDSE outcome, so this scenario remains incomplete.
 
+`DEV-09F-C` adds the next unregistered persistence boundary: a confirmed live order is claimed from persisted `Queued/live` state with `FOR UPDATE SKIP LOCKED`, committed as `Acquiring`, then reloaded with its selection and lifecycle events before the controlled provider is called. Five sequential disposable-PostGIS tests prove one success/replay, concurrent claim exclusion, no-data, a closed failure, and no provider replay after an untyped post-claim exception. This is controlled-worker evidence only: no application route can yet forward a customer order into this boundary, and no real provider call or customer presentation occurred.
+
 ### AT-LIVE-02 — Store and display a safe preview with provenance
 
 **Trace:** `US-04` AC2; `FR-21`\
@@ -331,7 +333,7 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** the acquisition succeeds.\
 **Then** a clipped/rendered preview reference, provenance, and acquisition time are stored and shown without exposing an internal file-system path or credentials.
 
-`DEV-09E` proves strict TAR, exact selected-source/time metadata, positive valid-pixel evidence, exact 256×256 output, and pre-publication canonical CRC/IDAT/zlib PNG validation before the app-managed store returns a random `preview://v1/...` reference rather than a path. The focused provider/process/storage suite passed `97`; the separately gated final live check stored and reread a canonical 256×256 PNG of `28,668` bytes in `1,120 ms`, then deleted its temporary store. `DEV-09F-A` then proves that a synthetic valid success can advance an acquiring tracked live investigation through Processing to Succeeded and round-trip the opaque reference, selected-offer source/time, fixed non-detection summary, and null fixture marker set in disposable PostGIS. `DEV-09F-B` adds the migration/adoption proof for those null fields, including fixture-row preservation and unsafe-down refusal. It does not re-read preview content, prove deterministic result-ID derivation, persist the earlier real CDSE preview, add a customer result page, or prove an automatic/production database upgrade; display and end-to-end durable provenance remain incomplete.
+`DEV-09E` proves strict TAR, exact selected-source/time metadata, positive valid-pixel evidence, exact 256×256 output, and pre-publication canonical CRC/IDAT/zlib PNG validation before the app-managed store returns a random `preview://v1/...` reference rather than a path. The focused provider/process/storage suite passed `97`; the separately gated final live check stored and reread a canonical 256×256 PNG of `28,668` bytes in `1,120 ms`, then deleted its temporary store. `DEV-09F-A` then proves that a synthetic valid success can advance an acquiring tracked live investigation through Processing to Succeeded and round-trip the opaque reference, selected-offer source/time, fixed non-detection summary, and null fixture marker set in disposable PostGIS. `DEV-09F-B` adds the migration/adoption proof for those null fields, including fixture-row preservation and unsafe-down refusal. `DEV-09F-D` adds protected source-aware presentation for that persisted shape: Buyer-own and same-organisation Analyst receive the safe live provenance/timing/non-detection context, no fixture markers or labels, and no opaque result/reference value. Until the explicitly unregistered live store is composed under later retention policy, its preview endpoint remains the safe fixture-provider `404`. It does not re-read preview content, prove deterministic result-ID derivation, persist the earlier real CDSE preview, enable a live customer order, or prove an automatic/production database upgrade.
 
 ### AT-LIVE-03 — Treat no matching product as `no_data`
 
@@ -344,6 +346,8 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 `DEV-09E` proves the unregistered adapter returns typed no-data only from a valid `200` Process archive whose projected metadata contains no products or reports no valid rendered pixels, without invoking preview storage. The undocumented `204` response fails closed as malformed. `DEV-09F-A` proves the unregistered persistence-only processor maps typed no-data to the existing terminal lifecycle without contacting Web/Worker composition. Confirmed-order forwarding and application registration remain incomplete.
 
+`DEV-09F-C` proves the same typed no-data outcome after a durable queued-to-acquiring claim and fresh order/selection reload, with no duplicate provider call on later delivery. The transaction is still unregistered, so application forwarding and customer presentation remain incomplete.
+
 ### AT-LIVE-04 — Normalise failures and redact sensitive values
 
 **Trace:** `US-04` AC4; safe-classification portion of `FR-11`; `FR-15`; `QR-08`\
@@ -354,6 +358,8 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **Then** it has a meaningful terminal failure category and safe actionable message, while the seeded secret-like values do not appear in user, operational, or log output.
 
 `DEV-09D` adds offline HTTP-status, malformed/oversized-response, timeout, cancellation, token/source-identifier character, cached-token invalidation, response-identity/spatial, and credential-sentinel coverage at the adapter boundary. Token-endpoint `400` is classified as authentication/configuration; a catalogue `401`/`403` invalidates only the rejected cached token. `DEV-09E` extends the same closed boundary to Process status/type/size failures, unexpected successful statuses, unsafe/missing/extra/duplicate/declared-oversize TAR members, malformed or mismatched source/time/valid-pixel metadata, strict PNG/store rejection, store unavailability, timeout, caller cancellation, and Process `401`/`403` token invalidation. `DEV-09F-A` applies closed provider failures through the established allow-listed diagnostic recorder and maps malformed success metadata to the safe malformed-response path; unsafe raw success values are not persisted. The bridge remains unregistered, and neither authorised live run emitted a credential, token, source identifier, raw payload, local path, or retained preview.
+
+`DEV-09F-C` adds a controlled-worker proof that a typed closed failure reaches its terminal safe category/code after the durable claim. It also proves an untyped post-claim exception is not retried automatically, leaving `Acquiring` for the later quarantine/recovery policy rather than duplicating a provider effect.
 
 ### AT-LIVE-05 — Block a live request when policy disables live mode
 
@@ -384,6 +390,17 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** its owner opens the result.\
 **Then** the preview is available on or alongside the map without internal paths or credentials, and the summary is explicitly simulated rather than a vessel-detection conclusion.
 
+## Operational usability review
+
+### AT-REV-01 — Record a terminal organisation delivery as an operational usability check
+
+**Trace:** `US-13` AC1–AC3; `FR-23`; `QR-01`; `QR-12`; `QR-14`\
+**Source / implemented layers:** Fixture/default domain and protected Web contracts; disposable-PostGIS service and protected HTTP integration
+
+**Given** Analyst A opens a terminal order in their organisation.\
+**When** the analyst reviews its safe provenance, fulfilment timeline, available preview, and any safe failure category/message, then records `Usable` or `Requires follow-up`.\
+**Then** exactly one separate immutable review stores the trusted reviewer identity, UTC timestamp, and chosen status without changing the acquisition result. Authorised users can see the status as an operational usability check, while Buyer and Operator cannot submit it and the UI does not present it as scientific detection evidence.
+
 ### AT-MAP-01 — Render known fixture markers in map context
 
 **Trace:** `US-14` AC1; `FR-24`; `QR-15`\
@@ -410,6 +427,8 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **Given** a live result without a validated detection source.\
 **When** it is displayed.\
 **Then** no marker is fabricated or presented as a real detection.
+
+`DEV-09F-D` proves this presentation boundary through ordinary protected HTTP and fresh disposable-PostGIS tests: a synthetic persisted live result gets a live scope notice rather than the fixture marker map, while Buyer-own and same-organisation Analyst access remains authorised and an unowned Buyer receives the same safe `404`.
 
 ## Safe operations and quality guards
 
@@ -439,6 +458,15 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **Given** a running application with a missing, stale, or unavailable worker dependency.\
 **When** health or readiness is requested.\
 **Then** `/health/live` remains a successful Web-process response while `/health/ready` reports the `database` and `worker` dependency status separately and returns `503` until both are healthy. The response contains only fixed status strings. Fixture/live-disabled mode does not contact a provider; live-provider availability remains `DEV-09` work.
+
+### AT-OPS-04 — Preserve measured lifecycle timing without inventing fixture performance
+
+**Trace:** `US-09`; `QR-10`; `FR-13` evidence support\
+**Source / implemented local layers:** Live-worker outcome component; domain evidence record; guarded PostGIS migration; protected performance report
+
+**Given** a controlled live investigation with a persisted `Queued` lifecycle event that is later durably claimed as `Acquiring`.\
+**When** the provider outcome reaches a terminal state.\
+**Then** the evidence record retains the observed queue age, provider acquisition duration where measured, source/state, and an explicit zero automatic-retry count for the current no-retry worker. Fixture flows retain unavailable timings, and missing lifecycle history stays unavailable rather than being estimated. The protected report applies the existing Buyer-own/Analyst-same-organisation visibility boundary; it is local/synthetic evidence, not a benchmark, retry scheduler, or deployed metric sink.
 
 ### AT-CTL-01 — Keep core behaviour controllable and bounded in offline tests
 

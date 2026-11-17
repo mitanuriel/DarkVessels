@@ -24,6 +24,29 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "postgis");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("DarkVessels.Domain.Checkout.OperationalReview", b =>
+                {
+                    b.Property<Guid>("PurchaseOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ReviewedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReviewerUserId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("PurchaseOrderId");
+
+                    b.ToTable("operational_reviews", (string)null);
+                });
+
             modelBuilder.Entity("DarkVessels.Domain.Checkout.PurchaseOrder", b =>
                 {
                     b.Property<Guid>("Id")
@@ -151,6 +174,52 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
                     b.ToTable("investigation_events", (string)null);
                 });
 
+            modelBuilder.Entity("DarkVessels.Domain.Investigations.InvestigationPerformanceEvidence", b =>
+                {
+                    b.Property<Guid>("InvestigationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<TimeSpan?>("AcquisitionDuration")
+                        .HasColumnType("interval");
+
+                    b.Property<TimeSpan?>("AcquisitionTimeout")
+                        .HasColumnType("interval");
+
+                    b.Property<TimeSpan?>("CatalogueQueryDuration")
+                        .HasColumnType("interval");
+
+                    b.Property<long?>("MaximumPreviewBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("MaximumPreviewHeightPixels")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MaximumPreviewWidthPixels")
+                        .HasColumnType("integer");
+
+                    b.Property<TimeSpan?>("ProcessingDuration")
+                        .HasColumnType("interval");
+
+                    b.Property<int?>("ProductCount")
+                        .HasColumnType("integer");
+
+                    b.Property<TimeSpan?>("QueueAge")
+                        .HasColumnType("interval");
+
+                    b.Property<int?>("RetryCount")
+                        .HasColumnType("integer");
+
+                    b.Property<TimeSpan?>("TotalJobDuration")
+                        .HasColumnType("interval");
+
+                    b.Property<long?>("TransferredOrProducedByteCount")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("InvestigationId");
+
+                    b.ToTable("investigation_performance_evidence", (string)null);
+                });
+
             modelBuilder.Entity("DarkVessels.Domain.Investigations.InvestigationResult", b =>
                 {
                     b.Property<Guid>("InvestigationId")
@@ -245,6 +314,16 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
                     b.HasKey("WorkerName");
 
                     b.ToTable("worker_heartbeats", (string)null);
+                });
+
+            modelBuilder.Entity("DarkVessels.Domain.Checkout.OperationalReview", b =>
+                {
+                    b.HasOne("DarkVessels.Domain.Checkout.PurchaseOrder", null)
+                        .WithOne("OperationalReview")
+                        .HasForeignKey("DarkVessels.Domain.Checkout.OperationalReview", "PurchaseOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_operational_reviews_purchase_orders_purchase_order_id");
                 });
 
             modelBuilder.Entity("DarkVessels.Domain.Checkout.PurchaseOrder", b =>
@@ -391,6 +470,16 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_investigation_events_investigations_investigation_id");
                 });
 
+            modelBuilder.Entity("DarkVessels.Domain.Investigations.InvestigationPerformanceEvidence", b =>
+                {
+                    b.HasOne("DarkVessels.Domain.Investigations.Investigation", null)
+                        .WithOne("PerformanceEvidence")
+                        .HasForeignKey("DarkVessels.Domain.Investigations.InvestigationPerformanceEvidence", "InvestigationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_investigation_performance_evidence_investigations_investigation_id");
+                });
+
             modelBuilder.Entity("DarkVessels.Domain.Investigations.InvestigationResult", b =>
                 {
                     b.HasOne("DarkVessels.Domain.Investigations.Investigation", null)
@@ -405,11 +494,15 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
                 {
                     b.Navigation("Investigation")
                         .IsRequired();
+
+                    b.Navigation("OperationalReview");
                 });
 
             modelBuilder.Entity("DarkVessels.Domain.Investigations.Investigation", b =>
                 {
                     b.Navigation("Events");
+
+                    b.Navigation("PerformanceEvidence");
 
                     b.Navigation("Result");
                 });

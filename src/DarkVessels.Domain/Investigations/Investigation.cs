@@ -72,6 +72,13 @@ public sealed class Investigation
     /// </summary>
     public InvestigationResult? Result { get; private set; }
 
+    /// <summary>
+    /// One explicit measurement record is attached when current worker flows
+    /// reach a terminal state. Individual nullable values mean unavailable,
+    /// never zero or an inferred value.
+    /// </summary>
+    public InvestigationPerformanceEvidence? PerformanceEvidence { get; private set; }
+
     public IReadOnlyList<InvestigationEvent> Events => _events;
 
     public static Investigation CreateQueued() => new();
@@ -212,13 +219,57 @@ public sealed class Investigation
         AppendEvent(occurredAtUtc);
     }
 
+    public void RecordPerformanceEvidence(InvestigationPerformanceEvidence performanceEvidence)
+    {
+        ArgumentNullException.ThrowIfNull(performanceEvidence);
+
+        if (!IsTerminal(State))
+        {
+            throw new InvalidOperationException(
+                "Performance evidence can be recorded only after an investigation reaches a terminal state.");
+        }
+
+        if (PerformanceEvidence is not null)
+        {
+            throw new InvalidOperationException("An investigation already has performance evidence.");
+        }
+
+        performanceEvidence.AttachToInvestigation(Id);
+        PerformanceEvidence = performanceEvidence;
+    }
+
+    /// <summary>
+    /// Derives an observed queue interval only when the persisted lifecycle
+    /// contains its original queued event and the later acquiring claim. It
+    /// never substitutes a clock reading or estimates missing history.
+    /// </summary>
+    public TimeSpan? TryGetQueueAge()
+    {
+        if (AcquiringAtUtc is not { } acquiringAtUtc)
+        {
+            return null;
+        }
+
+        var queuedEvent = _events.SingleOrDefault(item =>
+            item.Sequence == 0 && item.State == InvestigationState.Queued);
+        if (queuedEvent is null || queuedEvent.OccurredAtUtc > acquiringAtUtc)
+        {
+            return null;
+        }
+
+        return acquiringAtUtc - queuedEvent.OccurredAtUtc;
+    }
+
     private void EnsureNotTerminal()
     {
-        if (State is InvestigationState.Succeeded or InvestigationState.NoData or InvestigationState.Failed)
+        if (IsTerminal(State))
         {
             throw new InvalidOperationException("Terminal investigations cannot transition.");
         }
     }
+
+    private static bool IsTerminal(InvestigationState state) =>
+        state is InvestigationState.Succeeded or InvestigationState.NoData or InvestigationState.Failed;
 
     private void AppendEvent(DateTimeOffset occurredAtUtc)
     {

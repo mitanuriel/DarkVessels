@@ -13,9 +13,14 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
 
     public DbSet<InvestigationResult> InvestigationResults => Set<InvestigationResult>();
 
+    public DbSet<InvestigationPerformanceEvidence> InvestigationPerformanceEvidence =>
+        Set<InvestigationPerformanceEvidence>();
+
     public DbSet<InvestigationEvent> InvestigationEvents => Set<InvestigationEvent>();
 
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+
+    public DbSet<OperationalReview> OperationalReviews => Set<OperationalReview>();
 
     public DbSet<WorkerHeartbeat> WorkerHeartbeats => Set<WorkerHeartbeat>();
 
@@ -106,6 +111,22 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
             .IsRequired();
         purchaseOrder.Navigation(order => order.SelectedOffer).IsRequired();
 
+        var operationalReview = modelBuilder.Entity<OperationalReview>();
+        operationalReview.ToTable("operational_reviews");
+        operationalReview.HasKey(review => review.PurchaseOrderId);
+        operationalReview.Property(review => review.ReviewerUserId).HasMaxLength(128).IsRequired();
+        operationalReview.Property(review => review.ReviewedAtUtc).IsRequired();
+        operationalReview.Property(review => review.Status)
+            .HasConversion<string>()
+            .HasMaxLength(32)
+            .IsRequired();
+        purchaseOrder.HasOne(order => order.OperationalReview)
+            .WithOne()
+            .HasForeignKey<OperationalReview>(review => review.PurchaseOrderId)
+            .HasConstraintName("fk_operational_reviews_purchase_orders_purchase_order_id")
+            .OnDelete(DeleteBehavior.Restrict)
+            .IsRequired();
+
         var investigation = modelBuilder.Entity<Investigation>();
         investigation.ToTable("investigations");
         investigation.HasKey(item => item.Id);
@@ -166,6 +187,28 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
             .WithOne()
             .HasForeignKey<InvestigationResult>(result => result.InvestigationId)
             .HasConstraintName("fk_investigation_results_investigations_investigation_id")
+            .OnDelete(DeleteBehavior.Cascade)
+            .IsRequired();
+
+        var performanceEvidence = modelBuilder.Entity<InvestigationPerformanceEvidence>();
+        performanceEvidence.ToTable("investigation_performance_evidence");
+        performanceEvidence.HasKey(item => item.InvestigationId);
+        performanceEvidence.Property(item => item.CatalogueQueryDuration);
+        performanceEvidence.Property(item => item.AcquisitionDuration);
+        performanceEvidence.Property(item => item.ProcessingDuration);
+        performanceEvidence.Property(item => item.TotalJobDuration);
+        performanceEvidence.Property(item => item.QueueAge);
+        performanceEvidence.Property(item => item.RetryCount);
+        performanceEvidence.Property(item => item.ProductCount);
+        performanceEvidence.Property(item => item.TransferredOrProducedByteCount);
+        performanceEvidence.Property(item => item.MaximumPreviewWidthPixels);
+        performanceEvidence.Property(item => item.MaximumPreviewHeightPixels);
+        performanceEvidence.Property(item => item.MaximumPreviewBytes);
+        performanceEvidence.Property(item => item.AcquisitionTimeout);
+        investigation.HasOne(item => item.PerformanceEvidence)
+            .WithOne()
+            .HasForeignKey<InvestigationPerformanceEvidence>(item => item.InvestigationId)
+            .HasConstraintName("fk_investigation_performance_evidence_investigations_investigation_id")
             .OnDelete(DeleteBehavior.Cascade)
             .IsRequired();
 

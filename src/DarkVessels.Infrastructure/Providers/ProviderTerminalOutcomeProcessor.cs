@@ -78,12 +78,15 @@ public sealed class ProviderTerminalOutcomeProcessor
                 "The live provider context must match one persisted order and selection.");
         }
 
+        var acquisitionStarted = _timeProvider.GetTimestamp();
         var outcome = await _provider.AcquireAsync(request!, cancellationToken);
+        var acquisitionDuration = TryGetElapsed(acquisitionStarted);
 
         switch (outcome)
         {
             case ProviderAcquisitionNoData:
                 investigation.MarkNoData(_timeProvider, NoDataSafeMessageCode);
+                RecordPerformanceEvidence(investigation, request!.Bounds, acquisitionDuration);
                 return true;
 
             case ProviderAcquisitionFailure failure:
@@ -91,6 +94,7 @@ public sealed class ProviderTerminalOutcomeProcessor
                     investigation,
                     _timeProvider,
                     new RawDiagnosticInput(failure.Kind, string.Empty, string.Empty));
+                RecordPerformanceEvidence(investigation, request!.Bounds, acquisitionDuration);
                 return true;
 
             case ProviderAcquisitionSucceeded success when !IsValidSuccess(success, selectedOffer, request!.Bounds):
@@ -98,6 +102,7 @@ public sealed class ProviderTerminalOutcomeProcessor
                     investigation,
                     _timeProvider,
                     new RawDiagnosticInput(DiagnosticKind.MalformedResponse, string.Empty, string.Empty));
+                RecordPerformanceEvidence(investigation, request!.Bounds, acquisitionDuration);
                 return true;
 
             case ProviderAcquisitionSucceeded success:
@@ -109,6 +114,11 @@ public sealed class ProviderTerminalOutcomeProcessor
                         sourceIdentifier: selectedOffer.SourceIdentifier,
                         acquiredAtUtc: selectedOffer.AcquiredAtUtc,
                         previewReference: success.PreviewReference));
+                RecordPerformanceEvidence(
+                    investigation,
+                    request!.Bounds,
+                    acquisitionDuration,
+                    success.PreviewByteCount);
                 return true;
 
             default:
@@ -118,6 +128,49 @@ public sealed class ProviderTerminalOutcomeProcessor
 
     private static bool IsTerminal(InvestigationState state) =>
         state is InvestigationState.Succeeded or InvestigationState.NoData or InvestigationState.Failed;
+
+    private void RecordPerformanceEvidence(
+        Investigation investigation,
+        ProviderRequestBounds bounds,
+        TimeSpan? acquisitionDuration,
+        long? producedByteCount = null)
+    {
+        ArgumentNullException.ThrowIfNull(investigation);
+        ArgumentNullException.ThrowIfNull(bounds);
+
+        investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(new()
+        {
+            AcquisitionDuration = acquisitionDuration,
+            TotalJobDuration = TryGetLifecycleDuration(
+                investigation.AcquiringAtUtc,
+                investigation.TerminalAtUtc),
+            QueueAge = investigation.TryGetQueueAge(),
+            RetryCount = 0,
+            TransferredOrProducedByteCount = producedByteCount,
+            MaximumPreviewWidthPixels = bounds.MaximumPreviewWidthPixels,
+            MaximumPreviewHeightPixels = bounds.MaximumPreviewHeightPixels,
+            MaximumPreviewBytes = bounds.MaximumPreviewBytes,
+            AcquisitionTimeout = bounds.AcquisitionTimeout
+        }));
+    }
+
+    private TimeSpan? TryGetElapsed(long startedTimestamp)
+    {
+        var elapsed = _timeProvider.GetElapsedTime(startedTimestamp, _timeProvider.GetTimestamp());
+        return elapsed < TimeSpan.Zero ? null : elapsed;
+    }
+
+    private static TimeSpan? TryGetLifecycleDuration(
+        DateTimeOffset? acquiringAtUtc,
+        DateTimeOffset? terminalAtUtc)
+    {
+        if (acquiringAtUtc is null || terminalAtUtc is null || terminalAtUtc < acquiringAtUtc)
+        {
+            return null;
+        }
+
+        return terminalAtUtc.Value - acquiringAtUtc.Value;
+    }
 
     private bool TryCreateTrustedRequest(
         PurchaseOrder order,

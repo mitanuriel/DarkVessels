@@ -1,0 +1,67 @@
+@page "/performance"
+@model DarkVessels.Web.Pages.Performance.IndexModel
+@using System.Globalization
+@using DarkVessels.Web.Pages.Performance
+@{
+    ViewData["Title"] = "Performance evidence";
+}
+
+<h1>Performance evidence</h1>
+<p id="performance-evidence-scope">
+    This compares completed runs visible to you. Unavailable means the workflow did not collect that measure;
+    it is not zero and is not estimated from fixture data.
+</p>
+
+@if (Model.Runs.Count == 0)
+{
+    <p id="performance-evidence-empty">No completed run has recorded performance evidence yet.</p>
+}
+else
+{
+    <div class="performance-evidence-table-wrapper">
+        <table id="performance-evidence-table">
+            <caption>Completed investigation measurements</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Run</th>
+                    <th scope="col">Source and request context</th>
+                    <th scope="col">Measurements</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var run in Model.Runs)
+            {
+                <tr data-performance-order-id="@run.OrderId">
+                    <td>
+                        <a href="/orders/@run.OrderId">@run.State</a>
+                    </td>
+                    <td>
+                        <strong>@run.SourceMode</strong> · @run.Collection<br />
+                        <span class="performance-evidence-bounds">@IndexModel.FormatBounds(run)</span>
+                    </td>
+                    <td>
+                        <dl>
+                            <dt>Catalogue query</dt>
+                            <dd>@IndexModel.FormatDuration(run.CatalogueQueryDuration)</dd>
+                            <dt>Acquisition / preview</dt>
+                            <dd>@IndexModel.FormatDuration(run.AcquisitionDuration)</dd>
+                            <dt>Processing</dt>
+                            <dd>@IndexModel.FormatDuration(run.ProcessingDuration)</dd>
+                            <dt>Total job</dt>
+                            <dd>@IndexModel.FormatDuration(run.TotalJobDuration)</dd>
+                            <dt>Queue age</dt>
+                            <dd>@IndexModel.FormatDuration(run.QueueAge)</dd>
+                            <dt>Automatic retries</dt>
+                            <dd>@(run.RetryCount?.ToString(CultureInfo.InvariantCulture) ?? "Unavailable")</dd>
+                            <dt>Product count</dt>
+                            <dd>@(run.ProductCount?.ToString(CultureInfo.InvariantCulture) ?? "Unavailable")</dd>
+                            <dt>Transferred / produced bytes</dt>
+                            <dd>@IndexModel.FormatCount(run.TransferredOrProducedByteCount)</dd>
+                        </dl>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

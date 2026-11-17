@@ -133,6 +133,110 @@ public sealed class InvestigationTests
     }
 
     [Fact]
+    public void RecordPerformanceEvidence_WhenTerminal_AttachesExplicitUnavailableAndMeasuredValues()
+    {
+        var investigationId = Guid.Parse("d95a5b9e-97c9-495c-bf11-85b95f37b7c5");
+        var acquiringTimestamp = new DateTimeOffset(2026, 11, 17, 9, 0, 0, TimeSpan.Zero);
+        var queuedTimestamp = acquiringTimestamp.AddSeconds(-2);
+        var investigation = Investigation.CreateQueued(
+            investigationId,
+            Guid.Parse("1ef87ae1-6b80-456c-bf65-c55b848f7dc7"),
+            "live",
+            fixtureOutcome: null,
+            new FixedTimeProvider(queuedTimestamp));
+        investigation.StartAcquiring(new FixedTimeProvider(acquiringTimestamp));
+        investigation.MarkNoData(new FixedTimeProvider(acquiringTimestamp.AddSeconds(3)));
+        var evidence = InvestigationPerformanceEvidence.Create(new()
+        {
+            AcquisitionDuration = TimeSpan.FromMilliseconds(842),
+            TotalJobDuration = TimeSpan.FromSeconds(3),
+            QueueAge = investigation.TryGetQueueAge(),
+            RetryCount = 0,
+            TransferredOrProducedByteCount = 28668,
+            MaximumPreviewWidthPixels = 256,
+            MaximumPreviewHeightPixels = 256,
+            MaximumPreviewBytes = 2 * 1024 * 1024,
+            AcquisitionTimeout = TimeSpan.FromSeconds(90)
+        });
+
+        investigation.RecordPerformanceEvidence(evidence);
+
+        Assert.Same(evidence, investigation.PerformanceEvidence);
+        Assert.Equal(investigationId, evidence.InvestigationId);
+        Assert.Null(evidence.CatalogueQueryDuration);
+        Assert.Null(evidence.ProcessingDuration);
+        Assert.Null(evidence.ProductCount);
+        Assert.Equal(TimeSpan.FromMilliseconds(842), evidence.AcquisitionDuration);
+        Assert.Equal(TimeSpan.FromSeconds(3), evidence.TotalJobDuration);
+        Assert.Equal(TimeSpan.FromSeconds(2), evidence.QueueAge);
+        Assert.Equal(0, evidence.RetryCount);
+        Assert.Equal(28668, evidence.TransferredOrProducedByteCount);
+        Assert.Equal(256, evidence.MaximumPreviewWidthPixels);
+        Assert.Equal(TimeSpan.FromSeconds(90), evidence.AcquisitionTimeout);
+    }
+
+    [Fact]
+    public void RecordPerformanceEvidence_WhenInvestigationIsNotTerminal_RejectsTheRecord()
+    {
+        var investigation = Investigation.CreateQueued();
+        investigation.StartAcquiring(new FixedTimeProvider(
+            new DateTimeOffset(2026, 11, 17, 9, 0, 0, TimeSpan.Zero)));
+
+        var exception = Assert.Throws<InvalidOperationException>(() =>
+            investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create()));
+
+        Assert.Contains("terminal", exception.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Null(investigation.PerformanceEvidence);
+    }
+
+    [Fact]
+    public void InvestigationPerformanceEvidence_WhenOnlySomeAcquisitionBoundsAreRecorded_RejectsThem()
+    {
+        var exception = Assert.Throws<ArgumentException>(() =>
+            InvestigationPerformanceEvidence.Create(new() { MaximumPreviewWidthPixels = 256 }));
+
+        Assert.Contains("together", exception.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void InvestigationPerformanceEvidence_WhenAZeroProductOrByteCountWasObserved_PreservesIt()
+    {
+        var evidence = InvestigationPerformanceEvidence.Create(new()
+        {
+            ProductCount = 0,
+            TransferredOrProducedByteCount = 0
+        });
+
+        Assert.Equal(0, evidence.ProductCount);
+        Assert.Equal(0, evidence.TransferredOrProducedByteCount);
+    }
+
+    [Fact]
+    public void InvestigationPerformanceEvidence_WhenNegativeRetryCountOrQueueAgeIsRecorded_RejectsIt()
+    {
+        var negativeRetryCount = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            InvestigationPerformanceEvidence.Create(new() { RetryCount = -1 }));
+        var negativeQueueAge = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            InvestigationPerformanceEvidence.Create(new() { QueueAge = TimeSpan.FromMilliseconds(-1) }));
+
+        Assert.Equal("retryCount", negativeRetryCount.ParamName);
+        Assert.Equal("queueAge", negativeQueueAge.ParamName);
+    }
+
+    [Fact]
+    public void TryGetQueueAge_WhenTheInitialQueuedEventWasNotPersisted_ReturnsUnavailable()
+    {
+        var investigation = Investigation.CreateQueued(
+            Guid.Parse("6e8bce82-bec5-432f-b9e6-ddb0f84d6b3c"),
+            "fixture",
+            "outcome-no-data");
+        investigation.StartAcquiring(new FixedTimeProvider(
+            new DateTimeOffset(2026, 11, 17, 9, 0, 0, TimeSpan.Zero)));
+
+        Assert.Null(investigation.TryGetQueueAge());
+    }
+
+    [Fact]
     public void CompleteSucceeded_WhenProcessing_AttachesOneResultAndRecordsTerminalTimestamp()
     {
         var acquiringTimestamp = new DateTimeOffset(2026, 11, 11, 15, 0, 0, TimeSpan.Zero);

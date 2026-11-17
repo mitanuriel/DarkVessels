@@ -1,8 +1,9 @@
 @page "/results/{orderId:guid}"
 @model DarkVessels.Web.Pages.Results.DetailsModel
 @using System.Globalization
+@using DarkVessels.Domain.Access
 @{
-    ViewData["Title"] = "Fixture investigation result";
+    ViewData["Title"] = Model.Result!.PageTitle;
 }
 
 @section Styles {
@@ -15,8 +16,15 @@
     }
 }
 
-<h1>Fixture investigation result</h1>
-<p id="result-simulation-notice">This is a simulated fixture result, not a vessel-detection conclusion.</p>
+<h1>@Model.Result!.PageTitle</h1>
+@if (Model.Result.IsFixture)
+{
+    <p id="result-simulation-notice">This is a simulated fixture result, not a vessel-detection conclusion.</p>
+}
+else
+{
+    <p id="result-live-preview-notice">This is a live Sentinel-1 preview; no vessel-detection analysis has been performed.</p>
+}
 
 <dl>
     <dt>Fulfilment status</dt>
@@ -49,12 +57,12 @@
 </dl>
 
 <section aria-labelledby="result-preview-heading">
-    <h2 id="result-preview-heading">Fixture preview</h2>
+    <h2 id="result-preview-heading">@(Model.Result.IsFixture ? "Fixture preview" : "Live preview")</h2>
     @if (Model.Result.HasPreview)
     {
         <img id="result-preview"
              src="/results/@RouteData.Values["orderId"]/preview"
-             alt="Simulated fixture preview; not a vessel-detection result" />
+             alt="@(Model.Result.IsFixture ? "Simulated fixture preview; not a vessel-detection result" : "Live Sentinel-1 preview; not a vessel-detection result")" />
     }
     else
     {
@@ -62,29 +70,44 @@
     }
 </section>
 
-<section aria-labelledby="result-map-heading">
-    <h2 id="result-map-heading">Simulated result markers</h2>
-    @if (Model.Result.HasMarkers)
-    {
-        <p id="result-map-legend">Each marker is a Simulated demo marker; markers are not vessel detections.</p>
-        <div id="result-map"
-             role="img"
-             aria-label="Read-only map of simulated demo markers"
-             aria-describedby="result-map-description result-map-status"
-             data-marker-json="@Model.Result.MarkerJson"></div>
-        <p id="result-map-status" aria-live="polite">JavaScript is required to display the simulated marker map. The result details remain available above.</p>
-        <p id="result-map-description">This map presents deterministic fixture demonstration markers, not real vessel detections.</p>
-    }
-    else
-    {
-        <p id="result-map-unavailable">No simulated markers are available for this result.</p>
-    }
-</section>
+@if (Model.Result.IsFixture)
+{
+    <section aria-labelledby="result-map-heading">
+        <h2 id="result-map-heading">Simulated result markers</h2>
+        @if (Model.Result.HasMarkers)
+        {
+            <p id="result-map-legend">Each marker is a Simulated demo marker; markers are not vessel detections.</p>
+            <div id="result-map"
+                 role="img"
+                 aria-label="Read-only map of simulated demo markers"
+                 aria-describedby="result-map-description result-map-status"
+                 data-marker-json="@Model.Result.MarkerJson"></div>
+            <p id="result-map-status" aria-live="polite">JavaScript is required to display the simulated marker map. The result details remain available above.</p>
+            <p id="result-map-description">This map presents deterministic fixture demonstration markers, not real vessel detections.</p>
+        }
+        else
+        {
+            <p id="result-map-unavailable">No simulated markers are available for this result.</p>
+        }
+    </section>
+}
+else
+{
+    <section aria-labelledby="result-live-analysis-heading">
+        <h2 id="result-live-analysis-heading">Live processing scope</h2>
+        <p id="result-live-analysis-notice">No vessel-detection analysis or vessel markers are available for this live preview.</p>
+    </section>
+}
 
 <section aria-labelledby="result-summary-heading">
-    <h2 id="result-summary-heading">Simulated processing summary</h2>
-    <p id="result-simulated-summary">@Model.Result.ProcessingSummary</p>
+    <h2 id="result-summary-heading">@(Model.Result.IsFixture ? "Simulated processing summary" : "Live processing summary")</h2>
+    <p id="result-processing-summary">@Model.Result.ProcessingSummary</p>
 </section>
+
+@if (User.IsInRole(nameof(PlatformRole.MaritimeAnalyst)))
+{
+    <p><a id="result-operational-review" href="/orders/@RouteData.Values["orderId"]/operational-review">View or record operational usability check</a></p>
+}
 
 @section Scripts {
     @if (Model.Result!.HasMarkers)
