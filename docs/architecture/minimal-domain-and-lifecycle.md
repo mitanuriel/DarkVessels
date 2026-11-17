@@ -12,7 +12,7 @@
 - Business rules must be testable without EF Core, HTTP, system time, filesystem paths, credentials, or a public network.
 - Every customer-facing record carries organisation ownership; resource checks happen on the server.
 - An explicit `no_data` terminal outcome is not an error.
-- Retry and cleanup automation remain P1. The bounded performance-evidence report and persisted analyst operational review are delivered P1 slices; they do not widen live customer composition or scientific-detection scope.
+- The bounded retry policy is a delivered P1 reliability seam: its explicit injected policy allows only defined transient live failures, no more than two attempts, and a durable due time. Temporary-file retention/cleanup remains P1. Neither delivered P1 slice widens live customer composition or scientific-detection scope.
 
 ## Small P0 model
 
@@ -96,7 +96,8 @@ Queued → Acquiring → Processing → Succeeded
 | `Queued` | `Acquiring` | Worker atomically claims an eligible job. | Correlation ID, claimed/start timestamp, safe message, source mode. |
 | `Acquiring` | `Processing` | Provider returns an acquisition payload that needs result processing/storage. | Provider duration and selected-offer/provenance context. |
 | `Acquiring` | `NoData` | Valid provider search/acquisition has no eligible result. | Terminal timestamp, safe no-data code. |
-| `Acquiring` | `Failed` | Normalised provider/configuration failure. | Terminal timestamp, failure category, safe message code. |
+| `Acquiring` | `Queued` | P1 live seam schedules a configured retry for an allow-listed transient failure. | Safe category/code, retry count, and next due UTC instant; no terminal result/evidence. |
+| `Acquiring` | `Failed` | Normalised non-retryable or exhausted provider/configuration failure. | Terminal timestamp, failure category, safe message code. |
 | `Processing` | `Succeeded` | Safe preview/provenance/result persistence completes. | Result reference, provenance, elapsed timings. |
 | `Processing` | `Failed` | Processing/storage cannot safely complete. | Terminal timestamp, safe failure category/message. |
 
@@ -127,13 +128,13 @@ Acquire(AcquisitionRequest) -> Succeeded(Preview, Provenance) | NoData | Failed(
 
 `OfferSearchRequest` contains only AOI, date range, requested collections, and configured bounds. `AcquisitionRequest` contains the selected-offer snapshot and immutable effective run parameters.
 
-| Normalised failure category | P0 handling |
+| Normalised failure category | Current handling |
 | --- | --- |
-| `provider_unavailable` | Terminal `Failed` with safe retry-later message. |
+| `provider_unavailable` | In the P1 unregistered retry seam, queue again only while the explicit policy has one of two retries remaining; otherwise terminal `Failed` with a safe retry-later message. |
 | `request_rejected` | Terminal `Failed` with safe request message. |
-| `timeout` | Terminal `Failed` with safe timeout message. |
+| `timeout` | In the P1 unregistered retry seam, queue again only while the explicit policy has one of two retries remaining; otherwise terminal `Failed` with a safe timeout message. |
 | `authentication_or_configuration` | Terminal `Failed` or preflight live-disabled response; never expose a credential. |
-| `rate_limited` | Terminal `Failed` with safe later message. Automatic retry is P1. |
+| `rate_limited` | In the P1 unregistered retry seam, queue again only while the explicit policy has one of two retries remaining; otherwise terminal `Failed` with a safe later message. |
 | `malformed_response` | Terminal `Failed` with safe invalid-response message. |
 | `unexpected` | Terminal `Failed` with a generic safe message and correlated event. |
 

@@ -26,12 +26,14 @@ public sealed class ProviderTerminalOutcomeProcessor
     private readonly ISafeOperationalDiagnosticRecorder _diagnosticRecorder;
     private readonly TimeProvider _timeProvider;
     private readonly ProviderRequestBounds _bounds;
+    private readonly ProviderRetryPolicy? _retryPolicy;
 
     public ProviderTerminalOutcomeProcessor(
         IInvestigationDataProvider provider,
         ISafeOperationalDiagnosticRecorder diagnosticRecorder,
         TimeProvider timeProvider,
-        ProviderRequestBounds bounds)
+        ProviderRequestBounds bounds,
+        ProviderRetryPolicy? retryPolicy = null)
     {
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(diagnosticRecorder);
@@ -42,6 +44,7 @@ public sealed class ProviderTerminalOutcomeProcessor
         _diagnosticRecorder = diagnosticRecorder;
         _timeProvider = timeProvider;
         _bounds = bounds;
+        _retryPolicy = retryPolicy;
     }
 
     public async Task<bool> ProcessAsync(
@@ -87,6 +90,9 @@ public sealed class ProviderTerminalOutcomeProcessor
             case ProviderAcquisitionNoData:
                 investigation.MarkNoData(_timeProvider, NoDataSafeMessageCode);
                 RecordPerformanceEvidence(investigation, request!.Bounds, acquisitionDuration);
+                return true;
+
+            case ProviderAcquisitionFailure failure when TryScheduleRetry(investigation, failure.Kind):
                 return true;
 
             case ProviderAcquisitionFailure failure:
@@ -145,7 +151,7 @@ public sealed class ProviderTerminalOutcomeProcessor
                 investigation.AcquiringAtUtc,
                 investigation.TerminalAtUtc),
             QueueAge = investigation.TryGetQueueAge(),
-            RetryCount = 0,
+            RetryCount = investigation.RetryCount,
             TransferredOrProducedByteCount = producedByteCount,
             MaximumPreviewWidthPixels = bounds.MaximumPreviewWidthPixels,
             MaximumPreviewHeightPixels = bounds.MaximumPreviewHeightPixels,
@@ -158,6 +164,22 @@ public sealed class ProviderTerminalOutcomeProcessor
     {
         var elapsed = _timeProvider.GetElapsedTime(startedTimestamp, _timeProvider.GetTimestamp());
         return elapsed < TimeSpan.Zero ? null : elapsed;
+    }
+
+    private bool TryScheduleRetry(Investigation investigation, DiagnosticKind kind)
+    {
+        if (_retryPolicy is not { } retryPolicy ||
+            !retryPolicy.TryGetDelay(kind, investigation.RetryCount, out var retryDelay))
+        {
+            return false;
+        }
+
+        _diagnosticRecorder.RecordRetry(
+            investigation,
+            _timeProvider,
+            new RawDiagnosticInput(kind, string.Empty, string.Empty),
+            retryDelay);
+        return true;
     }
 
     private static TimeSpan? TryGetLifecycleDuration(

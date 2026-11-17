@@ -44,6 +44,7 @@ public sealed class ConfirmedLiveOrderWorkerTransaction(
         await using var transaction = await database.Database.BeginTransactionAsync(
             IsolationLevel.ReadCommitted,
             cancellationToken);
+        var now = timeProvider.GetUtcNow();
 
         var candidates = await database.Investigations
             .FromSqlInterpolated(
@@ -52,6 +53,7 @@ public sealed class ConfirmedLiveOrderWorkerTransaction(
                 FROM investigations
                 WHERE "State" = {(int)InvestigationState.Queued}
                   AND "SourceMode" = {LiveSourceMode}
+                  AND ("NextAttemptAtUtc" IS NULL OR "NextAttemptAtUtc" <= {now})
                 ORDER BY "Id"
                 FOR UPDATE SKIP LOCKED
                 LIMIT 1

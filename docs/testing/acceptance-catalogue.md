@@ -361,6 +361,17 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 `DEV-09F-C` adds a controlled-worker proof that a typed closed failure reaches its terminal safe category/code after the durable claim. It also proves an untyped post-claim exception is not retried automatically, leaving `Acquiring` for the later quarantine/recovery policy rather than duplicating a provider effect.
 
+### AT-RETRY-01 — Retry only defined transient live failures on a bounded schedule
+
+**Trace:** `US-06` AC1–AC3; `FR-11`; `FR-12`; `QR-09`; `QR-10`\\
+**Source / implemented local layers:** Investigation domain; closed diagnostic policy; unregistered confirmed-live worker; guarded operational migration
+
+**Given** an acquiring confirmed-live investigation and the explicit policy of at most two retries with a 30-second initial delay.\\
+**When** the provider returns `ProviderUnavailable`, `RequestTimedOut`, or `RateLimited`.\\
+**Then** the investigation returns to `Queued` with an allow-listed category/code, a durable retry count, and a due instant of 30 seconds and then 60 seconds; the claim path cannot contact the provider before that instant. A third such failure is terminal. `RequestRejected`, authentication/configuration, and malformed-response failures are terminal immediately.
+
+`P1-01` proves the policy and retry transition with deterministic clocks, including the exact 30/60-second schedule, the transient allow-list, non-retryable refusal, exhaustion, safe diagnostic fields, and preserved initial acquisition timestamp. The controlled PostGIS worker test exercises three due deliveries and proves two scheduled retries, no early claim, one final safe failure, and no duplicate final effect. Its migration test refuses a downgrade once retry state exists. The worker is still unregistered from Web/Worker application composition; it does not activate a customer live queue or a real provider retry.
+
 ### AT-LIVE-05 — Block a live request when policy disables live mode
 
 **Trace:** `US-04` AC5; `QR-03`\
@@ -466,7 +477,7 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 **Given** a controlled live investigation with a persisted `Queued` lifecycle event that is later durably claimed as `Acquiring`.\
 **When** the provider outcome reaches a terminal state.\
-**Then** the evidence record retains the observed queue age, provider acquisition duration where measured, source/state, and an explicit zero automatic-retry count for the current no-retry worker. Fixture flows retain unavailable timings, and missing lifecycle history stays unavailable rather than being estimated. The protected report applies the existing Buyer-own/Analyst-same-organisation visibility boundary; it is local/synthetic evidence, not a benchmark, retry scheduler, or deployed metric sink.
+**Then** the evidence record retains the observed queue age, provider acquisition duration where measured, source/state, and the durable automatic-retry count when the policy-enabled live seam reaches a terminal outcome. Fixture flows retain unavailable timings, and missing lifecycle history stays unavailable rather than being estimated. The protected report applies the existing Buyer-own/Analyst-same-organisation visibility boundary; it is local/synthetic evidence, not a benchmark or deployed metric sink.
 
 ### AT-CTL-01 — Keep core behaviour controllable and bounded in offline tests
 
@@ -475,7 +486,7 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 
 **Given** a test harness with deterministic clock, identifier, provider, scheduler, and storage boundaries.\
 **When** lifecycle, deadline, concurrency/rate policy, and duplicate-delivery behaviours are exercised.\
-**Then** the outcomes are deterministic and no uncontrolled clock, public network, or duplicate final effect is required. Automatic retry remains P1 unless explicitly added.
+**Then** the outcomes are deterministic and no uncontrolled clock, public network, or duplicate final effect is required. The `P1-01` retry seam uses the deterministic clock and a closed policy; it remains unregistered from normal application composition.
 
 ### AT-CFG-01 — Keep live configuration external and unavailable when incomplete
 

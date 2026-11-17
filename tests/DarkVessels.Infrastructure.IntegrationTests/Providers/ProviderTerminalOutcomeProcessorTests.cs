@@ -62,6 +62,33 @@ public sealed class ProviderTerminalOutcomeProcessorTests
     }
 
     [Fact]
+    public async Task ProcessAsync_WhenConfiguredTransientFailureHasRetriesRemaining_SchedulesOneSafeRetry()
+    {
+        var acquiringAtUtc = new DateTimeOffset(2026, 11, 12, 12, 29, 59, TimeSpan.Zero);
+        var order = CreateOrder(acquiringAtUtc);
+        var provider = new RecordingDataProvider(
+            new ProviderAcquisitionFailure(DiagnosticKind.RequestTimedOut));
+        var processor = CreateProcessor(
+            provider,
+            acquiringAtUtc.AddSeconds(1),
+            retryPolicy: new ProviderRetryPolicy(
+                maximumRetries: 2,
+                initialDelay: TimeSpan.FromSeconds(30)));
+
+        var applied = await processor.ProcessAsync(order, CreateSelection());
+
+        Assert.True(applied);
+        Assert.Equal(1, provider.AcquisitionCalls);
+        Assert.Equal(InvestigationState.Queued, order.Investigation.State);
+        Assert.Equal(1, order.Investigation.RetryCount);
+        Assert.Equal(acquiringAtUtc.AddSeconds(31), order.Investigation.NextAttemptAtUtc);
+        Assert.Equal("timeout", order.Investigation.FailureCategory);
+        Assert.Equal("source_request_timed_out", order.Investigation.SafeMessageCode);
+        Assert.Null(order.Investigation.TerminalAtUtc);
+        Assert.Null(order.Investigation.PerformanceEvidence);
+    }
+
+    [Fact]
     public async Task ProcessAsync_WhenTheInvestigationIsAlreadyTerminal_DoesNotContactTheProviderOrApplyAnotherEffect()
     {
         var terminalAtUtc = new DateTimeOffset(2026, 11, 12, 12, 30, 0, TimeSpan.Zero);
@@ -346,13 +373,15 @@ public sealed class ProviderTerminalOutcomeProcessorTests
     private static ProviderTerminalOutcomeProcessor CreateProcessor(
         IInvestigationDataProvider provider,
         DateTimeOffset terminalAtUtc,
-        ProviderRequestBounds? bounds = null) => new(
+        ProviderRequestBounds? bounds = null,
+        ProviderRetryPolicy? retryPolicy = null) => new(
             provider,
             new SafeOperationalDiagnosticRecorder(
                 FixtureSafeMessageCatalog.LoadEmbedded(),
                 NullLogger<SafeOperationalDiagnosticRecorder>.Instance),
             new FixedTimeProvider(terminalAtUtc),
-            bounds ?? CreateBounds());
+            bounds ?? CreateBounds(),
+            retryPolicy);
 
     private static PurchaseOrder CreateOrder(
         DateTimeOffset acquiringAtUtc,

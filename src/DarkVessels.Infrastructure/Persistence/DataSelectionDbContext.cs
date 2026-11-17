@@ -138,10 +138,14 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
         investigation.Property(item => item.FixtureOutcome).HasMaxLength(64);
         investigation.Property(item => item.SafeMessageCode).HasMaxLength(128);
         investigation.Property(item => item.FailureCategory).HasMaxLength(128);
+        investigation.Property(item => item.RetryCount).HasDefaultValue(0).IsRequired();
+        investigation.Property(item => item.NextAttemptAtUtc);
         investigation.Property(item => item.PurchaseOrderId).IsRequired();
         investigation.HasIndex(item => item.PurchaseOrderId)
             .IsUnique()
             .HasDatabaseName("ux_investigations_purchase_order_id");
+        investigation.HasIndex(item => new { item.SourceMode, item.State, item.NextAttemptAtUtc })
+            .HasDatabaseName("ix_investigations_live_retry_claim");
         purchaseOrder.HasOne(order => order.Investigation)
             .WithOne()
             .HasForeignKey<Investigation>(item => item.PurchaseOrderId)
