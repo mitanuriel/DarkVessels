@@ -96,9 +96,15 @@ public sealed record ResultReviewView(
 {
     private static readonly JsonSerializerOptions MarkerJsonOptions = new(JsonSerializerDefaults.Web);
 
+    public bool IsFixture => string.Equals(SourceMode, "fixture", StringComparison.Ordinal);
+
     public bool HasMarkers => Markers.Count > 0;
 
     public string MarkerJson => JsonSerializer.Serialize(Markers, MarkerJsonOptions);
+
+    public string PageTitle => IsFixture
+        ? "Fixture investigation result"
+        : "Live Sentinel-1 preview result";
 
     public static ResultReviewView Create(
         PurchaseOrder order,

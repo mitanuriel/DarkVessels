@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using DarkVessels.Domain.Investigations;
 using DarkVessels.Web.IntegrationTests.Checkout;
 using DarkVessels.Web.IntegrationTests.Selections;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -64,6 +65,48 @@ public sealed class ResultDetailsPostGisTests(PostGisCheckoutWebFactory factory)
         Assert.Equal(HttpStatusCode.OK, analystPreviewResponse.StatusCode);
         Assert.Equal("image/svg+xml", analystPreviewResponse.Content.Headers.ContentType?.MediaType);
         Assert.Contains("Simulated data — not a vessel-detection result", analystPreviewBody, StringComparison.Ordinal);
+    }
+
+    [PostGisWebFact]
+    [Trait("Category", "PostGIS")]
+    public async Task GetResult_WhenBuyerOrSameOrganisationAnalystReadsCompletedLiveOrder_RendersSafeLiveContextOnly()
+    {
+        await PostGisCheckoutWebFactory.ResetLiveResultAsync();
+        using var buyerClient = CreateNoRedirectClient();
+        using var analystClient = CreateNoRedirectClient();
+        using var unownedBuyerClient = CreateNoRedirectClient();
+        var resultPath = ResultPath(PostGisCheckoutWebFactory.LiveResultOrderId);
+        await SignInAsync(buyerClient, "buyer-a", resultPath);
+        await SignInAsync(analystClient, "analyst-a", resultPath);
+        await SignInAsync(unownedBuyerClient, "buyer-b", resultPath);
+
+        var buyerResponse = await buyerClient.GetAsync(resultPath);
+        var analystResponse = await analystClient.GetAsync(resultPath);
+        var previewResponse = await buyerClient.GetAsync(PreviewPath(PostGisCheckoutWebFactory.LiveResultOrderId));
+        var unownedResponse = await unownedBuyerClient.GetAsync(resultPath);
+        var buyerHtml = await buyerResponse.Content.ReadAsStringAsync();
+        var analystHtml = await analystResponse.Content.ReadAsStringAsync();
+        var previewBody = await previewResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, buyerResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, analystResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, previewResponse.StatusCode);
+        Assert.Contains("<h1>Live Sentinel-1 preview result</h1>", buyerHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"result-source-mode\">live", buyerHtml, StringComparison.Ordinal);
+        Assert.Contains("S1A_IW_GRDH_1SDV_20240919T101500_20240919T101525_055555_06ABCDE_1234", buyerHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"result-live-analysis-notice\"", buyerHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"result-preview-unavailable\"", buyerHtml, StringComparison.Ordinal);
+        Assert.Contains(InvestigationResult.SafeLiveProcessingSummary, buyerHtml, StringComparison.Ordinal);
+        Assert.Contains("<h1>Live Sentinel-1 preview result</h1>", analystHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"result-simulation-notice\"", buyerHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"result-simulated-summary\"", buyerHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"result-map\"", buyerHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("marker-demo-001", buyerHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("preview://", buyerHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("cdse-preview-", buyerHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("preview://", previewBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("cdse-preview-", previewBody, StringComparison.Ordinal);
+        await AssertSafeNotFoundAsync(unownedResponse);
     }
 
     [PostGisWebFact]
@@ -155,6 +198,8 @@ public sealed class ResultDetailsPostGisTests(PostGisCheckoutWebFactory factory)
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.DoesNotContain("fixture-s2-result-review", body, StringComparison.Ordinal);
         Assert.DoesNotContain("fixture://", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("preview://", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("cdse-preview-", body, StringComparison.Ordinal);
         Assert.DoesNotContain("markers-fixture-s1-success", body, StringComparison.Ordinal);
         Assert.DoesNotContain("buyer-a", body, StringComparison.Ordinal);
         Assert.DoesNotContain("org-alpha", body, StringComparison.Ordinal);

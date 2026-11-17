@@ -2812,3 +2812,39 @@ This is a controlled local PostGIS proof, not a real Copernicus or customer-flow
 ### Impact and next action
 
 `DEV-09F-C` closes the atomic claim/fresh-reload foundation for a future live Worker path while preserving the fixture-first composition. The next separately scoped work is source-aware authorised live-result presentation and the operational decisions/tests for preview compensation, retention, and malformed/poison-work quarantine. Only after those safeguards may an explicit owner-approved change consider application composition; no live network check is authorised by this slice.
+
+## LOG-2026-11-17-02 — Source-aware live-result presentation remains safe without live-store composition
+
+**Phase/task:** Phase 4 controlled live-provider implementation, `DEV-09F-D`\
+**Specification trace:** `US-04` AC2; `US-07` AC1–AC3; `FR-08` to `FR-10`, `FR-21`, `FR-24`; `QR-03`, `QR-11`, `QR-12`, `QR-14`; partial `AT-LIVE-02`, `AT-RES-01..02`, `AT-MAP-03`\
+**Thesis theme:** Source provenance, ownership-scoped presentation, and secure default capability composition\
+**Environment:** Local `feature/live-result-presentation`; .NET SDK `10.0.402`; ASP.NET Core test host; xUnit; a fresh separately named disposable PostGIS Compose project through the already-running Colima daemon at `127.0.0.1:55450`; no CDSE request, credential access, preview filesystem store, Worker/Web provider registration, deployment action, or retained test container
+
+### Question or hypothesis
+
+Can the customer result route distinguish a persisted safe live preview from a fixture simulation while preserving the existing ownership boundary and ensuring opaque storage identifiers cannot become browser-visible paths or URLs?
+
+### Method or change
+
+The first focused HTTP test was red: a valid synthetic completed live aggregate rendered the fixture heading because the result page treated every successful result as a fixture. The page model now derives a source-aware presentation state. Fixture results retain the existing fixture title, simulated notice, protected embedded preview, and trusted marker map. Live results use a distinct Sentinel-1 preview title, show only the already safe persisted provenance/timing and fixed non-detection summary, and state that no vessel-detection analysis or markers are available.
+
+The customer-facing view model has no result ID or preview-reference member. The Razor page therefore cannot emit the persisted `cdse-preview-…` identifier or `preview://v1/...` key. The fixture preview provider remains the only Web composition. A live result's protected preview route calls that fixture-only boundary and returns the same safe `404` as an unavailable preview; it does not infer a path, create a storage root, read a file, or instantiate a provider.
+
+### Evidence
+
+- The focused ordinary `ResultDetailsTests` suite passed `9/9`, including the initial red-to-green live result contract and the protected live preview `404` assertion.
+- One tagged real-PostGIS Web test passed against a fresh `darkvessels-live-result-presentation-test` project: the Buyer owner and same-organisation Analyst received the safe live page, while an unowned same-organisation Buyer received the usual safe `404`. The page and preview response contained neither the opaque preview reference nor the result identifier, and no fixture map was present.
+- The first attempt against a pre-existing reusable test database revealed that it used the pre-live `EnsureCreated` shape and rejects nullable live fixture fields. Its reset affected only that disposable test database; no demo, smoke, or application container was used afterwards. The successful proof used the fresh dedicated current-model container, which was removed together with its network and volume after the test.
+- Final local verification passed: formatter verification; warning-as-error Release build with `0` warnings and `0` errors; Domain `88/88`; ordinary Infrastructure `256` passed with `48` explicit PostGIS/live skips; ordinary Web `131` passed with `19` explicit PostGIS skips; client-script coverage; and `git diff --check`. A separate fresh Web-only PostGIS regression project passed all `19/19` tagged scenarios after the reset-heavy Infrastructure profile was kept on its own disposable database.
+
+### Observed result
+
+The route now accurately separates simulation from a persisted live Sentinel-1 preview without implying a vessel-detection conclusion. Access remains constrained by the existing authoritative purchase-order filter, and an unavailable live preview fails closed rather than exposing an opaque reference or filesystem capability.
+
+### Interpretation and limitation
+
+This is presentation of a synthetic persisted result, not end-to-end live acquisition. The application still cannot create a live customer order, resolve the confirmed-live Worker transaction, or serve live preview bytes. The safe `404` is a deliberate absence of composition, not evidence that a retained preview can be delivered. Preview compensation/cleanup, retention, malformed/poison-work quarantine, actual live image delivery, browser accessibility, production migration, and deployment remain unproven.
+
+### Impact and next action
+
+`DEV-09F-D` closes the source-aware protected rendering prerequisite while preserving fixture-first behaviour. The next unlocked live reliability work is an explicit, testable preview-compensation/retention decision followed by malformed/poison-work quarantine; only then can an owner-approved application-composition change be considered.
