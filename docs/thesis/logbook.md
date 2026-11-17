@@ -3071,4 +3071,41 @@ This is deterministic domain/component/default-suite evidence, not a real provid
 
 ### Impact and next action
 
-`P1-01` closes the bounded retry-policy slice pending the normal hosted PR gate. The remaining requested P1 work is `P1-03`: a separately designed retention policy must distinguish temporary staging artefacts from retained successful previews, record cleanup outcomes safely, and preserve result metadata when cleanup fails. `DEV-10` and Hetzner remain owner-present work.
+`P1-01` closed through PR `#53`: Verify, Containerize, Sonar analysis, the published quality gate, and CodeRabbit were green before merge to `develop`. The separate `P1-03` work then remained to distinguish temporary staging artefacts from retained successful previews, record cleanup outcomes safely, and preserve result metadata when cleanup fails. `DEV-10` and Hetzner remain owner-present work.
+
+## LOG-2026-11-17-09 — Private preview staging retention proven without application composition
+
+**Phase/task:** Follow-up reliability, `P1-03`\
+**Specification trace:** `US-10` AC1–AC3; `FR-17`; `QR-09`; `QR-10`; `AT-RET-01`\
+**Thesis theme:** Bounded cleanup, safe operational audit, and preservation of acquisition evidence\
+**Environment:** Local `feature/preview-staging-retention`; .NET SDK `10.0.402`; deterministic clock/policy tests; local filesystem test root; no Copernicus request, credentials, application composition, customer live-preview route, retained test container, demo-database access, or deployment action
+
+### Question or hypothesis
+
+Can the system clean up only stale private preview staging artefacts while preserving published preview files, successful result metadata, and a safe auditable outcome when cleanup cannot access storage?
+
+### Method or change
+
+The retention contract is deliberately narrower than preview expiry. `FileSystemProviderPreviewStore` owns a private staging convention and considers only an exact `.preview-{32-lowercase-hex}.tmp` filename below its private root. The injected policy fixes a 24-hour maximum age and one-hour recurrence. Final opaque `{64-hex}.png` previews, unknown files, directories, and reparse points are not candidates.
+
+`PreviewTemporaryFileRetentionCycle` asks the store to sweep one cutoff and stores an independent `PreviewTemporaryFileCleanupAudit`: UTC time, cutoff, aggregate eligible/deleted/failed counts, and either `completed` or `cleanup_failed`. It contains no path, opaque reference, raw exception text, or link to an investigation. I/O or access faults are caught as a fixed `cleanup_failed` audit and do not modify a succeeded investigation or its result. The migration refuses to drop recorded audits on downgrade. The one-hour `PreviewTemporaryFileRetentionWorker` type remains unregistered, as do the filesystem store and cycle.
+
+### Evidence
+
+- `dotnet format DarkVessels.sln --verify-no-changes --no-restore --verbosity minimal` completed without changes.
+- The warning-as-error Release solution build passed with `0` warnings and `0` errors. EF Core reported no pending model changes after the generated audit migration.
+- Domain regression passed `99/99`; Infrastructure regression passed `277` with `61` explicit PostGIS/live skips; and Web regression passed `137` with `21` explicit PostGIS skips.
+- Focused filesystem/policy/worker tests exercise exact stale-name deletion, preservation of final/unknown/new entries, reparse-point refusal, configured 24-hour/one-hour bounds, and recurring-worker scheduling. The controlled PostGIS profile includes successful-audit, failed-audit/result-preservation, and downgrade-guard cases.
+- The local Docker daemon was unavailable, so PostgreSQL-tagged cases were skipped rather than treated as a product failure. No existing container was changed; the hosted pull-request gate remains the independent execution of those cases.
+
+### Observed result
+
+The sweep can affect only the private temporary naming contract. A finished preview and its existing result are outside the cleanup set. Each attempted sweep creates one durable, path-free aggregate audit; an infrastructure cleanup fault records `cleanup_failed` without exposing diagnostics or changing the completed acquisition.
+
+### Interpretation and limitation
+
+This is local component/default-suite evidence for a future composition seam, not proof that a scheduled production job runs, that a customer can obtain a live preview, or that final previews expire. It neither composes a provider nor implements poison-work quarantine, result expiry, customer live-order forwarding, a real provider call, browser acceptance, deployment, or recovery operations.
+
+### Impact and next action
+
+`P1-03` completes the final bounded P1 reliability slice. All P1 items are now complete as unregistered, explicitly limited seams. The next unlocked product candidate is `P2-01`, only if its curated fixture-AIS labelling remains unambiguous; `DEV-10` browser evidence and Hetzner deployment remain owner-present work.
