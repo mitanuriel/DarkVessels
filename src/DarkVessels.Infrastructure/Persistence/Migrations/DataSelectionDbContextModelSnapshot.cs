@@ -100,8 +100,16 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
+                    b.Property<DateTimeOffset?>("NextAttemptAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("PurchaseOrderId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("RetryCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.Property<string>("SafeMessageCode")
                         .HasMaxLength(128)
@@ -127,6 +135,9 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
                     b.HasIndex("PurchaseOrderId")
                         .IsUnique()
                         .HasDatabaseName("ux_investigations_purchase_order_id");
+
+                    b.HasIndex("SourceMode", "State", "NextAttemptAtUtc")
+                        .HasDatabaseName("ix_investigations_live_retry_claim");
 
                     b.ToTable("investigations", (string)null);
                 });
@@ -300,6 +311,40 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("data_selections", (string)null);
+                });
+
+            modelBuilder.Entity("DarkVessels.Infrastructure.Persistence.PreviewTemporaryFileCleanupAudit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("DeletedFileCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EligibleFileCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("FailedFileCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("OutcomeCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTimeOffset>("RecordedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("StaleBeforeUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecordedAtUtc")
+                        .HasDatabaseName("ix_preview_temporary_file_cleanup_audits_recorded_at_utc");
+
+                    b.ToTable("preview_temporary_file_cleanup_audits", (string)null);
                 });
 
             modelBuilder.Entity("DarkVessels.Infrastructure.Persistence.WorkerHeartbeat", b =>

@@ -47,9 +47,9 @@ public sealed class Investigation
     public string? SafeMessageCode { get; private set; }
 
     /// <summary>
-    /// A normalised, non-sensitive category for a terminal failed outcome.
-    /// It is intentionally absent for queued, active, successful, and
-    /// no-data investigations.
+    /// A normalised, non-sensitive category for a terminal failure or the
+    /// most recently scheduled retry. It is absent while an acquisition is
+    /// actively running and for successful/no-data investigations.
     /// </summary>
     public string? FailureCategory { get; private set; }
 
@@ -61,6 +61,19 @@ public sealed class Investigation
     public Guid PurchaseOrderId { get; private set; }
 
     public InvestigationState State { get; private set; }
+
+    /// <summary>
+    /// The number of automatic transient-failure retries that have been
+    /// durably scheduled. It is never derived from delivery count.
+    /// </summary>
+    public int RetryCount { get; private set; }
+
+    /// <summary>
+    /// The earliest UTC instant at which a queued retry may be claimed. It is
+    /// absent for a new investigation, an active attempt, and a terminal
+    /// investigation.
+    /// </summary>
+    public DateTimeOffset? NextAttemptAtUtc { get; private set; }
 
     public DateTimeOffset? AcquiringAtUtc { get; private set; }
 
@@ -129,8 +142,51 @@ public sealed class Investigation
         }
 
         var occurredAtUtc = timeProvider.GetUtcNow();
+        if (NextAttemptAtUtc is { } nextAttemptAtUtc && occurredAtUtc < nextAttemptAtUtc)
+        {
+            throw new InvalidOperationException("A scheduled retry cannot start before its due time.");
+        }
+
         State = InvestigationState.Acquiring;
-        AcquiringAtUtc = occurredAtUtc;
+        AcquiringAtUtc ??= occurredAtUtc;
+        NextAttemptAtUtc = null;
+        FailureCategory = null;
+        SafeMessageCode = null;
+        AppendEvent(occurredAtUtc);
+    }
+
+    /// <summary>
+    /// Returns a current live investigation to its queue after a classified
+    /// transient provider failure. The next claim must wait until the
+    /// configured due time; no terminal state or result is fabricated.
+    /// </summary>
+    public void ScheduleRetry(
+        TimeProvider timeProvider,
+        string failureCategory,
+        string safeMessageCode,
+        TimeSpan retryDelay)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        ArgumentException.ThrowIfNullOrWhiteSpace(failureCategory);
+        ArgumentException.ThrowIfNullOrWhiteSpace(safeMessageCode);
+        EnsureNotTerminal();
+
+        if (State != InvestigationState.Acquiring)
+        {
+            throw new InvalidOperationException("Only acquiring investigations can schedule a retry.");
+        }
+
+        if (retryDelay <= TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(nameof(retryDelay), "A retry delay must be positive.");
+        }
+
+        var occurredAtUtc = timeProvider.GetUtcNow();
+        State = InvestigationState.Queued;
+        RetryCount = checked(RetryCount + 1);
+        NextAttemptAtUtc = occurredAtUtc.Add(retryDelay);
+        FailureCategory = failureCategory;
+        SafeMessageCode = safeMessageCode;
         AppendEvent(occurredAtUtc);
     }
 

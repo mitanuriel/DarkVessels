@@ -24,6 +24,9 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
 
     public DbSet<WorkerHeartbeat> WorkerHeartbeats => Set<WorkerHeartbeat>();
 
+    public DbSet<PreviewTemporaryFileCleanupAudit> PreviewTemporaryFileCleanupAudits =>
+        Set<PreviewTemporaryFileCleanupAudit>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasPostgresExtension("postgis");
@@ -138,10 +141,14 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
         investigation.Property(item => item.FixtureOutcome).HasMaxLength(64);
         investigation.Property(item => item.SafeMessageCode).HasMaxLength(128);
         investigation.Property(item => item.FailureCategory).HasMaxLength(128);
+        investigation.Property(item => item.RetryCount).HasDefaultValue(0).IsRequired();
+        investigation.Property(item => item.NextAttemptAtUtc);
         investigation.Property(item => item.PurchaseOrderId).IsRequired();
         investigation.HasIndex(item => item.PurchaseOrderId)
             .IsUnique()
             .HasDatabaseName("ux_investigations_purchase_order_id");
+        investigation.HasIndex(item => new { item.SourceMode, item.State, item.NextAttemptAtUtc })
+            .HasDatabaseName("ix_investigations_live_retry_claim");
         purchaseOrder.HasOne(order => order.Investigation)
             .WithOne()
             .HasForeignKey<Investigation>(item => item.PurchaseOrderId)
@@ -220,6 +227,20 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
             .IsRequired();
         workerHeartbeat.Property(heartbeat => heartbeat.LastSuccessfulCycleAtUtc)
             .IsRequired();
+
+        var previewTemporaryFileCleanupAudit = modelBuilder.Entity<PreviewTemporaryFileCleanupAudit>();
+        previewTemporaryFileCleanupAudit.ToTable("preview_temporary_file_cleanup_audits");
+        previewTemporaryFileCleanupAudit.HasKey(audit => audit.Id);
+        previewTemporaryFileCleanupAudit.Property(audit => audit.RecordedAtUtc).IsRequired();
+        previewTemporaryFileCleanupAudit.Property(audit => audit.StaleBeforeUtc).IsRequired();
+        previewTemporaryFileCleanupAudit.Property(audit => audit.EligibleFileCount).IsRequired();
+        previewTemporaryFileCleanupAudit.Property(audit => audit.DeletedFileCount).IsRequired();
+        previewTemporaryFileCleanupAudit.Property(audit => audit.FailedFileCount).IsRequired();
+        previewTemporaryFileCleanupAudit.Property(audit => audit.OutcomeCode)
+            .HasMaxLength(32)
+            .IsRequired();
+        previewTemporaryFileCleanupAudit.HasIndex(audit => audit.RecordedAtUtc)
+            .HasDatabaseName("ix_preview_temporary_file_cleanup_audits_recorded_at_utc");
     }
 }
 
