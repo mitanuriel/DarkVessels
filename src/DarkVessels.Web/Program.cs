@@ -10,6 +10,7 @@ using DarkVessels.Infrastructure.Checkout;
 using DarkVessels.Infrastructure.Offers;
 using DarkVessels.Infrastructure.Orders;
 using DarkVessels.Infrastructure.Operations;
+using DarkVessels.Infrastructure.Performance;
 using DarkVessels.Infrastructure.Persistence;
 using DarkVessels.Infrastructure.Providers;
 using DarkVessels.Infrastructure.Results;
@@ -145,6 +146,7 @@ builder.Services.AddScoped<ICheckoutConfirmationService>(serviceProvider => new 
     Guid.NewGuid,
     serviceProvider.GetRequiredService<TimeProvider>()));
 builder.Services.AddScoped<IPurchaseOrderReadService, PurchaseOrderReadService>();
+builder.Services.AddScoped<IPerformanceEvidenceReadService, PerformanceEvidenceReadService>();
 builder.Services.AddSingleton<ISafeMessageCatalog>(FixtureSafeMessageCatalog.LoadEmbedded());
 builder.Services.AddScoped<IOperationalRecordReadService, OperationalRecordReadService>();
 builder.Services.AddSingleton<IResultPreviewProvider, FixtureResultPreviewProvider>();

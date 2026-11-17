@@ -39,6 +39,7 @@ public sealed class FixtureInvestigationProcessor(
         if (outcome is { Kind: FixtureOutcomeKind.NoData, SafeMessageCode: { } safeMessageCode })
         {
             queuedInvestigation.MarkNoData(timeProvider, safeMessageCode);
+            queuedInvestigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create());
             await database.SaveChangesAsync(cancellationToken);
             return true;
         }
@@ -51,6 +52,7 @@ public sealed class FixtureInvestigationProcessor(
             })
         {
             queuedInvestigation.MarkFailed(timeProvider, failureCategory, failureSafeMessageCode);
+            queuedInvestigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create());
             await database.SaveChangesAsync(cancellationToken);
             return true;
         }
@@ -80,6 +82,7 @@ public sealed class FixtureInvestigationProcessor(
                     previewReference: successResult.PreviewReference,
                     processingSummary: successResult.ProcessingSummary,
                     markerSetId: successResult.MarkerSetId));
+            queuedInvestigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create());
             await database.SaveChangesAsync(cancellationToken);
             return true;
         }

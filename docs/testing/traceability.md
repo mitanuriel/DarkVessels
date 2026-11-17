@@ -49,6 +49,12 @@
 
 `FR-11` retry, `FR-12`, `FR-13`, `FR-17`, and the persisted analyst-review part of `FR-23` are P1. They do not block the P0 acceptance baseline.
 
+## Delivered P1 evidence slice
+
+| P1 story | Functional requirements | Implemented verification | Evidence and limitation |
+| --- | --- | --- | --- |
+| `US-08` Compare acquisition performance | `FR-13` | Domain evidence-shape tests; focused controlled-provider and fixture-worker PostGIS persistence tests; protected Buyer/Analyst PostGIS HTTP report test; isolated migration test | A terminal run gets one persisted record. Fixture values are explicitly unavailable. The unregistered live bridge records observed acquisition duration, lifecycle duration, produced preview bytes, and effective preview limits. The report exposes source plus AOI/date/collection context and never substitutes zero/fixture timing for missing catalogue/product/processing values. It is not an end-to-end live customer benchmark. |
+
 ## Quality-requirement coverage
 
 | Quality requirement | Scenario / verification route |

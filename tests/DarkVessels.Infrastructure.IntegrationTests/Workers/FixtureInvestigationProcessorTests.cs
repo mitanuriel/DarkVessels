@@ -70,6 +70,7 @@ public sealed class FixtureInvestigationProcessorTests
 
         await using var verificationDatabase = new DataSelectionDbContext(options);
         var reloaded = await verificationDatabase.Investigations
+            .Include(investigation => investigation.PerformanceEvidence)
             .SingleAsync(investigation => investigation.Id == InvestigationId);
 
         Assert.True(firstDeliveryProcessed);
@@ -82,6 +83,13 @@ public sealed class FixtureInvestigationProcessorTests
         Assert.Null(reloaded.FailureCategory);
         Assert.Equal(acquiringAtUtc, reloaded.AcquiringAtUtc);
         Assert.Equal(terminalAtUtc, reloaded.TerminalAtUtc);
+        var evidence = Assert.IsType<InvestigationPerformanceEvidence>(reloaded.PerformanceEvidence);
+        Assert.Null(evidence.CatalogueQueryDuration);
+        Assert.Null(evidence.AcquisitionDuration);
+        Assert.Null(evidence.ProcessingDuration);
+        Assert.Null(evidence.TotalJobDuration);
+        Assert.Null(evidence.ProductCount);
+        Assert.Null(evidence.TransferredOrProducedByteCount);
     }
 
     [PostGisFact]

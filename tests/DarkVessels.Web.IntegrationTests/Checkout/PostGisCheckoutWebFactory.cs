@@ -211,6 +211,7 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
                 previewReference: "fixture://v1/previews/fixture-s1-demo.svg",
                 processingSummary: "Simulated fixture processing; no vessel-detection model was run.",
                 markerSetId: "markers-fixture-s1-success"));
+        order.Investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create());
         return order;
     }
 
@@ -289,6 +290,14 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
                 sourceIdentifier: "S1A_IW_GRDH_1SDV_20240919T101500_20240919T101525_055555_06ABCDE_1234",
                 acquiredAtUtc: new DateTimeOffset(2024, 9, 19, 10, 15, 0, TimeSpan.Zero),
                 previewReference: $"preview://v1/{new string('b', 64)}.png"));
+        order.Investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(
+            acquisitionDuration: TimeSpan.FromMilliseconds(842),
+            totalJobDuration: TimeSpan.FromSeconds(3),
+            transferredOrProducedByteCount: 28668,
+            maximumPreviewWidthPixels: 256,
+            maximumPreviewHeightPixels: 256,
+            maximumPreviewBytes: 2 * 1024 * 1024,
+            acquisitionTimeout: TimeSpan.FromSeconds(90)));
         return order;
     }
 
