@@ -2773,3 +2773,42 @@ This is local fixture-profile persistence evidence, not production account readi
 ### Impact and next action
 
 `DEV-02C` closes the observed login-continuity gap and adds direct evidence that stored users can recover stored orders after a fresh authentication and Web-container replacement. The next persistence hardening slice should introduce a controlled Identity migration history and tested backup/restore procedure before remote deployment, then add production account lifecycle controls without broadening the current fixture-demo registration policy.
+
+## LOG-2026-11-17-01 — Atomic live-order Worker transaction proven without application composition
+
+**Phase/task:** Phase 4 controlled live-provider implementation, `DEV-09F-C`\
+**Specification trace:** `US-04` AC1–AC5; `FR-04`, `FR-06` to `FR-08`, `FR-15`, `FR-21`; `QR-02` to `QR-04`, `QR-08`, `QR-09`; partial `AT-LIVE-01..05`, `AT-CTL-01`\
+**Thesis theme:** Durable worker claims, replay/concurrency control, safe terminal outcomes, and bounded failure semantics\
+**Environment:** Local `feature/confirmed-live-worker-transaction`; .NET SDK `10.0.402`; xUnit; controlled in-memory provider; separately named disposable PostGIS Compose project through the already-running Colima Docker daemon at `127.0.0.1:55449`; no CDSE request, credential access, Worker/Web live registration, customer live route, retained preview artefact, deployment action, or change to the demonstration database
+
+### Question or hypothesis
+
+Can one Worker-facing boundary atomically claim a confirmed live order from persisted queued state, prevent a concurrent/replayed delivery from calling the provider again, reconstruct the request only from trusted persistence, and durably apply the controlled terminal outcome?
+
+### Method or change
+
+The first test was compile-red with `CS0246`, confirming that `ConfirmedLiveOrderWorkerTransaction` did not exist. The new Infrastructure-only boundary accepts only EF options, the existing unregistered `ProviderTerminalOutcomeProcessor`, and a clock. It accepts neither an order/selection/investigation identifier nor a browser/provider request.
+
+It uses a short read-committed PostgreSQL transaction and `FOR UPDATE SKIP LOCKED` to select one exact-`live`, `Queued` investigation. After loading its events it records `Acquiring`, saves, and commits before provider I/O. A new context then reloads the order, selected-offer snapshot, linked selection, investigation, and events. The existing processor reconstructs the bounded provider request and applies only typed success, no-data, or closed failure outcomes; `SaveChanges` persists the resulting terminal event and, on success, the safe result in one database transaction.
+
+The claim deliberately persists before provider I/O. If cancellation, an untyped exception, or terminal persistence failure happens afterwards, the database record remains `Acquiring` and a later delivery does not replay the provider. Preview compensation, retention, and poison-work quarantine remain intentionally unimplemented and the boundary is not registered into either application composition.
+
+### Evidence
+
+- The initial focused test command failed only with the expected missing-type `CS0246`; it passed after implementation.
+- Five focused `ConfirmedLiveOrderWorkerTransactionTests` passed sequentially against the isolated `darkvessels_test` database: success plus replay no-op, two-worker concurrent claim exclusion, typed no-data, a typed timeout failure with only safe category/code, and an untyped post-claim exception with no provider replay.
+- The full ordinary Infrastructure `Category=PostGIS` profile completed successfully against the same isolated database. Migration/adoption-profile cases remained explicitly skipped because they require their separate dedicated migration database and this slice does not change migrations.
+- Required local verification passed: formatter verification; warning-as-error Release build with `0` warnings and `0` errors; Domain `88/88`; ordinary Infrastructure `256` passed with `48` explicit PostGIS/live skips; Web `130` passed with `18` explicit PostGIS skips; and `git diff --check` found no whitespace errors.
+- The first attempted database run used the unavailable `desktop-linux` Docker context and received connection refusals on the dedicated port. Inspection found the existing Colima daemon; the final test used only its new `darkvessels-live-worker-transaction-test` Compose project and port `55449`. That container and its project network were removed after verification; the existing demonstration and smoke containers were not stopped, reset, or removed.
+
+### Observed result
+
+The transaction claims one persisted live investigation exactly once before it calls the provider. The controlled concurrency test proves the second Worker receives no work while the first claim is active, and later replays observe non-queued work. Safe provider outcomes persist their expected terminal state, while an untyped post-claim fault cannot create a duplicate provider effect.
+
+### Interpretation and limitation
+
+This is a controlled local PostGIS proof, not a real Copernicus or customer-flow result. The test order is explicitly prepared through the domain factory; the Web application still cannot create a live selection/order and neither Web nor Worker resolves this transaction or the real adapter. A result preview can remain unreferenced if provider storage succeeds and terminal persistence later fails; no compensation/cleanup policy, retention process, or poison-work quarantine exists yet. The retained `Acquiring` state is a deliberate no-duplicate-call boundary, not a recovery mechanism.
+
+### Impact and next action
+
+`DEV-09F-C` closes the atomic claim/fresh-reload foundation for a future live Worker path while preserving the fixture-first composition. The next separately scoped work is source-aware authorised live-result presentation and the operational decisions/tests for preview compensation, retention, and malformed/poison-work quarantine. Only after those safeguards may an explicit owner-approved change consider application composition; no live network check is authorised by this slice.
