@@ -148,6 +148,7 @@ public sealed class OperationalRecordReadServiceTests
 
         await using var database = new DataSelectionDbContext(options);
         await database.Database.EnsureCreatedAsync();
+        await database.OperationalReviews.ExecuteDeleteAsync();
         await database.InvestigationResults.ExecuteDeleteAsync();
         await database.InvestigationEvents.ExecuteDeleteAsync();
         await database.Investigations.ExecuteDeleteAsync();

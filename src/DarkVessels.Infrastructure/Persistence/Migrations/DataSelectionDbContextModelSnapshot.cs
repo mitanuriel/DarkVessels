@@ -24,6 +24,29 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "postgis");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("DarkVessels.Domain.Checkout.OperationalReview", b =>
+                {
+                    b.Property<Guid>("PurchaseOrderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("ReviewedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReviewerUserId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("PurchaseOrderId");
+
+                    b.ToTable("operational_reviews", (string)null);
+                });
+
             modelBuilder.Entity("DarkVessels.Domain.Checkout.PurchaseOrder", b =>
                 {
                     b.Property<Guid>("Id")
@@ -287,6 +310,16 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
                     b.ToTable("worker_heartbeats", (string)null);
                 });
 
+            modelBuilder.Entity("DarkVessels.Domain.Checkout.OperationalReview", b =>
+                {
+                    b.HasOne("DarkVessels.Domain.Checkout.PurchaseOrder", null)
+                        .WithOne("OperationalReview")
+                        .HasForeignKey("DarkVessels.Domain.Checkout.OperationalReview", "PurchaseOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_operational_reviews_purchase_orders_purchase_order_id");
+                });
+
             modelBuilder.Entity("DarkVessels.Domain.Checkout.PurchaseOrder", b =>
                 {
                     b.HasOne("DarkVessels.Infrastructure.Persistence.PersistedDataSelection", null)
@@ -455,6 +488,8 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
                 {
                     b.Navigation("Investigation")
                         .IsRequired();
+
+                    b.Navigation("OperationalReview");
                 });
 
             modelBuilder.Entity("DarkVessels.Domain.Investigations.Investigation", b =>

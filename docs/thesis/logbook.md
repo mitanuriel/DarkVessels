@@ -2923,3 +2923,42 @@ This is measurement plumbing and controlled local evidence, not a benchmark. The
 ### Impact and next action
 
 `P1-02` is complete as a bounded report/evidence slice: it records and reports only values that exist at the current boundaries. The remaining P1 retry, retention, and analyst-review work remains separate. The next unlocked product work cannot infer retention or poison-work policy; those require their documented decision before implementation. Any future live-composition change must keep the unavailable semantics and add collection points for catalogue/product/processing metrics rather than backfilling estimates.
+
+## LOG-2026-11-17-05 — Persisted analyst operational review proven without changing acquisition results
+
+**Phase/task:** P1 follow-up, `P1-04`\
+**Specification trace:** `US-13` AC1–AC3; persisted-review portion of `FR-23`; `QR-01`, `QR-07`, `QR-12`, `QR-14`, `QR-16`\
+**Thesis theme:** Role-bounded operational verification, immutability, audit retention, and test-first schema evolution\
+**Environment:** Local `feature/analyst-review-foundation`; .NET SDK `10.0.402`; xUnit; fixture identities; a fresh separately named disposable PostGIS Compose project at `127.0.0.1:55457` plus migration database at `127.0.0.1:54349` through the existing Colima daemon; no Copernicus call, credential access, live worker composition, demonstration-database access, retained test container, or deployment action
+
+### Question or hypothesis
+
+Can a same-organisation maritime analyst record whether a completed delivery is operationally usable while retaining the original acquisition result and avoiding any scientific or vessel-detection conclusion?
+
+### Method or change
+
+The first domain tests specified that a review is possible only after `Succeeded`, `NoData`, or `Failed`; it must carry a UTC timestamp and one of the two closed statuses `Usable` or `RequiresFollowUp`; and neither a queued order nor a second review can mutate the record. `OperationalReview` is therefore a one-to-one record keyed by `PurchaseOrderId`, separate from `Investigation` and `InvestigationResult`.
+
+The Infrastructure write boundary accepts only an order ID, trusted `RequestingUser`, and closed status. It accepts only the Maritime Analyst role, filters the order to the analyst's organisation, loads its persisted lifecycle, derives reviewer identity and time server-side, and treats invisible/non-terminal records as one unavailable result. A competing/repeated submission cannot overwrite the first review. The customer-facing read boundary materialises the review with an otherwise visible order, so an authorised Buyer or same-organisation Analyst can see its labelled status but not the reviewer identity.
+
+The Analyst-only, antiforgery-protected `/orders/{id}/operational-review` page shows selected-offer provenance, safe lifecycle events, an authorised preview where available, and normalised failure category/message code only when the order failed. Its form offers only `Usable` and `Requires follow-up`, explicitly calls the record an operational usability check, and states that it is not a scientific detection conclusion. A generated fourth migration creates `operational_reviews`; its down path refuses to remove the table if a review exists.
+
+### Evidence
+
+- Domain tests passed `96/96`, including terminal-only creation, UTC/closed-status validation, single-record immutability, and preservation of the terminal acquisition state.
+- Protected default Web contracts passed `9/9` for the review/order-detail surface: Analyst-only entry, trusted identity forwarding, antiforgery validation, safe status visibility, and reviewer-identity non-disclosure. The complete default Web regression passed `137` with `21` explicit PostGIS skips.
+- Three focused disposable-PostGIS service tests passed: same-organisation record persistence, role/organisation/lifecycle rejection with no review, and repeated-submission non-overwrite.
+- One protected disposable-PostGIS HTTP test passed: an Analyst recorded `Usable`, the original fixture result remained unchanged, the owner saw the status but no analyst identity, and the owner's direct review route was denied.
+- Eight isolated operational-migration tests passed. They include latest-schema migration/adoption coverage and the new refusal to down-migrate when an `operational_reviews` row would be discarded. The ordinary Infrastructure regression passed `259` with `55` explicit PostGIS/live skips; the client coverage suite and formatter verification passed.
+
+### Observed result
+
+The platform now stores a narrow, auditable operational delivery check without allowing it to rewrite source provenance, preview metadata, lifecycle state, or the result's non-detection claim. The reviewer, time, and closed status exist durably; authorised users receive only the status needed to understand the organisation's usability check.
+
+### Interpretation and limitation
+
+This is a local fixture and synthetic persistence proof, not a scientific review, a vessel-detection result, a multi-review workflow, or an organisational approval process. There is intentionally no free-text note, amendment/history capability, cross-organisation review, reviewer-identity display, notification, operator browse route, browser usability study, live customer order, or deployment claim. The review's `Usable` status means the delivery can be checked operationally; it does not validate imagery quality for research or detect any vessel.
+
+### Impact and next action
+
+`P1-04` is complete as the smallest persisted analyst-review slice. The remaining P1 retry and temporary-retention work still lack the required configured policy decisions (retry kinds/count/schedule, and retained-file age/store/cleanup contract) and remain parked rather than inferred. `P2-01` remains gated on completion of all P1 work and unambiguous labelling.

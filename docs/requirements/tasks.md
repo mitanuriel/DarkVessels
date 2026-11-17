@@ -108,7 +108,7 @@ All tasks below are blocked until Gate A passes. Their ordering is intentional: 
 | P1-01 | Add bounded retry and idempotent repeated-delivery handling. | US-06, FR-11, FR-12 | Parked |
 | P1-02 | Add formal performance-comparison view/report. | US-08, FR-13 | Done (bounded evidence slice) — terminal fixture and live-seam flows persist one explicit nullable evidence row; `/performance` applies Buyer-own/Analyst-same-organisation visibility and shows source, selection/AOI/date/collection context, captured live acquisition/bytes/lifecycle/bounds, and `Unavailable` for uncollected catalogue/product/processing fields. The unregistered live bridge is not customer composition or a benchmark. |
 | P1-03 | Add temporary-file retention and cleanup automation. | US-10, FR-17 | Parked |
-| P1-04 | Add persisted maritime-analyst operational review. | US-13, FR-23 | Parked |
+| P1-04 | Add persisted maritime-analyst operational review. | US-13, FR-23 | Done — a terminal order accepts one immutable `Usable` or `Requires follow-up` record only from a same-organisation Maritime Analyst. Reviewer, UTC timestamp, and status are persisted separately from the acquisition result; authorised users see the labelled operational-usability status, while only analysts can enter it. |
 | P2-01 | Consider curated fixture-AIS matching only if all P0/P1 work is complete and its labelling is unambiguous. | Feasibility boundary in specs | Parked |
 
 ## Definition of Ready

@@ -72,6 +72,40 @@ public sealed class OrderDetailsTests(CheckoutWebFactory factory) : IClassFixtur
         Assert.DoesNotContain("org-alpha", html, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task GetOrder_WhenAnOperationalUsabilityCheckExists_ShowsItsStatusToAuthorisedUsersButOnlyOffersTheAnalystRouteToAnAnalyst()
+    {
+        factory.ResetCheckoutServices();
+        var order = CreateFailedOrder();
+        order.RecordOperationalReview(OperationalReview.Record(
+            reviewerUserId: "analyst-a",
+            reviewedAtUtc: new DateTimeOffset(2026, 11, 17, 12, 30, 0, TimeSpan.Zero),
+            status: OperationalReviewStatus.RequiresFollowUp));
+        factory.OrderReadService.Result = order;
+        using var buyerClient = CreateNoRedirectClient();
+        await SignInAsync(buyerClient, "buyer-a", OrderPath());
+
+        var buyerResponse = await buyerClient.GetAsync(OrderPath());
+        var buyerHtml = await buyerResponse.Content.ReadAsStringAsync();
+
+        using var analystClient = CreateNoRedirectClient();
+        await SignInAsync(analystClient, "analyst-a", OrderPath());
+        var analystResponse = await analystClient.GetAsync(OrderPath());
+        var analystHtml = await analystResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, buyerResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, analystResponse.StatusCode);
+        Assert.Contains("id=\"order-operational-review-status\"", buyerHtml, StringComparison.Ordinal);
+        Assert.Contains("Requires follow-up", buyerHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"order-operational-review\"", buyerHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"order-operational-review-status\"", analystHtml, StringComparison.Ordinal);
+        Assert.Contains("Requires follow-up", analystHtml, StringComparison.Ordinal);
+        Assert.Contains("id=\"order-operational-review\"", analystHtml, StringComparison.Ordinal);
+        Assert.Contains($"href=\"/orders/{OrderId:D}/operational-review\"", analystHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("analyst-a", buyerHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("analyst-a", analystHtml, StringComparison.Ordinal);
+    }
+
     private HttpClient CreateNoRedirectClient() => factory.CreateClient(new WebApplicationFactoryClientOptions
     {
         AllowAutoRedirect = false

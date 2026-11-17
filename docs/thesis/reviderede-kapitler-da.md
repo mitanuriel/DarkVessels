@@ -20,6 +20,8 @@ En ordre er knyttet til en undersøgelse med en tydelig livscyklus. Et job går 
 
 Resultatvisningen er kildebevidst. Fixture-resultater kan vise tydeligt mærkede, simulerede markører. Et live-resultat viser derimod kun sikker proveniens, tidspunkt, behandlingstid og en fast tekst om, at previewet ikke er en fartøjsdetektion. Resultatsiden indeholder ikke resultat-id, filsti eller den opaque `preview://`-reference. Den nuværende webkomposition kan derfor heller ikke udlevere en live preview-fil. Denne begrænsning er bevidst: adgang til filsystemet og provider-kredentialer er ikke blevet koblet ind i kundevejen.
 
+En maritim analytiker kan desuden udføre én afgrænset operationel anvendelighedskontrol på en afsluttet ordre fra sin egen organisation. Kontrollen har kun udfaldene `Usable` og `Requires follow-up`. Systemet gemmer den autentificerede analytiker, et UTC-tidspunkt og udfaldet som en separat post; den oprindelige preview, proveniens og livscyklus ændres ikke. Ordreejeren kan se, at der foreligger en operationel status, men ikke analytikerens identitet. Dermed kan projektet kontrollere, om leveringsforløbet er brugbart i organisationen, uden at påstå, at en analytiker har valideret en skibsdetektion eller foretaget videnskabelig analyse.
+
 ### 3.3 Data, sikkerhed og begrænsninger
 
 Det primære demonstrationsflow er offline og fixture-baseret. Brugeren kan oprette en konto til demonstrationen, afgrænse et område på kortet, vælge en gyldig periode, bekræfte et simuleret køb og efterfølgende se en beskyttet ordre og et resultat. En køber kan kun se egne data, mens en maritim analytiker kun kan se data fra sin egen organisation. Ukendte og uautoriserede ressourcer returnerer samme sikre `404`-grænse, så systemet ikke afslører, om en ordre findes.
@@ -50,11 +52,13 @@ Alle ændringer udvikles på korte feature branches og samles gennem pull reques
 
 Denne proces er tæt koblet til dokumentationen. Acceptance catalogue beskriver forventet adfærd, traceability forbinder den med krav, og logbogen registrerer, hvad en konkret test faktisk viste. Når en test bruger en ny PostGIS-container, registreres også, at den almindelige demonstration ikke blev påvirket. Det er nødvendigt, fordi flere tests bevidst nulstiller deres egen database.
 
+Et konkret eksempel er den operationelle review-funktion. Først beskrev jeg den som én immutabel status adskilt fra resultatet og skrev domænetests for terminal tilstand, tilladte udfald og afvisning af en gentagen review. Derefter blev persistence- og HTTP-tests brugt til at dokumentere, at en Analyst fra samme organisation kan indsende status med antiforgery-beskyttelse, mens Buyer og Platform Operator afvises. Til sidst blev der tilføjet en database-migration, hvis rollback eksplicit nægter at slette eksisterende reviews. Det viser, at kvaliteten ikke kun er en grøn brugerflade, men også beskyttelse af allerede registreret audit-information.
+
 ### 5.2 Eksempel på testniveauer
 
 Kvalitetssikringen bruger flere testniveauer. Domain-tests kontrollerer regler uden infrastruktur. Infrastructure-tests kontrollerer providergrænser, persistence og livscyklus. PostGIS-tests kører kun mod en eksplicit, lokal og midlertidig database. Web-tests kontrollerer autorisation, sikre `404`-grænser og det HTML, som den beskyttede bruger ser. Denne opdeling gjorde det muligt at teste preview-kompensationen med både filsystemtest og en kontrolleret databasefejl uden at starte den reelle provider.
 
-På tidspunktet for denne revision var den almindelige lokale regression grøn med 88 Domain-tests, 258 Infrastructure-tests og 131 Web-tests. De tests, der kræver PostGIS eller en eksplicit live-providerprofil, springes bevidst over i den almindelige kørsel. De køres i stedet målrettet mod en separat container. Testtallene er øjebliksbilleder; den vigtigste evidens er kommandoerne og resultaterne i projektets logbog og CI-historik.
+På tidspunktet for denne revision var den almindelige lokale regression grøn med 96 Domain-tests, 259 Infrastructure-tests og 137 Web-tests. De tests, der kræver PostGIS eller en eksplicit live-providerprofil, springes bevidst over i den almindelige kørsel. De køres i stedet målrettet mod en separat container. Testtallene er øjebliksbilleder; den vigtigste evidens er kommandoerne og resultaterne i projektets logbog og CI-historik.
 
 ### 5.3 Næste kvalitetstrin
 
