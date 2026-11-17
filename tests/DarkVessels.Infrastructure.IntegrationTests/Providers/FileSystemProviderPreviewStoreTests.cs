@@ -241,6 +241,70 @@ public sealed class FileSystemProviderPreviewStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task CleanupTemporaryFilesAsync_WhenOnlyStalePrivateStagingFilesAreEligible_DeletesThemWithoutTouchingPublishedOrUnknownFiles()
+    {
+        var store = CreateStore();
+        var nowUtc = new DateTimeOffset(2026, 11, 17, 12, 0, 0, TimeSpan.Zero);
+        var stalePath = Path.Combine(_rootPath, $".preview-{Guid.NewGuid():N}.tmp");
+        var freshPath = Path.Combine(_rootPath, $".preview-{Guid.NewGuid():N}.tmp");
+        var unknownPath = Path.Combine(_rootPath, ".preview-not-a-generated-token.tmp");
+        await File.WriteAllBytesAsync(stalePath, [1], CancellationToken.None);
+        await File.WriteAllBytesAsync(freshPath, [2], CancellationToken.None);
+        await File.WriteAllBytesAsync(unknownPath, [3], CancellationToken.None);
+        File.SetLastWriteTimeUtc(stalePath, nowUtc.AddHours(-25).UtcDateTime);
+        File.SetLastWriteTimeUtc(freshPath, nowUtc.AddHours(-23).UtcDateTime);
+        var stored = await store.StoreAsync(
+            new MemoryStream(CreatePng(32, 16)),
+            CreateRequest(),
+            CancellationToken.None);
+
+        var cleanup = await store.CleanupTemporaryFilesAsync(
+            nowUtc.AddHours(-24),
+            CancellationToken.None);
+
+        Assert.Equal(1, cleanup.EligibleFileCount);
+        Assert.Equal(1, cleanup.DeletedFileCount);
+        Assert.Equal(0, cleanup.FailedFileCount);
+        Assert.False(File.Exists(stalePath));
+        Assert.True(File.Exists(freshPath));
+        Assert.True(File.Exists(unknownPath));
+        Assert.NotNull(await store.ReadAsync(
+            Assert.IsType<StoredProviderPreview>(stored).PreviewReference,
+            maximumBytes: 1024,
+            CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task CleanupTemporaryFilesAsync_WhenAStaleCandidateIsASymbolicLink_LeavesTheLinkAndItsTargetUntouched()
+    {
+        var store = CreateStore();
+        var targetPath = $"{_rootPath}-retention-target.tmp";
+        var linkPath = Path.Combine(_rootPath, $".preview-{Guid.NewGuid():N}.tmp");
+        await File.WriteAllBytesAsync(targetPath, [1], CancellationToken.None);
+        File.CreateSymbolicLink(linkPath, targetPath);
+
+        try
+        {
+            File.SetLastWriteTimeUtc(targetPath, new DateTime(2026, 11, 16, 11, 0, 0, DateTimeKind.Utc));
+
+            var cleanup = await store.CleanupTemporaryFilesAsync(
+                new DateTimeOffset(2026, 11, 16, 12, 0, 0, TimeSpan.Zero),
+                CancellationToken.None);
+
+            Assert.Equal(0, cleanup.EligibleFileCount);
+            Assert.Equal(0, cleanup.DeletedFileCount);
+            Assert.Equal(0, cleanup.FailedFileCount);
+            Assert.True(File.Exists(linkPath));
+            Assert.True(File.Exists(targetPath));
+        }
+        finally
+        {
+            File.Delete(linkPath);
+            File.Delete(targetPath);
+        }
+    }
+
+    [Fact]
     public async Task ReadAsync_WhenOpaqueFileIsASymbolicLink_ReturnsNoContent()
     {
         var store = CreateStore();

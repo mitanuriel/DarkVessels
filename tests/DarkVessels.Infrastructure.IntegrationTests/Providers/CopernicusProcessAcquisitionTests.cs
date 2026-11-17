@@ -881,5 +881,10 @@ public sealed class CopernicusProcessAcquisitionTests
             string? previewReference,
             CancellationToken cancellationToken = default) =>
             Task.FromResult(false);
+
+        public Task<PreviewTemporaryFileCleanupResult> CleanupTemporaryFilesAsync(
+            DateTimeOffset staleBeforeUtc,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(new PreviewTemporaryFileCleanupResult(0, 0, 0));
     }
 }

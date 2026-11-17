@@ -2,6 +2,7 @@ using DarkVessels.Domain.Checkout;
 using DarkVessels.Domain.Investigations;
 using DarkVessels.Domain.Offers;
 using DarkVessels.Infrastructure.Persistence;
+using DarkVessels.Infrastructure.Providers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -25,6 +26,8 @@ public sealed class OperationalSchemaMigrationTests
         "20261117111536_AddOperationalLifecycleMeasurements";
     private const string BoundedLiveRetriesMigration =
         "20261117171130_AddBoundedLiveRetries";
+    private const string PreviewTemporaryFileCleanupAuditsMigration =
+        "20261117173505_AddPreviewTemporaryFileCleanupAudits";
 
     [OperationalMigrationPostGisFact]
     [Trait("Category", "PostGIS")]
@@ -37,7 +40,7 @@ public sealed class OperationalSchemaMigrationTests
             await database.Database.MigrateAsync();
 
             Assert.Equal(
-                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration, BoundedLiveRetriesMigration],
+                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration, BoundedLiveRetriesMigration, PreviewTemporaryFileCleanupAuditsMigration],
                 await database.Database.GetAppliedMigrationsAsync());
             Assert.Empty(await database.Database.GetPendingMigrationsAsync());
 
@@ -121,7 +124,7 @@ public sealed class OperationalSchemaMigrationTests
 
             Assert.Equal(OperationalSchemaBaselineAdoptionStatus.Adopted, adoptionStatus);
             Assert.Equal(
-                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration, BoundedLiveRetriesMigration],
+                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration, BoundedLiveRetriesMigration, PreviewTemporaryFileCleanupAuditsMigration],
                 await database.Database.GetAppliedMigrationsAsync());
 
             database.DataSelections.Add(CreateLiveSelection());
@@ -343,6 +346,38 @@ public sealed class OperationalSchemaMigrationTests
         var investigation = await verificationDatabase.Investigations.SingleAsync();
         Assert.Equal(1, investigation.RetryCount);
         Assert.NotNull(investigation.NextAttemptAtUtc);
+    }
+
+    [OperationalMigrationPostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task MigrateAsync_DownWhenPreviewTemporaryFileCleanupAuditsExist_RefusesToDiscardTheRecordedValues()
+    {
+        var options = CreateOptions();
+        await using (var database = new DataSelectionDbContext(options))
+        {
+            await database.Database.EnsureDeletedAsync();
+            await database.Database.MigrateAsync();
+            database.PreviewTemporaryFileCleanupAudits.Add(
+                PreviewTemporaryFileCleanupAudit.Create(
+                    new DateTimeOffset(2026, 11, 17, 12, 0, 0, TimeSpan.Zero),
+                    new DateTimeOffset(2026, 11, 16, 12, 0, 0, TimeSpan.Zero),
+                    new PreviewTemporaryFileCleanupResult(2, 2, 0)));
+            await database.SaveChangesAsync();
+
+            var exception = await Assert.ThrowsAsync<PostgresException>(() =>
+                database.GetService<IMigrator>().MigrateAsync(OperationalLifecycleMeasurementsMigration));
+
+            Assert.Contains(
+                "Cannot remove recorded preview temporary-file cleanup audits by down migration.",
+                exception.MessageText,
+                StringComparison.Ordinal);
+        }
+
+        await using var verificationDatabase = new DataSelectionDbContext(options);
+        Assert.Equal(
+            [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration, BoundedLiveRetriesMigration, PreviewTemporaryFileCleanupAuditsMigration],
+            await verificationDatabase.Database.GetAppliedMigrationsAsync());
+        Assert.Equal(1, await verificationDatabase.PreviewTemporaryFileCleanupAudits.CountAsync());
     }
 
     [OperationalMigrationPostGisFact]

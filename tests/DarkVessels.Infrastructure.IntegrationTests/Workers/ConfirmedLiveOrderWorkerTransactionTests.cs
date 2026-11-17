@@ -502,6 +502,11 @@ public sealed class ConfirmedLiveOrderWorkerTransactionTests
 
             return Task.FromResult(true);
         }
+
+        public Task<PreviewTemporaryFileCleanupResult> CleanupTemporaryFilesAsync(
+            DateTimeOffset staleBeforeUtc,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(new PreviewTemporaryFileCleanupResult(0, 0, 0));
     }
 
     private sealed class ThrowOnSecondSaveChangesInterceptor : SaveChangesInterceptor

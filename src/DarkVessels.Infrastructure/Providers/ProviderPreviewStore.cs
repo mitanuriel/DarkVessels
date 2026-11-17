@@ -20,6 +20,10 @@ public interface IProviderPreviewStore
     Task<bool> DeleteAsync(
         string? previewReference,
         CancellationToken cancellationToken = default);
+
+    Task<PreviewTemporaryFileCleanupResult> CleanupTemporaryFilesAsync(
+        DateTimeOffset staleBeforeUtc,
+        CancellationToken cancellationToken = default);
 }
 
 public sealed class ProviderPreviewStorageRequest
@@ -70,6 +74,15 @@ public sealed record ProviderPreviewContent(
     int Height);
 
 /// <summary>
+/// Safe aggregate counts from a preview-store staging-file sweep. It exposes
+/// no file name, path, exception, preview reference, or content.
+/// </summary>
+public sealed record PreviewTemporaryFileCleanupResult(
+    int EligibleFileCount,
+    int DeletedFileCount,
+    int FailedFileCount);
+
+/// <summary>
 /// Stores bounded PNG previews under server-generated names and exposes only
 /// opaque references. The configured storage root never crosses this boundary.
 /// </summary>
@@ -78,6 +91,8 @@ public sealed class FileSystemProviderPreviewStore : IProviderPreviewStore
     private const string PngContentType = "image/png";
     private const string ReferencePrefix = "preview://v1/";
     private const string ReferenceSuffix = ".png";
+    private const string TemporaryFilePrefix = ".preview-";
+    private const string TemporaryFileSuffix = ".tmp";
     private const int TokenLength = 64;
     private const int MaximumPublishAttempts = 8;
     private const int MaximumReadDimensionPixels = 1024;
@@ -338,6 +353,74 @@ public sealed class FileSystemProviderPreviewStore : IProviderPreviewStore
         {
             return Task.FromResult(false);
         }
+    }
+
+    /// <summary>
+    /// Removes only exact, stale, private staging names created by this store.
+    /// Published opaque previews are intentionally outside the retention
+    /// boundary so successful result references remain available.
+    /// </summary>
+    public Task<PreviewTemporaryFileCleanupResult> CleanupTemporaryFilesAsync(
+        DateTimeOffset staleBeforeUtc,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        EnsureStorageRoot();
+
+        var eligibleFileCount = 0;
+        var deletedFileCount = 0;
+        var failedFileCount = 0;
+        var staleBefore = staleBeforeUtc.UtcDateTime;
+        foreach (var candidatePath in Directory.EnumerateFileSystemEntries(_rootPath))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                if (!IsOwnedTemporaryFileName(Path.GetFileName(candidatePath)))
+                {
+                    continue;
+                }
+
+                var attributes = File.GetAttributes(candidatePath);
+                if (attributes.HasFlag(FileAttributes.Directory) ||
+                    attributes.HasFlag(FileAttributes.ReparsePoint) ||
+                    File.GetLastWriteTimeUtc(candidatePath) > staleBefore)
+                {
+                    continue;
+                }
+
+                eligibleFileCount++;
+                if (IsReparsePoint(candidatePath))
+                {
+                    continue;
+                }
+
+                File.Delete(candidatePath);
+                deletedFileCount++;
+            }
+            catch (FileNotFoundException)
+            {
+                // A concurrent completion or cleanup made this candidate safe.
+            }
+            catch (DirectoryNotFoundException)
+            {
+                // The storage root is revalidated before every sweep.
+                throw;
+            }
+            catch (IOException)
+            {
+                failedFileCount++;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                failedFileCount++;
+            }
+        }
+
+        return Task.FromResult(new PreviewTemporaryFileCleanupResult(
+            eligibleFileCount,
+            deletedFileCount,
+            failedFileCount));
     }
 
     private void EnsureStorageRoot()
@@ -699,6 +782,28 @@ public sealed class FileSystemProviderPreviewStore : IProviderPreviewStore
         }
 
         token = candidate.ToString();
+        return true;
+    }
+
+    private static bool IsOwnedTemporaryFileName(string fileName)
+    {
+        const int temporaryTokenLength = 32;
+        if (fileName.Length != TemporaryFilePrefix.Length + temporaryTokenLength + TemporaryFileSuffix.Length ||
+            !fileName.StartsWith(TemporaryFilePrefix, StringComparison.Ordinal) ||
+            !fileName.EndsWith(TemporaryFileSuffix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var token = fileName.AsSpan(TemporaryFilePrefix.Length, temporaryTokenLength);
+        foreach (var character in token)
+        {
+            if (!char.IsAsciiDigit(character) && character is not (>= 'a' and <= 'f'))
+            {
+                return false;
+            }
+        }
+
         return true;
     }
 
