@@ -1,4 +1,37 @@
+using System.Runtime.CompilerServices;
+
 namespace DarkVessels.Domain.Investigations;
+
+/// <summary>
+/// The measurements captured when an investigation reaches a terminal state.
+/// Omitted properties are explicitly unavailable rather than zero.
+/// </summary>
+public sealed class InvestigationPerformanceEvidenceInput
+{
+    public TimeSpan? CatalogueQueryDuration { get; init; }
+
+    public TimeSpan? AcquisitionDuration { get; init; }
+
+    public TimeSpan? ProcessingDuration { get; init; }
+
+    public TimeSpan? TotalJobDuration { get; init; }
+
+    public TimeSpan? QueueAge { get; init; }
+
+    public int? RetryCount { get; init; }
+
+    public int? ProductCount { get; init; }
+
+    public long? TransferredOrProducedByteCount { get; init; }
+
+    public int? MaximumPreviewWidthPixels { get; init; }
+
+    public int? MaximumPreviewHeightPixels { get; init; }
+
+    public long? MaximumPreviewBytes { get; init; }
+
+    public TimeSpan? AcquisitionTimeout { get; init; }
+}
 
 /// <summary>
 /// A durable, explicitly nullable measurement record for one terminal
@@ -12,55 +45,27 @@ public sealed class InvestigationPerformanceEvidence
     {
     }
 
-    private InvestigationPerformanceEvidence(
-        TimeSpan? catalogueQueryDuration,
-        TimeSpan? acquisitionDuration,
-        TimeSpan? processingDuration,
-        TimeSpan? totalJobDuration,
-        TimeSpan? queueAge,
-        int? retryCount,
-        int? productCount,
-        long? transferredOrProducedByteCount,
-        int? maximumPreviewWidthPixels,
-        int? maximumPreviewHeightPixels,
-        long? maximumPreviewBytes,
-        TimeSpan? acquisitionTimeout)
+    private InvestigationPerformanceEvidence(InvestigationPerformanceEvidenceInput input)
     {
-        EnsureNonNegative(catalogueQueryDuration, nameof(catalogueQueryDuration));
-        EnsureNonNegative(acquisitionDuration, nameof(acquisitionDuration));
-        EnsureNonNegative(processingDuration, nameof(processingDuration));
-        EnsureNonNegative(totalJobDuration, nameof(totalJobDuration));
-        EnsureNonNegative(queueAge, nameof(queueAge));
+        ArgumentNullException.ThrowIfNull(input);
 
-        if (retryCount is < 0)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(retryCount),
-                "Retry count cannot be negative when measured.");
-        }
+        EnsureNonNegative(input.CatalogueQueryDuration);
+        EnsureNonNegative(input.AcquisitionDuration);
+        EnsureNonNegative(input.ProcessingDuration);
+        EnsureNonNegative(input.TotalJobDuration);
+        EnsureNonNegative(input.QueueAge);
+        EnsureNonNegative(input.RetryCount, "Retry count cannot be negative when measured.");
+        EnsureNonNegative(input.ProductCount, "Product count cannot be negative when measured.");
+        EnsureNonNegative(input.TransferredOrProducedByteCount, "Byte count cannot be negative when measured.");
 
-        if (productCount is < 0)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(productCount),
-                "Product count cannot be negative when measured.");
-        }
-
-        if (transferredOrProducedByteCount is < 0)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(transferredOrProducedByteCount),
-                "Byte count cannot be negative when measured.");
-        }
-
-        var hasAnyAcquisitionBound = maximumPreviewWidthPixels is not null ||
-            maximumPreviewHeightPixels is not null ||
-            maximumPreviewBytes is not null ||
-            acquisitionTimeout is not null;
-        var hasAllAcquisitionBounds = maximumPreviewWidthPixels is not null &&
-            maximumPreviewHeightPixels is not null &&
-            maximumPreviewBytes is not null &&
-            acquisitionTimeout is not null;
+        var hasAnyAcquisitionBound = input.MaximumPreviewWidthPixels is not null ||
+            input.MaximumPreviewHeightPixels is not null ||
+            input.MaximumPreviewBytes is not null ||
+            input.AcquisitionTimeout is not null;
+        var hasAllAcquisitionBounds = input.MaximumPreviewWidthPixels is not null &&
+            input.MaximumPreviewHeightPixels is not null &&
+            input.MaximumPreviewBytes is not null &&
+            input.AcquisitionTimeout is not null;
         if (hasAnyAcquisitionBound && !hasAllAcquisitionBounds)
         {
             throw new ArgumentException(
@@ -69,30 +74,24 @@ public sealed class InvestigationPerformanceEvidence
 
         if (hasAllAcquisitionBounds)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(
-                maximumPreviewWidthPixels!.Value,
-                nameof(maximumPreviewWidthPixels));
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(
-                maximumPreviewHeightPixels!.Value,
-                nameof(maximumPreviewHeightPixels));
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(
-                maximumPreviewBytes!.Value,
-                nameof(maximumPreviewBytes));
-            EnsurePositive(acquisitionTimeout!.Value, nameof(acquisitionTimeout));
+            EnsurePositive(input.MaximumPreviewWidthPixels!.Value);
+            EnsurePositive(input.MaximumPreviewHeightPixels!.Value);
+            EnsurePositive(input.MaximumPreviewBytes!.Value);
+            EnsurePositive(input.AcquisitionTimeout!.Value);
         }
 
-        CatalogueQueryDuration = catalogueQueryDuration;
-        AcquisitionDuration = acquisitionDuration;
-        ProcessingDuration = processingDuration;
-        TotalJobDuration = totalJobDuration;
-        QueueAge = queueAge;
-        RetryCount = retryCount;
-        ProductCount = productCount;
-        TransferredOrProducedByteCount = transferredOrProducedByteCount;
-        MaximumPreviewWidthPixels = maximumPreviewWidthPixels;
-        MaximumPreviewHeightPixels = maximumPreviewHeightPixels;
-        MaximumPreviewBytes = maximumPreviewBytes;
-        AcquisitionTimeout = acquisitionTimeout;
+        CatalogueQueryDuration = input.CatalogueQueryDuration;
+        AcquisitionDuration = input.AcquisitionDuration;
+        ProcessingDuration = input.ProcessingDuration;
+        TotalJobDuration = input.TotalJobDuration;
+        QueueAge = input.QueueAge;
+        RetryCount = input.RetryCount;
+        ProductCount = input.ProductCount;
+        TransferredOrProducedByteCount = input.TransferredOrProducedByteCount;
+        MaximumPreviewWidthPixels = input.MaximumPreviewWidthPixels;
+        MaximumPreviewHeightPixels = input.MaximumPreviewHeightPixels;
+        MaximumPreviewBytes = input.MaximumPreviewBytes;
+        AcquisitionTimeout = input.AcquisitionTimeout;
     }
 
     public Guid InvestigationId { get; private set; }
@@ -131,31 +130,9 @@ public sealed class InvestigationPerformanceEvidence
 
     public TimeSpan? AcquisitionTimeout { get; private set; }
 
-    public static InvestigationPerformanceEvidence Create(
-        TimeSpan? catalogueQueryDuration = null,
-        TimeSpan? acquisitionDuration = null,
-        TimeSpan? processingDuration = null,
-        TimeSpan? totalJobDuration = null,
-        TimeSpan? queueAge = null,
-        int? retryCount = null,
-        int? productCount = null,
-        long? transferredOrProducedByteCount = null,
-        int? maximumPreviewWidthPixels = null,
-        int? maximumPreviewHeightPixels = null,
-        long? maximumPreviewBytes = null,
-        TimeSpan? acquisitionTimeout = null) => new(
-            catalogueQueryDuration,
-            acquisitionDuration,
-            processingDuration,
-            totalJobDuration,
-            queueAge,
-            retryCount,
-            productCount,
-            transferredOrProducedByteCount,
-            maximumPreviewWidthPixels,
-            maximumPreviewHeightPixels,
-            maximumPreviewBytes,
-            acquisitionTimeout);
+    public static InvestigationPerformanceEvidence Create() => new(new InvestigationPerformanceEvidenceInput());
+
+    public static InvestigationPerformanceEvidence Create(InvestigationPerformanceEvidenceInput input) => new(input);
 
     internal void AttachToInvestigation(Guid investigationId)
     {
@@ -169,19 +146,73 @@ public sealed class InvestigationPerformanceEvidence
         InvestigationId = investigationId;
     }
 
-    private static void EnsureNonNegative(TimeSpan? value, string parameterName)
+    private static void EnsureNonNegative(
+        TimeSpan? value,
+        [CallerArgumentExpression("value")] string? expression = null)
     {
         if (value.HasValue && value.Value < TimeSpan.Zero)
         {
-            throw new ArgumentOutOfRangeException(parameterName, "A measured duration cannot be negative.");
+            throw new ArgumentOutOfRangeException(GetParameterName(expression), "A measured duration cannot be negative.");
         }
     }
 
-    private static void EnsurePositive(TimeSpan value, string parameterName)
+    private static void EnsureNonNegative(
+        int? value,
+        string message,
+        [CallerArgumentExpression("value")] string? expression = null)
+    {
+        if (value is < 0)
+        {
+            throw new ArgumentOutOfRangeException(GetParameterName(expression), message);
+        }
+    }
+
+    private static void EnsureNonNegative(
+        long? value,
+        string message,
+        [CallerArgumentExpression("value")] string? expression = null)
+    {
+        if (value is < 0)
+        {
+            throw new ArgumentOutOfRangeException(GetParameterName(expression), message);
+        }
+    }
+
+    private static void EnsurePositive(
+        int value,
+        [CallerArgumentExpression("value")] string? expression = null)
+    {
+        if (value <= 0)
+        {
+            throw new ArgumentOutOfRangeException(GetParameterName(expression), "A configured acquisition bound must be positive.");
+        }
+    }
+
+    private static void EnsurePositive(
+        long value,
+        [CallerArgumentExpression("value")] string? expression = null)
+    {
+        if (value <= 0)
+        {
+            throw new ArgumentOutOfRangeException(GetParameterName(expression), "A configured acquisition bound must be positive.");
+        }
+    }
+
+    private static void EnsurePositive(
+        TimeSpan value,
+        [CallerArgumentExpression("value")] string? expression = null)
     {
         if (value <= TimeSpan.Zero)
         {
-            throw new ArgumentOutOfRangeException(parameterName, "A configured timeout must be positive.");
+            throw new ArgumentOutOfRangeException(GetParameterName(expression), "A configured timeout must be positive.");
         }
+    }
+
+    private static string? GetParameterName(string? expression)
+    {
+        var propertyName = expression?.Split('.').LastOrDefault();
+        return string.IsNullOrEmpty(propertyName)
+            ? propertyName
+            : char.ToLowerInvariant(propertyName[0]) + propertyName[1..];
     }
 }

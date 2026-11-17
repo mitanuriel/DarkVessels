@@ -146,16 +146,18 @@ public sealed class InvestigationTests
             new FixedTimeProvider(queuedTimestamp));
         investigation.StartAcquiring(new FixedTimeProvider(acquiringTimestamp));
         investigation.MarkNoData(new FixedTimeProvider(acquiringTimestamp.AddSeconds(3)));
-        var evidence = InvestigationPerformanceEvidence.Create(
-            acquisitionDuration: TimeSpan.FromMilliseconds(842),
-            totalJobDuration: TimeSpan.FromSeconds(3),
-            queueAge: investigation.TryGetQueueAge(),
-            retryCount: 0,
-            transferredOrProducedByteCount: 28668,
-            maximumPreviewWidthPixels: 256,
-            maximumPreviewHeightPixels: 256,
-            maximumPreviewBytes: 2 * 1024 * 1024,
-            acquisitionTimeout: TimeSpan.FromSeconds(90));
+        var evidence = InvestigationPerformanceEvidence.Create(new()
+        {
+            AcquisitionDuration = TimeSpan.FromMilliseconds(842),
+            TotalJobDuration = TimeSpan.FromSeconds(3),
+            QueueAge = investigation.TryGetQueueAge(),
+            RetryCount = 0,
+            TransferredOrProducedByteCount = 28668,
+            MaximumPreviewWidthPixels = 256,
+            MaximumPreviewHeightPixels = 256,
+            MaximumPreviewBytes = 2 * 1024 * 1024,
+            AcquisitionTimeout = TimeSpan.FromSeconds(90)
+        });
 
         investigation.RecordPerformanceEvidence(evidence);
 
@@ -191,7 +193,7 @@ public sealed class InvestigationTests
     public void InvestigationPerformanceEvidence_WhenOnlySomeAcquisitionBoundsAreRecorded_RejectsThem()
     {
         var exception = Assert.Throws<ArgumentException>(() =>
-            InvestigationPerformanceEvidence.Create(maximumPreviewWidthPixels: 256));
+            InvestigationPerformanceEvidence.Create(new() { MaximumPreviewWidthPixels = 256 }));
 
         Assert.Contains("together", exception.Message, StringComparison.OrdinalIgnoreCase);
     }
@@ -199,9 +201,11 @@ public sealed class InvestigationTests
     [Fact]
     public void InvestigationPerformanceEvidence_WhenAZeroProductOrByteCountWasObserved_PreservesIt()
     {
-        var evidence = InvestigationPerformanceEvidence.Create(
-            productCount: 0,
-            transferredOrProducedByteCount: 0);
+        var evidence = InvestigationPerformanceEvidence.Create(new()
+        {
+            ProductCount = 0,
+            TransferredOrProducedByteCount = 0
+        });
 
         Assert.Equal(0, evidence.ProductCount);
         Assert.Equal(0, evidence.TransferredOrProducedByteCount);
@@ -211,9 +215,9 @@ public sealed class InvestigationTests
     public void InvestigationPerformanceEvidence_WhenNegativeRetryCountOrQueueAgeIsRecorded_RejectsIt()
     {
         var negativeRetryCount = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            InvestigationPerformanceEvidence.Create(retryCount: -1));
+            InvestigationPerformanceEvidence.Create(new() { RetryCount = -1 }));
         var negativeQueueAge = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            InvestigationPerformanceEvidence.Create(queueAge: TimeSpan.FromMilliseconds(-1)));
+            InvestigationPerformanceEvidence.Create(new() { QueueAge = TimeSpan.FromMilliseconds(-1) }));
 
         Assert.Equal("retryCount", negativeRetryCount.ParamName);
         Assert.Equal("queueAge", negativeQueueAge.ParamName);

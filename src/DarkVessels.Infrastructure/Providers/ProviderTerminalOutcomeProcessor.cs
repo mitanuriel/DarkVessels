@@ -138,18 +138,20 @@ public sealed class ProviderTerminalOutcomeProcessor
         ArgumentNullException.ThrowIfNull(investigation);
         ArgumentNullException.ThrowIfNull(bounds);
 
-        investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(
-            acquisitionDuration: acquisitionDuration,
-            totalJobDuration: TryGetLifecycleDuration(
+        investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(new()
+        {
+            AcquisitionDuration = acquisitionDuration,
+            TotalJobDuration = TryGetLifecycleDuration(
                 investigation.AcquiringAtUtc,
                 investigation.TerminalAtUtc),
-            queueAge: investigation.TryGetQueueAge(),
-            retryCount: 0,
-            transferredOrProducedByteCount: producedByteCount,
-            maximumPreviewWidthPixels: bounds.MaximumPreviewWidthPixels,
-            maximumPreviewHeightPixels: bounds.MaximumPreviewHeightPixels,
-            maximumPreviewBytes: bounds.MaximumPreviewBytes,
-            acquisitionTimeout: bounds.AcquisitionTimeout));
+            QueueAge = investigation.TryGetQueueAge(),
+            RetryCount = 0,
+            TransferredOrProducedByteCount = producedByteCount,
+            MaximumPreviewWidthPixels = bounds.MaximumPreviewWidthPixels,
+            MaximumPreviewHeightPixels = bounds.MaximumPreviewHeightPixels,
+            MaximumPreviewBytes = bounds.MaximumPreviewBytes,
+            AcquisitionTimeout = bounds.AcquisitionTimeout
+        }));
     }
 
     private TimeSpan? TryGetElapsed(long startedTimestamp)

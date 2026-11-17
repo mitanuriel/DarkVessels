@@ -41,16 +41,18 @@ public sealed class OperationalSchemaMigrationTests
 
             database.DataSelections.Add(CreateLiveSelection());
             var liveOrder = CreateSucceededLiveOrder();
-            liveOrder.Investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(
-                acquisitionDuration: TimeSpan.FromMilliseconds(842),
-                totalJobDuration: TimeSpan.FromSeconds(2),
-                queueAge: TimeSpan.FromMinutes(1),
-                retryCount: 0,
-                transferredOrProducedByteCount: 28668,
-                maximumPreviewWidthPixels: 256,
-                maximumPreviewHeightPixels: 256,
-                maximumPreviewBytes: 2 * 1024 * 1024,
-                acquisitionTimeout: TimeSpan.FromSeconds(90)));
+            liveOrder.Investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(new()
+            {
+                AcquisitionDuration = TimeSpan.FromMilliseconds(842),
+                TotalJobDuration = TimeSpan.FromSeconds(2),
+                QueueAge = TimeSpan.FromMinutes(1),
+                RetryCount = 0,
+                TransferredOrProducedByteCount = 28668,
+                MaximumPreviewWidthPixels = 256,
+                MaximumPreviewHeightPixels = 256,
+                MaximumPreviewBytes = 2 * 1024 * 1024,
+                AcquisitionTimeout = TimeSpan.FromSeconds(90)
+            }));
             database.PurchaseOrders.Add(liveOrder);
             await database.SaveChangesAsync();
 
@@ -257,14 +259,16 @@ public sealed class OperationalSchemaMigrationTests
             await database.Database.MigrateAsync();
             database.DataSelections.Add(CreateLiveSelection());
             var liveOrder = CreateSucceededLiveOrder();
-            liveOrder.Investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(
-                acquisitionDuration: TimeSpan.FromMilliseconds(842),
-                totalJobDuration: TimeSpan.FromSeconds(2),
-                transferredOrProducedByteCount: 28668,
-                maximumPreviewWidthPixels: 256,
-                maximumPreviewHeightPixels: 256,
-                maximumPreviewBytes: 2 * 1024 * 1024,
-                acquisitionTimeout: TimeSpan.FromSeconds(90)));
+            liveOrder.Investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(new()
+            {
+                AcquisitionDuration = TimeSpan.FromMilliseconds(842),
+                TotalJobDuration = TimeSpan.FromSeconds(2),
+                TransferredOrProducedByteCount = 28668,
+                MaximumPreviewWidthPixels = 256,
+                MaximumPreviewHeightPixels = 256,
+                MaximumPreviewBytes = 2 * 1024 * 1024,
+                AcquisitionTimeout = TimeSpan.FromSeconds(90)
+            }));
             database.PurchaseOrders.Add(liveOrder);
             await database.SaveChangesAsync();
 
@@ -296,9 +300,11 @@ public sealed class OperationalSchemaMigrationTests
             await database.Database.MigrateAsync();
             database.DataSelections.Add(CreateLiveSelection());
             var liveOrder = CreateSucceededLiveOrder();
-            liveOrder.Investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(
-                queueAge: TimeSpan.FromMinutes(1),
-                retryCount: 0));
+            liveOrder.Investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(new()
+            {
+                QueueAge = TimeSpan.FromMinutes(1),
+                RetryCount = 0
+            }));
             database.PurchaseOrders.Add(liveOrder);
             await database.SaveChangesAsync();
 
