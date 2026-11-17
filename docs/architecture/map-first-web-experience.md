@@ -116,12 +116,12 @@ Every non-home route presents the same visible **Back** link beside the compact 
 | --- | --- | --- |
 | Visitor | Home, concise demonstration information, Create demo account and Sign in only when fixture-demo registration is enabled. | No selection, checkout, order, result, or operations link; the registration form cannot select a role or existing organisation, and protected direct URLs still challenge safely. |
 | Buyer | Home, New data request, My orders, and the POST-only Sign out action. | Never show another buyer's records; no generic checkout link. |
-| Maritime analyst | Home, New data request, Organisation orders, and the POST-only Sign out action. | Only same-organisation customer records; no operator functions. |
+| Maritime analyst | Home, New data request, Organisation orders, and the POST-only Sign out action. A terminal order detail/result may link to its operational-usability review. | Only same-organisation customer records; no operator functions. |
 | Platform operator | Home and the POST-only Sign out action; any safe operational entry only after its route exists. | No customer selection/order/result browser, AOI, preview, or broadly enumerated operator records. |
 
 The protected `/orders` index is the only list route for customer orders. It projects safe summary fields after applying Buyer-own or Analyst-same-organisation filtering in the server-side query; it is not a generic record browser. The “My orders” and “Organisation orders” controls therefore appear only for their corresponding roles, while Platform Operator remains excluded from both the route and navigation.
 
-The current shell deliberately renders only implemented routes: when the separate fixture-demo policy is enabled, Visitor sees Home, Create demo account, and Sign in; Buyer sees Home, New data request, My orders, Signed in, and the antiforgery-protected POST-only Sign out action; Maritime Analyst sees the corresponding Organisation orders entry; Platform Operator sees Home, Signed in, and Sign out. There is no account page. Every omitted link remains an unmodified server-side authorisation decision, not a client-side restriction.
+The current shell deliberately renders only implemented routes: when the separate fixture-demo policy is enabled, Visitor sees Home, Create demo account, and Sign in; Buyer sees Home, New data request, My orders, Signed in, and the antiforgery-protected POST-only Sign out action; Maritime Analyst sees the corresponding Organisation orders entry and can reach an operational-usability check only from an authorised terminal order/result; Platform Operator sees Home, Signed in, and Sign out. There is no account page. Every omitted link remains an unmodified server-side authorisation decision, not a client-side restriction.
 
 ## 5. Responsive and accessible behaviour
 

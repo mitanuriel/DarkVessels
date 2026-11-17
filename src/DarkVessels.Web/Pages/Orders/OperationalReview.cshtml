@@ -1,0 +1,103 @@
+@page "/orders/{orderId:guid}/operational-review"
+@model DarkVessels.Web.Pages.Orders.OperationalReviewModel
+@using System.Globalization
+@using DarkVessels.Domain.Checkout
+@{
+    ViewData["Title"] = "Operational usability review";
+}
+
+<h1>Operational usability review</h1>
+<p id="operational-review-scope-notice">This is an operational usability check of the fulfilled delivery. It is not a scientific detection conclusion.</p>
+
+<section aria-labelledby="operational-review-provenance-heading">
+    <h2 id="operational-review-provenance-heading">Delivery provenance</h2>
+    <dl>
+        <dt>Fulfilment status</dt>
+        <dd id="operational-review-fulfilment-status">@Model.Order!.Investigation.State</dd>
+        <dt>Source mode</dt>
+        <dd id="operational-review-source-mode">@Model.Order.SelectedOffer.SourceMode</dd>
+        <dt>Collection</dt>
+        <dd id="operational-review-collection">@Model.Order.SelectedOffer.Collection</dd>
+        <dt>Source identifier</dt>
+        <dd id="operational-review-source-identifier">@Model.Order.SelectedOffer.SourceIdentifier</dd>
+        <dt>Acquired</dt>
+        <dd id="operational-review-acquired-at">@Model.Order.SelectedOffer.AcquiredAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)</dd>
+    </dl>
+</section>
+
+<section aria-labelledby="operational-review-timeline-heading">
+    <h2 id="operational-review-timeline-heading">Fulfilment timeline</h2>
+    <ol id="operational-review-timeline">
+        @foreach (var investigationEvent in Model.Order.Investigation.Events.OrderBy(item => item.Sequence))
+        {
+            <li>@investigationEvent.State — @investigationEvent.OccurredAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)</li>
+        }
+    </ol>
+</section>
+
+@if (Model.Order.Investigation.State == DarkVessels.Domain.Investigations.InvestigationState.Failed)
+{
+    <section id="operational-review-safe-error" aria-labelledby="operational-review-safe-error-heading">
+        <h2 id="operational-review-safe-error-heading">Safe fulfilment error</h2>
+        <dl>
+            <dt>Category</dt>
+            <dd>@Model.Order.Investigation.FailureCategory</dd>
+            <dt>Message code</dt>
+            <dd>@Model.Order.Investigation.SafeMessageCode</dd>
+        </dl>
+    </section>
+}
+
+<section aria-labelledby="operational-review-preview-heading">
+    <h2 id="operational-review-preview-heading">Result preview</h2>
+    @if (Model.HasPreview)
+    {
+        <img id="operational-review-preview"
+             src="/results/@RouteData.Values["orderId"]/preview"
+             alt="Result preview for the operational usability check" />
+    }
+    else
+    {
+        <p id="operational-review-preview-unavailable">No safe preview is available for this fulfilled order.</p>
+    }
+</section>
+
+<section aria-labelledby="operational-review-outcome-heading">
+    <h2 id="operational-review-outcome-heading">Operational usability check</h2>
+    @if (Model.Order.OperationalReview is { } review)
+    {
+        <p id="operational-review-recorded-notice">An operational usability check has been recorded. It does not alter the acquisition result.</p>
+        <dl>
+            <dt>Status</dt>
+            <dd id="operational-review-status">@(review.Status == OperationalReviewStatus.Usable ? "Usable" : "Requires follow-up")</dd>
+            <dt>Recorded</dt>
+            <dd id="operational-review-recorded-at">@review.ReviewedAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)</dd>
+        </dl>
+    }
+    else
+    {
+        <p>Record whether this delivery is usable for the organisation's operational workflow.</p>
+        <form method="post" id="operational-review-form">
+            <div asp-validation-summary="ModelOnly"></div>
+            <fieldset>
+                <legend>Operational review outcome</legend>
+                <div>
+                    <input id="operational-review-usable"
+                           name="Input.Status"
+                           type="radio"
+                           value="@OperationalReviewStatus.Usable" />
+                    <label for="operational-review-usable">Usable</label>
+                </div>
+                <div>
+                    <input id="operational-review-requires-follow-up"
+                           name="Input.Status"
+                           type="radio"
+                           value="@OperationalReviewStatus.RequiresFollowUp" />
+                    <label for="operational-review-requires-follow-up">Requires follow-up</label>
+                </div>
+                <span asp-validation-for="Input.Status"></span>
+            </fieldset>
+            <button id="operational-review-submit" type="submit">Record operational usability check</button>
+        </form>
+    }
+</section>

@@ -390,6 +390,17 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** its owner opens the result.\
 **Then** the preview is available on or alongside the map without internal paths or credentials, and the summary is explicitly simulated rather than a vessel-detection conclusion.
 
+## Operational usability review
+
+### AT-REV-01 — Record a terminal organisation delivery as an operational usability check
+
+**Trace:** `US-13` AC1–AC3; `FR-23`; `QR-01`; `QR-12`; `QR-14`\
+**Source / implemented layers:** Fixture/default domain and protected Web contracts; disposable-PostGIS service and protected HTTP integration
+
+**Given** Analyst A opens a terminal order in their organisation.\
+**When** the analyst reviews its safe provenance, fulfilment timeline, available preview, and any safe failure category/message, then records `Usable` or `Requires follow-up`.\
+**Then** exactly one separate immutable review stores the trusted reviewer identity, UTC timestamp, and chosen status without changing the acquisition result. Authorised users can see the status as an operational usability check, while Buyer and Operator cannot submit it and the UI does not present it as scientific detection evidence.
+
 ### AT-MAP-01 — Render known fixture markers in map context
 
 **Trace:** `US-14` AC1; `FR-24`; `QR-15`\

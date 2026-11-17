@@ -14,6 +14,7 @@ using DarkVessels.Infrastructure.Performance;
 using DarkVessels.Infrastructure.Persistence;
 using DarkVessels.Infrastructure.Providers;
 using DarkVessels.Infrastructure.Results;
+using DarkVessels.Infrastructure.Reviews;
 using DarkVessels.Infrastructure.Selections;
 using DarkVessels.Infrastructure.Workers;
 using Microsoft.AspNetCore.Identity;
@@ -146,6 +147,7 @@ builder.Services.AddScoped<ICheckoutConfirmationService>(serviceProvider => new 
     Guid.NewGuid,
     serviceProvider.GetRequiredService<TimeProvider>()));
 builder.Services.AddScoped<IPurchaseOrderReadService, PurchaseOrderReadService>();
+builder.Services.AddScoped<IOperationalReviewService, OperationalReviewService>();
 builder.Services.AddScoped<IPerformanceEvidenceReadService, PerformanceEvidenceReadService>();
 builder.Services.AddSingleton<ISafeMessageCatalog>(FixtureSafeMessageCatalog.LoadEmbedded());
 builder.Services.AddScoped<IOperationalRecordReadService, OperationalRecordReadService>();

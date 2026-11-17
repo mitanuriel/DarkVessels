@@ -59,6 +59,36 @@ public sealed class PurchaseOrderModelTests
     }
 
     [Fact]
+    public void PurchaseOrder_HasAtMostOneSeparateOperationalReviewUsingTheOrderIdAsItsKey()
+    {
+        var options = DataSelectionDbContextOptions.CreateForPostgres(
+            "Host=127.0.0.1;Database=not_used;Username=not_used;Password=not_used");
+
+        using var database = new DataSelectionDbContext(options);
+        var reviewType = Assert.IsAssignableFrom<IEntityType>(database.Model.FindEntityType(typeof(OperationalReview)));
+        var reviewKey = Assert.IsAssignableFrom<IKey>(reviewType.FindPrimaryKey());
+        var reviewRelationship = Assert.Single(reviewType.GetForeignKeys(), relationship =>
+            relationship.PrincipalEntityType.ClrType == typeof(PurchaseOrder));
+        var reviewerProperty = Assert.IsAssignableFrom<IProperty>(
+            reviewType.FindProperty(nameof(OperationalReview.ReviewerUserId)));
+        var reviewedAtProperty = Assert.IsAssignableFrom<IProperty>(
+            reviewType.FindProperty(nameof(OperationalReview.ReviewedAtUtc)));
+        var statusProperty = Assert.IsAssignableFrom<IProperty>(
+            reviewType.FindProperty(nameof(OperationalReview.Status)));
+
+        Assert.Equal([nameof(OperationalReview.PurchaseOrderId)], reviewKey.Properties.Select(property => property.Name));
+        Assert.Equal(nameof(PurchaseOrder.OperationalReview), reviewRelationship.PrincipalToDependent?.Name);
+        Assert.True(reviewRelationship.IsRequired);
+        Assert.True(reviewRelationship.IsUnique);
+        Assert.Equal(DeleteBehavior.Restrict, reviewRelationship.DeleteBehavior);
+        Assert.False(reviewerProperty.IsNullable);
+        Assert.False(reviewedAtProperty.IsNullable);
+        Assert.False(statusProperty.IsNullable);
+        Assert.Equal(128, reviewerProperty.GetMaxLength());
+        Assert.Equal(32, statusProperty.GetMaxLength());
+    }
+
+    [Fact]
     public void SourceSpecificFixtureFields_AreOptionalAtThePersistenceBoundary()
     {
         var options = DataSelectionDbContextOptions.CreateForPostgres(

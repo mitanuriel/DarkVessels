@@ -54,6 +54,7 @@
 | P1 story | Functional requirements | Implemented verification | Evidence and limitation |
 | --- | --- | --- | --- |
 | `US-08` Compare acquisition performance | `FR-13` | Domain evidence-shape tests; focused controlled-provider and fixture-worker PostGIS persistence tests; protected Buyer/Analyst PostGIS HTTP report test; isolated migration test | A terminal run gets one persisted record. Fixture values are explicitly unavailable. The unregistered live bridge records observed acquisition duration, lifecycle duration, produced preview bytes, and effective preview limits. The report exposes source plus AOI/date/collection context and never substitutes zero/fixture timing for missing catalogue/product/processing values. It is not an end-to-end live customer benchmark. |
+| `US-13` Verify a fulfilled result operationally | persisted-review portion of `FR-23` | Domain immutability/terminal-state tests; focused PostGIS service persistence tests; protected Razor form contracts; protected PostGIS HTTP test; guarded migration test | A same-organisation Maritime Analyst can record exactly one `Usable` or `Requires follow-up` review on a terminal order. The database retains trusted reviewer ID, UTC time, and status in a separate one-to-one record; the source result stays unchanged. Authorised users see only its explicit operational-usability label and status, not a detection conclusion or reviewer identity. |
 
 ## Quality-requirement coverage
 

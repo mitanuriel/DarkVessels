@@ -20,6 +20,8 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
 
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
 
+    public DbSet<OperationalReview> OperationalReviews => Set<OperationalReview>();
+
     public DbSet<WorkerHeartbeat> WorkerHeartbeats => Set<WorkerHeartbeat>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -108,6 +110,22 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
             .HasMaxLength(128)
             .IsRequired();
         purchaseOrder.Navigation(order => order.SelectedOffer).IsRequired();
+
+        var operationalReview = modelBuilder.Entity<OperationalReview>();
+        operationalReview.ToTable("operational_reviews");
+        operationalReview.HasKey(review => review.PurchaseOrderId);
+        operationalReview.Property(review => review.ReviewerUserId).HasMaxLength(128).IsRequired();
+        operationalReview.Property(review => review.ReviewedAtUtc).IsRequired();
+        operationalReview.Property(review => review.Status)
+            .HasConversion<string>()
+            .HasMaxLength(32)
+            .IsRequired();
+        purchaseOrder.HasOne(order => order.OperationalReview)
+            .WithOne()
+            .HasForeignKey<OperationalReview>(review => review.PurchaseOrderId)
+            .HasConstraintName("fk_operational_reviews_purchase_orders_purchase_order_id")
+            .OnDelete(DeleteBehavior.Restrict)
+            .IsRequired();
 
         var investigation = modelBuilder.Entity<Investigation>();
         investigation.ToTable("investigations");

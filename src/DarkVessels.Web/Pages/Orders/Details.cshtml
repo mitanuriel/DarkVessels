@@ -1,6 +1,8 @@
 @page "/orders/{orderId:guid}"
 @model DarkVessels.Web.Pages.Orders.DetailsModel
 @using System.Globalization
+@using DarkVessels.Domain.Access
+@using DarkVessels.Domain.Checkout
 @{
     ViewData["Title"] = "Simulated order";
 }
@@ -19,4 +21,20 @@
     <dd>@Model.Order.SelectedOffer.SourceIdentifier</dd>
     <dt>Simulated quote</dt>
     <dd>@Model.Order.SelectedOffer.SimulatedQuote.Currency @Model.Order.SelectedOffer.SimulatedQuote.Amount.ToString("F2", CultureInfo.InvariantCulture) — @Model.Order.SelectedOffer.SimulatedQuote.Label</dd>
+    <dt>Operational usability review</dt>
+    <dd id="order-operational-review-status">
+        @(Model.Order.OperationalReview is null
+            ? "Not recorded"
+            : Model.Order.OperationalReview.Status == OperationalReviewStatus.Usable
+                ? "Usable"
+                : "Requires follow-up")
+    </dd>
 </dl>
+
+@if (User.IsInRole(nameof(PlatformRole.MaritimeAnalyst)) &&
+     Model.Order.Investigation.State is DarkVessels.Domain.Investigations.InvestigationState.Succeeded or
+         DarkVessels.Domain.Investigations.InvestigationState.NoData or
+         DarkVessels.Domain.Investigations.InvestigationState.Failed)
+{
+    <p><a id="order-operational-review" href="/orders/@Model.Order.Id/operational-review">View or record operational usability check</a></p>
+}

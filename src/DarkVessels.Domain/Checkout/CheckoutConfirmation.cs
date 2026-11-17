@@ -207,6 +207,13 @@ public sealed class PurchaseOrder
 
     public Investigation Investigation { get; private set; } = null!;
 
+    /// <summary>
+    /// The single immutable operational-usability check for a terminal order.
+    /// It is separate from the provider result and therefore cannot revise its
+    /// provenance, preview, lifecycle, or acquisition conclusion.
+    /// </summary>
+    public OperationalReview? OperationalReview { get; private set; }
+
     public static PurchaseOrder Create(
         Guid id,
         CheckoutConfirmation confirmation,
@@ -224,6 +231,28 @@ public sealed class PurchaseOrder
             investigationId,
             correlationId,
             timeProvider);
+
+    public void RecordOperationalReview(OperationalReview operationalReview)
+    {
+        ArgumentNullException.ThrowIfNull(operationalReview);
+
+        if (Investigation.State is not (
+                InvestigationState.Succeeded or
+                InvestigationState.NoData or
+                InvestigationState.Failed))
+        {
+            throw new InvalidOperationException(
+                "An operational review can be recorded only after an order reaches a terminal state.");
+        }
+
+        if (OperationalReview is not null)
+        {
+            throw new InvalidOperationException("A purchase order already has an operational review.");
+        }
+
+        operationalReview.AttachToPurchaseOrder(Id);
+        OperationalReview = operationalReview;
+    }
 
     private static void Validate(
         Guid id,

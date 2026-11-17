@@ -1,6 +1,7 @@
 @page "/results/{orderId:guid}"
 @model DarkVessels.Web.Pages.Results.DetailsModel
 @using System.Globalization
+@using DarkVessels.Domain.Access
 @{
     ViewData["Title"] = Model.Result!.PageTitle;
 }
@@ -102,6 +103,11 @@ else
     <h2 id="result-summary-heading">@(Model.Result.IsFixture ? "Simulated processing summary" : "Live processing summary")</h2>
     <p id="result-processing-summary">@Model.Result.ProcessingSummary</p>
 </section>
+
+@if (User.IsInRole(nameof(PlatformRole.MaritimeAnalyst)))
+{
+    <p><a id="result-operational-review" href="/orders/@RouteData.Values["orderId"]/operational-review">View or record operational usability check</a></p>
+}
 
 @section Scripts {
     @if (Model.Result!.HasMarkers)

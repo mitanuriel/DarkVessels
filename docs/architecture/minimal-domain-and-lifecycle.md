@@ -12,7 +12,7 @@
 - Business rules must be testable without EF Core, HTTP, system time, filesystem paths, credentials, or a public network.
 - Every customer-facing record carries organisation ownership; resource checks happen on the server.
 - An explicit `no_data` terminal outcome is not an error.
-- Retry, cleanup automation, formal performance comparison, and persisted analyst review remain P1.
+- Retry and cleanup automation remain P1. The bounded performance-evidence report and persisted analyst operational review are delivered P1 slices; they do not widen live customer composition or scientific-detection scope.
 
 ## Small P0 model
 
@@ -26,6 +26,7 @@ Organisation
 DataSelection ──< DataOffer
      │                 │
      └──── PurchaseOrder ─── Investigation ─── InvestigationResult
+               └──────────── OperationalReview
                                       └──── InvestigationEvent
 ```
 
@@ -39,6 +40,7 @@ DataSelection ──< DataOffer
 | `Investigation` | Durable job: state, correlation ID, timestamps, safe status, effective run parameters, terminal outcome, and a normalised failure category only when failed. |
 | `InvestigationResult` | Provenance, safe preview reference, elapsed timing, and safe processing summary. Exact fixture results require a fixture marker-set ID; exact live results require it to be `null` and use the fixed non-detection summary. |
 | `InvestigationEvent` | Safe correlated operational event; never raw credentials, raw provider payloads, or arbitrary exception text. |
+| `OperationalReview` | One immutable same-organisation maritime-analyst usability check for a terminal order. It records reviewer, UTC timestamp, and `Usable`/`RequiresFollowUp` separately from the acquisition result; it is never a scientific or vessel-detection conclusion. |
 
 ### Value objects and boundaries
 
