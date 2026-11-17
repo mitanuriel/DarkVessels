@@ -17,6 +17,8 @@ public sealed class InvestigationPerformanceEvidence
         TimeSpan? acquisitionDuration,
         TimeSpan? processingDuration,
         TimeSpan? totalJobDuration,
+        TimeSpan? queueAge,
+        int? retryCount,
         int? productCount,
         long? transferredOrProducedByteCount,
         int? maximumPreviewWidthPixels,
@@ -28,6 +30,14 @@ public sealed class InvestigationPerformanceEvidence
         EnsureNonNegative(acquisitionDuration, nameof(acquisitionDuration));
         EnsureNonNegative(processingDuration, nameof(processingDuration));
         EnsureNonNegative(totalJobDuration, nameof(totalJobDuration));
+        EnsureNonNegative(queueAge, nameof(queueAge));
+
+        if (retryCount is < 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(retryCount),
+                "Retry count cannot be negative when measured.");
+        }
 
         if (productCount is < 0)
         {
@@ -75,6 +85,8 @@ public sealed class InvestigationPerformanceEvidence
         AcquisitionDuration = acquisitionDuration;
         ProcessingDuration = processingDuration;
         TotalJobDuration = totalJobDuration;
+        QueueAge = queueAge;
+        RetryCount = retryCount;
         ProductCount = productCount;
         TransferredOrProducedByteCount = transferredOrProducedByteCount;
         MaximumPreviewWidthPixels = maximumPreviewWidthPixels;
@@ -93,6 +105,20 @@ public sealed class InvestigationPerformanceEvidence
 
     public TimeSpan? TotalJobDuration { get; private set; }
 
+    /// <summary>
+    /// The observed interval between the persisted queued event and the
+    /// durable acquiring claim. It is unavailable when the source lifecycle
+    /// history cannot establish both points safely.
+    /// </summary>
+    public TimeSpan? QueueAge { get; private set; }
+
+    /// <summary>
+    /// The observed number of automatic retries performed by this workflow.
+    /// It remains unavailable for historical records that were not
+    /// instrumented; current no-retry workers record zero explicitly.
+    /// </summary>
+    public int? RetryCount { get; private set; }
+
     public int? ProductCount { get; private set; }
 
     public long? TransferredOrProducedByteCount { get; private set; }
@@ -110,6 +136,8 @@ public sealed class InvestigationPerformanceEvidence
         TimeSpan? acquisitionDuration = null,
         TimeSpan? processingDuration = null,
         TimeSpan? totalJobDuration = null,
+        TimeSpan? queueAge = null,
+        int? retryCount = null,
         int? productCount = null,
         long? transferredOrProducedByteCount = null,
         int? maximumPreviewWidthPixels = null,
@@ -120,6 +148,8 @@ public sealed class InvestigationPerformanceEvidence
             acquisitionDuration,
             processingDuration,
             totalJobDuration,
+            queueAge,
+            retryCount,
             productCount,
             transferredOrProducedByteCount,
             maximumPreviewWidthPixels,

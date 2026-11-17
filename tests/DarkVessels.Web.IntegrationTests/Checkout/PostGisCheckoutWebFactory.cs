@@ -297,6 +297,8 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
         order.Investigation.RecordPerformanceEvidence(InvestigationPerformanceEvidence.Create(
             acquisitionDuration: TimeSpan.FromMilliseconds(842),
             totalJobDuration: TimeSpan.FromSeconds(3),
+            queueAge: TimeSpan.FromMinutes(1),
+            retryCount: 0,
             transferredOrProducedByteCount: 28668,
             maximumPreviewWidthPixels: 256,
             maximumPreviewHeightPixels: 256,

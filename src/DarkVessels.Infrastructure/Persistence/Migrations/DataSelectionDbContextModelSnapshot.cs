@@ -203,6 +203,12 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
                     b.Property<int?>("ProductCount")
                         .HasColumnType("integer");
 
+                    b.Property<TimeSpan?>("QueueAge")
+                        .HasColumnType("interval");
+
+                    b.Property<int?>("RetryCount")
+                        .HasColumnType("integer");
+
                     b.Property<TimeSpan?>("TotalJobDuration")
                         .HasColumnType("interval");
 

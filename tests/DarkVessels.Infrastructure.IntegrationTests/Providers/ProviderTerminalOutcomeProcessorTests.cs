@@ -126,6 +126,8 @@ public sealed class ProviderTerminalOutcomeProcessorTests
         Assert.Null(evidence.ProductCount);
         Assert.NotNull(evidence.AcquisitionDuration);
         Assert.Equal(TimeSpan.FromSeconds(1), evidence.TotalJobDuration);
+        Assert.Equal(TimeSpan.FromSeconds(1), evidence.QueueAge);
+        Assert.Equal(0, evidence.RetryCount);
         Assert.Equal(1024, evidence.TransferredOrProducedByteCount);
         Assert.Equal(bounds.MaximumPreviewWidthPixels, evidence.MaximumPreviewWidthPixels);
         Assert.Equal(bounds.MaximumPreviewHeightPixels, evidence.MaximumPreviewHeightPixels);

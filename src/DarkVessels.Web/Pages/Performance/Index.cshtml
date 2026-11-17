@@ -49,6 +49,10 @@ else
                             <dd>@IndexModel.FormatDuration(run.ProcessingDuration)</dd>
                             <dt>Total job</dt>
                             <dd>@IndexModel.FormatDuration(run.TotalJobDuration)</dd>
+                            <dt>Queue age</dt>
+                            <dd>@IndexModel.FormatDuration(run.QueueAge)</dd>
+                            <dt>Automatic retries</dt>
+                            <dd>@(run.RetryCount?.ToString(CultureInfo.InvariantCulture) ?? "Unavailable")</dd>
                             <dt>Product count</dt>
                             <dd>@(run.ProductCount?.ToString(CultureInfo.InvariantCulture) ?? "Unavailable")</dd>
                             <dt>Transferred / produced bytes</dt>

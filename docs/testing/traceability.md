@@ -28,7 +28,7 @@
 | `US-05` Progress | `FR-04`, `FR-09` | `QR-01`, `QR-02`, `QR-10`, `QR-12`, `QR-14` | `AT-LIFE-01..03` | State-machine domain, integration, browser | `DEV-05`, `DEV-06` | Transition history, safe not-found result |
 | `US-07` Result review | `FR-08..10`, `FR-19`, `FR-21` | `QR-01`, `QR-03`, `QR-11` | `AT-RES-01..02` | Result integration, browser | `DEV-06`, `DEV-07` | Result/provenance and UI assertions |
 | `US-14` Simulated markers | `FR-24` | `QR-01`, `QR-11`, `QR-15` | `AT-MAP-01..03` | Map contract, fixture browser | `DEV-07` | Marker coordinate/label evidence |
-| `US-09` Operations | `FR-14`, `FR-15`, `FR-16` | `QR-01`, `QR-06`, `QR-10`, `QR-14` | `AT-OPS-01..03`, `AT-CFG-01` | Operational-record, health, redaction integration | `DEV-08` | Redacted event/log capture, health result |
+| `US-09` Operations | `FR-14`, `FR-15`, `FR-16` | `QR-01`, `QR-06`, `QR-10`, `QR-14` | `AT-OPS-01..04`, `AT-CFG-01` | Operational-record, health, redaction, lifecycle-measurement integration | `DEV-08` | Redacted event/log capture, health result, and safe measured/unavailable lifecycle evidence |
 
 ## P0 functional-requirement coverage
 
@@ -69,7 +69,7 @@
 | `QR-07` | This matrix, `AT-POL-01`, future logbook/evidence links |
 | `QR-08` | `AT-LIVE-03..04` |
 | `QR-09` | `AT-CTL-01`; retry/cleanup behaviour remains P1 |
-| `QR-10` | `AT-LIFE-01`, `AT-OPS-01` |
+| `QR-10` | `AT-LIFE-01`, `AT-OPS-01`, `AT-OPS-04` |
 | `QR-11` | `AT-RES-02`, `AT-MAP-02..03` |
 | `QR-12` | `AT-AUTH-01..05`, `AT-REG-01..02`, `AT-ORD-01`, `AT-CHK-01..03` |
 | `QR-13` | `DV-DEP-01`: local `DEV-11A` Compose/image/migration/health/restart evidence and PR `#39` hosted container verification are partial predeployment evidence; registry publication and Hetzner deployment/recovery verification remain planned. |
