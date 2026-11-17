@@ -7,6 +7,7 @@ using DarkVessels.Infrastructure.Persistence;
 using DarkVessels.Infrastructure.Providers;
 using DarkVessels.Infrastructure.Workers;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging.Abstractions;
 using NetTopologySuite.Geometries;
 
@@ -161,9 +162,56 @@ public sealed class ConfirmedLiveOrderWorkerTransactionTests
         Assert.Equal(0, await verificationDatabase.InvestigationResults.CountAsync());
     }
 
+    [PostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task ProcessOneAsync_WhenTerminalSaveFails_CompensatesTheOrphanedPreviewWithoutReplay()
+    {
+        var options = await CreateOptionsThatFailOnTerminalSaveAsync();
+        var provider = new RecordingDataProvider(CreateSucceededOutcome());
+        var previewStore = new RecordingPreviewStore();
+        var worker = CreateWorker(options, provider, previewStore);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => worker.ProcessOneAsync());
+        var replayProcessed = await worker.ProcessOneAsync();
+
+        await using var verificationDatabase = new DataSelectionDbContext(options);
+        var investigation = await verificationDatabase.Investigations
+            .AsNoTracking()
+            .SingleAsync(item => item.Id == InvestigationId);
+
+        Assert.False(replayProcessed);
+        Assert.Equal(1, provider.AcquisitionCalls);
+        Assert.Equal([CreateSucceededOutcome().PreviewReference], previewStore.DeletedReferences);
+        Assert.Equal(InvestigationState.Acquiring, investigation.State);
+        Assert.Null(investigation.TerminalAtUtc);
+        Assert.Equal(0, await verificationDatabase.InvestigationResults.CountAsync());
+    }
+
+    [PostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task ProcessOneAsync_WhenPreviewCompensationFails_RethrowsTheTerminalPersistenceFault()
+    {
+        var options = await CreateOptionsThatFailOnTerminalSaveAsync();
+        var provider = new RecordingDataProvider(CreateSucceededOutcome());
+        var previewStore = new RecordingPreviewStore
+        {
+            DeleteException = new IOException("Controlled preview compensation fault.")
+        };
+        var worker = CreateWorker(options, provider, previewStore);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => worker.ProcessOneAsync());
+        var replayProcessed = await worker.ProcessOneAsync();
+
+        Assert.Equal("Controlled terminal persistence fault.", exception.Message);
+        Assert.False(replayProcessed);
+        Assert.Equal(1, provider.AcquisitionCalls);
+        Assert.Equal([CreateSucceededOutcome().PreviewReference], previewStore.DeletedReferences);
+    }
+
     private static ConfirmedLiveOrderWorkerTransaction CreateWorker(
         DbContextOptions<DataSelectionDbContext> options,
-        IInvestigationDataProvider provider) => new(
+        IInvestigationDataProvider provider,
+        IProviderPreviewStore? previewStore = null) => new(
             options,
             new ProviderTerminalOutcomeProcessor(
                 provider,
@@ -172,7 +220,17 @@ public sealed class ConfirmedLiveOrderWorkerTransactionTests
                     NullLogger<SafeOperationalDiagnosticRecorder>.Instance),
                 new FixedTimeProvider(new DateTimeOffset(2026, 11, 17, 9, 1, 0, TimeSpan.Zero)),
                 CreateBounds()),
-            new FixedTimeProvider(new DateTimeOffset(2026, 11, 17, 9, 0, 0, TimeSpan.Zero)));
+            new FixedTimeProvider(new DateTimeOffset(2026, 11, 17, 9, 0, 0, TimeSpan.Zero)),
+            previewStore ?? new RecordingPreviewStore(),
+            NullLogger<ConfirmedLiveOrderWorkerTransaction>.Instance);
+
+    private static async Task<DbContextOptions<DataSelectionDbContext>> CreateOptionsThatFailOnTerminalSaveAsync()
+    {
+        var options = await CreateQueuedLiveOrderAsync();
+        return new DbContextOptionsBuilder<DataSelectionDbContext>(options)
+            .AddInterceptors(new ThrowOnSecondSaveChangesInterceptor())
+            .Options;
+    }
 
     private static async Task<DbContextOptions<DataSelectionDbContext>> CreateQueuedLiveOrderAsync()
     {
@@ -312,6 +370,55 @@ public sealed class ConfirmedLiveOrderWorkerTransactionTests
         {
             Interlocked.Increment(ref _acquisitionCalls);
             throw new InvalidOperationException("Controlled provider fault.");
+        }
+    }
+
+    private sealed class RecordingPreviewStore : IProviderPreviewStore
+    {
+        public List<string?> DeletedReferences { get; } = [];
+
+        public Exception? DeleteException { get; init; }
+
+        public Task<StoredProviderPreview?> StoreAsync(
+            Stream content,
+            ProviderPreviewStorageRequest request,
+            CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task<ProviderPreviewContent?> ReadAsync(
+            string? previewReference,
+            long maximumBytes,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<ProviderPreviewContent?>(null);
+
+        public Task<bool> DeleteAsync(
+            string? previewReference,
+            CancellationToken cancellationToken = default)
+        {
+            DeletedReferences.Add(previewReference);
+            if (DeleteException is not null)
+            {
+                throw DeleteException;
+            }
+
+            return Task.FromResult(true);
+        }
+    }
+
+    private sealed class ThrowOnSecondSaveChangesInterceptor : SaveChangesInterceptor
+    {
+        private int _saveCount;
+
+        public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+            DbContextEventData eventData,
+            InterceptionResult<int> result,
+            CancellationToken cancellationToken = default)
+        {
+            if (Interlocked.Increment(ref _saveCount) == 2)
+            {
+                throw new InvalidOperationException("Controlled terminal persistence fault.");
+            }
+
+            return ValueTask.FromResult(result);
         }
     }
 }

@@ -3,6 +3,7 @@ using DarkVessels.Domain.Investigations;
 using DarkVessels.Infrastructure.Persistence;
 using DarkVessels.Infrastructure.Providers;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace DarkVessels.Infrastructure.Workers;
 
@@ -20,7 +21,9 @@ public interface IConfirmedLiveOrderWorkerTransaction
 public sealed class ConfirmedLiveOrderWorkerTransaction(
     DbContextOptions<DataSelectionDbContext> options,
     ProviderTerminalOutcomeProcessor outcomeProcessor,
-    TimeProvider timeProvider) : IConfirmedLiveOrderWorkerTransaction
+    TimeProvider timeProvider,
+    IProviderPreviewStore previewStore,
+    ILogger<ConfirmedLiveOrderWorkerTransaction> logger) : IConfirmedLiveOrderWorkerTransaction
 {
     private const string LiveSourceMode = "live";
 
@@ -95,7 +98,35 @@ public sealed class ConfirmedLiveOrderWorkerTransaction(
             return false;
         }
 
-        await database.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await database.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            await CompensateUnpersistedPreviewAsync(
+                order.Investigation.Result?.PreviewReference);
+            throw;
+        }
+
         return true;
+    }
+
+    private async Task CompensateUnpersistedPreviewAsync(string? previewReference)
+    {
+        if (string.IsNullOrWhiteSpace(previewReference))
+        {
+            return;
+        }
+
+        try
+        {
+            await previewStore.DeleteAsync(previewReference, CancellationToken.None);
+        }
+        catch (Exception)
+        {
+            // Compensation must not mask the persistence fault or disclose preview references.
+            logger.LogWarning("A live preview compensation attempt did not complete.");
+        }
     }
 }
