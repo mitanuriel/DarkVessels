@@ -2848,3 +2848,39 @@ This is presentation of a synthetic persisted result, not end-to-end live acquis
 ### Impact and next action
 
 `DEV-09F-D` closes the source-aware protected rendering prerequisite while preserving fixture-first behaviour. The next unlocked live reliability work is an explicit, testable preview-compensation/retention decision followed by malformed/poison-work quarantine; only then can an owner-approved application-composition change be considered.
+
+## LOG-2026-11-17-03 — Orphaned live-preview compensation proven without retention or composition
+
+**Phase/task:** Phase 4 controlled live-provider implementation, `DEV-09F-E`\
+**Specification trace:** `US-04` AC2–AC5; `US-10` design boundary; `FR-04`, `FR-08`, `FR-15`, `FR-17`, `FR-21`; `QR-03`, `QR-04`, `QR-08`, `QR-09`; partial `AT-LIVE-02`, `AT-CTL-01`\
+**Thesis theme:** Bounded failure compensation, opaque storage safety, and replay prevention\
+**Environment:** Local `feature/live-preview-retention`; .NET SDK `10.0.402`; xUnit; synthetic provider; fresh separately named disposable PostGIS Compose project at `127.0.0.1:55454` through the already-running Colima daemon; no CDSE request, credentials, application composition, customer live-preview route, retained test container, demo-database access, or deployment action
+
+### Question or hypothesis
+
+When the live provider has stored a safe opaque preview but the terminal database save fails, can the unregistered worker remove only that now-unreferenced file while preserving the durable no-replay boundary and the original persistence error?
+
+### Method or change
+
+The first focused filesystem tests were added before the store exposed deletion, making the new contract compile-red. `IProviderPreviewStore` now has `DeleteAsync`; the filesystem implementation accepts only the existing exact lowercase `preview://v1/{64-hex}.png` grammar, revalidates the private non-reparse root, refuses missing or symbolic-link candidates, and deletes only the derived file.
+
+`ConfirmedLiveOrderWorkerTransaction` now receives that store but remains unregistered. After a typed success, it attempts the terminal save exactly as before. Only if that save throws does it request deletion of the result's preview reference with `CancellationToken.None`, preventing caller cancellation from skipping this one compensation. A deletion failure emits only a fixed safe warning and the original terminal persistence exception is rethrown. The stored claim remains `Acquiring`, so another worker delivery does not replay the provider. A successful terminal save performs no deletion; this is not a retention policy.
+
+### Evidence
+
+- The focused filesystem/provider suite passed `60/60`, including removal of exactly one valid opaque preview while preserving a second file and refusal of malformed, absent, and symbolic-link paths.
+- Two fresh disposable-PostGIS fault-path tests passed `2/2`: a controlled second `SaveChanges` failure issued one delete request, retained `Acquiring`, and avoided a duplicate provider call; when that delete itself threw, the observed exception remained the controlled terminal persistence failure.
+- Required local verification passed: formatter verification; warning-as-error Release build with `0` warnings and `0` errors; Domain `88/88`; ordinary Infrastructure `258` passed with `50` explicit PostGIS/live skips; ordinary Web `131` passed with `19` explicit PostGIS skips; client-script coverage; and `git diff --check`.
+- A full shared-database `Category=PostGIS` command remains unsuitable as one aggregate regression because pre-existing reset-heavy test classes collide while creating/resetting the same database. The targeted proof therefore used its own named container. The `darkvessels-preview-compensation` container, network, and volume were removed after verification; existing demo and smoke containers were not changed.
+
+### Observed result
+
+The narrow persistence-failure path cannot leave a successfully stored preview referenced nowhere without first attempting safe deletion. It neither creates a retry loop nor widens the filesystem capability: unsafe references and reparse-point paths are refused, and a cleanup fault cannot overwrite the primary database failure.
+
+### Interpretation and limitation
+
+This is a synthetic controlled fault result, not end-to-end live delivery. It does not prove a real CDSE preview was persisted, that Web can serve live preview bytes, that a cleanup warning reaches a reviewed operational sink, or that every storage failure can be recovered. Successful previews remain intentionally retained; there is no configurable age, sweep job, retention audit event, poison-work quarantine, customer live-order path, production migration, browser evidence, or deployment claim.
+
+### Impact and next action
+
+`DEV-09F-E` resolves the known orphan-preview window while preserving the fixture-first application composition. The next unlocked reliability decision is malformed/poison-work quarantine. Automated retention/expiry remains the separately parked `P1-03`; actual customer live composition still requires an explicit owner-approved scope after those safeguards.

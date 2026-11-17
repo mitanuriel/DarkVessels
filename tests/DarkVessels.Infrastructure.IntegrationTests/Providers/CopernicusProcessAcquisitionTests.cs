@@ -876,5 +876,10 @@ public sealed class CopernicusProcessAcquisitionTests
             long maximumBytes,
             CancellationToken cancellationToken = default) =>
             Task.FromResult<ProviderPreviewContent?>(null);
+
+        public Task<bool> DeleteAsync(
+            string? previewReference,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult(false);
     }
 }

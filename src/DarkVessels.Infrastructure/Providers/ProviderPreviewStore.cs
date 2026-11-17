@@ -16,6 +16,10 @@ public interface IProviderPreviewStore
         string? previewReference,
         long maximumBytes,
         CancellationToken cancellationToken = default);
+
+    Task<bool> DeleteAsync(
+        string? previewReference,
+        CancellationToken cancellationToken = default);
 }
 
 public sealed class ProviderPreviewStorageRequest
@@ -301,6 +305,38 @@ public sealed class FileSystemProviderPreviewStore : IProviderPreviewStore
         catch (DirectoryNotFoundException)
         {
             return null;
+        }
+    }
+
+    public Task<bool> DeleteAsync(
+        string? previewReference,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!TryParseReference(previewReference, out var token))
+        {
+            return Task.FromResult(false);
+        }
+
+        EnsureStorageRoot();
+        var publishedPath = Path.Combine(_rootPath, $"{token}.png");
+        try
+        {
+            if (!File.Exists(publishedPath) || IsReparsePoint(publishedPath))
+            {
+                return Task.FromResult(false);
+            }
+
+            File.Delete(publishedPath);
+            return Task.FromResult(true);
+        }
+        catch (FileNotFoundException)
+        {
+            return Task.FromResult(false);
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return Task.FromResult(false);
         }
     }
 

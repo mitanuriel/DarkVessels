@@ -191,6 +191,56 @@ public sealed class FileSystemProviderPreviewStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task DeleteAsync_WhenOpaqueReferenceWasPublished_RemovesOnlyThatPreview()
+    {
+        var store = CreateStore();
+        var first = await store.StoreAsync(
+            new MemoryStream(CreatePng(32, 16)),
+            CreateRequest(),
+            CancellationToken.None);
+        var second = await store.StoreAsync(
+            new MemoryStream(CreatePng(32, 16)),
+            CreateRequest(),
+            CancellationToken.None);
+
+        var deleted = await store.DeleteAsync(
+            Assert.IsType<StoredProviderPreview>(first).PreviewReference,
+            CancellationToken.None);
+
+        Assert.True(deleted);
+        Assert.Null(await store.ReadAsync(first.PreviewReference, maximumBytes: 1024, CancellationToken.None));
+        Assert.NotNull(await store.ReadAsync(
+            Assert.IsType<StoredProviderPreview>(second).PreviewReference,
+            maximumBytes: 1024,
+            CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task DeleteAsync_WhenReferenceIsUnsafeMissingOrASymbolicLink_RefusesDeletion()
+    {
+        var store = CreateStore();
+        var targetPath = $"{_rootPath}-target.png";
+        var token = new string('3', 64);
+        var linkPath = Path.Combine(_rootPath, $"{token}.png");
+        await File.WriteAllBytesAsync(targetPath, CreatePng(32, 16), CancellationToken.None);
+        File.CreateSymbolicLink(linkPath, targetPath);
+
+        try
+        {
+            Assert.False(await store.DeleteAsync("preview://v1/../../secret.png", CancellationToken.None));
+            Assert.False(await store.DeleteAsync($"preview://v1/{new string('4', 64)}.png", CancellationToken.None));
+            Assert.False(await store.DeleteAsync($"preview://v1/{token}.png", CancellationToken.None));
+            Assert.True(File.Exists(targetPath));
+            Assert.True(File.Exists(linkPath));
+        }
+        finally
+        {
+            File.Delete(linkPath);
+            File.Delete(targetPath);
+        }
+    }
+
+    [Fact]
     public async Task ReadAsync_WhenOpaqueFileIsASymbolicLink_ReturnsNoContent()
     {
         var store = CreateStore();
