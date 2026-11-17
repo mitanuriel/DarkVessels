@@ -16,6 +16,7 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
     public static readonly Guid CheckoutSelectionId = Guid.Parse("b0c826ca-46f1-4f38-8efd-9c89cdb1d125");
     public static readonly Guid NoOfferSelectionId = Guid.Parse("ad78907f-7b15-4bbd-8272-4e7b7596417b");
     public static readonly Guid CompletedResultOrderId = Guid.Parse("e21c8db6-2d8c-4f99-b1f0-c1a468941e82");
+    public static readonly Guid LiveResultOrderId = Guid.Parse("caee5a36-a91e-45ea-9377-5c0c4d0f9450");
     public static readonly Guid FailedOrderId = Guid.Parse("261b049d-e1ac-4ed8-9417-91ccca04fddd");
     public static readonly Guid CompletedResultCorrelationId = Guid.Parse("b2b9d048-aa11-4ee0-b979-da3e3586c710");
     public static readonly Guid FailedOrderCorrelationId = Guid.Parse("b63c58ee-0f41-4a7d-8e27-5ebddad9d4bf");
@@ -130,18 +131,47 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
         await database.SaveChangesAsync();
     }
 
-    private static PersistedDataSelection CreateSelection(Guid id, Coordinate[] coordinates) => new()
+    public static async Task ResetLiveResultAsync()
     {
-        Id = id,
-        OwnerUserId = "buyer-a",
-        OrganisationId = "org-alpha",
-        SourceMode = "fixture",
-        StartDate = new DateOnly(2024, 9, 9),
-        EndDate = new DateOnly(2024, 10, 9),
-        RequestedCollections = ["sentinel-1"],
-        AreaOfInterest = new GeometryFactory(new PrecisionModel(), srid: 4326)
-            .CreatePolygon(coordinates)
-    };
+        var options = DataSelectionDbContextOptions.CreateForPostgres(
+            WebPostGisTestProfile.GetRequiredConnectionString());
+
+        await using var database = new DataSelectionDbContext(options);
+        await database.Database.EnsureCreatedAsync();
+        await database.InvestigationResults.ExecuteDeleteAsync();
+        await database.InvestigationEvents.ExecuteDeleteAsync();
+        await database.Investigations.ExecuteDeleteAsync();
+        await database.PurchaseOrders.ExecuteDeleteAsync();
+        await database.DataSelections.ExecuteDeleteAsync();
+        database.DataSelections.Add(CreateSelection(
+            CheckoutSelectionId,
+            [
+                new Coordinate(10.0000, 56.0000),
+                new Coordinate(10.0100, 56.0000),
+                new Coordinate(10.0100, 56.0100),
+                new Coordinate(10.0000, 56.0100),
+                new Coordinate(10.0000, 56.0000)
+            ],
+            sourceMode: "live"));
+        database.PurchaseOrders.Add(CreateSucceededLiveOrder());
+        await database.SaveChangesAsync();
+    }
+
+    private static PersistedDataSelection CreateSelection(
+        Guid id,
+        Coordinate[] coordinates,
+        string sourceMode = "fixture") => new()
+        {
+            Id = id,
+            OwnerUserId = "buyer-a",
+            OrganisationId = "org-alpha",
+            SourceMode = sourceMode,
+            StartDate = new DateOnly(2024, 9, 9),
+            EndDate = new DateOnly(2024, 10, 9),
+            RequestedCollections = ["sentinel-1"],
+            AreaOfInterest = new GeometryFactory(new PrecisionModel(), srid: 4326)
+                .CreatePolygon(coordinates)
+        };
 
     private static PurchaseOrder CreateSucceededOrder()
     {
@@ -221,6 +251,44 @@ public sealed class PostGisCheckoutWebFactory : PostGisSelectionWebFactory
                 DiagnosticKind.RequestTimedOut,
                 $"Authorization: Bearer {RedactionSentinel}; response body: {RedactionSentinel}",
                 $"Copernicus__ClientSecret={RedactionSentinel}; ConnectionStrings__DarkVessels=Host=localhost;Password={RedactionSentinel}"));
+        return order;
+    }
+
+    private static PurchaseOrder CreateSucceededLiveOrder()
+    {
+        var order = PurchaseOrder.Create(
+            id: LiveResultOrderId,
+            confirmation: new CheckoutConfirmation(
+                ConfirmationId: Guid.Parse("9715f956-c3d7-4fc5-a486-74cee62a6e0f"),
+                SelectionId: CheckoutSelectionId,
+                SelectedOfferId: "offer-live-s1-result-review"),
+            ownerUserId: "buyer-a",
+            organisationId: "org-alpha",
+            selectedOffer: new SelectedOfferSnapshot(
+                SourceMode: "live",
+                OfferId: "offer-live-s1-result-review",
+                Collection: "sentinel-1",
+                AcquiredAtUtc: new DateTimeOffset(2024, 9, 19, 10, 15, 0, TimeSpan.Zero),
+                SourceIdentifier: "S1A_IW_GRDH_1SDV_20240919T101500_20240919T101525_055555_06ABCDE_1234",
+                SpatialContext: new OfferSpatialContext(10.00, 56.00, 10.01, 56.01),
+                SimulatedQuote: new SimulatedQuote(
+                    Currency: "DKK",
+                    Amount: 1100m,
+                    Label: "Simulated quote — no payment is taken"),
+                FixtureOutcomeId: null),
+            investigationId: Guid.Parse("7b9003d2-628b-4825-a1b7-a46613f5b36c"),
+            correlationId: Guid.Parse("e315b73a-a23e-429c-8c51-6d2e7cb52a41"),
+            timeProvider: new FixedTimeProvider(new DateTimeOffset(2026, 11, 11, 14, 59, 0, TimeSpan.Zero)));
+        var acquiringAtUtc = new DateTimeOffset(2026, 11, 11, 15, 0, 0, TimeSpan.Zero);
+        order.Investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
+        order.Investigation.StartProcessing(new FixedTimeProvider(acquiringAtUtc.AddSeconds(1)));
+        order.Investigation.CompleteSucceeded(
+            new FixedTimeProvider(acquiringAtUtc.AddSeconds(3)),
+            InvestigationResult.CreateLive(
+                resultId: $"cdse-preview-{new string('a', 64)}",
+                sourceIdentifier: "S1A_IW_GRDH_1SDV_20240919T101500_20240919T101525_055555_06ABCDE_1234",
+                acquiredAtUtc: new DateTimeOffset(2024, 9, 19, 10, 15, 0, TimeSpan.Zero),
+                previewReference: $"preview://v1/{new string('b', 64)}.png"));
         return order;
     }
 

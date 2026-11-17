@@ -69,6 +69,39 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
         Assert.DoesNotContain("dark vessel", html, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public async Task GetResult_WhenVisibleLiveOrderExists_RendersSafeLiveContextWithoutFixtureArtifacts()
+    {
+        factory.ResetCheckoutServices();
+        factory.OrderReadService.Result = CreateSucceededLiveOrder();
+        using var client = CreateNoRedirectClient();
+        await SignInAsync(client, "buyer-a", ResultPath());
+
+        var response = await client.GetAsync(ResultPath());
+        var html = await response.Content.ReadAsStringAsync();
+        var previewResponse = await client.GetAsync(PreviewPath());
+        var previewBody = await previewResponse.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, previewResponse.StatusCode);
+        Assert.Equal(["order-read", "read", "order-read"], factory.CallSequence);
+        Assert.Contains("<h1>Live Sentinel-1 preview result</h1>", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"result-source-mode\">live", html, StringComparison.Ordinal);
+        Assert.Contains("S1A_IW_GRDH_1SDV_20240919T101500_20240919T101525_055555_06ABCDE_1234", html, StringComparison.Ordinal);
+        Assert.Contains(InvestigationResult.SafeLiveProcessingSummary, html, StringComparison.Ordinal);
+        Assert.Contains("id=\"result-preview-unavailable\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"result-live-analysis-notice\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"result-simulation-notice\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"result-simulated-summary\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"result-preview\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("id=\"result-map\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("marker-demo-001", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("preview://", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("cdse-preview-", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("preview://", previewBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("cdse-preview-", previewBody, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("fixture", "fixture-result-not-known", "markers-fixture-s1-success")]
     [InlineData("fixture", "fixture-result-s1-success", "markers-not-known")]
@@ -221,19 +254,6 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
         Assert.Equal(returnUrl, response.Headers.Location?.OriginalString);
     }
 
-    private static PurchaseOrder CreateQueuedOrder() => PurchaseOrder.Create(
-        id: OrderId,
-        confirmation: new CheckoutConfirmation(
-            ConfirmationId: Guid.Parse("75435950-fbfa-45ff-899b-e71a1f7568d1"),
-            SelectionId: SelectionId,
-            SelectedOfferId: "offer-fixture-s2-001"),
-        ownerUserId: "buyer-a",
-        organisationId: "org-alpha",
-        selectedOffer: CreateSelectedOffer(),
-        investigationId: Guid.Parse("a032a2a3-14c6-4f78-bf70-b5c46d6bb23e"),
-        correlationId: Guid.Parse("8c7dfc91-5af9-466c-89ef-34b3a680b205"),
-        timeProvider: new FixedTimeProvider(new DateTimeOffset(2026, 11, 11, 14, 59, 0, TimeSpan.Zero)));
-
     private static PurchaseOrder CreateSucceededOrder(
         string sourceMode = "fixture",
         string resultId = "fixture-result-s1-success",
@@ -268,6 +288,40 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
         return order;
     }
 
+    private static PurchaseOrder CreateSucceededLiveOrder()
+    {
+        var order = CreateQueuedOrder(CreateLiveSelectedOffer());
+        var acquiringAtUtc = new DateTimeOffset(2026, 11, 11, 15, 0, 0, TimeSpan.Zero);
+        order.Investigation.StartAcquiring(new FixedTimeProvider(acquiringAtUtc));
+        order.Investigation.StartProcessing(new FixedTimeProvider(acquiringAtUtc.AddSeconds(1)));
+        order.Investigation.CompleteSucceeded(
+            new FixedTimeProvider(acquiringAtUtc.AddSeconds(3)),
+            InvestigationResult.CreateLive(
+                resultId: $"cdse-preview-{new string('a', 64)}",
+                sourceIdentifier: "S1A_IW_GRDH_1SDV_20240919T101500_20240919T101525_055555_06ABCDE_1234",
+                acquiredAtUtc: new DateTimeOffset(2024, 9, 19, 10, 15, 0, TimeSpan.Zero),
+                previewReference: $"preview://v1/{new string('b', 64)}.png"));
+        return order;
+    }
+
+    private static PurchaseOrder CreateQueuedOrder(SelectedOfferSnapshot? selectedOffer = null)
+    {
+        var offer = selectedOffer ?? CreateSelectedOffer();
+
+        return PurchaseOrder.Create(
+            id: OrderId,
+            confirmation: new CheckoutConfirmation(
+                ConfirmationId: Guid.Parse("75435950-fbfa-45ff-899b-e71a1f7568d1"),
+                SelectionId: SelectionId,
+                SelectedOfferId: offer.OfferId),
+            ownerUserId: "buyer-a",
+            organisationId: "org-alpha",
+            selectedOffer: offer,
+            investigationId: Guid.Parse("a032a2a3-14c6-4f78-bf70-b5c46d6bb23e"),
+            correlationId: Guid.Parse("8c7dfc91-5af9-466c-89ef-34b3a680b205"),
+            timeProvider: new FixedTimeProvider(new DateTimeOffset(2026, 11, 11, 14, 59, 0, TimeSpan.Zero)));
+    }
+
     private static SelectedOfferSnapshot CreateSelectedOffer() => new(
         SourceMode: "fixture",
         OfferId: "offer-fixture-s2-001",
@@ -280,6 +334,19 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
             Amount: 1100m,
             Label: "Simulated quote — no payment is taken"),
         FixtureOutcomeId: "outcome-success-s1");
+
+    private static SelectedOfferSnapshot CreateLiveSelectedOffer() => new(
+        SourceMode: "live",
+        OfferId: "offer-live-s1-001",
+        Collection: "sentinel-1",
+        AcquiredAtUtc: new DateTimeOffset(2024, 9, 19, 10, 15, 0, TimeSpan.Zero),
+        SourceIdentifier: "S1A_IW_GRDH_1SDV_20240919T101500_20240919T101525_055555_06ABCDE_1234",
+        SpatialContext: new OfferSpatialContext(10.02, 56, 10.03, 56.01),
+        SimulatedQuote: new SimulatedQuote(
+            Currency: "DKK",
+            Amount: 1100m,
+            Label: "Simulated quote — no payment is taken"),
+        FixtureOutcomeId: null);
 
     private static string ResultPath() => $"/results/{OrderId:D}";
 
