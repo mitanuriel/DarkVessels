@@ -2985,7 +2985,8 @@ Fixture processing is intentionally unchanged: its terminal evidence remains all
 - Domain tests passed `98/98`, including positive queue-age derivation, missing-history unavailability, and rejection of negative queue/retry values.
 - The warning-as-error Release solution build passed with `0` warnings and `0` errors. Default Infrastructure regression passed `259` with `56` intentional PostGIS/live skips; default Web regression passed `137` with `21` intentional PostGIS skips.
 - The synthetic live-outcome component test asserts one-second queue age and zero automatic retries. The protected PostGIS report contract and nine migration tests are included for the explicit real-database profile.
-- The local Docker Desktop daemon became unresponsive while starting the uniquely named disposable profile; the real-PostGIS run therefore failed before test setup with connection refusal on `54349`. This is an environment limitation, not a product assertion failure. The disposable profile did not start, and no existing container was changed. The database checks remain required in hosted CI before merge.
+- The local Docker Desktop daemon became unresponsive while starting the uniquely named disposable profile; the real-PostGIS run therefore failed before test setup with connection refusal on `54349`. This was an environment limitation, not a product assertion failure. The disposable profile did not start, and no existing container was changed.
+- Hosted PR `#50` supplied the independent clean-run confirmation: Verify passed in `3m24s`, Containerize in `1m30s`, Analyze in `3m03s`, and the SonarCloud quality gate passed. Verify runs the full formatter, default suites, and fresh disposable Infrastructure/Web PostGIS categories, so it covered the nine guarded migration tests and protected performance-report contract that the local daemon could not run.
 
 ### Observed result
 
@@ -2993,8 +2994,8 @@ The code path now distinguishes an observed live queue interval and a known no-r
 
 ### Interpretation and limitation
 
-This is local component/default-suite evidence, not a benchmark, deployed telemetry result, live-provider measurement, queue-scheduling system, or retry policy. The current `0` means that the implemented worker made no automatic retry; it does not specify what failures should later be retryable, how many retries are allowed, or their schedule. Real-PostGIS migration and protected HTTP confirmation remains pending the independent hosted gate because the local daemon was unavailable.
+This is component, default-suite, and clean hosted integration evidence, not a benchmark, deployed telemetry result, live-provider measurement, queue-scheduling system, or retry policy. The current `0` means that the implemented worker made no automatic retry; it does not specify what failures should later be retryable, how many retries are allowed, or their schedule.
 
 ### Impact and next action
 
-`DEV-08D` closes the bounded code/documentation part of the QR-10 measurement gap while preserving unavailable semantics. The feature must pass its real-PostGIS hosted checks before merge. `P1-01` retry scheduling and `P1-03` retention still require their explicit policy decisions and remain parked.
+`DEV-08D` closes the bounded code, documentation, and clean hosted verification part of the QR-10 measurement gap while preserving unavailable semantics. `P1-01` retry scheduling and `P1-03` retention still require their explicit policy decisions and remain parked.
