@@ -1,0 +1,76 @@
+# Reviderede kapitler til hovedopgaven
+
+Dette udkast erstatter kapitel 3 til 6 i den tidligere hovedopgave, hvor beskrivelsen af en Python, Flask, Celery og Redis-løsning samt en gennemført Hetzner-deployment ikke længere svarer til det projekt, der kan dokumenteres i dette repository. Teksten beskriver den afgrænsede DarkVessels-rekonstruktion, dens arbejdsproces og dens dokumenterede resultater. Den må ikke bruges til at hævde, at der er sat en produktionsløsning i drift, at systemet har detekteret fartøjer, eller at en kundeordre har kørt hele vejen til Copernicus.
+
+## 3 Udviklingsproces og teknisk afgrænsning
+
+### 3.1 Formål og arbejdsform
+
+Jeg har udviklet DarkVessels som en afgrænset rekonstruktion af et maritimt dataflow. Formålet har været at undersøge, hvordan en bruger kan afgrænse et geografisk område, gennemføre et simuleret datakøb og følge en sikker behandlingsproces til et resultat. Projektet er ikke en kopi af virksomhedens platform, og det er heller ikke et system, der dokumenterer faktisk skibsdetektion. I demonstrationsforløbet anvendes kontrollerede fixture-data. De gør det muligt at teste ejerskab, bestilling, kø, resultater og fejl uden at kalde en ekstern satellittjeneste.
+
+Arbejdet er gennemført iterativt. Hver ændring starter med en konkret adfærd, der kan observeres i en test. Først afgrænses acceptkriteriet og den sikkerhedsmæssige konsekvens. Derefter tilføjes en test, som fejler, fordi adfærden endnu ikke findes. Implementeringen holdes så lille som muligt, hvorefter den kontrolleres med enhedstest, integrationstest eller HTTP-test efter behov. Til sidst opdateres sporbarhed, arkitekturbeskrivelse og evidenslog. Denne arbejdsgang gør det muligt at skelne mellem det, der er implementeret og testet, og det, der fortsat kun er planlagt.
+
+Det seneste eksempel er håndtering af et særligt fejlscenarie i den opt-in live-providergrænse. Hvis en provider har gemt en sikker preview-fil, men den efterfølgende databasegemning fejler, ville filen ellers mangle en vedvarende reference. Derfor tilføjede jeg først en fejletest for sikker sletning af én opaque preview-reference og derefter en fejletest for den terminale databasefejl. Implementeringen sletter kun den præcist validerede fil og bevarer den oprindelige databasefejl, også hvis oprydningen selv fejler. Jobbet bliver stående i tilstanden `Acquiring`, og en ny worker-kørsel må ikke kalde provideren igen. Det er en smal kompensation for et kendt orphan-scenarie, ikke en generel retry- eller retention-mekanisme.
+
+### 3.2 Arkitektur og ansvar
+
+Løsningen er bygget i .NET med en klar opdeling mellem Domain, Infrastructure, Web og Worker. Domain-laget indeholder forretningsreglerne for valg, ordre og undersøgelse. Infrastructure-laget indeholder PostgreSQL/PostGIS-adgang, fixture-data, providergrænser og baggrundsarbejde. Web-laget håndterer den beskyttede brugeroplevelse, mens Worker-laget udfører den afgrænsede baggrundscyklus. Denne opdeling gør det muligt at teste domæneregler uden database, teste persistence mod en rigtig, midlertidig PostGIS-database og teste de beskyttede HTTP-ruter med en testhost.
+
+En ordre er knyttet til en undersøgelse med en tydelig livscyklus. Et job går fra `Queued` til `Acquiring` før ekstern I/O og kan derefter få en terminal tilstand som `Succeeded`, `NoData` eller `Failed`. For live-arbejde bruges en kort PostgreSQL-transaktion med `FOR UPDATE SKIP LOCKED` til at tage ét kølagt job. Den worker, der vinder låsen, gemmer overgangen til `Acquiring`, før den kontakter en provider. Dermed bliver samtidige eller gentagne leveringer ikke til dobbelte provider-kald. Denne mekanisme er testet med kontrollerede providers og en separat PostGIS-container.
+
+Resultatvisningen er kildebevidst. Fixture-resultater kan vise tydeligt mærkede, simulerede markører. Et live-resultat viser derimod kun sikker proveniens, tidspunkt, behandlingstid og en fast tekst om, at previewet ikke er en fartøjsdetektion. Resultatsiden indeholder ikke resultat-id, filsti eller den opaque `preview://`-reference. Den nuværende webkomposition kan derfor heller ikke udlevere en live preview-fil. Denne begrænsning er bevidst: adgang til filsystemet og provider-kredentialer er ikke blevet koblet ind i kundevejen.
+
+### 3.3 Data, sikkerhed og begrænsninger
+
+Det primære demonstrationsflow er offline og fixture-baseret. Brugeren kan oprette en konto til demonstrationen, afgrænse et område på kortet, vælge en gyldig periode, bekræfte et simuleret køb og efterfølgende se en beskyttet ordre og et resultat. En køber kan kun se egne data, mens en maritim analytiker kun kan se data fra sin egen organisation. Ukendte og uautoriserede ressourcer returnerer samme sikre `404`-grænse, så systemet ikke afslører, om en ordre findes.
+
+Der findes samtidig en isoleret Sentinel-1-providergrænse. Den er begrænset til en AOI, en datoafgrænsning og en lille 256 × 256 preview-udgave. Den håndterer kun Sentinel-1-radarprodukter og anvender ikke cloud-cover-filtrering, fordi den type filter ikke er relevant for radar. En tidligere kontrolleret prøve viste, at den eksterne tjeneste kunne returnere ét gyldigt preview, men dette er ikke evidens for et live kundesystem. Der er ikke oprettet en almindelig kundeordre, der kalder Copernicus, og der er ikke gemt et rigtigt satellitresultat som en del af demonstrationens normale data.
+
+Sikkerheden består også i det, systemet endnu ikke gør. Credentials og tokens ligger ikke i repositoryet. Web og Worker registrerer ikke den reelle provider som standard. Systemet downloader ikke native satellitprodukter, og Sentinel-2 er ikke implementeret. Automatisk retry, quarantine af fejlbehæftede jobs og tidsstyret retention af gemte filer er planlagt arbejde. Den aktuelle preview-kompensation må derfor ikke beskrives som en færdig oprydningspolitik.
+
+## 4 Containerisering og deploymentparathed
+
+### 4.1 Lokal containerplatform
+
+Projektet kan startes lokalt som adskilte Web-, Worker- og PostGIS-services med en separat one-shot Migrator. Denne opdeling gør det muligt at genstarte webapplikationen uden at genstarte database og worker. Images bygges i flere trin, så SDK-værktøjer ikke følger med i runtime-images. Web, Worker og Migrator kører som ikke-root med skrivebeskyttet filsystem, begrænsede capabilities og begrænsede midlertidige områder. PostGIS er isoleret fra værtsnetværket i den almindelige runtime-topologi.
+
+Databaseændringer kører ikke automatisk ved opstart. Migrator er en særskilt, eksplicit handling, og der findes en kontrolleret adopter for den tidligere `EnsureCreated`-databaseform. Det forhindrer, at en almindelig Web- eller Worker-start uventet ændrer skemaet. Den eksisterende dokumentation viser også, at en Web-container kan erstattes, mens data i de navngivne volumes bevares.
+
+### 4.2 Hvad der er verificeret
+
+Containeriseringen er verificeret lokalt og i en særskilt CI-kontrol. Den lokale kontrol har bygget images, kørt migrationen to gange, startet de tre langvarige services og målt liveness og readiness. Web blev derefter genstartet alene, mens Worker og PostGIS fortsatte. Det viser en reproducerbar lokal runtime, men det er ikke en produktionsdeployment.
+
+Den tidligere hovedopgaves kapitel om en gennemført Hetzner-opsætning og automatisk CD bør derfor erstattes med dette afsnit. Hetzner, domæne, TLS, firewall, produktionshemmeligheder, registry-digests, database-backup og recovery er ikke udført i dette projekt. De kræver adgang til infrastruktur og en særskilt godkendelse fra ejeren. Det er mere præcist at kalde resultatet deploymentparathed end deployment.
+
+## 5 Kvalitetssikring og automatisering
+
+### 5.1 Kvalitetsporten
+
+Alle ændringer udvikles på korte feature branches og samles gennem pull requests til `develop`. Før en pull request kan merges, køres formatering, Release-build med advarsler som fejl, relevante .NET-testpakker og ved klientændringer også JavaScript-test og coverage. Pull requesten kører desuden hosted CI, containerkontrol og SonarCloud-analyse. Når de relevante checks er grønne, merges feature-branchen til `develop`, og den kortlivede branch slettes. En promotion fra `develop` til `main` er fortsat en særskilt releasebeslutning.
+
+Denne proces er tæt koblet til dokumentationen. Acceptance catalogue beskriver forventet adfærd, traceability forbinder den med krav, og logbogen registrerer, hvad en konkret test faktisk viste. Når en test bruger en ny PostGIS-container, registreres også, at den almindelige demonstration ikke blev påvirket. Det er nødvendigt, fordi flere tests bevidst nulstiller deres egen database.
+
+### 5.2 Eksempel på testniveauer
+
+Kvalitetssikringen bruger flere testniveauer. Domain-tests kontrollerer regler uden infrastruktur. Infrastructure-tests kontrollerer providergrænser, persistence og livscyklus. PostGIS-tests kører kun mod en eksplicit, lokal og midlertidig database. Web-tests kontrollerer autorisation, sikre `404`-grænser og det HTML, som den beskyttede bruger ser. Denne opdeling gjorde det muligt at teste preview-kompensationen med både filsystemtest og en kontrolleret databasefejl uden at starte den reelle provider.
+
+På tidspunktet for denne revision var den almindelige lokale regression grøn med 88 Domain-tests, 258 Infrastructure-tests og 131 Web-tests. De tests, der kræver PostGIS eller en eksplicit live-providerprofil, springes bevidst over i den almindelige kørsel. De køres i stedet målrettet mod en separat container. Testtallene er øjebliksbilleder; den vigtigste evidens er kommandoerne og resultaterne i projektets logbog og CI-historik.
+
+### 5.3 Næste kvalitetstrin
+
+Det næste uafsluttede arbejde er ikke at tilføje mere funktionalitet ukritisk. Før et live kunde-flow kan aktiveres, skal projektet beslutte, hvordan fejlbehæftede jobs isoleres, hvordan previews udløber, og hvordan en operatør kan følge processen uden at se tokens eller rå providerdata. Derefter kræves browserbaseret accepttest af det komplette fixture-flow. En rigtig deployment kræver desuden backup og restore, TLS, firewallregler, mindst privilegerede databaseroller og en dokumenteret rollback-procedure.
+
+## 6 Konklusion
+
+Projektet har etableret en testbar demonstrationsplatform for en afgrænset maritim dataarbejdsgang. Den centrale leverance er ikke en påstand om færdig skibsdetektion eller produktion i skyen. Den er en dokumenteret softwareproces, hvor kortvalg, simuleret køb, ejerskab, kø, resultatvisning, databaselivscyklus og kontrollerede fejl er gjort konkrete og verificerbare.
+
+Jeg har især arbejdet med at gøre grænserne tydelige. Fixture-flowet er stabilt og offline. Den mulige live-provider er begrænset, uregistreret i den almindelige applikation og beskyttet af test. Resultaterne undgår at fremstille simulerede markører som observationer, og de kan ikke lække opaque filreferencer. Containeriseringen giver en reproducerbar lokal runtime, mens deployment stadig er en planlagt, men ikke udført, aktivitet.
+
+Arbejdet viser, at DevOps i denne sammenhæng handler om mere end automatisering af deployment. Det handler også om at holde ændringer små, gøre fejlscenarier testbare, lade kvalitetstjek styre integrationen og dokumentere begrænsninger lige så præcist som funktioner. Det gør projektets nuværende resultat anvendeligt som teknisk evidens og giver et klart grundlag for det videre arbejde.
+
+## Kilder i repositoryet
+
+- `docs/requirements/specs.md` og `docs/requirements/plan.md` for funktionel afgrænsning og planlagt arbejde.
+- `docs/architecture/minimal-domain-and-lifecycle.md` og `docs/architecture/containerized-runtime.md` for arkitektur og runtime.
+- `docs/testing/acceptance-catalogue.md`, `docs/testing/traceability.md` og `docs/testing/postgis-integration.md` for testgrundlag.
+- `docs/thesis/evidence-index.md` og `docs/thesis/logbook.md` for verificerede resultater, begrænsninger og miljø.
