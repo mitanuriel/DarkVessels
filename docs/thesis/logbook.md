@@ -3141,4 +3141,4 @@ This completion is not a claim of a real-provider health probe, multi-worker run
 
 ### Impact and next action
 
-`DEV-08` is now **Done (bounded P0 operations slice)**. `DEV-09` remains in progress because application live-order forwarding, actual live-preview delivery, poison-work policy, adoption runner, and production/deployment evidence remain intentionally incomplete. `DEV-10`, `DEV-11`, `CI-01`, and `P2-01` retain their documented dependencies or owner decisions.
+`DEV-08` is now **Done (bounded P0 operations slice)**. `DEV-09` remains in progress because application live-order forwarding, actual live-preview delivery, poison-work policy, and production/deployment evidence remain intentionally incomplete. The reviewed planned-downtime adoption runner is already available through the Migrator; it does not make a production upgrade claim. `DEV-10`, `DEV-11`, `CI-01`, and `P2-01` retain their documented dependencies or owner decisions.
