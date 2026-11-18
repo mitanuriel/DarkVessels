@@ -3108,4 +3108,37 @@ This is local component/default-suite evidence for a future composition seam, no
 
 ### Impact and next action
 
-`P1-03` completes the final bounded P1 reliability slice. All P1 items are now complete as unregistered, explicitly limited seams. The next unlocked product candidate is `P2-01`, only if its curated fixture-AIS labelling remains unambiguous; `DEV-10` browser evidence and Hetzner deployment remain owner-present work.
+`P1-03` completes the final bounded P1 reliability slice. All P1 items are now complete as unregistered, explicitly limited seams. `P2-01` remains parked until all P0 as well as P1 work is complete and its fixture-AIS labelling can remain unambiguous; `DEV-10` browser evidence and Hetzner deployment remain owner-present work.
+
+## LOG-2026-11-18-01 — Bounded P0 operations slice reconciled as complete
+
+**Phase/task:** P0 operations, `DEV-08` completion reconciliation\
+**Specification trace:** `US-09` AC1–AC3; `FR-14` to `FR-16`; `QR-01`; `QR-06`; `QR-10`; `QR-14`; `AT-OPS-01..04`\
+**Thesis theme:** Safe observability, evidence-led completion, and explicit operational limits\
+**Environment:** Existing local and hosted evidence only; no new provider request, credential access, customer-flow change, deployment action, or production configuration
+
+### Question or hypothesis
+
+Do the already merged operations slices collectively satisfy the bounded P0 operational requirement without silently turning local fixture/controlled evidence into a deployment or live-provider claim?
+
+### Method or change
+
+The task record and traceability were reconciled against its four acceptance scenarios. `DEV-08A` supplies the operator-only correlated lifecycle projection; `DEV-08B` proves closed safe-diagnostic mapping and redaction-by-dropping; `DEV-08C` supplies the Worker heartbeat and separate liveness/readiness boundary; and `DEV-08D` supplies observed-or-unavailable lifecycle evidence with guarded persistence. No production code or runtime configuration was changed in this reconciliation.
+
+### Evidence
+
+- `LOG-2026-11-11-16`, `LOG-2026-11-11-17`, and `LOG-2026-11-11-18` record the first three slices' local, disposable-PostGIS, protected HTTP, and hosted-gate evidence.
+- `LOG-2026-11-17-06` records `AT-OPS-04`, including the warning-free build, default regression suites, guarded migration, and PR `#50`'s clean hosted disposable-PostGIS verification after the local Docker outage.
+- The acceptance catalogue and traceability map `AT-OPS-01..04` to `US-09`, `FR-14..16`, and the relevant quality requirements. The task is complete at that bounded level; its remaining exclusions are explicitly retained.
+
+### Observed result
+
+An operator can receive only a redacted, correlated lifecycle view; known synthetic sensitive values cannot pass the controlled diagnostic boundary; health separates the Web process from database/worker readiness; and lifecycle timing remains measured or unavailable rather than invented. Every stated P0 operations acceptance slice has evidence.
+
+### Interpretation and limitation
+
+This completion is not a claim of a real-provider health probe, multi-worker runtime, hosted observability sink, browser study, production configuration, or deployment. Those are separate future scope and cannot be inferred from the completed local/hosted test evidence.
+
+### Impact and next action
+
+`DEV-08` is now **Done (bounded P0 operations slice)**. `DEV-09` remains in progress because application live-order forwarding, actual live-preview delivery, poison-work policy, adoption runner, and production/deployment evidence remain intentionally incomplete. `DEV-10`, `DEV-11`, `CI-01`, and `P2-01` retain their documented dependencies or owner decisions.
