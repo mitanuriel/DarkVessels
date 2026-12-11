@@ -1,0 +1,324 @@
+{
+  "run_id": "ML-RUN-2026-12-12-01",
+  "baseline": "99664cc26651c166503651015db831e6e9be34e2",
+  "branch": "feature/ml-data-quality-experiment",
+  "artefacts": {
+    "model": {
+      "repo": "allenai/OlmoEarth-v1_2-Nano",
+      "revision": "e1f693ae2a7d5b57871a978e9d09e22d05206747",
+      "files": {
+        "config.json": {
+          "bytes": 19602,
+          "sha256": "4cd2888e79dc543f262cc3d86fcd30d667068fd53a728ca5bd306d5ddb509d1d"
+        },
+        "weights.pth": {
+          "bytes": 17038723,
+          "sha256": "2773fca48c238d78adde5e83b7d140a63d36c9e5f73746b8dbadaed743020378"
+        },
+        "LICENSE.txt": {
+          "bytes": 7091,
+          "sha256": "8836c30b00c12e5a4e9a4b681f85cc37a6e2cb150fd1d9795ef9f2767d945077"
+        }
+      }
+    },
+    "dataset": {
+      "repo": "opensar-insight/rfi-detection-dataset",
+      "revision": "cade58383747941cbf2f96db4f75539facc9d7cf",
+      "files": {
+        "val_labels.tar.zst": {
+          "bytes": 135865,
+          "sha256": "2f287e4f29b951ebd2762d6cb2916f79e5a90d9d9dd08961931775676d7a355e"
+        },
+        "test_labels.tar.zst": {
+          "bytes": 55151,
+          "sha256": "86bb453cd9cad1b0917884cd960546bf101c6f9b2378c32cd9aacebce45b54a4"
+        },
+        "val_patches.tar.zst": {
+          "bytes": 1806420497,
+          "transfer_seconds": 45.328521,
+          "sha256": "2ac2e99b03f81103e6b2c3e91a6bf2915bce560ee2b3709e48e7ab19b19c63f7"
+        }
+      }
+    }
+  },
+  "environment": {
+    "machine": "Apple M1 arm64",
+    "python": "3.13.11",
+    "device": "CPU",
+    "threads": 2,
+    "seed": 42,
+    "locked_wheels": 34,
+    "lock_sha256": "f40d3025de94df02e48cb84c31e06e9ad897d7ee2e2fecec260e033ec79c8e87",
+    "wheel_download_bytes": 117380820,
+    "wheel_estimated_peak_bytes": 1099717199,
+    "pip_check": "pass"
+  },
+  "resource_observations": {
+    "cap_bytes": 5000000000,
+    "min_free_gib": 25,
+    "rss_cap_gib": 4,
+    "timebox_minutes": 30,
+    "preflight_free_gib": 42.72,
+    "post_download_free_gib": 40.44,
+    "post_download_allocated_bytes": 2628063232,
+    "continuous_peak_disk_bytes": null
+  },
+  "encoder_contract": {
+    "input_band_order": [
+      "VV",
+      "VH"
+    ],
+    "numeric_input_unit": "linear_power",
+    "internal_unit": "dB",
+    "normalizer": "NormalizerV1_2",
+    "pixel_spacing_metres": 10,
+    "patch_size_pixels": 8,
+    "token_validity": "all pixels valid",
+    "embedding_shape": [
+      128
+    ],
+    "repeat_abs_tolerance": 0.000001,
+    "repeat_rel_tolerance": 0.00001
+  },
+  "opensar_label_and_grd_audit": {
+    "published_development": {
+      "scene_count": 3,
+      "positive": 67,
+      "negative": 62,
+      "scene_class_counts": [
+        [
+          14,
+          12
+        ],
+        [
+          26,
+          24
+        ],
+        [
+          27,
+          26
+        ]
+      ]
+    },
+    "published_test": {
+      "scene_count": 3,
+      "positive": 45,
+      "negative": 49,
+      "scene_class_counts": [
+        [
+          9,
+          13
+        ],
+        [
+          13,
+          12
+        ],
+        [
+          23,
+          24
+        ]
+      ]
+    },
+    "candidate_groups_only": {
+      "train": {
+        "scene_count": 2,
+        "positive": 53,
+        "negative": 50,
+        "scene_class_counts": [
+          [
+            26,
+            24
+          ],
+          [
+            27,
+            26
+          ]
+        ]
+      },
+      "validation": {
+        "scene_count": 1,
+        "positive": 14,
+        "negative": 12,
+        "scene_class_counts": [
+          [
+            14,
+            12
+          ]
+        ]
+      },
+      "test": {
+        "scene_count": 3,
+        "positive": 45,
+        "negative": 49,
+        "scene_class_counts": [
+          [
+            9,
+            13
+          ],
+          [
+            13,
+            12
+          ],
+          [
+            23,
+            24
+          ]
+        ]
+      }
+    },
+    "grd_audit": {
+      "selected_grd": {
+        "DB_OPENSAR_RFI_219_GRD_VH.tiff": {
+          "shape": [
+            1842,
+            517
+          ],
+          "dtype": "uint16",
+          "georeferenced": false,
+          "unit": null,
+          "nodata": null,
+          "scales": [
+            1
+          ],
+          "offsets": [
+            0
+          ],
+          "dataset_tags": [
+            "TIFFTAG_RESOLUTIONUNIT",
+            "TIFFTAG_XRESOLUTION",
+            "TIFFTAG_YRESOLUTION"
+          ],
+          "band_tags": []
+        },
+        "DB_OPENSAR_RFI_180_GRD_VH.tiff": {
+          "shape": [
+            1831,
+            578
+          ],
+          "dtype": "uint16",
+          "georeferenced": false,
+          "unit": null,
+          "nodata": null,
+          "scales": [
+            1
+          ],
+          "offsets": [
+            0
+          ],
+          "dataset_tags": [
+            "TIFFTAG_RESOLUTIONUNIT",
+            "TIFFTAG_XRESOLUTION",
+            "TIFFTAG_YRESOLUTION"
+          ],
+          "band_tags": []
+        },
+        "DB_OPENSAR_RFI_219_GRD_VV.tiff": {
+          "shape": [
+            1842,
+            517
+          ],
+          "dtype": "uint16",
+          "georeferenced": false,
+          "unit": null,
+          "nodata": null,
+          "scales": [
+            1
+          ],
+          "offsets": [
+            0
+          ],
+          "dataset_tags": [
+            "TIFFTAG_RESOLUTIONUNIT",
+            "TIFFTAG_XRESOLUTION",
+            "TIFFTAG_YRESOLUTION"
+          ],
+          "band_tags": []
+        },
+        "DB_OPENSAR_RFI_180_GRD_VV.tiff": {
+          "shape": [
+            1831,
+            578
+          ],
+          "dtype": "uint16",
+          "georeferenced": false,
+          "unit": null,
+          "nodata": null,
+          "scales": [
+            1
+          ],
+          "offsets": [
+            0
+          ],
+          "dataset_tags": [
+            "TIFFTAG_RESOLUTIONUNIT",
+            "TIFFTAG_XRESOLUTION",
+            "TIFFTAG_YRESOLUTION"
+          ],
+          "band_tags": []
+        }
+      },
+      "stream_member_types_seen": {
+        ".tiff": 380
+      }
+    }
+  },
+  "synthetic_checkpoint": {
+    "embedding_shape": [
+      128
+    ],
+    "valid_pixels": 2268,
+    "retained_pixels": 2240,
+    "preprocessing_seconds": 0.0026249170005030464,
+    "inference_seconds": [
+      0.014706000001751818,
+      0.0022926249985175673
+    ],
+    "repeat_max_abs_difference": 0,
+    "model_load_seconds": 1.5483250000033877,
+    "user_cpu_seconds": 1.088042,
+    "system_cpu_seconds": 0.297017,
+    "peak_rss_bytes": 313442304
+  },
+  "copernicus_one_input": {
+    "embedding_shape": [
+      128
+    ],
+    "valid_pixels": 2304,
+    "retained_pixels": 2304,
+    "preprocessing_seconds": 0.0007240419981826562,
+    "inference_seconds": [
+      0.004514167001616443,
+      0.002283416997670429
+    ],
+    "repeat_max_abs_difference": 0,
+    "stage": "ML-4",
+    "acquisition_day": "2024-10-08",
+    "model_revision": "e1f693ae2a7d5b57871a978e9d09e22d05206747",
+    "assessment": "assessment_unavailable",
+    "reason": "no_validated_classifier",
+    "source_sha256": "f18b1bb705819b65966ef4985105a94da3e233bb78364a5c7d90f8fd51f4c7ba",
+    "raster_sha256": "fc39e6d1d0f6bf1a2b9596d32d0cd56856aa40a5c89fe3b356205283fbd838cf",
+    "request_sha256": "f552a0f56612c14b4ca20de36e2a79ce970483b3432cf4d3e733ca645e8e962c",
+    "response_bytes": 21504,
+    "acquisition_seconds": 0.9932614589997684,
+    "model_load_seconds": 1.1274148749980668,
+    "peak_rss_bytes": 341622784,
+    "user_cpu_seconds": 1.2636479999999999,
+    "system_cpu_seconds": 0.454099
+  },
+  "verification": {
+    "offline_python_passed": 12,
+    "offline_dotnet_passed": 513,
+    "offline_dotnet_skipped": 82,
+    "offline_dotnet_failed": 0,
+    "dotnet_profile": "existing Release binaries, no build or restore, live disabled"
+  },
+  "decision": {
+    "ml1": "complete",
+    "ml2": "partial; labelled input blocked",
+    "ml3": "blocked; no predictive metric or trained classifier",
+    "ml4": "single input compatibility pass",
+    "ml6": "continue separately",
+    "ml5": "deferred"
+  }
+}
