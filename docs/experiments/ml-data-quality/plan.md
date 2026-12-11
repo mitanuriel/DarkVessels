@@ -8,6 +8,8 @@ Basis — experiment constitution v0.2, experimental specification v0.3 and the 
 
 Test whether a lightweight classifier can flag potential radio-frequency interference (RFI) in Sentinel-1 GRD imagery for review. Measure software reliability, input quality, predictive performance and resource use independently. Keep the experiment local and non-operational.
 
+The owner clarified that maritime evidence must come from open water or the seaward side of the coastline. Use water-only footprints for classifier development and evaluation, and record the coastline check. The inland patch 600 retains its role as a numerical pipeline diagnostic.
+
 The local feature branch `feature/ml-data-quality-experiment` starts from `develop` at `99664cc26651c166503651015db831e6e9be34e2`. Store the experiment documents under `docs/experiments/ml-data-quality/`. Propose a separate `experiments/ml-data-quality/` directory for Python code and synthetic fixtures. Use a single local Python process with replaceable boundaries for raster reading, preprocessing, embedding and assessment. Keep the virtual environment, data, weights, caches and run outputs in a dedicated local directory outside the checkout. The .NET application, core SDD files and delivery pipeline are outside this experiment's scope.
 
 ## 2. Preflight and resource limits

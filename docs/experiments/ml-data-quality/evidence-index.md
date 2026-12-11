@@ -35,3 +35,5 @@ The [calibrated OpenSAR follow-up](logbook.md#ml-run-2026-12-12-02--calibrated-o
 The [VH zero-power audit](logbook.md#ml-run-2026-12-12-03--vh-zero-power-audit) passed numerical preprocessing and repeatability with 2 × 2 paired masking on the same development crops. ML-T06–ML-T08 remain blocked or not run because evidence of visible RFI after processing remains inconclusive. [Audit manifest](vh-zero-audit.json)
 
 A [second positive development acquisition](logbook.md#ml-run-2026-12-12-04--alternate-positive-development-patch) retained 99.99% of covered annotation-touching tokens and passed encoder repeatability. Visual and local contrast checks remained inconclusive. ML-T06–ML-T08 keep their recorded statuses. [Patch 600 manifest](alternate-positive-600.json)
+
+The [offshore follow-up](logbook.md#ml-run-2026-12-12-05--open-water-positive-patch) found a strong annotated North Sea streak that survived calibration and paired masking. Input and visibility passed for the single example. ML-T06 remains blocked because the water-only development patches span a single acquisition. [Patch 201 manifest](offshore-positive-201.json)

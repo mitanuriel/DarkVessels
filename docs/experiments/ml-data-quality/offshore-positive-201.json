@@ -1,0 +1,173 @@
+{
+  "run_id": "ML-RUN-2026-12-12-05",
+  "patch": "DB_OPENSAR_RFI_201",
+  "label": 1,
+  "label_scene": "S1A_IW_SLC__1SDV_20200320T171749_20200320T171822_031762_03A9DA_FBDF.SAFE",
+  "grid_epsg": 32632,
+  "width_height": [
+    802,
+    1979
+  ],
+  "bounds_metres": [
+    379010,
+    6272860,
+    387030,
+    6292650
+  ],
+  "mask_fit_error_metres": 1.159278095308039,
+  "label_mask_pixels": 414730,
+  "covered_label_mask_pixels": 414462,
+  "coverage": {
+    "footprint_pixels": 1023788,
+    "provider_valid_pixels": 1023788,
+    "vv_nonpositive": 1269,
+    "vh_nonpositive": 365232
+  },
+  "paired_pixels": 657998,
+  "tiles": {
+    "kept_tiles": 107424,
+    "covered_tiles": 255250,
+    "kept_marked_tiles": 60526,
+    "covered_marked_tiles": 103728
+  },
+  "encoding": {
+    "status": "repeatability_pass",
+    "shape": [
+      128
+    ],
+    "windows": 288,
+    "first_seconds": 4.861656334000145,
+    "repeat_max_abs_difference": 0
+  },
+  "source_screen": {
+    "patch": "DB_OPENSAR_RFI_201",
+    "VH": {
+      "median_contrast_db": 5.366907015110472,
+      "p90_contrast_db": 9.618018387008714,
+      "inside_pixels": 920921,
+      "outside_pixels": 281617,
+      "slc_shape": [
+        1510,
+        1510
+      ]
+    },
+    "VV": {
+      "median_contrast_db": 2.532326822720259,
+      "p90_contrast_db": 4.674358328078776,
+      "inside_pixels": 921991,
+      "outside_pixels": 282330,
+      "slc_shape": [
+        1510,
+        1510
+      ]
+    }
+  },
+  "development_candidates_screened": 25,
+  "calibrated_contrast": {
+    "pixels_inside": 414462,
+    "pixels_outside": 77166,
+    "inside_p50_linear": [
+      0.03444863110780716,
+      0.003119494882412255
+    ],
+    "outside_p50_linear": [
+      0.02573918178677559,
+      0.0016217316151596606
+    ],
+    "inside_p90_linear": [
+      0.1666394755244255,
+      0.08684595301747322
+    ],
+    "outside_p90_linear": [
+      0.06101023778319359,
+      0.038017723709344864
+    ],
+    "inside_minus_outside_p50_db": [
+      1.265772317763021,
+      2.841052942696338
+    ],
+    "inside_minus_outside_p90_db": [
+      4.363751724292765,
+      3.5876347516570717
+    ]
+  },
+  "masked_contrast": {
+    "pixels_inside": 241459,
+    "pixels_outside": 37220,
+    "inside_p50_linear": [
+      0.0803636908531189,
+      0.02685227245092392
+    ],
+    "outside_p50_linear": [
+      0.03137640468776226,
+      0.006297203479334712
+    ],
+    "inside_p90_linear": [
+      0.195683091878891,
+      0.10963935554027558
+    ],
+    "outside_p90_linear": [
+      0.07255508750677109,
+      0.070023562759161
+    ],
+    "inside_minus_outside_p50_db": [
+      4.084566965028852,
+      6.298333182781106
+    ],
+    "inside_minus_outside_p90_db": [
+      4.308854315546555,
+      1.9472227044550763
+    ]
+  },
+  "acquisition": {
+    "request_bytes": 1659,
+    "response_bytes": 6858240,
+    "seconds": 2.585728291000123,
+    "label_product": "S1A_IW_GRDH_1SDV_20200320T171751_20200320T171822_031762_03A9DA_3F0E",
+    "returned_product": "S1A_IW_GRDH_1SDV_20200320T171751_20200320T171822_031762_03A9DA_5D6C_COG",
+    "raster_sha256": "da34965c053fa1195d000ff598ba3f4b5d3f607deea8a1fcddf713f43a18edfc",
+    "request_sha256": "8da62a95b70b1c35272a11b00496f0be9c87ebbef1ea0f693ed396a9243a3276"
+  },
+  "allocated_before_bytes": 2689097728,
+  "elapsed_seconds": 20.491276749999088,
+  "peak_rss_bytes": 503627776,
+  "test_scenes_opened": false,
+  "test_labels_opened": false,
+  "allocated_after_bytes": 2733948928,
+  "water_screen": {
+    "land_source": "Natural Earth 1:10m land polygons v5.1.1",
+    "sha256": "1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416",
+    "method": "Reject any footprint with mapped land intersection. Screen cached validation SLC files only. Rank by strongest per-band median power contrast against immediately adjacent source pixels.",
+    "published_validation_census": [
+      {
+        "source_group": "2020-03-20 North Sea",
+        "water_positive": 26,
+        "water_negative": 19,
+        "land_intersection_positive": 0,
+        "land_intersection_negative": 5
+      },
+      {
+        "source_group": "2020-12-19 inland",
+        "water_positive": 0,
+        "water_negative": 0,
+        "land_intersection_positive": 14,
+        "land_intersection_negative": 12
+      },
+      {
+        "source_group": "2020-04-20 inland",
+        "water_positive": 0,
+        "water_negative": 0,
+        "land_intersection_positive": 27,
+        "land_intersection_negative": 26
+      }
+    ],
+    "scope": "Open water or seaward coastal footprints only"
+  },
+  "decision": {
+    "visibility": "Main bright annotated streak remained clearly visible after calibration and paired masking on one acquisition",
+    "maritime_training": "blocked pending independent maritime development acquisitions",
+    "training_started": false,
+    "offline_tests_passed": 18,
+    "storage_budget_bytes": 5000000000
+  }
+}
