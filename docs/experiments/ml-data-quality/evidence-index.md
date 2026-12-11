@@ -29,3 +29,5 @@
 | ML-AC-12 | Pass for the encoder follow-up. Both repeated embedding checks met the declared tolerance. |
 | ML-AC-13 | Pass for the branch scope and default core regression profile. |
 | ML-AC-14 | Pass. Recorded stage outcomes and recommendation to continue separately. |
+
+The [calibrated OpenSAR follow-up](logbook.md#ml-run-2026-12-12-02--calibrated-opensar-pilot) confirmed source and footprint alignment for two development crops. ML-T03 and ML-T06 remain blocked for trainable inputs. Neither crop produced a complete paired encoder token, and the positive interference remained visually inconclusive. The [pilot manifest](calibrated-pilot.json) records per-patch coverage, provenance and token counts.

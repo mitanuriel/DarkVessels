@@ -81,13 +81,13 @@ def send(opener, url, payload, headers, cap, deadline):
         raise ValueError("Provider response exceeds its byte cap")
 
 
-def unpack(body):
+def unpack(body, *, max_response=MAX_RESPONSE):
     with tarfile.open(fileobj=io.BytesIO(body), mode="r:") as archive:
         members = archive.getmembers()
         names = {member.name for member in members}
         if len(members) != 2 or names != {"default.tif", "userdata.json"}:
             raise ValueError("Unexpected Process archive contents")
-        if any(not member.isfile() or not 0 < member.size <= MAX_RESPONSE for member in members):
+        if any(not member.isfile() or not 0 < member.size <= max_response for member in members):
             raise ValueError("Invalid Process archive member")
         metadata = archive.extractfile("userdata.json").read(32 * 1024 + 1)
         if len(metadata) > 32 * 1024:

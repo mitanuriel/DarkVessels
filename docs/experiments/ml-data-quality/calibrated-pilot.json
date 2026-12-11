@@ -1,0 +1,110 @@
+{
+  "run_id": "ML-RUN-2026-12-12-02",
+  "input_labels_revision": "cade58383747941cbf2f96db4f75539facc9d7cf",
+  "scope": "Two development annotations from one acquisition",
+  "format": "Float32 GeoTIFF: VV, VH, dataMask; calibrated linear power; 10 m; EPSG:32632",
+  "calibration": "GAMMA0_ELLIPSOID, orthorectification with COPERNICUS_30, nearest-neighbour, no speckle filter",
+  "catalogue_cog_verification": {
+    "identical_acquisition_dates": true,
+    "identical_catalogue_footprint": true,
+    "catalogue_footprint_sha256": "749ec09d680176920a1384e4656c8eb11bfccfa72eb21af82f495e8f1372c2cd"
+  },
+  "accepted_payload_bytes": 12851712,
+  "successful_process_responses": 5,
+  "diagnostic_responses_discarded": 3,
+  "patches": {
+    "DB_OPENSAR_RFI_180": {
+      "request_bytes": 1660,
+      "response_bytes": 6620672,
+      "seconds": 3.132194541001809,
+      "label_product": "S1A_IW_GRDH_1SDV_20200320T171751_20200320T171822_031762_03A9DA_3F0E",
+      "returned_product": "S1A_IW_GRDH_1SDV_20200320T171751_20200320T171822_031762_03A9DA_5D6C_COG",
+      "raster_sha256": "b1fd61296b7677ae8755a3d231516e33dc7779aa24b038239d1ce622650a632f",
+      "request_sha256": "ad283765804c819eef64abc71dfbc38ad7bde179b9f9d38f496fa2b058111ac2",
+      "label": 1,
+      "shape": [
+        1915,
+        840
+      ],
+      "epsg": 32632,
+      "bbox": [
+        326630,
+        6190390,
+        335030,
+        6209540
+      ],
+      "mask_fit_max_error_metres": 1.6603953959518152,
+      "valid_pixels": 533856,
+      "rfi_mask_pixels": 26468,
+      "valid_rfi_mask_pixels": 15550,
+      "db_median_marked": [
+        -14.839447975158691,
+        -28.45694351196289
+      ],
+      "db_median_unmarked": [
+        -14.738828659057617,
+        -29.826629638671875
+      ],
+      "provider_valid_rfi_mask_pixels": 26430,
+      "complete_encoder_tokens": 0,
+      "complete_covered_tokens": 16364,
+      "complete_encoder_tokens_touching_rfi": 0,
+      "complete_covered_tokens_touching_rfi": 424,
+      "footprint_pixels": 1066273,
+      "provider_valid_pixels": 1066273,
+      "vv_nonpositive": 46,
+      "vh_nonpositive": 532397
+    },
+    "DB_OPENSAR_RFI_219": {
+      "request_bytes": 1662,
+      "response_bytes": 6231040,
+      "seconds": 3.1433492500000284,
+      "label_product": "S1A_IW_GRDH_1SDV_20200320T171751_20200320T171822_031762_03A9DA_3F0E",
+      "returned_product": "S1A_IW_GRDH_1SDV_20200320T171751_20200320T171822_031762_03A9DA_5D6C_COG",
+      "raster_sha256": "fc7fb5ab0a73b411357c87be2d2be84d9a0e9e9d07f4bedbac443860115f44ee",
+      "request_sha256": "3c280f429a942a5f624ddbbbe45ea85148722a3f4a801d69ba047732624cd335",
+      "label": 0,
+      "shape": [
+        1912,
+        778
+      ],
+      "epsg": 32632,
+      "bbox": [
+        426810,
+        6192590,
+        434590,
+        6211710
+      ],
+      "mask_fit_max_error_metres": 3.7337417739177465,
+      "valid_pixels": 628797,
+      "rfi_mask_pixels": 0,
+      "valid_rfi_mask_pixels": 0,
+      "db_median_marked": null,
+      "db_median_unmarked": [
+        -17.969738006591797,
+        -31.74221420288086
+      ],
+      "provider_valid_rfi_mask_pixels": 0,
+      "complete_encoder_tokens": 0,
+      "complete_covered_tokens": 14616,
+      "complete_encoder_tokens_touching_rfi": 0,
+      "complete_covered_tokens_touching_rfi": 0,
+      "footprint_pixels": 954108,
+      "provider_valid_pixels": 954108,
+      "vv_nonpositive": 72,
+      "vh_nonpositive": 325259
+    }
+  },
+  "peak_rss_bytes": 213270528,
+  "observed_run_bytes": 2653782016,
+  "observed_run_bytes_note": "Allocated bytes snapshot after offline replay. Continuous peak unavailable.",
+  "peak_rss_bytes_note": "RSS of the offline replay process only.",
+  "storage_budget_bytes": 5000000000,
+  "label_footprint_verification": "Four-corner fit and covered geometry verified. Interference identity after processing remained inconclusive.",
+  "evaluation": {
+    "fixture_tests_passed": 14,
+    "ml3": "blocked",
+    "trained": false,
+    "test_imagery_requested": false
+  }
+}

@@ -47,3 +47,18 @@ python -B audit_inputs.py <isolated-artifact-directory>
 ```
 
 The dependency closure is in [requirements.lock](../../../experiments/ml-data-quality/requirements.lock). Run `copernicus_probe.py <isolated-artifact-directory>` only for an explicitly authorised bounded live check. The local probe loads the pinned checkpoint by path, groups provenance before preprocessing, and repeats embeddings with `atol=1e-6` and `rtol=1e-5`.
+
+## ML-RUN-2026-12-12-02 — Calibrated OpenSAR pilot
+
+The owner authorised a rebuild of one positive and one negative development patch, with ML-3 training conditional on a successful label and visibility check. Used OpenSAR patches 180 and 219 from one acquisition on 20 March 2020. Requested calibrated orthorectified 10 m float32 VV/VH and the provider data mask in UTM zone 32N. The Process API supplied the cloud-optimised version of the mapped GRD product. The initial strict match refused the different suffix. Public catalogue records confirmed identical acquisition times and geographic footprints for the exact original/COG pair. Only that verified alias was accepted. [Copernicus GRD options](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/S1GRD.html) · [COG product documentation](https://documentation.dataspace.copernicus.eu/Data/Others/Sentinel1_COG.html)
+
+| Patch | Crop dimensions | Pixels covered by provider inside footprint | Pixels with positive paired power | Complete 8 × 8 encoder tokens |
+| --- | ---: | ---: | ---: | ---: |
+| 180 · positive | 840 × 1,915 | 1,066,273 | 533,856 (50.1%) | 0 |
+| 219 · negative | 778 × 1,912 | 954,108 | 628,797 (65.9%) | 0 |
+
+The four-corner mask fits had maximum corner residuals of 1.66 m and 3.73 m. These are geometric fit residuals. The positive mask retained 26,430 covered pixels and the negative mask remained empty. The positive crop showed a broad VH brightness gradient that extended past the labelled area. Adjacent unmarked areas also brightened, and no distinct corresponding artifact was confirmed in VV. Visual agreement with the positive RFI label is therefore inconclusive.
+
+VH returned zero linear power at about 50% and 34% of the two covered footprints. Under the existing encoder contract, dB conversion requires positive power and an 8 × 8 token requires paired valid pixels throughout. Both crops had zero usable tokens, including zero of the 424 fully covered tokens that touched the positive mask. The check did not establish the cause of the zero values. No replacement floor, band substitution, or label reinterpretation was applied.
+
+**Decision — ML-3 remains blocked.** No classifier was trained and no held-out test imagery was requested. The accepted responses totalled 12,851,712 bytes. Three diagnostic responses were discarded while resolving product identity and data handling. The isolated run directory occupied about 2.65 GB at the evidence snapshot, below the 5 GB budget. The repository excludes the downloaded rasters and PNG masks. All 14 offline experiment tests passed. [Pilot manifest](calibrated-pilot.json)
