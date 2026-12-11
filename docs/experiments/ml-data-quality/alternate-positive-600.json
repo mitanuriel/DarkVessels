@@ -1,0 +1,171 @@
+{
+  "run_id": "ML-RUN-2026-12-12-04",
+  "method": {
+    "selection": "Highest fraction of the labelled mask in the central 90% of the native width and height among positive OpenSAR patches from the two other published development acquisitions. Selection used existing annotations and no new imagery.",
+    "eligible_positive_labels": 41,
+    "patch_600_mask_inner_fraction": 0.9378646934460888,
+    "native_label_area_fraction": 0.18620874275636182,
+    "calibrated_vv_vh_pixel_spacing_metres": 10,
+    "backscatter_coefficient": "GAMMA0_ELLIPSOID",
+    "orthorectification": "COPERNICUS_30",
+    "mask_tile_side_pixels": 2,
+    "speckle_filter": "NONE"
+  },
+  "patch": "DB_OPENSAR_RFI_600",
+  "label": 1,
+  "label_scene": "S1A_IW_SLC__1SDV_20201219T225837_20201219T225904_035761_042F74_734B.SAFE",
+  "grid_epsg": 32648,
+  "width_height": [
+    839,
+    1921
+  ],
+  "bounds_metres": [
+    337420,
+    2576640,
+    345810,
+    2595850
+  ],
+  "mask_fit_error_metres": 1.0377088379544268,
+  "label_mask_pixels": 175921,
+  "covered_label_mask_pixels": 175835,
+  "coverage": {
+    "footprint_pixels": 943525,
+    "provider_valid_pixels": 943525,
+    "vv_nonpositive": 2,
+    "vh_nonpositive": 458
+  },
+  "paired_pixels": 943065,
+  "tiles": {
+    "kept_tiles": 234787,
+    "covered_tiles": 235189,
+    "kept_marked_tiles": 44371,
+    "covered_marked_tiles": 44377
+  },
+  "encoding": {
+    "shape": [
+      128
+    ],
+    "windows": 270,
+    "first_seconds": 9.741451000001689,
+    "repeat_max_abs_difference": 0
+  },
+  "local_contrast": {
+    "marked": {
+      "pixels": 175835,
+      "p90_linear_power": [
+        0.30348441004753113,
+        0.07293757051229477
+      ],
+      "vh_zero_fraction": 0.00003412289930901129
+    },
+    "right": {
+      "pixels": 5993,
+      "p90_linear_power": [
+        0.4854092597961426,
+        0.11802651733160019
+      ],
+      "vh_zero_fraction": 0.0001668613382279326
+    },
+    "above": {
+      "pixels": 170729,
+      "p90_linear_power": [
+        0.22504688799381256,
+        0.04703253507614136
+      ],
+      "vh_zero_fraction": 0.0011714471472333346
+    },
+    "below": {
+      "pixels": 163088,
+      "p90_linear_power": [
+        0.38947927951812744,
+        0.07751552015542984
+      ],
+      "vh_zero_fraction": 0.0005150593544589425
+    }
+  },
+  "acquisition": {
+    "request_bytes": 1663,
+    "response_bytes": 7002112,
+    "seconds": 2.8885884170013014,
+    "label_product": "S1A_IW_GRDH_1SDV_20201219T225837_20201219T225902_035761_042F74_E27A",
+    "returned_product": "S1A_IW_GRDH_1SDV_20201219T225837_20201219T225902_035761_042F74_A66C_COG",
+    "raster_sha256": "7f765bac54676c934cc1bc09b6c97c11a5ffd79ed8d04f6c3bd93ed7579e8a33",
+    "request_sha256": "f78dc52d7c8c0097037a2f63503e0e56822916708a09af006f582551bef10c08"
+  },
+  "allocated_before_bytes": 2653794304,
+  "elapsed_seconds": 24.83839375000025,
+  "peak_rss_bytes": 472317952,
+  "test_scenes_opened": false,
+  "allocated_after_bytes": 2678538240,
+  "catalogue_original_and_cog": {
+    "acquisition_start": "2020-12-19T22:58:37.995000Z",
+    "acquisition_end": "2020-12-19T22:59:02.994000Z",
+    "identical_catalogue_footprint_sha256": "5efd42a82af7ddb551031320a7ff8c2f84c2a63e937e99884232374b318abb6e"
+  },
+  "annotation_edge_comparison": {
+    "ring_half_width_metres": 100,
+    "metrics": "Inside minus adjacent outside. Median and 90th percentile differences in dB. Neighbour regions exclude the other annotation.",
+    "before_masking": [
+      {
+        "component_pixels": 99633,
+        "inside_pixels": 22600,
+        "outside_pixels": 23466,
+        "median_vv_vh_db": [
+          -0.046,
+          -0.318
+        ],
+        "p90_vv_vh_db": [
+          -0.467,
+          -0.233
+        ]
+      },
+      {
+        "component_pixels": 76286,
+        "inside_pixels": 19324,
+        "outside_pixels": 15166,
+        "median_vv_vh_db": [
+          0.198,
+          0.498
+        ],
+        "p90_vv_vh_db": [
+          0.861,
+          0.712
+        ]
+      }
+    ],
+    "after_masking": [
+      {
+        "component_pixels": 99633,
+        "inside_pixels": 22590,
+        "outside_pixels": 23440,
+        "median_vv_vh_db": [
+          -0.048,
+          -0.318
+        ],
+        "p90_vv_vh_db": [
+          -0.465,
+          -0.233
+        ]
+      },
+      {
+        "component_pixels": 76286,
+        "inside_pixels": 19077,
+        "outside_pixels": 15145,
+        "median_vv_vh_db": [
+          0.199,
+          0.499
+        ],
+        "p90_vv_vh_db": [
+          0.841,
+          0.715
+        ]
+      }
+    ]
+  },
+  "decision": {
+    "interference_visibility": "inconclusive after calibration and paired masking",
+    "training_started": false,
+    "offline_tests_passed": 16,
+    "storage_budget_bytes": 5000000000
+  }
+}

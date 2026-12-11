@@ -33,3 +33,5 @@
 The [calibrated OpenSAR follow-up](logbook.md#ml-run-2026-12-12-02--calibrated-opensar-pilot) confirmed source and footprint alignment for two development crops. ML-T03 and ML-T06 remain blocked for trainable inputs. Neither crop produced a complete paired encoder token, and the positive interference remained visually inconclusive. The [pilot manifest](calibrated-pilot.json) records per-patch coverage, provenance and token counts.
 
 The [VH zero-power audit](logbook.md#ml-run-2026-12-12-03--vh-zero-power-audit) passed numerical preprocessing and repeatability with 2 × 2 paired masking on the same development crops. ML-T06–ML-T08 remain blocked or not run because evidence of visible RFI after processing remains inconclusive. [Audit manifest](vh-zero-audit.json)
+
+A [second positive development acquisition](logbook.md#ml-run-2026-12-12-04--alternate-positive-development-patch) retained 99.99% of covered annotation-touching tokens and passed encoder repeatability. Visual and local contrast checks remained inconclusive. ML-T06–ML-T08 keep their recorded statuses. [Patch 600 manifest](alternate-positive-600.json)
