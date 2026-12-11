@@ -1,0 +1,167 @@
+{
+  "scope": "Two cached development crops. No new imagery or test inputs.",
+  "checkpoint_patch_range": [
+    1,
+    8
+  ],
+  "checkpoint_band_dropout_modalities": [
+    "sentinel2_l2a",
+    "landsat"
+  ],
+  "window_size": 64,
+  "reference_floor_linear_power": 1e-10,
+  "development_crops": {
+    "DB_OPENSAR_RFI_180": {
+      "label": 1,
+      "raster_sha256": "b1fd61296b7677ae8755a3d231516e33dc7779aa24b038239d1ce622650a632f",
+      "covered_pixels": 1066273,
+      "vv_zeros": 46,
+      "vh_zeros": 532397,
+      "strict_8": {
+        "kept_tiles": 0,
+        "covered_tiles": 16364,
+        "kept_marked_tiles": 0,
+        "covered_marked_tiles": 424
+      },
+      "policies": {
+        "paired_4": {
+          "kept_tiles": 537,
+          "covered_tiles": 66128,
+          "kept_marked_tiles": 47,
+          "covered_marked_tiles": 1672,
+          "windows": 206,
+          "embedding_shape": [
+            128
+          ],
+          "first_seconds": 0.5352210419987387,
+          "repeat_max_abs_difference": 0
+        },
+        "paired_2": {
+          "kept_tiles": 53681,
+          "covered_tiles": 265871,
+          "kept_marked_tiles": 1923,
+          "covered_marked_tiles": 6633,
+          "windows": 299,
+          "embedding_shape": [
+            128
+          ],
+          "first_seconds": 2.461240500000713,
+          "repeat_max_abs_difference": 0
+        },
+        "reference_floor_2": {
+          "kept_tiles": 265871,
+          "covered_tiles": 265871,
+          "kept_marked_tiles": 6633,
+          "covered_marked_tiles": 6633,
+          "windows": 299,
+          "embedding_shape": [
+            128
+          ],
+          "first_seconds": 11.07694787500077,
+          "repeat_max_abs_difference": 0
+        }
+      },
+      "floor_vs_mask_cosine": 0.66423628165834,
+      "visibility": {
+        "marked": {
+          "pixels": 26430,
+          "p90_linear_power": [
+            0.060414932668209076,
+            0.0030569538939744234
+          ],
+          "vh_zero_fraction": 0.4116534241392357
+        },
+        "right": {
+          "pixels": 37808,
+          "p90_linear_power": [
+            0.06165933609008789,
+            0.002256150124594569
+          ],
+          "vh_zero_fraction": 0.5110294117647058
+        },
+        "above": {
+          "pixels": 18904,
+          "p90_linear_power": [
+            0.062324006110429764,
+            0.004178735427558422
+          ],
+          "vh_zero_fraction": 0.2848603470165044
+        },
+        "below": {
+          "pixels": 11776,
+          "p90_linear_power": [
+            0.06334716081619263,
+            0.0020125997252762318
+          ],
+          "vh_zero_fraction": 0.5174082880434783
+        }
+      }
+    },
+    "DB_OPENSAR_RFI_219": {
+      "label": 0,
+      "raster_sha256": "fc7fb5ab0a73b411357c87be2d2be84d9a0e9e9d07f4bedbac443860115f44ee",
+      "covered_pixels": 954108,
+      "vv_zeros": 72,
+      "vh_zeros": 325259,
+      "strict_8": {
+        "kept_tiles": 0,
+        "covered_tiles": 14616,
+        "kept_marked_tiles": 0,
+        "covered_marked_tiles": 0
+      },
+      "policies": {
+        "paired_4": {
+          "kept_tiles": 1463,
+          "covered_tiles": 59123,
+          "kept_marked_tiles": 0,
+          "covered_marked_tiles": 0,
+          "windows": 254,
+          "embedding_shape": [
+            128
+          ],
+          "first_seconds": 0.690486832998431,
+          "repeat_max_abs_difference": 0
+        },
+        "paired_2": {
+          "kept_tiles": 78949,
+          "covered_tiles": 237854,
+          "kept_marked_tiles": 0,
+          "covered_marked_tiles": 0,
+          "windows": 271,
+          "embedding_shape": [
+            128
+          ],
+          "first_seconds": 3.130775083001936,
+          "repeat_max_abs_difference": 0
+        },
+        "reference_floor_2": {
+          "kept_tiles": 237854,
+          "covered_tiles": 237854,
+          "kept_marked_tiles": 0,
+          "covered_marked_tiles": 0,
+          "windows": 271,
+          "embedding_shape": [
+            128
+          ],
+          "first_seconds": 9.694719749997603,
+          "repeat_max_abs_difference": 0
+        }
+      },
+      "floor_vs_mask_cosine": 0.7882516867749734,
+      "visibility": {}
+    }
+  },
+  "allocated_bytes_before": 2653786112,
+  "allocated_bytes_after": 2653786112,
+  "peak_rss_bytes": 526942208,
+  "elapsed_seconds": 59.60856087499997,
+  "run_id": "ML-RUN-2026-12-12-03",
+  "decision": {
+    "numeric_preprocessing": "paired 2 x 2 masking viable on both development crops",
+    "training": "blocked on independent signal visibility and label quality",
+    "test_imagery_requested": false,
+    "test_labels_accessed_in_this_run": false,
+    "offline_tests_passed": 16,
+    "storage_budget_bytes": 5000000000
+  }
+}

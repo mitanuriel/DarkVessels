@@ -31,3 +31,5 @@
 | ML-AC-14 | Pass. Recorded stage outcomes and recommendation to continue separately. |
 
 The [calibrated OpenSAR follow-up](logbook.md#ml-run-2026-12-12-02--calibrated-opensar-pilot) confirmed source and footprint alignment for two development crops. ML-T03 and ML-T06 remain blocked for trainable inputs. Neither crop produced a complete paired encoder token, and the positive interference remained visually inconclusive. The [pilot manifest](calibrated-pilot.json) records per-patch coverage, provenance and token counts.
+
+The [VH zero-power audit](logbook.md#ml-run-2026-12-12-03--vh-zero-power-audit) passed numerical preprocessing and repeatability with 2 × 2 paired masking on the same development crops. ML-T06–ML-T08 remain blocked or not run because evidence of visible RFI after processing remains inconclusive. [Audit manifest](vh-zero-audit.json)

@@ -67,7 +67,7 @@ def load_encoder(checkpoint):
     return load_model_from_path(checkpoint).to("cpu").eval().requires_grad_(False)
 
 
-def repeated_embedding(model, bands, validity, acquired_at):
+def prepare_sample(db, usable, acquired_at):
     import torch
     from olmoearth_pretrain_minimal import NormalizerV1_2
     from olmoearth_pretrain_minimal.olmoearth_pretrain_v1.utils.constants import Modality
@@ -75,9 +75,6 @@ def repeated_embedding(model, bands, validity, acquired_at):
         MaskedOlmoEarthSample, MaskValue,
     )
 
-    started = time.monotonic()
-    usable = complete_token_mask(validity, PATCH_SIZE)
-    db = calibrated_db(bands, validity, "linear_power")
     data = NormalizerV1_2().normalize(Modality.SENTINEL1, db[None, :, :, None, :])
     data[:, ~usable, :, :] = 0
     time_value = datetime.fromisoformat(acquired_at)
@@ -85,26 +82,38 @@ def repeated_embedding(model, bands, validity, acquired_at):
         raise ValueError("An explicit UTC acquisition time is required")
     timestamps = torch.tensor([[[time_value.day, time_value.month - 1, time_value.year]]])
     mask = np.where(usable, MaskValue.ONLINE_ENCODER.value, MaskValue.MISSING.value)
-    sample = MaskedOlmoEarthSample(
+    return MaskedOlmoEarthSample(
         timestamps=timestamps,
         sentinel1=torch.from_numpy(data.astype(np.float32)),
         sentinel1_mask=torch.from_numpy(mask[None, :, :, None]),
     )
+
+
+def encode_valid_tokens(model, sample, patch_size):
+    import torch
+    from olmoearth_pretrain_minimal.olmoearth_pretrain_v1.utils.datatypes import MaskValue
+
+    with torch.inference_mode():
+        outputs = model.encoder(sample, patch_size=patch_size, input_res=PIXEL_METRES)
+        tokens = outputs["tokens_and_masks"]
+        if tokens.sentinel1.shape[-2] != 1:
+            raise ValueError("Expected one Sentinel-1 band set")
+        vectors = tokens.sentinel1[..., 0, :][
+            tokens.sentinel1_mask == MaskValue.ONLINE_ENCODER.value
+        ].numpy()
+    if not vectors.size or vectors.shape[-1] != EMBEDDING_SIZE or not np.isfinite(vectors).all():
+        raise ValueError("Encoder did not produce the expected finite token embeddings")
+    return vectors
+
+
+def repeated_embedding(model, bands, validity, acquired_at):
+    started = time.monotonic()
+    usable = complete_token_mask(validity, PATCH_SIZE)
+    sample = prepare_sample(calibrated_db(bands, validity, "linear_power"), usable, acquired_at)
     preprocess_seconds = time.monotonic() - started
 
     def encode():
-        with torch.inference_mode():
-            outputs = model.encoder(sample, patch_size=PATCH_SIZE, input_res=PIXEL_METRES)
-            tokens = outputs["tokens_and_masks"]
-            if tokens.sentinel1.shape[-2] != 1:
-                raise ValueError("Expected one Sentinel-1 band set")
-            valid_tokens = tokens.sentinel1[..., 0, :][
-                tokens.sentinel1_mask == MaskValue.ONLINE_ENCODER.value
-            ]
-            vector = valid_tokens.mean(dim=0).numpy()
-        if vector.shape != (EMBEDDING_SIZE,) or not np.isfinite(vector).all():
-            raise ValueError("Encoder did not produce the expected finite embedding")
-        return vector
+        return encode_valid_tokens(model, sample, PATCH_SIZE).mean(axis=0)
 
     started = time.monotonic()
     first = encode()
