@@ -15,7 +15,7 @@ The owner approved the four v0.1 SDD documents and the specified OPT-1 decisions
 | OPT-T07 | Five checks pass for split leakage, unique pixels, aliases and independent class/group counts. The passing cohort is synthetic. | `3cbb2f1`, `192f18e` |
 | OPT-T08 | Five checks pass for SCL/CLD mapping, inclusive thresholds, exact group weighting, both tie-breaks and validation-only selection. No experiment threshold was selected. | `c23ad96` |
 | OPT-T09 | Six checks pass for paired metrics, comparator selection, confusion counts, retention, insufficient evidence, unavailable positives and gain/false-flag rules. All inputs are synthetic. | `e77ec24`, `192f18e` |
-| OPT-T10 | Not run. The [compatibility request](opt-2-compatibility-request.md) is a draft with an unbound sample and product. Acquisition remains blocked. | — |
+| OPT-T10 | Not run. Acquisition remains blocked. See the [updated compatibility request](opt-2-compatibility-request.md) and latest follow-up below. | — |
 
 Each introduced software slice ran its tests first and failed at the missing boundary, then passed its focused suite and the cumulative suite. The regrouping regression produced two assertion failures against the initial code before the fix. The final discovery run passed **33/33** in **0.056 s** of test-runner time on arm64 CPython 3.13.11. The process took 0.17 s elapsed with a maximum RSS of 24,051,712 bytes. These measurements describe the offline fixture suite.
 
@@ -34,3 +34,11 @@ The 33 tests also passed with socket and subprocess audit hooks set to fail any 
 | Dataset access and support | **Blocked.** Pinned the candidate CloudSEN12+ publisher revision and documented candidate bounded routes. Actual bounded transfers, development support and independent MARIDA eligibility remain unverified. |
 | Licensing and model input | **Partial.** Matched the pinned Nano config and license hashes, verified model band order, and documented the required reflectance-to-model-scale check. Selected-asset terms, numerical compatibility and pinned reference bindings remain open. [Public metadata and remaining checks](logbook.md#remaining-blocker-review--12-december-2026) |
 | OPT-T10 and later approvals | **Pending.** No provider request, dataset download or model fitting occurred. The operational limits and all subsequent approval gates remain unchanged. |
+
+## 12 December 2026 · Authorized sample-access probe
+
+| Check | Result |
+| --- | --- |
+| Selective CloudSEN12+ access | **Pass for one sample.** Exact HTTP 206 ranges returned one high p509 L2A sample and its annotations. 3,629,017 bytes, 17 attempts and 203.335 s settled in the aggregate ledger. [Range and resource record](cloudsen12-sample-access.md#access-route-and-accounting) |
+| Sample quality and pre-fit cohort feasibility | **Partial.** Matched the sample and label grids, measured right/bottom padding, and checked band order and DN-scale normalization. Metadata supports a plausible 12/8 candidate cohort. Exact class and group eligibility and matched provider validation coverage remain open. The diagnostic acquisition is excluded from all splits. [Sample and cohort evidence](cloudsen12-sample-access.md) |
+| OPT-T10 | **Blocked and unrun.** The [updated request](opt-2-compatibility-request.md) now includes the reference crop and landmarks. Exact original L2A identity, time, scene key and explicit owner approval remain pending. |
