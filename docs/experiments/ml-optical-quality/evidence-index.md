@@ -50,3 +50,12 @@ The 33 tests also passed with socket and subprocess audit hooks set to fail any 
 | Exact L2A product and footprint | **Pass.** Unique online N0500 match, same datatake, T31NFH and both orbits confirmed, full crop within the product footprint. **5 requests, 9,685 bytes, 86.465 s** charged to the aggregate budget. [Discovery evidence](copernicus-product-discovery.md) |
 | Exact filtering, rights and inputs | **Specified for review.** Strict `sentinel2ProductId` in the Evalscript with no source substitution. Selected-asset terms and proposed Nano input contract are documented. N0500 versus reference pixel registration and reflectance are still unmeasured. |
 | OPT-T10 | **Awaiting approval and unrun.** [Bound request](opt-2-compatibility-request.md) and [exact Process JSON](opt-2-process-request.json) are submitted. No Process call or imagery acquisition was made. All subsequent gates remain unchanged. |
+
+## 12 December 2026 · OPT-T10 execution preflight
+
+| Check | Result |
+| --- | --- |
+| Owner approval | **Recorded.** The bound protocol and its numerical tolerances were approved for a single OPT-T10 run. [Approval and preflight evidence](logbook.md#opt-t10-execution-preflight--12-december-2026) |
+| Storage | **Blocked.** The intended volume had 22.17 GiB free, 2.83 GiB below the 25 GiB reserve before any additional allocation. The 5 GB peak cap stays in force. |
+| Request and local artifacts | **Pass offline.** Exact Process JSON and diagnostic reference hashes verified. Existing pinned Nano weights, configuration, license and 34 cached wheels verified. Installed runtime versions match the lock and `pip check` passed. No new artifacts were acquired. |
+| Quota and OPT-T10 | **Not run.** No authentication, Catalog or Process call followed the failed storage guard. No reflectance, registration, token, spatial inference or repeatability result is available. |
