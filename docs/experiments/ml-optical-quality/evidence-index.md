@@ -7,7 +7,7 @@ The owner approved the four v0.1 SDD documents and the specified OPT-1 decisions
 | Slice | Result and evidence | Commit |
 | --- | --- | --- |
 | OPT-T01 | Pass. Recorded approval, reviewed the scoped diff and pinned the planning baseline. | `87fc1a3`, `6fe046a` |
-| OPT-T02 | Four offline guard checks pass. Persistent reservations account for failed attempts and partial transfers. Real acquisition preflight is **blocked** by volume headroom, unconfirmed bounded asset routes and open artifact checks. | `78637e0` |
+| OPT-T02 | Four offline guard checks pass. Persistent reservations account for failed attempts and partial transfers. The [storage rerun](logbook.md#storage-preflight-rerun--12-december-2026) passed. Real acquisition preflight remains **blocked** by unconfirmed bounded asset routes and open artifact checks. | `78637e0` |
 | OPT-T03 | Four checks pass for exact acquisition and grid matching, missing provenance, invalid and ambiguous labels, and independently confirmed water. | `bcbfce9` |
 | OPT-T04 | Three checks pass for known reflectance/normalization values, padding, categorical mapping and invalid-input refusal. | `ee1c924` |
 | OPT-T05 | Three checks pass for spatial fixture projection, finite four-class output, and a frozen encoder boundary. The Nano contract remains unverified on real weights and rasters. | `83436d7` |
@@ -25,3 +25,12 @@ git diff --name-status d8d9009..HEAD
 ```
 
 The 33 tests also passed with socket and subprocess audit hooks set to fail any attempted calls. The request JSON and Evalscript passed a separate offline syntax and stubbed single-source check. Tests used local synthetic tuples, stubs and temporary ledgers. Fixture files are versioned with the tests. The RFI test conventions, per-run cap values, narrow request design and fail-closed provenance pattern were reused. The optical validators and scoring use the optical contracts. No RFI file or core application file changed. Core regression execution remains OPT-T18. No real-data, credential, checkpoint or live-provider check was run.
+
+## 12 December 2026 · Read-only preflight follow-up
+
+| Check | Result |
+| --- | --- |
+| Storage on intended artifact volume | **Pass.** `/System/Volumes/Data` had 31.43 GiB available. Reserving the full 5 GB decimal additional peak leaves 26.77 GiB, or 1.77 GiB above the 25 GiB floor. [Storage observation and arithmetic](logbook.md#storage-preflight-rerun--12-december-2026) |
+| Dataset access and support | **Blocked.** Pinned the candidate CloudSEN12+ publisher revision and documented candidate bounded routes. Actual bounded transfers, development support and independent MARIDA eligibility remain unverified. |
+| Licensing and model input | **Partial.** Matched the pinned Nano config and license hashes, verified model band order, and documented the required reflectance-to-model-scale check. Selected-asset terms, numerical compatibility and pinned reference bindings remain open. [Public metadata and remaining checks](logbook.md#remaining-blocker-review--12-december-2026) |
+| OPT-T10 and later approvals | **Pending.** No provider request, dataset download or model fitting occurred. The operational limits and all subsequent approval gates remain unchanged. |
