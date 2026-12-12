@@ -165,3 +165,21 @@ The 55,418,368 accepted response bytes brought allocated storage to 2.99 GB. The
 Froze four fitting patches from two passes in the North Sea and Baltic, and seven development validation patches from the new Gulf of Oman pass. The pilot uses a linear ridge head on frozen encoder embeddings, a linear backscatter-only baseline and a training-majority reference. It chooses the threshold using a fixed validation grid and records the model and input hashes. The selection uses independently reviewed development patches from one validation pass. A separate frozen protocol and sufficient sealed test coverage are required for an integration decision. [Frozen split and pilot settings](maritime-development-split.json)
 
 Rebuild this pass from the experiment code directory with `python -B rebuild_alternate_pass.py <isolated-artifact-directory> ../../docs/experiments/ml-data-quality/maritime-development-inventory.json ../../docs/experiments/ml-data-quality/maritime-alternate-pass.json`.
+
+## ML-RUN-2026-12-12-10 — Development pilot fit
+
+Fit the binary linear head on four calibrated development patches from two passes. The model consumed pooled frozen OlmoEarth Nano embeddings from complete 2 × 2 paired tiles. The backscatter baseline used VV and VH mean and standard deviation in dB over the same surviving tiles. Only the fitting split contributed feature scaling and fitted coefficients. Threshold selection used the seven reviewed Gulf of Oman patches in the frozen development protocol. [Protocol and input hashes](maritime-development-split.json)
+
+| Method | Correct / total | False positives | Missed positives | Development F1 |
+| --- | ---: | ---: | ---: | ---: |
+| Frozen encoder with a fitted linear head | 7 / 7 | 0 | 0 | 1.00 |
+| Simple backscatter baseline | 7 / 7 | 0 | 0 | 1.00 |
+| Training-majority reference, tie defaults to negative | 4 / 7 | 0 | 3 | 0.00 |
+
+Both fitted approaches tied on these selected examples. The seven patches are from one acquisition and their labels were used to select the thresholds. The encoder head's scores saturated at the clipping endpoints. Positive crops retained 55.8–85.4% of footprint pixels after paired masking. Controls retained 13.3–18.9%. Differences in retained pixels or backscatter could contribute to the separation. The results demonstrate that fitting and scoring work end to end on calibrated development data. They do not establish an accuracy estimate or an advantage over the simpler method on new data. [Scores, diagnostics and artifact fingerprints](maritime-development-pilot.json)
+
+All 11 embeddings repeated with zero maximum absolute difference. The encoder state hash was identical before and after fitting. The fitted head is stored locally in the experiment artifact directory, with its hash recorded in the evidence. Wall time was 92.6 seconds with peak process RSS of about 535 MiB. Allocated storage remained at 2.99 GB against the 5 GB budget. All 25 offline experiment tests passed. No test labels or imagery were opened.
+
+**ML-3 development pilot complete.** The three original test passes remain sealed. Held-out scoring awaits a frozen evaluation protocol and sufficient test coverage. The ML-6 decision remains to continue separately, and application integration remains deferred.
+
+Reproduce the local pilot with `python -B train_development_head.py <isolated-artifact-directory> ../../docs/experiments/ml-data-quality/maritime-development-inventory.json ../../docs/experiments/ml-data-quality/maritime-development-split.json ../../docs/experiments/ml-data-quality/run.json` from the experiment code directory.

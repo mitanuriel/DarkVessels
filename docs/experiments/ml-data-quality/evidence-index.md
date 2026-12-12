@@ -10,7 +10,7 @@
 | ML-1 · Technical plan | Complete | [Plan](plan.md) |
 | ML-1 · Task backlog | Complete | [Tasks and acceptance criteria](tasks.md) |
 | ML-2 · Local proof of concept | Complete | A labelled open-water RFI streak survived calibration and 2 × 2 masking. The local encoder repeated the same embedding. [Patch 201](offshore-positive-201.json) |
-| ML-3 · Training and ML QA | Development pilot unblocked | The Gulf of Oman pass replaced Ireland and cleared the masked label check. The development split is frozen. The three original test passes are sealed. [Pass check](maritime-alternate-pass.json) · [Development split](maritime-development-split.json) |
+| ML-3 · Training and ML QA | Development pilot complete; held-out evaluation pending | The Gulf of Oman pass replaced Ireland. The trained head and the simple backscatter baseline each classified all seven reviewed development validation patches correctly. The three original test passes stay sealed. [Development split](maritime-development-split.json) · [Pilot results](maritime-development-pilot.json) |
 | ML-4 · Copernicus compatibility experiment | Complete | One bounded calibrated raster matched the requested acquisition and produced a repeatable embedding. [Compatibility log](logbook.md#ml-4--copernicus-numerical-compatibility) |
 | ML-6 · Evaluation and integration decision | Complete for the evidence to date | Continue the isolated experiment. Revisit integration after ML-3 produces a held-out result. [Decision record](logbook.md#ml-6--integration-decision) |
 | ML-5 · Optional application integration | Deferred | The recorded decision keeps the experiment on its feature branch. |
@@ -25,8 +25,8 @@
 | ML-T04 · ML-2 | Pass for fixtures and calibrated development crops | dB conversion and invalid input checks passed. Paired 2 × 2 masking excludes zero power and produced useful encoder input on the development crops. [VH zero-power audit](vh-zero-audit.json). |
 | ML-T05 · ML-2 | Pass for labelled proof of concept | The labelled offshore streak remained visible under masking. The frozen encoder returned identical embeddings on repeat. [Patch 201](offshore-positive-201.json). |
 | ML-T06 · ML-3 | Pass for development split | North Sea and Baltic patches are assigned to fitting; the Gulf of Oman pass is assigned to development validation. The sealed test cohort still needs a frozen evaluation protocol. [Development split](maritime-development-split.json). |
-| ML-T07 · ML-3 | Ready for development pilot | The alternate maritime pass cleared label and mask QA. [Alternate pass evidence](maritime-alternate-pass.json). |
-| ML-T08 · ML-3 | Offline pass, real evaluation blocked | Metric fixtures passed. Held-out scoring needs the trained classifier, baselines and frozen evaluation protocol. [ML-3 log](logbook.md#ml-3--training-and-ml-quality-assurance). |
+| ML-T07 · ML-3 | Pass for development pilot | Fitted and hashed the head and baselines on four patches. The frozen encoder state hash was identical before and after the pilot. [Pilot results](maritime-development-pilot.json). |
+| ML-T08 · ML-3 | Development comparison complete; held-out evaluation pending | Metric fixtures passed. Two fitted approaches tied on the seven reviewed validation patches. A frozen held-out evaluation protocol and sufficient independent support are pending. [Pilot log](logbook.md#ml-run-2026-12-12-10--development-pilot-fit). |
 | ML-T09 · ML-4 | Pass for single-input compatibility | Matched numerical raster, finite embedding, repeat check and qualified assessment. [ML-4 log](logbook.md) · [sanitised manifest](run.json). |
 | ML-T10 · ML-6 | Pass | 513 core regression tests passed, with 82 skipped by the default profile. Decision is to continue separately. [ML-6 log](logbook.md). |
 
@@ -38,8 +38,8 @@
 | ML-AC-04 | Pass for the numerical fixture and calibrated OpenSAR rebuilds using paired 2 × 2 masking. |
 | ML-AC-05 | Pass for labelled proof of concept. Patch 201 retained visible RFI and yielded a repeatable finite embedding. |
 | ML-AC-06 | Pass for class support and separation by spacecraft and absolute orbit. The development split is frozen and the three test passes remain sealed. |
-| ML-AC-07 | Ready for the development pilot with calibrated input and a frozen development split. |
-| ML-AC-08 | Pass for metric fixtures. Real comparison not run. |
+| ML-AC-07 | Pass for development. The head and baselines were fitted on the declared fitting passes and thresholds were selected only on the separate development validation pass. |
+| ML-AC-08 | Pass for metric fixtures and development comparison. Held-out comparison is pending. |
 | ML-AC-09 | Pass for offline assessments and explicit unavailable output. |
 | ML-AC-10 | Pass for one bounded compatibility check. Predictive quality remains unmeasured. |
 | ML-AC-11 | Pass. Offline guards refused excess resources. The additional OpenSAR pair search stopped at the stream cap. |
@@ -60,3 +60,5 @@ The [six-patch calibration check](logbook.md#ml-run-2026-12-12-07--six-patch-cal
 The [replacement positive check](logbook.md#ml-run-2026-12-12-08--replacement-positive-check) resolved the Baltic coverage issue and reproduced the Irish annotation mismatch across the remaining eligible positives. [Replacement results](maritime-replacement-check.json)
 
 The [alternate pass check](maritime-alternate-pass.json) qualified the Gulf of Oman as an independent development validation pass. Four patches from the verified North Sea and Baltic passes form the initial fitting cohort. [Frozen development split](maritime-development-split.json)
+
+The [development pilot](maritime-development-pilot.json) produced a locally fitted head, unchanged encoder weights and a baseline comparison on the screened validation pass. Validation scores reflect the same examples used for threshold selection. They provide no held-out performance estimate. [Pilot and limitations](logbook.md#ml-run-2026-12-12-10--development-pilot-fit)

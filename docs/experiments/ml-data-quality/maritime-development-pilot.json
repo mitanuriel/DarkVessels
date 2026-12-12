@@ -1,0 +1,362 @@
+{
+  "run": "ML-RUN-2026-12-12-10",
+  "scope": "Development pipeline pilot. The test passes stayed sealed.",
+  "protocol_sha256": "1ac0f1210075cf9982aac8b1f2953713c656daffea123005bf6606945eb1bb98",
+  "checkpoint_revision": "e1f693ae2a7d5b57871a978e9d09e22d05206747",
+  "encoder_state_sha256_before_and_after": "74cda2b13c9906c3a89aaaaf58642df4caaa3e2a312641092dd6f975cb1d75b7",
+  "head_artifact_sha256": "0c7378574612d7ab7414f082c216c32906278de7d57bdad75de2631867b7e003",
+  "validation_expected_in_protocol_order": [
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "validation_results": {
+    "frozen_encoder_head": {
+      "scores": [
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "selection": {
+        "threshold": 0.5,
+        "metrics": {
+          "tn": 4,
+          "fp": 0,
+          "fn": 0,
+          "tp": 3,
+          "negative_support": 4,
+          "positive_support": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "predictions": [
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "threshold_search": [
+        {
+          "threshold": 0.25,
+          "metrics": {
+            "tn": 4,
+            "fp": 0,
+            "fn": 0,
+            "tp": 3,
+            "negative_support": 4,
+            "positive_support": 3,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "predictions": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "threshold": 0.5,
+          "metrics": {
+            "tn": 4,
+            "fp": 0,
+            "fn": 0,
+            "tp": 3,
+            "negative_support": 4,
+            "positive_support": 3,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "predictions": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "metrics": {
+            "tn": 4,
+            "fp": 0,
+            "fn": 0,
+            "tp": 3,
+            "negative_support": 4,
+            "positive_support": 3,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "predictions": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "backscatter_baseline": {
+      "scores": [
+        1.0,
+        1.0,
+        1.0,
+        0.11838404184439794,
+        0.2618925674729019,
+        0.532627931591232,
+        0.6523671016797873
+      ],
+      "selection": {
+        "threshold": 0.75,
+        "metrics": {
+          "tn": 4,
+          "fp": 0,
+          "fn": 0,
+          "tp": 3,
+          "negative_support": 4,
+          "positive_support": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "predictions": [
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "threshold_search": [
+        {
+          "threshold": 0.25,
+          "metrics": {
+            "tn": 1,
+            "fp": 3,
+            "fn": 0,
+            "tp": 3,
+            "negative_support": 4,
+            "positive_support": 3,
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666
+          },
+          "predictions": [
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "threshold": 0.5,
+          "metrics": {
+            "tn": 2,
+            "fp": 2,
+            "fn": 0,
+            "tp": 3,
+            "negative_support": 4,
+            "positive_support": 3,
+            "precision": 0.6,
+            "recall": 1.0,
+            "f1": 0.75
+          },
+          "predictions": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "metrics": {
+            "tn": 4,
+            "fp": 0,
+            "fn": 0,
+            "tp": 3,
+            "negative_support": 4,
+            "positive_support": 3,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "predictions": [
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "training_majority_baseline": {
+      "predictions": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "metrics": {
+        "tn": 4,
+        "fp": 0,
+        "fn": 3,
+        "tp": 0,
+        "negative_support": 4,
+        "positive_support": 3,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    }
+  },
+  "patch_diagnostics": {
+    "DB_OPENSAR_RFI_639": {
+      "kept_tiles": 43789,
+      "kept_pixel_fraction": 0.18285034240855186,
+      "windows": 272,
+      "two_inference_passes_seconds": 4.626479999998992,
+      "repeat_max_abs_difference": 0.0
+    },
+    "DB_OPENSAR_RFI_662": {
+      "kept_tiles": 67490,
+      "kept_pixel_fraction": 0.2867165769040005,
+      "windows": 268,
+      "two_inference_passes_seconds": 5.689980167000613,
+      "repeat_max_abs_difference": 0.0
+    },
+    "DB_OPENSAR_RFI_792": {
+      "kept_tiles": 59572,
+      "kept_pixel_fraction": 0.2545798366461718,
+      "windows": 269,
+      "two_inference_passes_seconds": 5.325687042000936,
+      "repeat_max_abs_difference": 0.0
+    },
+    "DB_OPENSAR_RFI_850": {
+      "kept_tiles": 20975,
+      "kept_pixel_fraction": 0.08509395325816532,
+      "windows": 277,
+      "two_inference_passes_seconds": 3.3793474169979163,
+      "repeat_max_abs_difference": 0.0
+    },
+    "DB_OPENSAR_RFI_857": {
+      "kept_tiles": 162333,
+      "kept_pixel_fraction": 0.5575981781272219,
+      "windows": 325,
+      "two_inference_passes_seconds": 13.311014582999633,
+      "repeat_max_abs_difference": 0.0
+    },
+    "DB_OPENSAR_RFI_896": {
+      "kept_tiles": 224790,
+      "kept_pixel_fraction": 0.8355488318801335,
+      "windows": 305,
+      "two_inference_passes_seconds": 18.133977041001344,
+      "repeat_max_abs_difference": 0.0
+    },
+    "DB_OPENSAR_RFI_898": {
+      "kept_tiles": 226230,
+      "kept_pixel_fraction": 0.8538310208664557,
+      "windows": 299,
+      "two_inference_passes_seconds": 18.68238987500081,
+      "repeat_max_abs_difference": 0.0
+    },
+    "DB_OPENSAR_RFI_995": {
+      "kept_tiles": 43763,
+      "kept_pixel_fraction": 0.17553278429618727,
+      "windows": 283,
+      "two_inference_passes_seconds": 4.379732834000606,
+      "repeat_max_abs_difference": 0.0
+    },
+    "DB_OPENSAR_RFI_996": {
+      "kept_tiles": 46918,
+      "kept_pixel_fraction": 0.1889563362172688,
+      "windows": 283,
+      "two_inference_passes_seconds": 4.523372625000775,
+      "repeat_max_abs_difference": 0.0
+    },
+    "DB_OPENSAR_RFI_1042": {
+      "kept_tiles": 38051,
+      "kept_pixel_fraction": 0.15319979869149472,
+      "windows": 284,
+      "two_inference_passes_seconds": 4.12615966699741,
+      "repeat_max_abs_difference": 0.0
+    },
+    "DB_OPENSAR_RFI_1043": {
+      "kept_tiles": 32780,
+      "kept_pixel_fraction": 0.13329375454918815,
+      "windows": 281,
+      "two_inference_passes_seconds": 3.9049704170029145,
+      "repeat_max_abs_difference": 0.0
+    }
+  },
+  "fit_and_validation_seconds": 0.011232374999963213,
+  "elapsed_seconds": 92.58170699999755,
+  "peak_rss_bytes": 561184768,
+  "allocated_bytes_before": 2986475520,
+  "allocated_bytes_after": 2986487808,
+  "validation_paired_pixel_fraction_by_label": {
+    "1": {
+      "minimum": 0.5575981781272219,
+      "maximum": 0.8538310208664557
+    },
+    "0": {
+      "minimum": 0.13329375454918815,
+      "maximum": 0.1889563362172688
+    }
+  },
+  "test_labels_or_imagery_opened": false,
+  "sealed_test_passes": [
+    [
+      "S1A",
+      "031860"
+    ],
+    [
+      "S1A",
+      "032570"
+    ],
+    [
+      "S1A",
+      "039587"
+    ]
+  ],
+  "offline_tests_passed": 25,
+  "interpretation": "Both learned methods classified all seven reviewed development validation patches correctly. Validation labels were used to select thresholds. Patches share one validation pass, and paired pixel retention differs by class. No held-out performance or integration benefit has been established."
+}
