@@ -42,3 +42,11 @@ The 33 tests also passed with socket and subprocess audit hooks set to fail any 
 | Selective CloudSEN12+ access | **Pass for one sample.** Exact HTTP 206 ranges returned one high p509 L2A sample and its annotations. 3,629,017 bytes, 17 attempts and 203.335 s settled in the aggregate ledger. [Range and resource record](cloudsen12-sample-access.md#access-route-and-accounting) |
 | Sample quality and pre-fit cohort feasibility | **Partial.** Matched the sample and label grids, measured right/bottom padding, and checked band order and DN-scale normalization. Metadata supports a plausible 12/8 candidate cohort. Exact class and group eligibility and matched provider validation coverage remain open. The diagnostic acquisition is excluded from all splits. [Sample and cohort evidence](cloudsen12-sample-access.md) |
 | OPT-T10 | **Blocked and unrun.** The [updated request](opt-2-compatibility-request.md) now includes the reference crop and landmarks. Exact original L2A identity, time, scene key and explicit owner approval remain pending. |
+
+## 12 December 2026 · Metadata-only Copernicus product discovery
+
+| Check | Result |
+| --- | --- |
+| Exact L2A product and footprint | **Pass.** Unique online N0500 match, same datatake, T31NFH and both orbits confirmed, full crop within the product footprint. **5 requests, 9,685 bytes, 86.465 s** charged to the aggregate budget. [Discovery evidence](copernicus-product-discovery.md) |
+| Exact filtering, rights and inputs | **Specified for review.** Strict `sentinel2ProductId` in the Evalscript with no source substitution. Selected-asset terms and proposed Nano input contract are documented. N0500 versus reference pixel registration and reflectance are still unmeasured. |
+| OPT-T10 | **Awaiting approval and unrun.** [Bound request](opt-2-compatibility-request.md) and [exact Process JSON](opt-2-process-request.json) are submitted. No Process call or imagery acquisition was made. All subsequent gates remain unchanged. |

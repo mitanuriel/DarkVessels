@@ -1,0 +1,56 @@
+{
+  "input": {
+    "bounds": {
+      "bbox": [
+        641040,
+        734480,
+        643600,
+        737040
+      ],
+      "properties": {
+        "crs": "http://www.opengis.net/def/crs/EPSG/0/32631"
+      }
+    },
+    "data": [
+      {
+        "type": "sentinel-2-l2a",
+        "dataFilter": {
+          "timeRange": {
+            "from": "2019-12-07T10:00:00Z",
+            "to": "2019-12-07T10:25:00Z"
+          }
+        },
+        "processing": {
+          "upsampling": "NEAREST",
+          "downsampling": "NEAREST",
+          "harmonizeValues": false
+        }
+      }
+    ]
+  },
+  "output": {
+    "width": 256,
+    "height": 256,
+    "responses": [
+      {
+        "identifier": "reflectance",
+        "format": {
+          "type": "image/tiff"
+        }
+      },
+      {
+        "identifier": "qa",
+        "format": {
+          "type": "image/tiff"
+        }
+      },
+      {
+        "identifier": "userdata",
+        "format": {
+          "type": "application/json"
+        }
+      }
+    ]
+  },
+  "evalscript": "//VERSION=3\nconst BANDS = [\"B01\", \"B02\", \"B03\", \"B04\", \"B05\", \"B06\", \"B07\",\n               \"B08\", \"B8A\", \"B09\", \"B11\", \"B12\"];\nconst EXPECTED_PRODUCT = \"S2A_MSIL2A_20191207T100411_N0500_R122_T31NFH_20230609T191708.SAFE\";\n\nfunction setup() {\n  return {\n    input: [{\n      bands: BANDS.concat([\"SCL\", \"CLD\", \"dataMask\"]),\n      units: BANDS.map(() => \"REFLECTANCE\").concat([\"DN\", \"PERCENT\", \"DN\"])\n    }],\n    mosaicking: Mosaicking.TILE,\n    output: [\n      {id: \"reflectance\", bands: BANDS.length, sampleType: SampleType.FLOAT32},\n      {id: \"qa\", bands: 3, sampleType: SampleType.UINT8}\n    ]\n  };\n}\n\nfunction preProcessScenes(collections) {\n  const candidates = collections.scenes.tiles || [];\n  const matches = candidates.filter(tile => tile.sentinel2ProductId === EXPECTED_PRODUCT);\n  collections.scenes.tiles = matches.length === 1 &&\n    (matches[0].productId === undefined || matches[0].productId === EXPECTED_PRODUCT)\n    ? matches : [];\n  return collections;\n}\n\nfunction evaluatePixel(samples) {\n  const sample = samples.length === 1 && samples[0].dataMask === 1 ? samples[0] : null;\n  return sample\n    ? {reflectance: BANDS.map(band => sample[band]), qa: [sample.SCL, sample.CLD, 1]}\n    : {reflectance: BANDS.map(() => 0), qa: [0, 0, 0]};\n}\n\nfunction updateOutputMetadata(scenes, inputMetadata, outputMetadata) {\n  outputMetadata.userData = {\n    serviceVersion: inputMetadata.serviceVersion,\n    normalizationFactor: inputMetadata.normalizationFactor,\n    tiles: (scenes.tiles || []).map(tile => ({\n      sentinel2ProductId: tile.sentinel2ProductId, productId: tile.productId,\n      path: tile.dataPath, shId: tile.shId, date: tile.date\n    }))\n  };\n}"
+}
