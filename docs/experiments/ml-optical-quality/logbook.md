@@ -73,3 +73,19 @@ The owner approved the bound N0500 protocol and one compatibility run. The decis
 | Compatibility outcomes | **Not run.** Reflectance differences, registration, valid token coverage, spatial output and encoder repeatability remain unmeasured. |
 
 The approved payload remains pinned. The next prerequisite is restored free space sufficient for the actual projected allocation while retaining the 25 GiB reserve. Confirm provider quota before the one approved sequence. The diagnostic acquisition exclusion and the approvals for operational limits, cohort acquisition, fitting, held-out evaluation and integration remain unchanged.
+
+### OPT-T10 storage and quota recheck — 12 December 2026
+
+**Storage passed.** The artifact volume and cached RFI runtime still resolve to `/System/Volumes/Data`. The read-only recheck observed 32,301,449,216 free bytes (30.08 GiB). The immediately preceding request guard observed **32,323,784,704 free bytes (30.10 GiB)** and **3,183,030,272 allocated bytes** across the reused runtime and optical artifacts. Reserving the exact 1.5 GB projected allocation leaves **30,823,784,704 bytes free (28.71 GiB)**, with **4,683,030,272 bytes** of projected experiment storage. Both guards passed. No cleanup or relocation was performed.
+
+**Quota verification blocked.** One token POST and one separately accounted, account-only GET to the Sentinel Hub `/api/v1/accounting/usage` endpoint returned HTTP 200. The quota response used strings for `processingUnitsMonthly.remaining` and `requestsMonthly.remaining`. The local parser handled JSON numbers only and discarded both balances. The account balances were neither saved nor verified. The runner stopped before the Catalog and Process calls. Corrected the local parser and verified string decimals, zero, non-finite rejection and overage exclusion with offline fixtures. No request was retried. [CDSE quota guidance](https://documentation.dataspace.copernicus.eu/Quotas.html) · [Public account-usage client reference](https://github.com/pepijn-devries/CopernicusDataspace/blob/main/R/account.R)
+
+| Meter | Observed |
+| --- | ---: |
+| Token endpoint | 1 attempt, 2,091 inbound bytes |
+| Account-only quota endpoint | 1 attempt, 319 inbound bytes |
+| Catalog and Process | 0 attempts, 0 inbound bytes |
+| Elapsed to safe stop | 0.596 s |
+| Peak observed transport RSS | 34,504,704 bytes |
+
+The two attempts and 2,410 response-body bytes were settled in the aggregate ledger. Cumulative usage is 350.396 s, 3,641,112 inbound bytes, 24 attempts, one previously retained diagnostic sample and zero Process attempts. No additional artifacts or imagery were acquired. Compatibility results remain unmeasured, and all later approvals remain in force. A fresh authentication and quota check need owner authorization before another attempt.

@@ -1,8 +1,8 @@
 # OPT-2 — Proposed bounded Sentinel-2 L2A compatibility request
 
-**Owner approved · OPT-T10 blocked at storage preflight and unrun · 12 December 2026**
+**Owner approved · OPT-T10 stopped at quota verification before imagery · 12 December 2026**
 
-This proposal fixes the call sequence, request body, output, caps and checks for the single non-scoring check in [OPT-AC-10](specs.md#5-acceptance-scenarios-givenwhenthen). The [bounded sample probe](cloudsen12-sample-access.md) verified the p509 reference, labels and crop geometry. The [OData investigation](copernicus-product-discovery.md) verified the same acquisition's N0500 L2A product and full crop coverage. The payload is bound to the exact SAFE product name. The owner approved this bound protocol. Storage preflight blocked execution before authentication. The live Catalog corroboration and quota check remain pending. [Execution preflight record](logbook.md#opt-t10-execution-preflight--12-december-2026)
+This proposal fixes the call sequence, request body, output, caps and checks for the single non-scoring check in [OPT-AC-10](specs.md#5-acceptance-scenarios-givenwhenthen). The [bounded sample probe](cloudsen12-sample-access.md) verified the p509 reference, labels and crop geometry. The [OData investigation](copernicus-product-discovery.md) verified the same acquisition's N0500 L2A product and full crop coverage. The payload is bound to the exact SAFE product name. The owner approved this bound protocol. The refreshed storage guard passed. Authentication and the quota response succeeded, but the quota parser did not verify the balances. Catalog corroboration and imagery were not attempted. [Latest preflight record](logbook.md#opt-t10-storage-and-quota-recheck--12-december-2026)
 
 ## Bound reference and product
 
