@@ -1,9 +1,9 @@
 # DarkVessels — Optical Data Quality Experiment
 
-**Version:** 0.1 | OPT-1 | Draft for owner review  
+**Version:** 0.1 | OPT-1 | Owner approved  
 **Date:** 12 December 2026  
-**Status:** Proposed isolated experiment; neither execution nor application expansion is approved.  
-**Structural reference:** RFI experimental `specs.md` v0.3. Engineering principles inherited from its `constitution.md` v0.2; optical scope requires separate approval.
+**Status:** OPT-1 closed. The owner approved the isolated optical scope, class mappings and independent evaluation criteria. Authorization covers offline OPT-T01–OPT-T09. Live acquisition, operational limits, fitting, held-out evaluation and application expansion remain subject to their approval gates.  
+**Structural reference:** RFI experimental `specs.md` v0.3. Engineering principles inherited from its `constitution.md` v0.2; the owner approved the optical scope separately at OPT-1.
 
 ## 1. Purpose and scope
 

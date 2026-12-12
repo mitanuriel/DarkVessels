@@ -1,6 +1,6 @@
 # DarkVessels — Optical Data Quality Experiment Technical Plan
 
-**Version 0.1 · OPT-1 · Draft for owner review · 12 December 2026**
+**Version 0.1 · OPT-1 closed · Owner approved task decomposition and offline OPT-T01–OPT-T09 · 12 December 2026**
 
 Basis — [approved optical specification v0.1](specs.md), [optical constitution](constitution.md) and the [RFI technical plan](../ml-data-quality/plan.md).
 

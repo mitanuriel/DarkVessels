@@ -1,6 +1,6 @@
 # DarkVessels — Optical Data Quality Experiment Constitution
 
-**Version 0.1 · OPT-1 · Draft for owner review · 12 December 2026**
+**Version 0.1 · OPT-1 closed · Owner approved · 12 December 2026**
 
 Basis — the owner-approved [optical specification v0.1](specs.md) and the [RFI constitution v0.2](../ml-data-quality/constitution.md).
 

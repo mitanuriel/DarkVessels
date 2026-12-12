@@ -1,10 +1,10 @@
 # DarkVessels — Optical Data Quality Experiment Tasks
 
-**Version 0.1 · OPT-1 · Draft for owner review · 12 December 2026**
+**Version 0.1 · OPT-1 closed · Owner approved · 12 December 2026**
 
-Basis — the [approved optical specification v0.1](specs.md), [approved optical constitution v0.1](constitution.md) and [technical plan v0.1](plan.md), conditionally approved for task decomposition. The four proposals below require owner review. The operating limits remain provisional until the post-compatibility, pre-fit decision.
+Basis — the [approved optical specification v0.1](specs.md), [approved optical constitution v0.1](constitution.md) and [technical plan v0.1](plan.md), conditionally approved for task decomposition. The owner approved the development support floors, aggregate budget and CLD selection rule. The operating limits remain provisional until the post-compatibility, pre-fit decision. Implementation authorization covers offline OPT-T01–OPT-T09.
 
-## 1. Decisions for owner review
+## 1. Approved decisions and provisional operating limits
 
 ### Minimum development support
 
@@ -17,11 +17,11 @@ Count independent acquisition groups using the original acquisition/pass and the
 
 Apply the class floors separately to clear, thick cloud, thin cloud and shadow. A group can count toward several class floors within its assigned split. The overall floors require at least 20 distinct development groups. Reserve the non-scoring alignment/debug acquisition outside these development counts and outside MARIDA. Audit the validation counts with acquisition-matched comparator coverage for the declared population. Publish counts and retention by group and class before fitting, with exclusion reasons and sample IDs. Select the bounded cohort using predeclared metadata and label eligibility only. Score-based replacement of groups is outside the protocol.
 
-These are proposed pilot development floors. They spread training and threshold selection across separate acquisitions and require repeated support for all four labels. They do not establish population reliability. The specification's independent MARIDA floors and decision criteria apply as written. If the development floors or required validation coverage cannot be met within budget, record a blocker and return to owner review before fitting.
+These are the approved pilot development floors. They spread training and threshold selection across separate acquisitions and require repeated support for all four labels. They do not establish population reliability. The specification's independent MARIDA floors and decision criteria apply as written. If the development floors or required validation coverage cannot be met within budget, record a blocker and return to owner review before fitting.
 
 ### Aggregate experimental budget
 
-Proposed caps for the entire optical experiment, in addition to the inherited per-run limits in [plan §2](plan.md#2-preflight-and-resource-limits).
+Approved caps for the entire optical experiment, in addition to the inherited per-run limits in [plan §2](plan.md#2-preflight-and-resource-limits).
 
 | Meter | Proposed cumulative cap | What to count |
 | --- | --- | --- |
