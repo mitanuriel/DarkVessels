@@ -1,0 +1,91 @@
+{
+  "run": "ML-RUN-2026-12-12-11",
+  "protocol_freeze_commit": "91bbc1d",
+  "protocol_sha256": "174f01df7efe53a51d42723220a95e3e6b3b155c7d1f2c630aa09dfa37a24b60",
+  "pass_results": [
+    {
+      "pass_key": [
+        "S1A",
+        "031860"
+      ],
+      "source_slc": "S1A_IW_SLC__1SDV_20200327T102857_20200327T102924_031860_03AD56_7889.SAFE",
+      "mapped_grd": "S1A_IW_GRDH_1SDV_20200327T102858_20200327T102923_031860_03AD56_97E0",
+      "mapping": "exact",
+      "published_counts": {
+        "0": 13,
+        "1": 9
+      },
+      "water_only_counts": {
+        "0": 0,
+        "1": 0
+      },
+      "metadata_eligible_counts": {
+        "0": 0,
+        "1": 0
+      },
+      "excluded_water_only_count": 0
+    },
+    {
+      "pass_key": [
+        "S1A",
+        "032570"
+      ],
+      "source_slc": "S1A_IW_SLC__1SDV_20200515T032856_20200515T032923_032570_03C5BA_9EBB.SAFE",
+      "mapped_grd": "S1A_IW_GRDH_1SDV_20200515T032857_20200515T032922_032570_03C5BA_0C2D",
+      "mapping": "exact",
+      "published_counts": {
+        "0": 12,
+        "1": 13
+      },
+      "water_only_counts": {
+        "0": 0,
+        "1": 0
+      },
+      "metadata_eligible_counts": {
+        "0": 0,
+        "1": 0
+      },
+      "excluded_water_only_count": 0
+    },
+    {
+      "pass_key": [
+        "S1A",
+        "039587"
+      ],
+      "source_slc": "S1A_IW_SLC__1SDV_20210908T082218_20210908T082245_039587_04ADEF_FC3E.SAFE",
+      "mapped_grd": "S1A_IW_GRDH_1SDV_20210908T082219_20210908T082244_039587_04ADEF_067C",
+      "mapping": "exact",
+      "published_counts": {
+        "0": 24,
+        "1": 23
+      },
+      "water_only_counts": {
+        "0": 24,
+        "1": 23
+      },
+      "metadata_eligible_counts": {
+        "0": 24,
+        "1": 23
+      },
+      "excluded_water_only_count": 0
+    }
+  ],
+  "passes_with_minimum_metadata_support": [
+    [
+      "S1A",
+      "039587"
+    ]
+  ],
+  "can_proceed_to_catalogue_check": false,
+  "test_label_archive_opened": true,
+  "test_imagery_requested": false,
+  "allocated_bytes_before": 2986496000,
+  "allocated_bytes_after": 2986496000,
+  "elapsed_seconds": 11.130263916998956,
+  "decision": "Insufficient independent water-only test support. One pass qualified at the metadata stage and two were required. No test imagery was requested and no comparative scores were produced.",
+  "test_model_scores_produced": false,
+  "test_data_used_for_training_or_tuning": false,
+  "catalogue_lookup_run": false,
+  "process_requests_for_test": 0,
+  "storage_cap_bytes": 5000000000
+}

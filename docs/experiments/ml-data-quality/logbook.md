@@ -183,3 +183,19 @@ All 11 embeddings repeated with zero maximum absolute difference. The encoder st
 **ML-3 development pilot complete.** The three original test passes remain sealed. Held-out scoring awaits a frozen evaluation protocol and sufficient test coverage. The ML-6 decision remains to continue separately, and application integration remains deferred.
 
 Reproduce the local pilot with `python -B train_development_head.py <isolated-artifact-directory> ../../docs/experiments/ml-data-quality/maritime-development-inventory.json ../../docs/experiments/ml-data-quality/maritime-development-split.json ../../docs/experiments/ml-data-quality/run.json` from the experiment code directory.
+
+## ML-RUN-2026-12-12-11 — Held-out eligibility
+
+Committed and pushed the evaluation protocol as `91bbc1d` before opening the held-out label archive for this check. It pins the fitted head and baseline, encoder revision, data hashes, identical preprocessing, threshold 0.50 for the encoder head and threshold 0.75 for the backscatter baseline. The minimum support is two independent passes with at least two qualified patches in each class per pass. Multiple patches from the same pass share acquisition conditions. The frozen protocol specifies candidate order and limits, comparison metrics and stop conditions. [Frozen evaluation protocol](maritime-heldout-protocol.json)
+
+| Held-out pass | Published positive / negative labels | Water-only positive / negative labels |
+| --- | ---: | ---: |
+| `S1A 031860` | 9 / 13 | 0 / 0 |
+| `S1A 032570` | 13 / 12 | 0 / 0 |
+| `S1A 039587` | 23 / 24 | 23 / 24 |
+
+The existing Natural Earth coastline screen classified 47 of 94 annotated footprints as fully over water. All 47 came from `S1A 039587`. They passed the local crop-size, label-mask and exact SLC-to-GRD mapping checks. Catalogue and provider coverage checks were unnecessary because the metadata screen already left fewer than two distinct eligible passes. [Eligibility evidence and protocol hash](maritime-heldout-eligibility.json)
+
+**Held-out comparison inconclusive for insufficient independent support.** No held-out imagery was requested and no comparative scores were produced. The labels were used for eligibility only. No test passes entered training or tuning, and the fitted artifacts, thresholds and protocol stayed fixed. The development result still ties the simple baseline. ML-6 remains at continue separately and optional application integration remains deferred.
+
+Allocated experiment storage was 2.99 GB before and after the screen, within the 5 GB budget. The screen took 11.1 seconds and all 26 offline tests passed. Reproduce the eligibility result from the experiment code directory with `python -B screen_heldout.py <isolated-artifact-directory> ../../docs/experiments/ml-data-quality/maritime-heldout-protocol.json`. The command produces local patch-level records. The versioned evidence reports aggregate class counts.
