@@ -1,0 +1,21 @@
+{
+  "version": "maritime-heldout-addendum-v1",
+  "base_protocol_sha256": "174f01df7efe53a51d42723220a95e3e6b3b155c7d1f2c630aa09dfa37a24b60",
+  "additional_reserved_pass": [
+    "S1A",
+    "031878"
+  ],
+  "source_slc": "S1A_IW_SLC__1SDV_20200328T161313_20200328T161340_031878_03AE00_BA28.SAFE",
+  "mapped_grd": "S1A_IW_GRDH_1SDV_20200328T161315_20200328T161340_031878_03AE00_AE0B",
+  "additional_label_archive": {
+    "url": "https://huggingface.co/datasets/opensar-insight/rfi-detection-dataset/resolve/cade58383747941cbf2f96db4f75539facc9d7cf/train/train_labels.tar.zst",
+    "bytes": 469828,
+    "sha256": "7097292529dbe5a9e2f04f4218de94143498769ea47e2ba31eaf31e31dcebb68"
+  },
+  "eligibility_at_reservation": {
+    "rfi": 5,
+    "no_rfi_annotated": 9
+  },
+  "source_role": "Published OpenSAR training partition. This acquisition was inventoried at label and catalogue level and was unused for DarkVessels fitting, validation, tuning or imagery review. Reserve the entire pass for this project evaluation and exclude it from future training and tuning.",
+  "frozen_rule": "Add only this pass. Apply the existing models, thresholds, input checks, minimum support, candidate order, request limits and interpretation verbatim."
+}
