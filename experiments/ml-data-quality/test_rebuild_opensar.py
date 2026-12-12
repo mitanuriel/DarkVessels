@@ -3,12 +3,28 @@ import unittest
 import numpy as np
 from rasterio.io import MemoryFile
 from rasterio.transform import from_origin
+from rasterio.warp import transform_geom
 
 from rebuild_opensar import PILOT_COG, PILOT_GRD, accepted_sources, read_crop, token_counts
+from rebuild_replacements import footprint_coverage
 from rebuild_shortlist import verified_reprocessed_alias
 
 
 class RebuildTests(unittest.TestCase):
+    def test_catalogue_screen_distinguishes_full_and_partial_footprints(self):
+        left, bottom, right, top = 326630, 6190390, 326790, 6190470
+
+        def rectangle(east):
+            return {"type": "Polygon", "coordinates": [[
+                [left, bottom], [east, bottom], [east, top], [left, top], [left, bottom],
+            ]]}
+
+        grid = (32632, [left, bottom, right, top], 16, 8, rectangle(right))
+        complete = transform_geom("EPSG:32632", "EPSG:4326", rectangle(right))
+        partial = transform_geom("EPSG:32632", "EPSG:4326", rectangle((left + right) / 2))
+        self.assertEqual(footprint_coverage(grid, complete), (128, 128))
+        self.assertEqual(footprint_coverage(grid, partial), (64, 128))
+
     def test_reprocessed_source_requires_same_time_and_subpixel_footprint_shift(self):
         corners = [[5, 55], [6, 55], [6, 56], [5, 56], [5, 55]]
 

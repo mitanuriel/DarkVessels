@@ -166,9 +166,13 @@ def audit_crop(body, label_mask, residual, grid, preview):
 
 
 def rebuild(run, inventory, editions):
-    started = time.monotonic()
-    initial = check_run_budget(run, 8 * MAX_RESPONSE, started)
     selection, archive_hash = load_shortlist(inventory, editions)
+    return rebuild_selected(run, selection, archive_hash)
+
+
+def rebuild_selected(run, selection, archive_hash):
+    started = time.monotonic()
+    initial = check_run_budget(run, (len(selection) + 2) * MAX_RESPONSE, started)
     archive = run / "train_labels.tar.zst"
     with archive.open("rb") as file:
         if hashlib.file_digest(file, "sha256").hexdigest() != archive_hash:
