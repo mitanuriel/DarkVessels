@@ -1,0 +1,154 @@
+{
+  "S1A_IW_GRDH_1SDV_20200119T181514_20200119T181539_030873_038AFB_8591": {
+    "query": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=startswith%28Name%2C%27S1A_IW_GRDH_1SDV_20200119T181514_20200119T181539_030873_038AFB_%27%29&%24select=Name%2COnline%2CContentDate%2CGeoFootprint&%24top=15",
+    "comparison_epsg": 32629,
+    "mapped_original": {
+      "Name": "S1A_IW_GRDH_1SDV_20200119T181514_20200119T181539_030873_038AFB_8591.SAFE",
+      "Online": true,
+      "ContentDate": {
+        "Start": "2020-01-19T18:15:14.502000Z",
+        "End": "2020-01-19T18:15:39.500000Z"
+      },
+      "GeoFootprint": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                -9.210659,
+                54.046082
+              ],
+              [
+                -5.342451,
+                54.44939
+              ],
+              [
+                -5.746055,
+                55.942509
+              ],
+              [
+                -9.759262,
+                55.535187
+              ],
+              [
+                -9.210659,
+                54.046082
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "exact_footprint_cog": {
+      "Name": "S1A_IW_GRDH_1SDV_20200119T181514_20200119T181539_030873_038AFB_C5BE_COG.SAFE",
+      "Online": true,
+      "ContentDate": {
+        "Start": "2020-01-19T18:15:14.502000Z",
+        "End": "2020-01-19T18:15:39.500000Z"
+      },
+      "GeoFootprint": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                -9.210659,
+                54.046082
+              ],
+              [
+                -5.342451,
+                54.44939
+              ],
+              [
+                -5.746055,
+                55.942509
+              ],
+              [
+                -9.759262,
+                55.535187
+              ],
+              [
+                -9.210659,
+                54.046082
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "reprocessed_original": {
+      "Name": "S1A_IW_GRDH_1SDV_20200119T181514_20200119T181539_030873_038AFB_32E2.SAFE",
+      "Online": true,
+      "ContentDate": {
+        "Start": "2020-01-19T18:15:14.502000Z",
+        "End": "2020-01-19T18:15:39.500000Z"
+      },
+      "GeoFootprint": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                -9.210636,
+                54.046074
+              ],
+              [
+                -5.342429,
+                54.449383
+              ],
+              [
+                -5.746031,
+                55.942501
+              ],
+              [
+                -9.759237,
+                55.535179
+              ],
+              [
+                -9.210636,
+                54.046074
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    "process_cog": {
+      "Name": "S1A_IW_GRDH_1SDV_20200119T181514_20200119T181539_030873_038AFB_EFC0_COG.SAFE",
+      "Online": true,
+      "ContentDate": {
+        "Start": "2020-01-19T18:15:14.502000Z",
+        "End": "2020-01-19T18:15:39.500000Z"
+      },
+      "GeoFootprint": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [
+                -9.210636,
+                54.046074
+              ],
+              [
+                -5.342429,
+                54.449383
+              ],
+              [
+                -5.746031,
+                55.942501
+              ],
+              [
+                -9.759237,
+                55.535179
+              ],
+              [
+                -9.210636,
+                54.046074
+              ]
+            ]
+          ]
+        ]
+      }
+    }
+  }
+}

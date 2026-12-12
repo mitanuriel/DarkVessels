@@ -10,7 +10,7 @@
 | ML-1 · Technical plan | Complete | [Plan](plan.md) |
 | ML-1 · Task backlog | Complete | [Tasks and acceptance criteria](tasks.md) |
 | ML-2 · Local proof of concept | Complete | A labelled open-water RFI streak survived calibration and 2 × 2 masking. The local encoder repeated the same embedding. [Patch 201](offshore-positive-201.json) |
-| ML-3 · Training and ML QA | Partially blocked | The label and catalogue inventory found 431 new crop-size-eligible patches from 12 independent passes. Calibrated label agreement and mask retention across passes still gate the training split, classifier fit and held-out evaluation. [Maritime development inventory](maritime-development-inventory.json) |
+| ML-3 · Training and ML QA | Partially blocked | Label discovery and the six calibrated rebuilds are complete. The North Sea pair passed the shortlist check. The Baltic positive has partial coverage, and the Irish positive's surviving streak does not clearly agree with its annotation. The training split and scoring remain blocked. [Six-patch check](maritime-shortlist-rebuild.json) |
 | ML-4 · Copernicus compatibility experiment | Complete | One bounded calibrated raster matched the requested acquisition and produced a repeatable embedding. [Compatibility log](logbook.md#ml-4--copernicus-numerical-compatibility) |
 | ML-6 · Evaluation and integration decision | Complete for the evidence to date | Continue the isolated experiment. Revisit integration after ML-3 produces a held-out result. [Decision record](logbook.md#ml-6--integration-decision) |
 | ML-5 · Optional application integration | Deferred | The recorded decision keeps the experiment on its feature branch. |
@@ -24,8 +24,8 @@
 | ML-T03 · ML-2 | Pass for bounded development input | Label provenance and matching of the OpenSAR footprint to the original Copernicus acquisition passed. The uncalibrated archive TIFFs remain excluded. [Calibrated pilot](calibrated-pilot.json) · [patch 201](offshore-positive-201.json). |
 | ML-T04 · ML-2 | Pass for fixtures and calibrated development crops | dB conversion and invalid input checks passed. Paired 2 × 2 masking excludes zero power and produced useful encoder input on the development crops. [VH zero-power audit](vh-zero-audit.json). |
 | ML-T05 · ML-2 | Pass for labelled proof of concept | The labelled offshore streak remained visible under masking. The frozen encoder returned identical embeddings on repeat. [Patch 201](offshore-positive-201.json). |
-| ML-T06 · ML-3 | Partially blocked | Both classes have coverage across distinct development passes, with a verified catalogue match and holdout separation. Calibrated QA and the final split are pending. [Maritime inventory log](logbook.md#ml-run-2026-12-12-06--maritime-label-inventory). |
-| ML-T07 · ML-3 | Blocked by ML-T06 | Calibration and split QA gate training the head and baselines. [Maritime inventory log](logbook.md#ml-run-2026-12-12-06--maritime-label-inventory). |
+| ML-T06 · ML-3 | Partially blocked | The six development crops had validated provenance, georeferencing and usable paired tiles. The Baltic coverage and Irish annotation findings leave multi-pass eligibility unresolved. [Six-patch QA log](logbook.md#ml-run-2026-12-12-07--six-patch-calibration-check). |
+| ML-T07 · ML-3 | Blocked by ML-T06 | The shortlist did not clear the visual label gate. Training the head and baselines remains pending. [Six-patch QA log](logbook.md#ml-run-2026-12-12-07--six-patch-calibration-check). |
 | ML-T08 · ML-3 | Offline pass, real evaluation blocked | Metric fixtures passed. Held-out scoring needs the trained classifier, baselines and frozen evaluation protocol. [ML-3 log](logbook.md#ml-3--training-and-ml-quality-assurance). |
 | ML-T09 · ML-4 | Pass for single-input compatibility | Matched numerical raster, finite embedding, repeat check and qualified assessment. [ML-4 log](logbook.md) · [sanitised manifest](run.json). |
 | ML-T10 · ML-6 | Pass | 513 core regression tests passed, with 82 skipped by the default profile. Decision is to continue separately. [ML-6 log](logbook.md). |
@@ -37,7 +37,7 @@
 | ML-AC-03 | Pass for offline rejection. Wrong band order, unsupported units, invalid shape, non-finite values and invalid masks were refused. |
 | ML-AC-04 | Pass for the numerical fixture and calibrated OpenSAR rebuilds using paired 2 × 2 masking. |
 | ML-AC-05 | Pass for labelled proof of concept. Patch 201 retained visible RFI and yielded a repeatable finite embedding. |
-| ML-AC-06 | Pass for candidate class support and holdout separation by spacecraft and absolute orbit. Calibrated QA, budget planning for the final cohort and split freeze remain pending. |
+| ML-AC-06 | Pass for candidate class support and holdout separation by spacecraft and absolute orbit. All six shortlisted crops had valid numerical input. Positive coverage and annotation agreement leave the final cohort and split unresolved. |
 | ML-AC-07 | Blocked pending calibrated QA and a frozen development split. |
 | ML-AC-08 | Pass for metric fixtures. Real comparison not run. |
 | ML-AC-09 | Pass for offline assessments and explicit unavailable output. |
@@ -54,3 +54,5 @@ The [VH zero-power audit](logbook.md#ml-run-2026-12-12-03--vh-zero-power-audit) 
 A [second positive development acquisition](logbook.md#ml-run-2026-12-12-04--alternate-positive-development-patch) retained 99.99% of covered annotation-touching tokens and passed encoder repeatability. Visual and local contrast checks were inconclusive for that inland diagnostic. [Patch 600 manifest](alternate-positive-600.json)
 
 The [offshore follow-up](logbook.md#ml-run-2026-12-12-05--open-water-positive-patch) found a strong annotated North Sea streak that survived calibration and paired masking. Input and visibility passed for the single example. The subsequent [maritime label inventory](logbook.md#ml-run-2026-12-12-06--maritime-label-inventory) resolved the missing independent development passes at label level. [Patch 201 manifest](offshore-positive-201.json) · [Inventory manifest](maritime-development-inventory.json)
+
+The [six-patch calibration check](logbook.md#ml-run-2026-12-12-07--six-patch-calibration-check) rebuilt all three pairs within budget and kept the test passes sealed. Two of the three positive crops have coverage or annotation issues that prevented the shortlist from clearing the training gate. [Per-patch results](maritime-shortlist-rebuild.json)

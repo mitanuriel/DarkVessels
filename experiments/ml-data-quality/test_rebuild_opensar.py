@@ -5,9 +5,29 @@ from rasterio.io import MemoryFile
 from rasterio.transform import from_origin
 
 from rebuild_opensar import PILOT_COG, PILOT_GRD, accepted_sources, read_crop, token_counts
+from rebuild_shortlist import verified_reprocessed_alias
 
 
 class RebuildTests(unittest.TestCase):
+    def test_reprocessed_source_requires_same_time_and_subpixel_footprint_shift(self):
+        corners = [[5, 55], [6, 55], [6, 56], [5, 56], [5, 55]]
+
+        def metadata(name, shift, time):
+            ring = [[lon + shift, lat] for lon, lat in corners]
+            return {"Name": name + ".SAFE", "Online": True, "ContentDate": time,
+                    "GeoFootprint": {"type": "MultiPolygon", "coordinates": [[ring]]}}
+
+        stamp = {"Start": "2020-03-20T17:17:51.000Z", "End": "2020-03-20T17:18:22.000Z"}
+        editions = {"comparison_epsg": 32632, "mapped_original": metadata(PILOT_GRD, 0, stamp),
+                    "process_cog": metadata(PILOT_COG, 0.00002, stamp)}
+        alias, shift = verified_reprocessed_alias(editions, PILOT_GRD)
+        self.assertEqual(alias, PILOT_COG)
+        self.assertGreater(shift, 0)
+        for geometry_shift, timestamp in ((0.002, stamp), (0.00002, {**stamp, "End": "different"})):
+            editions["process_cog"] = metadata(PILOT_COG, geometry_shift, timestamp)
+            with self.assertRaises(ValueError):
+                verified_reprocessed_alias(editions, PILOT_GRD)
+
     def test_only_the_verified_cog_alias_is_accepted(self):
         self.assertEqual({name for name, _ in accepted_sources(PILOT_GRD, PILOT_COG)}, {
             PILOT_GRD, PILOT_COG,

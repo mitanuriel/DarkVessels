@@ -1,0 +1,430 @@
+{
+  "run": "ML-RUN-2026-12-12-07",
+  "source": "Six maritime development patches from the pinned OpenSAR training labels.",
+  "calibration": "Copernicus Sentinel-1 IW GRDH, 10 m orthorectified gamma-nought ellipsoid linear VV/VH power and provider dataMask.",
+  "masking": "Complete 2 x 2 tiles with both bands finite and positive throughout.",
+  "test_passes_held_out": [
+    [
+      "S1A",
+      "031860"
+    ],
+    [
+      "S1A",
+      "032570"
+    ],
+    [
+      "S1A",
+      "039587"
+    ]
+  ],
+  "test_labels_or_imagery_opened": false,
+  "resources": {
+    "storage_cap_bytes": 5000000000,
+    "allocated_before_bytes": 2745376768,
+    "allocated_after_bytes": 2787667968,
+    "initial_planned_increment_bytes": 268435456,
+    "accepted_response_bytes": 35841024,
+    "diagnostic_response_attempts": 4,
+    "known_diagnostic_response_bytes": 7808512,
+    "initial_rejection_byte_count": "Unrecorded, each capped at 32 MiB.",
+    "rebuild_elapsed_seconds_by_stage": [
+      20.220406167001784,
+      12.455601707999449
+    ],
+    "peak_rebuild_rss_bytes": 340508672
+  },
+  "patches": {
+    "DB_OPENSAR_RFI_639": {
+      "pass_key": [
+        "S1A",
+        "035612"
+      ],
+      "label": 1,
+      "source_slc": "S1A_IW_SLC__1SDV_20201209T171758_20201209T171831_035612_042A5A_4467.SAFE",
+      "request_bytes": 1660,
+      "response_bytes": 5941248,
+      "seconds": 2.4027137919983943,
+      "label_product": "S1A_IW_GRDH_1SDV_20201209T171759_20201209T171831_035612_042A5A_304D",
+      "returned_product": "S1A_IW_GRDH_1SDV_20201209T171759_20201209T171831_035612_042A5A_DFFB_COG",
+      "raster_sha256": "13a4595bba65962ad227215047af2bc19bdbd7c09173ae7e800278a2f64b31a3",
+      "request_sha256": "b9ec85056a2c408c5ee15daea228965961fce5b57aa187061325f2f4c8aa7ee4",
+      "footprint_pixels": 957920,
+      "provider_valid_pixels": 957920,
+      "vv_nonpositive": 2740,
+      "vh_nonpositive": 493901,
+      "crop_shape": [
+        1888,
+        790
+      ],
+      "mask_fit_max_error_metres": 1.8950015992053153,
+      "aligned_mask_pixels": 399427,
+      "covered_mask_pixels": 398913,
+      "paired_2x2": {
+        "kept_tiles": 43789,
+        "covered_tiles": 238814,
+        "kept_marked_tiles": 25060,
+        "covered_marked_tiles": 99765
+      },
+      "contrast_within_100m_of_mask": {
+        "VV": {
+          "calibrated": {
+            "marked_pixels": 397758,
+            "nearby_unmarked_pixels": 22688,
+            "median_db_gap": 0.009383201599121094,
+            "p90_db_gap": -0.01023101806640625
+          },
+          "paired_2x2": {
+            "marked_pixels": 100080,
+            "nearby_unmarked_pixels": 3410,
+            "median_db_gap": 0.0295867919921875,
+            "p90_db_gap": 0.040988922119140625
+          }
+        },
+        "VH": {
+          "calibrated": {
+            "marked_pixels": 220185,
+            "nearby_unmarked_pixels": 10308,
+            "median_db_gap": 1.4434795379638672,
+            "p90_db_gap": 1.6433847427368171
+          },
+          "paired_2x2": {
+            "marked_pixels": 100080,
+            "nearby_unmarked_pixels": 3410,
+            "median_db_gap": 1.4721708297729492,
+            "p90_db_gap": 1.8120439529418988
+          }
+        }
+      },
+      "fetch_stage": "initial",
+      "visual_review": {
+        "result": "visible",
+        "observation": "A bright, striped VH feature sits within the northern marked region and remains visible after masking. The southern marked region has weak support."
+      }
+    },
+    "DB_OPENSAR_RFI_662": {
+      "pass_key": [
+        "S1A",
+        "035612"
+      ],
+      "label": 0,
+      "source_slc": "S1A_IW_SLC__1SDV_20201209T171758_20201209T171831_035612_042A5A_4467.SAFE",
+      "request_bytes": 1658,
+      "response_bytes": 5925376,
+      "seconds": 2.438114749998931,
+      "label_product": "S1A_IW_GRDH_1SDV_20201209T171759_20201209T171831_035612_042A5A_304D",
+      "returned_product": "S1A_IW_GRDH_1SDV_20201209T171759_20201209T171831_035612_042A5A_DFFB_COG",
+      "raster_sha256": "5fe2a0a677840c1312ae7f59faacb70c004d92756b212a9a5661d465e1bcf460",
+      "request_sha256": "f28bfeec0ed78e380e9d4548a8fa05d51b2cf3398dd38e231efbe77c6a75ea26",
+      "footprint_pixels": 941557,
+      "provider_valid_pixels": 941557,
+      "vv_nonpositive": 122,
+      "vh_nonpositive": 355997,
+      "crop_shape": [
+        1899,
+        773
+      ],
+      "mask_fit_max_error_metres": 1.353661692006636,
+      "aligned_mask_pixels": 0,
+      "covered_mask_pixels": 0,
+      "paired_2x2": {
+        "kept_tiles": 67490,
+        "covered_tiles": 234711,
+        "kept_marked_tiles": 0,
+        "covered_marked_tiles": 0
+      },
+      "contrast_within_100m_of_mask": {
+        "VV": {
+          "calibrated": {
+            "marked_pixels": 0,
+            "nearby_unmarked_pixels": 0
+          },
+          "paired_2x2": {
+            "marked_pixels": 0,
+            "nearby_unmarked_pixels": 0
+          }
+        },
+        "VH": {
+          "calibrated": {
+            "marked_pixels": 0,
+            "nearby_unmarked_pixels": 0
+          },
+          "paired_2x2": {
+            "marked_pixels": 0,
+            "nearby_unmarked_pixels": 0
+          }
+        }
+      },
+      "fetch_stage": "initial",
+      "visual_review": {
+        "result": "usable_annotated_negative",
+        "observation": "The mask is empty. Broad VH brightness changes are present and there is no clear striped feature matching the positive crop."
+      }
+    },
+    "DB_OPENSAR_RFI_785": {
+      "pass_key": [
+        "S1A",
+        "038521"
+      ],
+      "label": 1,
+      "source_slc": "S1A_IW_SLC__1SDV_20210627T045931_20210627T045958_038521_048BBC_65BA.SAFE",
+      "request_bytes": 1661,
+      "response_bytes": 3227648,
+      "seconds": 2.5824946659995476,
+      "label_product": "S1A_IW_GRDH_1SDV_20210627T045933_20210627T045958_038521_048BBC_9524",
+      "returned_product": "S1A_IW_GRDH_1SDV_20210627T045933_20210627T045958_038521_048BBC_4C98_COG",
+      "raster_sha256": "b08448c5b76b3975d689cc0d359b26c12bc9b5d8903dfa18c4d73eea0f73211b",
+      "request_sha256": "8c58a5e0ef4a0bd70e37ccf38b38172d6969f3971c0067e7841aec68d24823b3",
+      "footprint_pixels": 919638,
+      "provider_valid_pixels": 473096,
+      "catalogue_footprint_crosscheck": {
+        "crop_pixels_inside_product_footprint": 474214,
+        "provider_valid_pixels_outside_product_footprint": 0
+      },
+      "vv_nonpositive": 50910,
+      "vh_nonpositive": 124890,
+      "crop_shape": [
+        1894,
+        851
+      ],
+      "mask_fit_max_error_metres": 2.0305441747683486,
+      "aligned_mask_pixels": 434417,
+      "covered_mask_pixels": 229752,
+      "paired_2x2": {
+        "kept_tiles": 39150,
+        "covered_tiles": 117850,
+        "kept_marked_tiles": 22475,
+        "covered_marked_tiles": 57509
+      },
+      "contrast_within_100m_of_mask": {
+        "VV": {
+          "calibrated": {
+            "marked_pixels": 210269,
+            "nearby_unmarked_pixels": 15848,
+            "median_db_gap": 0.3570709228515625,
+            "p90_db_gap": 0.2563694000244112
+          },
+          "paired_2x2": {
+            "marked_pixels": 89567,
+            "nearby_unmarked_pixels": 5893,
+            "median_db_gap": 0.1722869873046875,
+            "p90_db_gap": 0.02336730957031463
+          }
+        },
+        "VH": {
+          "calibrated": {
+            "marked_pixels": 177200,
+            "nearby_unmarked_pixels": 12803,
+            "median_db_gap": 0.4694862365722656,
+            "p90_db_gap": 0.2943376541137397
+          },
+          "paired_2x2": {
+            "marked_pixels": 89567,
+            "nearby_unmarked_pixels": 5893,
+            "median_db_gap": 0.21277236938476562,
+            "p90_db_gap": 0.1766540527343743
+          }
+        }
+      },
+      "fetch_stage": "initial",
+      "visual_review": {
+        "result": "visible_in_partial_coverage",
+        "observation": "Bright parallel streaks survive in VV and VH. Provider data cover about half the footprint and half the marked pixels. Some visible streaks extend beyond the projected mask."
+      }
+    },
+    "DB_OPENSAR_RFI_850": {
+      "pass_key": [
+        "S1A",
+        "038521"
+      ],
+      "label": 0,
+      "source_slc": "S1A_IW_SLC__1SDV_20210627T045931_20210627T045958_038521_048BBC_65BA.SAFE",
+      "request_bytes": 1660,
+      "response_bytes": 5421568,
+      "seconds": 3.20516379199762,
+      "label_product": "S1A_IW_GRDH_1SDV_20210627T045933_20210627T045958_038521_048BBC_9524",
+      "returned_product": "S1A_IW_GRDH_1SDV_20210627T045933_20210627T045958_038521_048BBC_4C98_COG",
+      "raster_sha256": "344bded8020dd957223a571615ee34961ad0d78710c7876510326a2a053b6b26",
+      "request_sha256": "b913b4da12c0fa2ebf3ebf6dcc9617bd0390f9c466c8bdef245b71ba3aa014a2",
+      "footprint_pixels": 985969,
+      "provider_valid_pixels": 985969,
+      "vv_nonpositive": 296360,
+      "vh_nonpositive": 464031,
+      "crop_shape": [
+        1909,
+        892
+      ],
+      "mask_fit_max_error_metres": 3.856441913156324,
+      "aligned_mask_pixels": 0,
+      "covered_mask_pixels": 0,
+      "paired_2x2": {
+        "kept_tiles": 20975,
+        "covered_tiles": 245807,
+        "kept_marked_tiles": 0,
+        "covered_marked_tiles": 0
+      },
+      "contrast_within_100m_of_mask": {
+        "VV": {
+          "calibrated": {
+            "marked_pixels": 0,
+            "nearby_unmarked_pixels": 0
+          },
+          "paired_2x2": {
+            "marked_pixels": 0,
+            "nearby_unmarked_pixels": 0
+          }
+        },
+        "VH": {
+          "calibrated": {
+            "marked_pixels": 0,
+            "nearby_unmarked_pixels": 0
+          },
+          "paired_2x2": {
+            "marked_pixels": 0,
+            "nearby_unmarked_pixels": 0
+          }
+        }
+      },
+      "fetch_stage": "initial",
+      "visual_review": {
+        "result": "usable_annotated_negative",
+        "observation": "The mask is empty. Masking leaves fewer usable tiles than the other negative crops. The preview has no clear matching streak."
+      }
+    },
+    "DB_OPENSAR_RFI_87": {
+      "pass_key": [
+        "S1A",
+        "030873"
+      ],
+      "label": 1,
+      "source_slc": "S1A_IW_SLC__1SDV_20200119T181513_20200119T181540_030873_038AFB_69BE.SAFE",
+      "reprocessed_product_max_corner_difference_metres": 1.8117588701597558,
+      "request_bytes": 1657,
+      "response_bytes": 7780864,
+      "seconds": 3.7596239579979738,
+      "label_product": "S1A_IW_GRDH_1SDV_20200119T181514_20200119T181539_030873_038AFB_8591",
+      "returned_product": "S1A_IW_GRDH_1SDV_20200119T181514_20200119T181539_030873_038AFB_EFC0_COG",
+      "raster_sha256": "10c4c9435d7c681ea38432d038da5c8e427e335aeda8046162bc94a911eec697",
+      "request_sha256": "43b8c6ab06c9e8d1839f5d3379c1046709c83947141421de9958be1f70e5be7d",
+      "footprint_pixels": 1125284,
+      "provider_valid_pixels": 1125284,
+      "vv_nonpositive": 39,
+      "vh_nonpositive": 278764,
+      "crop_shape": [
+        1946,
+        962
+      ],
+      "mask_fit_max_error_metres": 1.9836758656249387,
+      "aligned_mask_pixels": 60129,
+      "covered_mask_pixels": 60107,
+      "paired_2x2": {
+        "kept_tiles": 128190,
+        "covered_tiles": 280599,
+        "kept_marked_tiles": 6644,
+        "covered_marked_tiles": 15184
+      },
+      "contrast_within_100m_of_mask": {
+        "VV": {
+          "calibrated": {
+            "marked_pixels": 60104,
+            "nearby_unmarked_pixels": 14823,
+            "median_db_gap": -0.04027414321899414,
+            "p90_db_gap": -0.0795263290405277
+          },
+          "paired_2x2": {
+            "marked_pixels": 26212,
+            "nearby_unmarked_pixels": 8021,
+            "median_db_gap": 0.013779163360595703,
+            "p90_db_gap": -0.00438852310180593
+          }
+        },
+        "VH": {
+          "calibrated": {
+            "marked_pixels": 44332,
+            "nearby_unmarked_pixels": 11782,
+            "median_db_gap": -1.2568817138671875,
+            "p90_db_gap": -2.361924552917479
+          },
+          "paired_2x2": {
+            "marked_pixels": 26212,
+            "nearby_unmarked_pixels": 8021,
+            "median_db_gap": -1.4263830184936523,
+            "p90_db_gap": -2.5200412750244148
+          }
+        }
+      },
+      "fetch_stage": "catalogue_version_retry",
+      "visual_review": {
+        "result": "annotation_agreement_inconclusive",
+        "observation": "A narrow bright VH streak remains visible, predominantly along or above the top edge of the marked band. The nearby unmarked area is brighter than the annotated area before and after masking."
+      },
+      "initial_rejection": "Process provenance differs from the labelled acquisition. Recognised public source IDs: ['S1A_IW_GRDH_1SDV_20200119T181514_20200119T181539_030873_038AFB_EFC0_COG at 2020-01-19T18:15:14+00:00']."
+    },
+    "DB_OPENSAR_RFI_166": {
+      "pass_key": [
+        "S1A",
+        "030873"
+      ],
+      "label": 0,
+      "source_slc": "S1A_IW_SLC__1SDV_20200119T181513_20200119T181540_030873_038AFB_69BE.SAFE",
+      "reprocessed_product_max_corner_difference_metres": 1.8117588701597558,
+      "request_bytes": 1662,
+      "response_bytes": 7544320,
+      "seconds": 3.9183325410012912,
+      "label_product": "S1A_IW_GRDH_1SDV_20200119T181514_20200119T181539_030873_038AFB_8591",
+      "returned_product": "S1A_IW_GRDH_1SDV_20200119T181514_20200119T181539_030873_038AFB_EFC0_COG",
+      "raster_sha256": "f48c8e9ca52575ec1aa52070e6dd91f30729d330f73cb168364e642bcccbf781",
+      "request_sha256": "347b20202b55063e4161b4fe84c6bcbb84fb07b130605f0ca627bbae5d74dcc5",
+      "footprint_pixels": 1206152,
+      "provider_valid_pixels": 1206152,
+      "vv_nonpositive": 798,
+      "vh_nonpositive": 536946,
+      "crop_shape": [
+        1967,
+        1009
+      ],
+      "mask_fit_max_error_metres": 1.3259183713270333,
+      "aligned_mask_pixels": 0,
+      "covered_mask_pixels": 0,
+      "paired_2x2": {
+        "kept_tiles": 68747,
+        "covered_tiles": 300793,
+        "kept_marked_tiles": 0,
+        "covered_marked_tiles": 0
+      },
+      "contrast_within_100m_of_mask": {
+        "VV": {
+          "calibrated": {
+            "marked_pixels": 0,
+            "nearby_unmarked_pixels": 0
+          },
+          "paired_2x2": {
+            "marked_pixels": 0,
+            "nearby_unmarked_pixels": 0
+          }
+        },
+        "VH": {
+          "calibrated": {
+            "marked_pixels": 0,
+            "nearby_unmarked_pixels": 0
+          },
+          "paired_2x2": {
+            "marked_pixels": 0,
+            "nearby_unmarked_pixels": 0
+          }
+        }
+      },
+      "fetch_stage": "catalogue_version_retry",
+      "visual_review": {
+        "result": "usable_annotated_negative",
+        "observation": "The mask is empty, the footprint is covered and usable paired tiles remain. The preview has no clear matching streak."
+      },
+      "initial_rejection": "Process provenance differs from the labelled acquisition. Recognised public source IDs: ['S1A_IW_GRDH_1SDV_20200119T181514_20200119T181539_030873_038AFB_EFC0_COG at 2020-01-19T18:15:14+00:00']."
+    }
+  },
+  "decision": {
+    "calibrated_rebuild_and_numerical_inputs": "pass",
+    "multiscene_visual_label_gate": "partial",
+    "training_and_heldout_evaluation": "blocked",
+    "reason": "Baltic positive has partial coverage and the surviving Irish streak does not clearly agree with its projected label."
+  }
+}
