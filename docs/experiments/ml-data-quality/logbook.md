@@ -153,3 +153,15 @@ Screened the remaining eligible water-only positive annotations on the Baltic an
 The 15 accepted responses totalled 112,739,840 bytes. Allocated storage grew from 2.79 GB to 2.92 GB. The largest preflight reservation plus observed allocation was below 3.43 GB against the 5 GB budget. The second batch reused eight hash-validated crops and acquired seven more. All 23 offline tests passed. Code and measurements are versioned on the isolated experiment branch. Raster data and previews are local experiment artifacts.
 
 Repeat the check from the experiment code directory with `python -B rebuild_replacements.py <isolated-artifact-directory> ../../docs/experiments/ml-data-quality/maritime-development-inventory.json ../../docs/experiments/ml-data-quality/ireland-product-provenance.json ../../docs/experiments/ml-data-quality/maritime-replacement-check.json`.
+
+## ML-RUN-2026-12-12-09 — Alternate maritime pass
+
+Selected the Gulf of Oman pass `038490` for development validation. Its 82 positive and 35 negative water-only labels fit the crop-size limit. The verified catalogue footprint fully contained all 82 positives and 25 negatives. Four of those negatives had mask dimensions that disagreed with the XML grid and were excluded before imagery acquisition. Ranked positives by annotation fraction and chose nearby eligible negatives as controls. [Alternate pass evidence](maritime-alternate-pass.json)
+
+All eight rebuilt crops had full provider coverage and retained paired 2 × 2 tiles. Three positives (`857`, `896`, `898`) showed interference in the marked region after masking. The fourth positive (`893`) had ambiguous overlap and was excluded from the pilot. The four negative controls had empty masks and no comparable stripe in visual review. The paired tiles retained in positive 857 included 144,563 touching the annotation, and its marked VH median was 3.95 dB above nearby unmarked pixels when masked.
+
+The 55,418,368 accepted response bytes brought allocated storage to 2.99 GB. The largest initial reservation plus measured allocation was below 3.30 GB against the 5 GB budget. The three test passes stayed held out, and no test labels or imagery were opened.
+
+Froze four fitting patches from two passes in the North Sea and Baltic, and seven development validation patches from the new Gulf of Oman pass. The pilot uses a linear ridge head on frozen encoder embeddings, a linear backscatter-only baseline and a training-majority reference. It chooses the threshold using a fixed validation grid and records the model and input hashes. The selection uses independently reviewed development patches from one validation pass. A separate frozen protocol and sufficient sealed test coverage are required for an integration decision. [Frozen split and pilot settings](maritime-development-split.json)
+
+Rebuild this pass from the experiment code directory with `python -B rebuild_alternate_pass.py <isolated-artifact-directory> ../../docs/experiments/ml-data-quality/maritime-development-inventory.json ../../docs/experiments/ml-data-quality/maritime-alternate-pass.json`.

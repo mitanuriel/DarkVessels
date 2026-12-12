@@ -1,0 +1,130 @@
+{
+  "version": "maritime-development-head-v1",
+  "scope": "Development-only pipeline pilot. The entire Gulf of Oman pass is excluded from fitting. The original test passes stay sealed.",
+  "train": [
+    {
+      "patch": "DB_OPENSAR_RFI_639",
+      "pass_key": [
+        "S1A",
+        "035612"
+      ],
+      "label": 1,
+      "raster_sha256": "13a4595bba65962ad227215047af2bc19bdbd7c09173ae7e800278a2f64b31a3"
+    },
+    {
+      "patch": "DB_OPENSAR_RFI_662",
+      "pass_key": [
+        "S1A",
+        "035612"
+      ],
+      "label": 0,
+      "raster_sha256": "5fe2a0a677840c1312ae7f59faacb70c004d92756b212a9a5661d465e1bcf460"
+    },
+    {
+      "patch": "DB_OPENSAR_RFI_792",
+      "pass_key": [
+        "S1A",
+        "038521"
+      ],
+      "label": 1,
+      "raster_sha256": "4e4feaa267fe7dbc9d6478210689bc2637f72d20126c0ff0c6e7efc4868a8017"
+    },
+    {
+      "patch": "DB_OPENSAR_RFI_850",
+      "pass_key": [
+        "S1A",
+        "038521"
+      ],
+      "label": 0,
+      "raster_sha256": "344bded8020dd957223a571615ee34961ad0d78710c7876510326a2a053b6b26"
+    }
+  ],
+  "validation": [
+    {
+      "patch": "DB_OPENSAR_RFI_857",
+      "pass_key": [
+        "S1A",
+        "038490"
+      ],
+      "label": 1,
+      "raster_sha256": "c4e4905fe97d9829b2a31d8024babcd36edf4537cc868b904c3cd4e2cb80f0b2"
+    },
+    {
+      "patch": "DB_OPENSAR_RFI_896",
+      "pass_key": [
+        "S1A",
+        "038490"
+      ],
+      "label": 1,
+      "raster_sha256": "8394487cf27f7305f461aa4b027f878dc95e4a899aca704300cfd942b4562602"
+    },
+    {
+      "patch": "DB_OPENSAR_RFI_898",
+      "pass_key": [
+        "S1A",
+        "038490"
+      ],
+      "label": 1,
+      "raster_sha256": "290e6848db56c4965aa682d0db74ddeff16fe3f33a44f164bf0025d72653c555"
+    },
+    {
+      "patch": "DB_OPENSAR_RFI_995",
+      "pass_key": [
+        "S1A",
+        "038490"
+      ],
+      "label": 0,
+      "raster_sha256": "d297500242f349eb0a3b3c0daa7dc8bfdeabf3d72878eb43d2d987760d87708a"
+    },
+    {
+      "patch": "DB_OPENSAR_RFI_996",
+      "pass_key": [
+        "S1A",
+        "038490"
+      ],
+      "label": 0,
+      "raster_sha256": "d91cb57585186bfe3fd03c5a75b0a31f48846f51e0d99baa3397a1edb62bacaf"
+    },
+    {
+      "patch": "DB_OPENSAR_RFI_1042",
+      "pass_key": [
+        "S1A",
+        "038490"
+      ],
+      "label": 0,
+      "raster_sha256": "2e056f07b319d2d10d055f514b414cc5a3d14d543373f6a2f29cadcb45fc128b"
+    },
+    {
+      "patch": "DB_OPENSAR_RFI_1043",
+      "pass_key": [
+        "S1A",
+        "038490"
+      ],
+      "label": 0,
+      "raster_sha256": "a91012f16a0a73fdbc8f528e3624ecce79338ac4799e7ee4a7c156b70443b0f2"
+    }
+  ],
+  "sealed_test_passes": [
+    [
+      "S1A",
+      "031860"
+    ],
+    [
+      "S1A",
+      "032570"
+    ],
+    [
+      "S1A",
+      "039587"
+    ]
+  ],
+  "ridge_penalty": 1.0,
+  "threshold_grid": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "threshold_selection": "Highest validation F1, ties nearest 0.5, then lower threshold. The same procedure applies to the linear backscatter baseline.",
+  "majority_tie_prediction": 0,
+  "evaluation": "Development only. Validation observations share one pass and were screened to confirm label agreement. Test minimum support and integration acceptance require a separate protocol freeze."
+}
