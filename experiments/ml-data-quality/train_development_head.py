@@ -53,8 +53,12 @@ def fit_linear(features, labels, penalty):
     return {"centre": centre, "scale": scale, "coefficients": standard.T @ dual, "intercept": intercept}
 
 
+def linear_scores(head, features):
+    return np.clip((features - head["centre"]) / head["scale"] @ head["coefficients"] + head["intercept"], 0, 1)
+
+
 def validation_result(head, features, labels, thresholds):
-    scores = np.clip((features - head["centre"]) / head["scale"] @ head["coefficients"] + head["intercept"], 0, 1)
+    scores = linear_scores(head, features)
     options = []
     for threshold in thresholds:
         decisions = (scores >= threshold).astype(int).tolist()
@@ -87,9 +91,13 @@ def describe_patch(item, group, sample, coords, model, target):
     payload = read_cached_crop(target, item["patch"], original, alias, grid)
     if payload is None or payload[1]["raster_sha256"] != item["raster_sha256"]:
         raise ValueError("Verified local calibrated crop is unavailable")
-    powers, paired, _, coverage = read_crop(payload[0], grid)
+    return describe_calibrated_crop(payload[0], grid, model, original)
+
+
+def describe_calibrated_crop(body, grid, model, original):
+    powers, paired, _, coverage = read_crop(body, grid)
     if coverage["provider_valid_pixels"] != coverage["footprint_pixels"]:
-        raise ValueError("A qualified development crop must have full provider coverage")
+        raise ValueError("A qualified crop must have full provider coverage")
     db = calibrated_db(powers, paired, "linear_power")
     h, w = (n - n % 2 for n in paired.shape)
     usable = complete_token_mask(paired[:h, :w], 2)

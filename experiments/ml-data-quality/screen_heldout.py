@@ -17,6 +17,35 @@ def qualifying_passes(rows, min_per_class):
     return [row for row in rows if all(len(row["eligible"][str(label)]) >= min_per_class for label in (0, 1))]
 
 
+def screen_pass(scene, entries, masks, land, ocean, mapping):
+    grid, water = rasterize_scene(entries, land, ocean)
+    product, kind = match_grd(scene, mapping)
+    if product and pass_key(product) != pass_key(scene):
+        raise ValueError("Mapped GRD has a different acquisition from the held-out annotation")
+    total, marine = {"0": 0, "1": 0}, {"0": 0, "1": 0}
+    eligible, excluded = {"0": [], "1": []}, {}
+    for sample, coords in sorted(entries, key=lambda a: int(a[0].patch.rsplit("_", 1)[1])):
+        label = str(sample.label)
+        total[label] += 1
+        if not footprint_is_marine(coords, grid, water):
+            continue
+        marine[label] += 1
+        try:
+            crop = footprint_grid(coords)
+            mask, _ = align_mask(masks[sample.patch], coords, crop)
+            if bool(mask.any()) != bool(sample.label):
+                raise ValueError("Projected mask disagrees with archived label")
+            if kind != "exact":
+                raise ValueError("No exact SLC-to-GRD mapping")
+        except ValueError as error:
+            excluded[sample.patch] = str(error)
+            continue
+        eligible[label].append(sample.patch)
+    return {"pass_key": pass_key(scene), "source_slc": scene, "mapped_grd": product, "mapping": kind,
+            "published_counts": total, "water_only_counts": marine, "eligible": eligible,
+            "excluded_water_only": excluded}
+
+
 def screen(run, protocol_path):
     started = time.monotonic()
     beginning = check_run_budget(run, 1024**2, started)
@@ -44,32 +73,7 @@ def screen(run, protocol_path):
         mapping = {row["slc"]: row["grd"] for row in csv.DictReader(file, delimiter=";")}
     rows = []
     for scene, entries in sorted(grouped.items()):
-        grid, water = rasterize_scene(entries, land, ocean)
-        product, kind = match_grd(scene, mapping)
-        if product and pass_key(product) != pass_key(scene):
-            raise ValueError("Mapped GRD has a different acquisition from the held-out annotation")
-        total, marine = {"0": 0, "1": 0}, {"0": 0, "1": 0}
-        eligible, excluded = {"0": [], "1": []}, {}
-        for sample, coords in sorted(entries, key=lambda a: int(a[0].patch.rsplit("_", 1)[1])):
-            label = str(sample.label)
-            total[label] += 1
-            if not footprint_is_marine(coords, grid, water):
-                continue
-            marine[label] += 1
-            try:
-                crop = footprint_grid(coords)
-                mask, _ = align_mask(masks[sample.patch], coords, crop)
-                if bool(mask.any()) != bool(sample.label):
-                    raise ValueError("Projected mask disagrees with archived label")
-                if kind != "exact":
-                    raise ValueError("No exact SLC-to-GRD mapping")
-            except ValueError as error:
-                excluded[sample.patch] = str(error)
-                continue
-            eligible[label].append(sample.patch)
-        rows.append({"pass_key": pass_key(scene), "source_slc": scene, "mapped_grd": product, "mapping": kind,
-                     "published_counts": total, "water_only_counts": marine, "eligible": eligible,
-                     "excluded_water_only": excluded})
+        rows.append(screen_pass(scene, entries, masks, land, ocean, mapping))
         check_run_budget(run, 1024**2, started)
     supporting = qualifying_passes(rows, protocol["min_crops_per_class_per_pass"])
     return {"protocol_sha256": sha256(protocol_path), "pass_results": rows,

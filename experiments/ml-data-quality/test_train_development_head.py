@@ -3,11 +3,27 @@ import unittest
 import numpy as np
 
 from maritime_inventory import HELD_OUT_PASSES
+from score_heldout import score_group, supported_crops
 from screen_heldout import qualifying_passes
 from train_development_head import fit_linear, validate_development_split, validation_result
 
 
 class DevelopmentHeadTests(unittest.TestCase):
+    def test_scoring_reports_errors_for_each_method_on_the_same_patches(self):
+        rows = [
+            {"pass_key": ("S1A", "000001"), "patch": "p", "label": 1, "kept_pixel_fraction": 0.6,
+             "predictions": {"head": 0, "baseline": 1}},
+            {"pass_key": ("S1A", "000001"), "patch": "n", "label": 0, "kept_pixel_fraction": 0.2,
+             "predictions": {"head": 1, "baseline": 0}},
+        ]
+        self.assertEqual(len(supported_crops(rows, minimum=1)), 1)
+        self.assertFalse(supported_crops([rows[0], {**rows[1], "excluded": "coverage"}], minimum=1))
+        result = score_group(rows)["methods"]
+        self.assertEqual(result["head"]["missed_positive_patches"], ["p"])
+        self.assertEqual(result["head"]["false_positive_patches"], ["n"])
+        self.assertEqual(result["head"]["metrics"]["false_positive_rate"], 1)
+        self.assertEqual(result["baseline"]["metrics"]["f1"], 1)
+
     def test_heldout_support_counts_passes_with_both_classes(self):
         rows = [
             {"pass_key": ("S1A", "000001"), "eligible": {"0": list(range(20)), "1": list(range(20))}},

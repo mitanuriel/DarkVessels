@@ -1,0 +1,529 @@
+{
+  "run": "ML-RUN-2026-12-12-12",
+  "base_protocol_freeze_commit": "91bbc1d",
+  "additional_pass_freeze_commit": "898b6d5",
+  "additional_pass_role": "Project held-out. Source is the unused Baltic acquisition from the published training partition.",
+  "catalogues": {
+    "039587": {
+      "query": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=startswith%28Name%2C%27S1A_IW_GRDH_1SDV_20210908T082219_20210908T082244_039587_04ADEF_%27%29&%24select=Name%2COnline%2CContentDate%2CGeoFootprint&%24top=15",
+      "products": [
+        {
+          "Name": "S1A_IW_GRDH_1SDV_20210908T082219_20210908T082244_039587_04ADEF_B4B8_COG.SAFE",
+          "Online": true,
+          "ContentDate": {
+            "Start": "2021-09-08T08:22:19.569000Z",
+            "End": "2021-09-08T08:22:44.567000Z"
+          },
+          "GeoFootprint": {
+            "type": "MultiPolygon",
+            "coordinates": [
+              [
+                [
+                  [
+                    149.249664,
+                    -7.961652
+                  ],
+                  [
+                    151.49292,
+                    -7.457378
+                  ],
+                  [
+                    151.157532,
+                    -5.951882
+                  ],
+                  [
+                    148.920273,
+                    -6.451058
+                  ],
+                  [
+                    149.249664,
+                    -7.961652
+                  ]
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "Name": "S1A_IW_GRDH_1SDV_20210908T082219_20210908T082244_039587_04ADEF_067C.SAFE",
+          "Online": true,
+          "ContentDate": {
+            "Start": "2021-09-08T08:22:19.569000Z",
+            "End": "2021-09-08T08:22:44.567000Z"
+          },
+          "GeoFootprint": {
+            "type": "MultiPolygon",
+            "coordinates": [
+              [
+                [
+                  [
+                    149.249664,
+                    -7.961652
+                  ],
+                  [
+                    151.49292,
+                    -7.457378
+                  ],
+                  [
+                    151.157532,
+                    -5.951882
+                  ],
+                  [
+                    148.920273,
+                    -6.451058
+                  ],
+                  [
+                    149.249664,
+                    -7.961652
+                  ]
+                ]
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "031878": {
+      "query": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=startswith%28Name%2C%27S1A_IW_GRDH_1SDV_20200328T161315_20200328T161340_031878_03AE00_%27%29&%24select=Name%2COnline%2CContentDate%2CGeoFootprint&%24top=15",
+      "products": [
+        {
+          "Name": "S1A_IW_GRDH_1SDV_20200328T161315_20200328T161340_031878_03AE00_D8D9_COG.SAFE",
+          "Online": true,
+          "ContentDate": {
+            "Start": "2020-03-28T16:13:15.225000Z",
+            "End": "2020-03-28T16:13:40.224000Z"
+          },
+          "GeoFootprint": {
+            "type": "MultiPolygon",
+            "coordinates": [
+              [
+                [
+                  [
+                    19.511009,
+                    59.207771
+                  ],
+                  [
+                    24.131193,
+                    59.646576
+                  ],
+                  [
+                    23.666168,
+                    61.13689
+                  ],
+                  [
+                    18.835506,
+                    60.689999
+                  ],
+                  [
+                    19.511009,
+                    59.207771
+                  ]
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "Name": "S1A_IW_GRDH_1SDV_20200328T161315_20200328T161340_031878_03AE00_AE0B.SAFE",
+          "Online": true,
+          "ContentDate": {
+            "Start": "2020-03-28T16:13:15.225000Z",
+            "End": "2020-03-28T16:13:40.224000Z"
+          },
+          "GeoFootprint": {
+            "type": "MultiPolygon",
+            "coordinates": [
+              [
+                [
+                  [
+                    19.511009,
+                    59.207771
+                  ],
+                  [
+                    24.131193,
+                    59.646576
+                  ],
+                  [
+                    23.666168,
+                    61.13689
+                  ],
+                  [
+                    18.835506,
+                    60.689999
+                  ],
+                  [
+                    19.511009,
+                    59.207771
+                  ]
+                ]
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "eligibility_by_scored_pass": {
+    "039587": {
+      "water_only_by_class": {
+        "0": 24,
+        "1": 23
+      },
+      "full_catalogue_coverage_by_class": {
+        "0": 24,
+        "1": 11
+      },
+      "scored_by_class": {
+        "0": 6,
+        "1": 6
+      }
+    },
+    "031878": {
+      "water_only_by_class": {
+        "0": 9,
+        "1": 5
+      },
+      "full_catalogue_coverage_by_class": {
+        "0": 9,
+        "1": 5
+      },
+      "scored_by_class": {
+        "0": 6,
+        "1": 5
+      }
+    }
+  },
+  "original_or_added_water_only_by_pass": {
+    "031860": {
+      "0": 0,
+      "1": 0
+    },
+    "032570": {
+      "0": 0,
+      "1": 0
+    },
+    "039587": {
+      "0": 24,
+      "1": 23
+    },
+    "031878": {
+      "0": 9,
+      "1": 5
+    }
+  },
+  "acquisition": {
+    "process_requests": 23,
+    "accepted_response_bytes": 174381568,
+    "projected_storage_ceiling_bytes": 3807625216,
+    "allocated_before_bytes": 2968764416,
+    "allocated_after_bytes": 3143241728,
+    "elapsed_seconds": 99.3595970000024
+  },
+  "scoring": {
+    "protocol_sha256": "174f01df7efe53a51d42723220a95e3e6b3b155c7d1f2c630aa09dfa37a24b60",
+    "addendum_sha256": "15cdc1454756c5c9339c27cb1b3ac4124ae7996e545862dec3a1fee64424cca5",
+    "allocated_before_bytes": 3143270400,
+    "feature_exclusions": {},
+    "scores_produced": true,
+    "scored_patches": 23,
+    "thresholds": {
+      "frozen_encoder_head": 0.5,
+      "backscatter_baseline": 0.75
+    },
+    "pooled": {
+      "methods": {
+        "majority_reference": {
+          "metrics": {
+            "tn": 12,
+            "fp": 0,
+            "fn": 11,
+            "tp": 0,
+            "negative_support": 12,
+            "positive_support": 11,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "false_positive_patches": [],
+          "missed_positive_patches": [
+            "DB_OPENSAR_RFI_1072",
+            "DB_OPENSAR_RFI_1073",
+            "DB_OPENSAR_RFI_1074",
+            "DB_OPENSAR_RFI_1075",
+            "DB_OPENSAR_RFI_1078",
+            "DB_OPENSAR_RFI_1079",
+            "DB_OPENSAR_RFI_256",
+            "DB_OPENSAR_RFI_257",
+            "DB_OPENSAR_RFI_258",
+            "DB_OPENSAR_RFI_259",
+            "DB_OPENSAR_RFI_266"
+          ]
+        },
+        "frozen_encoder_head": {
+          "metrics": {
+            "tn": 12,
+            "fp": 0,
+            "fn": 11,
+            "tp": 0,
+            "negative_support": 12,
+            "positive_support": 11,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "false_positive_patches": [],
+          "missed_positive_patches": [
+            "DB_OPENSAR_RFI_1072",
+            "DB_OPENSAR_RFI_1073",
+            "DB_OPENSAR_RFI_1074",
+            "DB_OPENSAR_RFI_1075",
+            "DB_OPENSAR_RFI_1078",
+            "DB_OPENSAR_RFI_1079",
+            "DB_OPENSAR_RFI_256",
+            "DB_OPENSAR_RFI_257",
+            "DB_OPENSAR_RFI_258",
+            "DB_OPENSAR_RFI_259",
+            "DB_OPENSAR_RFI_266"
+          ]
+        },
+        "backscatter_baseline": {
+          "metrics": {
+            "tn": 12,
+            "fp": 0,
+            "fn": 9,
+            "tp": 2,
+            "negative_support": 12,
+            "positive_support": 11,
+            "precision": 1.0,
+            "recall": 0.18181818181818182,
+            "f1": 0.3076923076923077,
+            "false_positive_rate": 0.0
+          },
+          "false_positive_patches": [],
+          "missed_positive_patches": [
+            "DB_OPENSAR_RFI_1072",
+            "DB_OPENSAR_RFI_1073",
+            "DB_OPENSAR_RFI_1074",
+            "DB_OPENSAR_RFI_1075",
+            "DB_OPENSAR_RFI_1078",
+            "DB_OPENSAR_RFI_1079",
+            "DB_OPENSAR_RFI_256",
+            "DB_OPENSAR_RFI_257",
+            "DB_OPENSAR_RFI_258"
+          ]
+        }
+      },
+      "paired_pixel_fraction_by_class": {
+        "0": {
+          "min": 0.20702899664553928,
+          "max": 0.34717968887066986
+        },
+        "1": {
+          "min": 0.24868748885940067,
+          "max": 0.5502155365838539
+        }
+      }
+    },
+    "by_pass": {
+      "039587": {
+        "methods": {
+          "majority_reference": {
+            "metrics": {
+              "tn": 6,
+              "fp": 0,
+              "fn": 6,
+              "tp": 0,
+              "negative_support": 6,
+              "positive_support": 6,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": 0.0
+            },
+            "false_positive_patches": [],
+            "missed_positive_patches": [
+              "DB_OPENSAR_RFI_1072",
+              "DB_OPENSAR_RFI_1073",
+              "DB_OPENSAR_RFI_1074",
+              "DB_OPENSAR_RFI_1075",
+              "DB_OPENSAR_RFI_1078",
+              "DB_OPENSAR_RFI_1079"
+            ]
+          },
+          "frozen_encoder_head": {
+            "metrics": {
+              "tn": 6,
+              "fp": 0,
+              "fn": 6,
+              "tp": 0,
+              "negative_support": 6,
+              "positive_support": 6,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": 0.0
+            },
+            "false_positive_patches": [],
+            "missed_positive_patches": [
+              "DB_OPENSAR_RFI_1072",
+              "DB_OPENSAR_RFI_1073",
+              "DB_OPENSAR_RFI_1074",
+              "DB_OPENSAR_RFI_1075",
+              "DB_OPENSAR_RFI_1078",
+              "DB_OPENSAR_RFI_1079"
+            ]
+          },
+          "backscatter_baseline": {
+            "metrics": {
+              "tn": 6,
+              "fp": 0,
+              "fn": 6,
+              "tp": 0,
+              "negative_support": 6,
+              "positive_support": 6,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": 0.0
+            },
+            "false_positive_patches": [],
+            "missed_positive_patches": [
+              "DB_OPENSAR_RFI_1072",
+              "DB_OPENSAR_RFI_1073",
+              "DB_OPENSAR_RFI_1074",
+              "DB_OPENSAR_RFI_1075",
+              "DB_OPENSAR_RFI_1078",
+              "DB_OPENSAR_RFI_1079"
+            ]
+          }
+        },
+        "paired_pixel_fraction_by_class": {
+          "0": {
+            "min": 0.31551094675502395,
+            "max": 0.34717968887066986
+          },
+          "1": {
+            "min": 0.377933035488737,
+            "max": 0.5502155365838539
+          }
+        }
+      },
+      "031878": {
+        "methods": {
+          "majority_reference": {
+            "metrics": {
+              "tn": 6,
+              "fp": 0,
+              "fn": 5,
+              "tp": 0,
+              "negative_support": 6,
+              "positive_support": 5,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": 0.0
+            },
+            "false_positive_patches": [],
+            "missed_positive_patches": [
+              "DB_OPENSAR_RFI_256",
+              "DB_OPENSAR_RFI_257",
+              "DB_OPENSAR_RFI_258",
+              "DB_OPENSAR_RFI_259",
+              "DB_OPENSAR_RFI_266"
+            ]
+          },
+          "frozen_encoder_head": {
+            "metrics": {
+              "tn": 6,
+              "fp": 0,
+              "fn": 5,
+              "tp": 0,
+              "negative_support": 6,
+              "positive_support": 5,
+              "precision": null,
+              "recall": 0.0,
+              "f1": 0.0,
+              "false_positive_rate": 0.0
+            },
+            "false_positive_patches": [],
+            "missed_positive_patches": [
+              "DB_OPENSAR_RFI_256",
+              "DB_OPENSAR_RFI_257",
+              "DB_OPENSAR_RFI_258",
+              "DB_OPENSAR_RFI_259",
+              "DB_OPENSAR_RFI_266"
+            ]
+          },
+          "backscatter_baseline": {
+            "metrics": {
+              "tn": 6,
+              "fp": 0,
+              "fn": 3,
+              "tp": 2,
+              "negative_support": 6,
+              "positive_support": 5,
+              "precision": 1.0,
+              "recall": 0.4,
+              "f1": 0.5714285714285714,
+              "false_positive_rate": 0.0
+            },
+            "false_positive_patches": [],
+            "missed_positive_patches": [
+              "DB_OPENSAR_RFI_256",
+              "DB_OPENSAR_RFI_257",
+              "DB_OPENSAR_RFI_258"
+            ]
+          }
+        },
+        "paired_pixel_fraction_by_class": {
+          "0": {
+            "min": 0.20702899664553928,
+            "max": 0.27200644829510434
+          },
+          "1": {
+            "min": 0.24868748885940067,
+            "max": 0.3459533436216465
+          }
+        }
+      }
+    },
+    "scored_raster_sha256": {
+      "DB_OPENSAR_RFI_1087": "d22569da760ae3a34130d2820c6857f5a58bcc05c32985fd1c04edf8cfc08263",
+      "DB_OPENSAR_RFI_1088": "55f66dc18fbe2ab10385e575ac0351849476e3f423dd7f20d1b85b9777248214",
+      "DB_OPENSAR_RFI_1089": "1df49599b407277921652287dbbab6173f80182d1605ef40860e1358be89fb03",
+      "DB_OPENSAR_RFI_1090": "4be4c88c2bc48a9d96a44237d102f95bf9daa64a4c46bd98fe142f2e61a99773",
+      "DB_OPENSAR_RFI_1091": "6081a00c744a5fa5cfdd02d47cf679fc6231ef47d7c159c3f76b82051956ee04",
+      "DB_OPENSAR_RFI_1092": "2b0155a8b80ffb88087b8b9bd8faa3e64b9959221945430772900201d65b321f",
+      "DB_OPENSAR_RFI_1072": "f3af4ddfd4266016acf591e6dc2b5469cf82fd73ad4b5b56eb07a1fa969a2716",
+      "DB_OPENSAR_RFI_1073": "f5266fb714303b6798b4ac0b8f34dce6d6ae90b7f8636b5e289d633df814ff4e",
+      "DB_OPENSAR_RFI_1074": "0a98b0c443879a4de8b1db39ca6479b2aa8510e0b521ba67ebd7e6124507c220",
+      "DB_OPENSAR_RFI_1075": "2afc40b58782fde40759600f96601337fd4c404356f0ddd288d18023e6405a3c",
+      "DB_OPENSAR_RFI_1078": "cadb1624171a0f780e8faec4f83e3095236c28d79a4580f827347dc02787bcf0",
+      "DB_OPENSAR_RFI_1079": "e142d12f8bc33471d043b76682b1377c8490aafaed966f2afda978defcc192c8",
+      "DB_OPENSAR_RFI_273": "92425c813a2d049d0ace5216a7147d2735e68fabc45ae38aa67a55363ad6f6ef",
+      "DB_OPENSAR_RFI_274": "b1a2429ff71716e7378f903dbc01463b5e8bae4a6e9a17c2163b72eeb49fb0f1",
+      "DB_OPENSAR_RFI_275": "681b536b8238374ab9e74761701e7e4b03b3faf3eeb4106f75e3ca76ab49e629",
+      "DB_OPENSAR_RFI_276": "56da1dd75fcc44d31650f706aaf9a4e1d312350550e4039937265f1c096acde8",
+      "DB_OPENSAR_RFI_277": "1299d4164a8325427dd83a110e3ae9baf0b950ef8f87ebb64e78b25d54e25d50",
+      "DB_OPENSAR_RFI_278": "92e5a669791a8038d0ed7488e0166864f7679a9c9667945af42fd8c8b8c085d5",
+      "DB_OPENSAR_RFI_256": "e239bc17cdf36fe9cf849650db8da26e67d5e5c26c338eb5550eb3f08e711c24",
+      "DB_OPENSAR_RFI_257": "11a24bc54d43e500a7ecca4338e90b5ce52f8dfd3eadf59ba76af6633b49256d",
+      "DB_OPENSAR_RFI_258": "0330a07002c621bab5782a761c3c2758eef01d0cbc79198b58068387dd13d367",
+      "DB_OPENSAR_RFI_259": "04ec1c3c893c3141ce2ec96de84cf420e3b4d410068f5e28789bcfdf2e6ebf7c",
+      "DB_OPENSAR_RFI_266": "27160c0ea44e35872faec94be17a6347a06ce9c7fd84f396b849b65209836a13"
+    },
+    "max_encoder_repeat_abs_difference": 0.0,
+    "encoder_state_sha256": "74cda2b13c9906c3a89aaaaf58642df4caaa3e2a312641092dd6f975cb1d75b7",
+    "fitted_artifact_sha256": "0c7378574612d7ab7414f082c216c32906278de7d57bdad75de2631867b7e003",
+    "elapsed_seconds": 197.8002076670018,
+    "peak_rss_bytes": 456736768,
+    "allocated_after_bytes": 3143270400
+  },
+  "storage_cap_bytes": 5000000000,
+  "test_data_used_for_training_or_tuning": false,
+  "encoder_improvement_criterion_met": false,
+  "offline_tests_passed": 27,
+  "decision": "Complete the exploratory held-out comparison. The encoder missed all 11 positives and the backscatter baseline detected two. Continue the isolated experiment and defer application integration."
+}

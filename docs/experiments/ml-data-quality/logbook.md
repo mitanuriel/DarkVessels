@@ -199,3 +199,30 @@ The existing Natural Earth coastline screen classified 47 of 94 annotated footpr
 **Held-out comparison inconclusive for insufficient independent support.** No held-out imagery was requested and no comparative scores were produced. The labels were used for eligibility only. No test passes entered training or tuning, and the fitted artifacts, thresholds and protocol stayed fixed. The development result still ties the simple baseline. ML-6 remains at continue separately and optional application integration remains deferred.
 
 Allocated experiment storage was 2.99 GB before and after the screen, within the 5 GB budget. The screen took 11.1 seconds and all 26 offline tests passed. Reproduce the eligibility result from the experiment code directory with `python -B screen_heldout.py <isolated-artifact-directory> ../../docs/experiments/ml-data-quality/maritime-heldout-protocol.json`. The command produces local patch-level records. The versioned evidence reports aggregate class counts.
+
+## ML-RUN-2026-12-12-12 — Frozen comparison on two maritime passes
+
+Reserved the 28 March 2020 Baltic acquisition `S1A 031878` before acquiring or reviewing its imagery. The pass comes from OpenSAR's published training partition. Its labels and catalogue metadata had been inventoried, and its imagery had never been used for DarkVessels fitting, validation, tuning or visual development checks. The addendum added this pass to the project evaluation while retaining the original protocol hash, three original test passes, models, thresholds, input rules, selection order and support criteria. Commit `898b6d5` was pushed before acquisition. [OpenSAR partition description](https://opensarinsightweb.web.uah.es/rfi_detection.html#) · [Frozen addendum](maritime-heldout-addendum.json) · [Original protocol](maritime-heldout-protocol.json)
+
+Both passes had online exact GRD originals and corresponding cloud-optimised products with identical catalogue footprints and acquisition timestamps. Reapplied the same coastline, label-mask, crop-size and catalogue coverage checks, and attempted the first six qualifying patch IDs per class and pass. All 23 bounded calibrated requests passed source, grid, full provider coverage and paired-tile checks. The two other original test passes had zero water-only patches. [Copernicus query by name](https://documentation.dataspace.copernicus.eu/APIs/OData.html#query-by-name)
+
+| Held-out pass | Water-only labels with / without RFI | Full catalogue coverage with / without RFI | Calibrated crops with / without RFI |
+| --- | ---: | ---: | ---: |
+| `S1A 031878` · Baltic | 5 / 9 | 5 / 9 | 5 / 6 |
+| `S1A 039587` · Original test partition | 23 / 24 | 11 / 24 | 6 / 6 |
+
+The 23 accepted responses totalled 174,381,568 bytes. Allocated storage grew from 2.97 GB to 3.14 GB. The largest preflight reservation plus measured allocation was 3.81 GB against the 5 GB limit. Raw test imagery and patch-level input records are local experiment artifacts.
+
+| Frozen method | Positive detections / 11 | False alarms / 12 | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Encoder head at 0.50 | 0 / 11 | 0 / 12 | Undefined | 0.000 | 0.000 |
+| Backscatter baseline at 0.75 | 2 / 11 | 0 / 12 | 1.000 | 0.182 | 0.308 |
+| Majority reference | 0 / 11 | 0 / 12 | Undefined | 0.000 | 0.000 |
+
+The encoder head flagged no patches. Both baseline detections were on the Baltic pass, where it detected 2 of 5 positives. Both fitted models missed all six positives on the original test pass. Pooled paired-pixel retention ranged from 24.9–55.0% in positive crops and 20.7–34.7% in negative crops. Retention varied by pass and class. The comparison covers only two acquisitions and a capped, label-screened sample, which limits generalisation. [Per-pass scores and error IDs](maritime-heldout-comparison.json)
+
+All 23 embeddings repeated with zero maximum absolute difference. The encoder and fitted-artifact hashes matched the frozen versions before and after the comparison. The two methods used the same crops, and the evaluation passes stayed out of fitting and tuning. Frozen score execution took 197.8 seconds and peak process RSS was about 436 MiB. Allocated storage remained at 3.14 GB. All 27 offline tests passed.
+
+**ML-3 held-out comparison complete. ML-6 decision is to continue separately.** The encoder missed all labelled interference in this sample, and the simple baseline detected fewer than one in five positives. Optional application integration remains deferred. [Updated checkpoints](evidence-index.md#progress-checkpoints)
+
+From the experiment code directory, reproduce input eligibility and the cached crop check with `python -B acquire_heldout.py <isolated-artifact-directory> ../../docs/experiments/ml-data-quality/maritime-heldout-protocol.json ../../docs/experiments/ml-data-quality/maritime-heldout-addendum.json ../../docs/experiments/ml-data-quality/maritime-development-split.json ../../docs/experiments/ml-data-quality/maritime-heldout-comparison.json`. Save stdout as a local acquisition manifest. Run `python -B score_heldout.py <isolated-artifact-directory> <protocol-json> <addendum-json> <development-split-json> <local-acquisition-manifest>` for fixed scoring. The commands reuse verified cached imagery when available.
