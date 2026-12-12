@@ -83,3 +83,9 @@ class ScoreTests(unittest.TestCase):
         report = score(patches)
         self.assertEqual(report.comparators[F.CLOUD], "cld")
         self.assertEqual(report.outcome, "no_meaningful_gain")
+
+    def test_one_acquisition_cannot_be_split_into_multiple_scoring_groups(self):
+        patch = cohort()[0]
+        other_grid = replace(patch.grid, west=patch.grid.west + 2_000)
+        with self.assertRaisesRegex(ValueError, "multiple scoring groups"):
+            score([patch, replace(patch, group="other", grid=other_grid, outputs={})])

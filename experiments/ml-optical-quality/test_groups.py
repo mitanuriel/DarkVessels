@@ -46,3 +46,9 @@ class GroupTests(unittest.TestCase):
         self.assertEqual(audit.groups[0].counts[L.CLOUD], 49)
         with self.assertRaisesRegex(ValueError, "Conflicting"):
             audit_groups([main, replace(duplicate, labels=(L.SHADOW,) * 49)])
+
+    def test_one_alias_cannot_name_different_canonical_passes(self):
+        main = patch("test", 0, 1, (L.CLOUD,) * 49)
+        conflict = replace(main, patch_id="other-patch", pass_id="different-pass")
+        with self.assertRaisesRegex(ValueError, "alias"):
+            audit_groups([main, conflict])

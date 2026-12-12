@@ -50,6 +50,11 @@ class Grid:
     def size(self):
         return self.width * self.height
 
+    def pixel_key(self, index):
+        row, column = divmod(index, self.width)
+        return (self.crs, self.west + column * self.metres,
+                self.north - row * self.metres, self.metres)
+
 
 def reference(image, label, image_grid, label_grid):
     if image.identity != label.identity:

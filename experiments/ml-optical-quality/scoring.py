@@ -98,7 +98,7 @@ def _flags(patch, method):
             or output.grid != patch.grid or len(output.flags) != patch.grid.size):
         return (None,) * patch.grid.size
     accepted = {Flag.CLEAR, *TARGETS[method]}
-    return tuple(flag if flag in accepted else None for flag in output.flags)
+    return tuple(flag if isinstance(flag, Flag) and flag in accepted else None for flag in output.flags)
 
 
 def _water_rate(counts, flags):
@@ -140,10 +140,14 @@ def score(patches):
     counts = {method: {} for method in TARGETS}
     unknown = Counter()
     seen = set()
+    acquisition_groups = {}
     for patch in patches:
         grid, group = patch.grid, patch.group
         if not group or len(patch.labels) != grid.size or len(patch.eligible) != grid.size:
             raise ValueError("Reference population must align with the common grid")
+        identity = patch.acquisition.identity
+        if acquisition_groups.setdefault(identity, group) != group:
+            raise ValueError("One acquisition cannot contribute to multiple scoring groups")
         predictions = {method: _flags(patch, method) for method in TARGETS}
         labels = observed.setdefault(group, Counter())
         selected = eligible.setdefault(group, Counter())
@@ -154,9 +158,7 @@ def score(patches):
             if label is None:
                 unknown[group] += 1
                 continue
-            row, col = divmod(i, grid.width)
-            pixel = (patch.acquisition.identity, grid.crs, grid.west + col * grid.metres,
-                     grid.north - row * grid.metres, grid.metres)
+            pixel = (identity, grid.pixel_key(i))
             if pixel in seen:
                 raise ValueError("Reference pixels must be deduplicated before scoring")
             seen.add(pixel)

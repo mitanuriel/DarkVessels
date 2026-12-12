@@ -75,10 +75,14 @@ def _mean(values):
 def select_cld(rows):
     histograms = {}
     populations = set()
+    acquisition_groups = {}
     for row in rows:
         if row.split != "validation" or not row.group:
             raise ValueError("Only declared validation groups may select CLD")
         reference(row.reference_source, row.provider_source, row.reference_grid, row.provider_grid)
+        identity = row.reference_source.identity
+        if acquisition_groups.setdefault(identity, row.group) != row.group:
+            raise ValueError("One acquisition cannot contribute to multiple validation groups")
         grid = row.reference_grid
         if len(row.labels) != grid.size or len(row.cld) != grid.size:
             raise ValueError("CLD population and grid do not align")
@@ -88,9 +92,7 @@ def select_cld(rows):
                 continue
             if label not in VALIDATION_LABELS or not _valid_cld(value):
                 raise ValueError("Invalid reference or unavailable required validation coverage")
-            y, x = divmod(index, grid.width)
-            key = (row.reference_source.identity, grid.crs, grid.west + x * grid.metres,
-                   grid.north - y * grid.metres, grid.metres)
+            key = (identity, grid.pixel_key(index))
             if key in populations:
                 raise ValueError("Duplicate validation pixel")
             populations.add(key)

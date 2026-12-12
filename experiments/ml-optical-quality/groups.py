@@ -2,7 +2,6 @@
 
 from collections import Counter
 from dataclasses import dataclass
-from fractions import Fraction
 from itertools import combinations
 
 from contracts import Grid, SourceLabel as L
@@ -49,13 +48,10 @@ def _overlaps(a, b):
 def _counts(patches):
     pixels = {}
     for patch in patches:
-        grid = patch.grid
-        west, north, step = map(lambda value: Fraction(str(value)), (grid.west, grid.north, grid.metres))
         for index, label in enumerate(patch.labels):
             if label is None:
                 continue
-            row, col = divmod(index, grid.width)
-            key = (patch.pass_id, grid.crs, west + col * step, north - row * step, step)
+            key = (patch.pass_id, patch.grid.pixel_key(index))
             if pixels.setdefault(key, label) is not label:
                 raise ValueError("Conflicting labels at the same acquisition pixel")
     return Counter(pixels.values())
@@ -73,6 +69,7 @@ def audit_groups(patches):
 
     if len(parent) != len(patches):
         raise ValueError("Duplicate patch identity")
+    alias_passes = {}
     for patch in patches:
         if (not all(isinstance(value, str) and value.strip()
                     for value in (patch.patch_id, patch.pass_id, patch.roi_cluster, *patch.aliases))
@@ -82,6 +79,9 @@ def audit_groups(patches):
         if (patch.split not in (*FLOORS, "debug")
                 or any(label is not None and label not in classes for label in patch.labels)):
             raise ValueError("Unsupported split or class")
+        for alias in patch.aliases:
+            if alias_passes.setdefault(alias, patch.pass_id) != patch.pass_id:
+                raise ValueError("Possible leakage: one acquisition alias names different canonical passes")
     for a, b in combinations(patches, 2):
         if (a.pass_id == b.pass_id or a.roi_cluster == b.roi_cluster
                 or set(a.aliases).intersection(b.aliases) or _overlaps(a.grid, b.grid)):
