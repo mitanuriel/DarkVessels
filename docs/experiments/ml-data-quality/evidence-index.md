@@ -1,27 +1,44 @@
 # DarkVessels — ML Experiment Evidence Index
 
+## Progress checkpoints
+
+| Checkpoint | Status | Evidence or remaining work |
+| --- | --- | --- |
+| ML-0 · Preliminary feasibility investigation | Complete | Carried forward from the feasibility handover. |
+| ML-1 · Constitution | Complete | [Constitution v0.2](constitution.md) |
+| ML-1 · Experimental specification | Complete | [Specification v0.3](specs.md) |
+| ML-1 · Technical plan | Complete | [Plan](plan.md) |
+| ML-1 · Task backlog | Complete | [Tasks and acceptance criteria](tasks.md) |
+| ML-2 · Local proof of concept | Complete | A labelled open-water RFI streak survived calibration and 2 × 2 masking. The local encoder repeated the same embedding. [Patch 201](offshore-positive-201.json) |
+| ML-3 · Training and ML QA | Partially blocked | The label and catalogue inventory found 431 new crop-size-eligible patches from 12 independent passes. Calibrated label agreement and mask retention across passes still gate the training split, classifier fit and held-out evaluation. [Maritime development inventory](maritime-development-inventory.json) |
+| ML-4 · Copernicus compatibility experiment | Complete | One bounded calibrated raster matched the requested acquisition and produced a repeatable embedding. [Compatibility log](logbook.md#ml-4--copernicus-numerical-compatibility) |
+| ML-6 · Evaluation and integration decision | Complete for the evidence to date | Continue the isolated experiment. Revisit integration after ML-3 produces a held-out result. [Decision record](logbook.md#ml-6--integration-decision) |
+| ML-5 · Optional application integration | Deferred | The recorded decision keeps the experiment on its feature branch. |
+
+## Task evidence
+
 | Task | Result | Evidence |
 | --- | --- | --- |
 | ML-T01 · ML-1 | Pass | [Plan](plan.md), [task traceability](tasks.md), pinned branch baseline. |
 | ML-T02 · ML-2 | Pass | [Preflight and installed environment](logbook.md), [artifact and resource manifest](run.json). |
-| ML-T03 · ML-2 | Blocked for calibrated OpenSAR input | XML/mask pairing and acquisition grouping passed. Two matched GRD pairs failed provenance of numerical units and spacing. [ML-2 log](logbook.md) · [manifest](run.json). |
-| ML-T04 · ML-2 | Pass for numerical fixtures | Reference dB conversion, token masking, unavailable decisions, and the documented numerical Copernicus contract passed. OpenSAR contract remains unresolved. [ML-2 log](logbook.md). |
-| ML-T05 · ML-2 | Blocked for the labelled sample | Real checkpoint passed the synthetic fixture and separate live numerical check. No labelled OpenSAR sample passed input validation. [ML-2 and ML-4 log](logbook.md). |
-| ML-T06 · ML-3 | Blocked | Candidate acquisition groups and class support checked at label level. Calibrated training/evaluation inputs unavailable. [ML-3 log](logbook.md). |
-| ML-T07 · ML-3 | Not run | Training inputs did not pass the contract. [ML-3 log](logbook.md). |
-| ML-T08 · ML-3 | Not run for real data | Offline metric fixtures passed. The real classifier and baselines were not scored. [ML-2 and ML-3 log](logbook.md). |
+| ML-T03 · ML-2 | Pass for bounded development input | Label provenance and matching of the OpenSAR footprint to the original Copernicus acquisition passed. The uncalibrated archive TIFFs remain excluded. [Calibrated pilot](calibrated-pilot.json) · [patch 201](offshore-positive-201.json). |
+| ML-T04 · ML-2 | Pass for fixtures and calibrated development crops | dB conversion and invalid input checks passed. Paired 2 × 2 masking excludes zero power and produced useful encoder input on the development crops. [VH zero-power audit](vh-zero-audit.json). |
+| ML-T05 · ML-2 | Pass for labelled proof of concept | The labelled offshore streak remained visible under masking. The frozen encoder returned identical embeddings on repeat. [Patch 201](offshore-positive-201.json). |
+| ML-T06 · ML-3 | Partially blocked | Both classes have coverage across distinct development passes, with a verified catalogue match and holdout separation. Calibrated QA and the final split are pending. [Maritime inventory log](logbook.md#ml-run-2026-12-12-06--maritime-label-inventory). |
+| ML-T07 · ML-3 | Blocked by ML-T06 | Calibration and split QA gate training the head and baselines. [Maritime inventory log](logbook.md#ml-run-2026-12-12-06--maritime-label-inventory). |
+| ML-T08 · ML-3 | Offline pass, real evaluation blocked | Metric fixtures passed. Held-out scoring needs the trained classifier, baselines and frozen evaluation protocol. [ML-3 log](logbook.md#ml-3--training-and-ml-quality-assurance). |
 | ML-T09 · ML-4 | Pass for single-input compatibility | Matched numerical raster, finite embedding, repeat check and qualified assessment. [ML-4 log](logbook.md) · [sanitised manifest](run.json). |
 | ML-T10 · ML-6 | Pass | 513 core regression tests passed, with 82 skipped by the default profile. Decision is to continue separately. [ML-6 log](logbook.md). |
 
 | Acceptance scenario | Observed outcome |
 | --- | --- |
 | ML-AC-01 | Pass. Pinned licence/version record, resource estimate and free-space check. |
-| ML-AC-02 | Pass for annotation and acquisition provenance. Label and mask filenames matched in 223 examples. The GRD calibration contract was blocked independently. |
+| ML-AC-02 | Pass for annotation and acquisition provenance. The two development archives yielded 953 paired annotations and mask files. The contents of all 496 water-only masks agreed with their XML labels. The calibrated proof of concept matched its original GRD acquisition and projected the annotation footprint. |
 | ML-AC-03 | Pass for offline rejection. Wrong band order, unsupported units, invalid shape, non-finite values and invalid masks were refused. |
-| ML-AC-04 | Pass for the numerical fixture and documented Copernicus input. Equivalent OpenSAR preprocessing could not be established. |
-| ML-AC-05 | Blocked for labelled OpenSAR. Real encoder feasibility passed on synthetic and separate live numerical input. |
-| ML-AC-06 | Pass at label level for the proposed grouping. The two training-candidate acquisitions, one validation-candidate acquisition and three test acquisitions were disjoint by source product ID. A final model split was not opened. |
-| ML-AC-07 | Not run. No calibrated training input passed validation. |
+| ML-AC-04 | Pass for the numerical fixture and calibrated OpenSAR rebuilds using paired 2 × 2 masking. |
+| ML-AC-05 | Pass for labelled proof of concept. Patch 201 retained visible RFI and yielded a repeatable finite embedding. |
+| ML-AC-06 | Pass for candidate class support and holdout separation by spacecraft and absolute orbit. Calibrated QA, budget planning for the final cohort and split freeze remain pending. |
+| ML-AC-07 | Blocked pending calibrated QA and a frozen development split. |
 | ML-AC-08 | Pass for metric fixtures. Real comparison not run. |
 | ML-AC-09 | Pass for offline assessments and explicit unavailable output. |
 | ML-AC-10 | Pass for one bounded compatibility check. Predictive quality remains unmeasured. |
@@ -30,10 +47,10 @@
 | ML-AC-13 | Pass for the branch scope and default core regression profile. |
 | ML-AC-14 | Pass. Recorded stage outcomes and recommendation to continue separately. |
 
-The [calibrated OpenSAR follow-up](logbook.md#ml-run-2026-12-12-02--calibrated-opensar-pilot) confirmed source and footprint alignment for two development crops. ML-T03 and ML-T06 remain blocked for trainable inputs. Neither crop produced a complete paired encoder token, and the positive interference remained visually inconclusive. The [pilot manifest](calibrated-pilot.json) records per-patch coverage, provenance and token counts.
+The [calibrated OpenSAR follow-up](logbook.md#ml-run-2026-12-12-02--calibrated-opensar-pilot) confirmed source and footprint alignment for two development crops. Neither crop produced a complete paired 8 × 8 encoder token, and the positive interference remained visually inconclusive. The [pilot manifest](calibrated-pilot.json) records per-patch coverage, provenance and token counts.
 
-The [VH zero-power audit](logbook.md#ml-run-2026-12-12-03--vh-zero-power-audit) passed numerical preprocessing and repeatability with 2 × 2 paired masking on the same development crops. ML-T06–ML-T08 remain blocked or not run because evidence of visible RFI after processing remains inconclusive. [Audit manifest](vh-zero-audit.json)
+The [VH zero-power audit](logbook.md#ml-run-2026-12-12-03--vh-zero-power-audit) passed numerical preprocessing and repeatability with 2 × 2 paired masking on the same development crops. Visibility in those two crops remained inconclusive. [Audit manifest](vh-zero-audit.json)
 
-A [second positive development acquisition](logbook.md#ml-run-2026-12-12-04--alternate-positive-development-patch) retained 99.99% of covered annotation-touching tokens and passed encoder repeatability. Visual and local contrast checks remained inconclusive. ML-T06–ML-T08 keep their recorded statuses. [Patch 600 manifest](alternate-positive-600.json)
+A [second positive development acquisition](logbook.md#ml-run-2026-12-12-04--alternate-positive-development-patch) retained 99.99% of covered annotation-touching tokens and passed encoder repeatability. Visual and local contrast checks were inconclusive for that inland diagnostic. [Patch 600 manifest](alternate-positive-600.json)
 
-The [offshore follow-up](logbook.md#ml-run-2026-12-12-05--open-water-positive-patch) found a strong annotated North Sea streak that survived calibration and paired masking. Input and visibility passed for the single example. ML-T06 remains blocked because the water-only development patches span a single acquisition. [Patch 201 manifest](offshore-positive-201.json)
+The [offshore follow-up](logbook.md#ml-run-2026-12-12-05--open-water-positive-patch) found a strong annotated North Sea streak that survived calibration and paired masking. Input and visibility passed for the single example. The subsequent [maritime label inventory](logbook.md#ml-run-2026-12-12-06--maritime-label-inventory) resolved the missing independent development passes at label level. [Patch 201 manifest](offshore-positive-201.json) · [Inventory manifest](maritime-development-inventory.json)

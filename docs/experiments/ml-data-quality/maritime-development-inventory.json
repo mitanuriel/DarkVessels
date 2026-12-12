@@ -1,0 +1,1188 @@
+{
+  "run": "ML-RUN-2026-12-12-06",
+  "recorded_utc": "2026-12-12T00:01:19+00:00",
+  "scope": "Maritime development label inventory and public GRD catalogue metadata. No new radar imagery requested.",
+  "inputs": {
+    "train_labels.tar.zst": {
+      "url": "https://huggingface.co/datasets/opensar-insight/rfi-detection-dataset/resolve/cade58383747941cbf2f96db4f75539facc9d7cf/train/train_labels.tar.zst",
+      "bytes": 469828,
+      "sha256": "7097292529dbe5a9e2f04f4218de94143498769ea47e2ba31eaf31e31dcebb68"
+    },
+    "val_labels.tar.zst": {
+      "url": "https://huggingface.co/datasets/opensar-insight/rfi-detection-dataset/resolve/cade58383747941cbf2f96db4f75539facc9d7cf/val/val_labels.tar.zst",
+      "bytes": 135865,
+      "sha256": "2f287e4f29b951ebd2762d6cb2916f79e5a90d9d9dd08961931775676d7a355e"
+    },
+    "ne_10m_land_v5.1.1.geojson": {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.1/geojson/ne_10m_land.geojson",
+      "bytes": 10157965,
+      "sha256": "1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416"
+    },
+    "ne_10m_ocean_v5.1.1.geojson": {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.1/geojson/ne_10m_ocean.geojson",
+      "bytes": 10151895,
+      "sha256": "f9696a1337c746a0f6c8c13bc60d0f230d2ef8d105198d5657726c8f8e763fc2"
+    },
+    "opensar_scene_mapping.csv": {
+      "url": "https://raw.githubusercontent.com/ESA-PhiLab/OpenSARInsight/192ded687391b536180af29d59c07ace9cb0344f/backend/dataset_generation_scripts/RFI_dataset_generation/scene_mapping.csv",
+      "bytes": 4355,
+      "sha256": "aba5f6a769832734d011a44b2f0a5059fb9ab0d78442ff04b807387836b10e38"
+    }
+  },
+  "read_label_counts": {
+    "train": 824,
+    "val": 129
+  },
+  "known_holdout_pass_keys": [
+    [
+      "S1A",
+      "031860"
+    ],
+    [
+      "S1A",
+      "032570"
+    ],
+    [
+      "S1A",
+      "039587"
+    ]
+  ],
+  "holdout_labels_or_imagery_read": false,
+  "coastline_grid_degrees": 0.001,
+  "native_crop_resolution_m": 10,
+  "native_crop_max_side": 2200,
+  "native_crop_max_pixels": 2500000,
+  "additional_water_label_counts": {
+    "rfi": 246,
+    "no_rfi_annotated": 205
+  },
+  "additional_crop_size_eligible_counts": {
+    "rfi": 226,
+    "no_rfi_annotated": 205
+  },
+  "additional_pass_count": 12,
+  "water_only_masks_agreeing_with_xml": 496,
+  "passes": [
+    {
+      "published_split": "train",
+      "source_slc": "S1A_IW_SLC__1SDV_20200115T170904_20200115T170931_030814_0388F3_D5F6.SAFE",
+      "pass_key": [
+        "S1A",
+        "030814"
+      ],
+      "mapped_grd": "S1A_IW_GRDH_1SDV_20200115T170905_20200115T170930_030814_0388F3_0FB6",
+      "mapping": "exact",
+      "total_rfi": 74,
+      "total_no_rfi_annotated": 71,
+      "marine_patches": {
+        "rfi": [
+          "DB_OPENSAR_RFI_7",
+          "DB_OPENSAR_RFI_15",
+          "DB_OPENSAR_RFI_30",
+          "DB_OPENSAR_RFI_70",
+          "DB_OPENSAR_RFI_12",
+          "DB_OPENSAR_RFI_6",
+          "DB_OPENSAR_RFI_4",
+          "DB_OPENSAR_RFI_10",
+          "DB_OPENSAR_RFI_11",
+          "DB_OPENSAR_RFI_5",
+          "DB_OPENSAR_RFI_9",
+          "DB_OPENSAR_RFI_69",
+          "DB_OPENSAR_RFI_8",
+          "DB_OPENSAR_RFI_72",
+          "DB_OPENSAR_RFI_71",
+          "DB_OPENSAR_RFI_75",
+          "DB_OPENSAR_RFI_73",
+          "DB_OPENSAR_RFI_2",
+          "DB_OPENSAR_RFI_74",
+          "DB_OPENSAR_RFI_3",
+          "DB_OPENSAR_RFI_1"
+        ],
+        "no_rfi_annotated": [
+          "DB_OPENSAR_RFI_109",
+          "DB_OPENSAR_RFI_99",
+          "DB_OPENSAR_RFI_110",
+          "DB_OPENSAR_RFI_112",
+          "DB_OPENSAR_RFI_114",
+          "DB_OPENSAR_RFI_111",
+          "DB_OPENSAR_RFI_113"
+        ]
+      },
+      "outside_crop_bounds": {
+        "DB_OPENSAR_RFI_7": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_30": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_70": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_12": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_6": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_4": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_10": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_11": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_5": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_9": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_69": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_8": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_72": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_71": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_75": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_73": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_2": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_74": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_3": "Crop would exceed the approved size bounds",
+        "DB_OPENSAR_RFI_1": "Crop would exceed the approved size bounds"
+      },
+      "water_label_counts": {
+        "rfi": 21,
+        "no_rfi_annotated": 7
+      },
+      "crop_size_eligible_counts": {
+        "rfi": 1,
+        "no_rfi_annotated": 7
+      },
+      "catalogue": {
+        "query": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=startswith%28Name%2C%27S1A_IW_GRDH_1SDV_20200115T170905_20200115T170930_030814_0388F3_%27%29&%24select=Name%2COnline%2CContentDate%2CGeoFootprint&%24top=15",
+        "original_online": true,
+        "verified_cog_alias_online": "S1A_IW_GRDH_1SDV_20200115T170905_20200115T170930_030814_0388F3_E370_COG.SAFE",
+        "matching_content_date_utc": {
+          "End": "2020-01-15T17:09:30.936000Z",
+          "Start": "2020-01-15T17:09:05.939000Z"
+        },
+        "matching_footprint_sha256": "b423e631ff602778ea40a9001f2835371a08f84f65798802436de2425e3e76c5"
+      }
+    },
+    {
+      "published_split": "train",
+      "source_slc": "S1A_IW_SLC__1SDV_20200119T181513_20200119T181540_030873_038AFB_69BE.SAFE",
+      "pass_key": [
+        "S1A",
+        "030873"
+      ],
+      "mapped_grd": "S1A_IW_GRDH_1SDV_20200119T181514_20200119T181539_030873_038AFB_8591",
+      "mapping": "exact",
+      "total_rfi": 12,
+      "total_no_rfi_annotated": 12,
+      "marine_patches": {
+        "rfi": [
+          "DB_OPENSAR_RFI_82",
+          "DB_OPENSAR_RFI_85",
+          "DB_OPENSAR_RFI_78",
+          "DB_OPENSAR_RFI_77",
+          "DB_OPENSAR_RFI_79",
+          "DB_OPENSAR_RFI_80",
+          "DB_OPENSAR_RFI_84",
+          "DB_OPENSAR_RFI_87",
+          "DB_OPENSAR_RFI_88",
+          "DB_OPENSAR_RFI_81",
+          "DB_OPENSAR_RFI_86",
+          "DB_OPENSAR_RFI_83"
+        ],
+        "no_rfi_annotated": [
+          "DB_OPENSAR_RFI_165",
+          "DB_OPENSAR_RFI_164",
+          "DB_OPENSAR_RFI_162",
+          "DB_OPENSAR_RFI_166",
+          "DB_OPENSAR_RFI_163"
+        ]
+      },
+      "outside_crop_bounds": {},
+      "water_label_counts": {
+        "rfi": 12,
+        "no_rfi_annotated": 5
+      },
+      "crop_size_eligible_counts": {
+        "rfi": 12,
+        "no_rfi_annotated": 5
+      },
+      "catalogue": {
+        "query": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=startswith%28Name%2C%27S1A_IW_GRDH_1SDV_20200119T181514_20200119T181539_030873_038AFB_%27%29&%24select=Name%2COnline%2CContentDate%2CGeoFootprint&%24top=15",
+        "original_online": true,
+        "verified_cog_alias_online": "S1A_IW_GRDH_1SDV_20200119T181514_20200119T181539_030873_038AFB_C5BE_COG.SAFE",
+        "matching_content_date_utc": {
+          "End": "2020-01-19T18:15:39.500000Z",
+          "Start": "2020-01-19T18:15:14.502000Z"
+        },
+        "matching_footprint_sha256": "47df6863228ee0970c6b384a2503940bdbea5c79f54dba23ac22c9d50b09839a"
+      }
+    },
+    {
+      "published_split": "train",
+      "source_slc": "S1A_IW_SLC__1SDV_20200328T161313_20200328T161340_031878_03AE00_BA28.SAFE",
+      "pass_key": [
+        "S1A",
+        "031878"
+      ],
+      "mapped_grd": "S1A_IW_GRDH_1SDV_20200328T161315_20200328T161340_031878_03AE00_AE0B",
+      "mapping": "exact",
+      "total_rfi": 17,
+      "total_no_rfi_annotated": 17,
+      "marine_patches": {
+        "rfi": [
+          "DB_OPENSAR_RFI_257",
+          "DB_OPENSAR_RFI_258",
+          "DB_OPENSAR_RFI_256",
+          "DB_OPENSAR_RFI_266",
+          "DB_OPENSAR_RFI_259"
+        ],
+        "no_rfi_annotated": [
+          "DB_OPENSAR_RFI_281",
+          "DB_OPENSAR_RFI_273",
+          "DB_OPENSAR_RFI_278",
+          "DB_OPENSAR_RFI_275",
+          "DB_OPENSAR_RFI_280",
+          "DB_OPENSAR_RFI_277",
+          "DB_OPENSAR_RFI_274",
+          "DB_OPENSAR_RFI_276",
+          "DB_OPENSAR_RFI_279"
+        ]
+      },
+      "outside_crop_bounds": {},
+      "water_label_counts": {
+        "rfi": 5,
+        "no_rfi_annotated": 9
+      },
+      "crop_size_eligible_counts": {
+        "rfi": 5,
+        "no_rfi_annotated": 9
+      },
+      "catalogue": {
+        "query": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=startswith%28Name%2C%27S1A_IW_GRDH_1SDV_20200328T161315_20200328T161340_031878_03AE00_%27%29&%24select=Name%2COnline%2CContentDate%2CGeoFootprint&%24top=15",
+        "original_online": true,
+        "verified_cog_alias_online": "S1A_IW_GRDH_1SDV_20200328T161315_20200328T161340_031878_03AE00_D8D9_COG.SAFE",
+        "matching_content_date_utc": {
+          "End": "2020-03-28T16:13:40.224000Z",
+          "Start": "2020-03-28T16:13:15.225000Z"
+        },
+        "matching_footprint_sha256": "237c33118f1a094594113b732594b93dc6fac44a49d7a8a7213d7eae0fadcef9"
+      }
+    },
+    {
+      "published_split": "train",
+      "source_slc": "S1A_IW_SLC__1SDV_20200418T030717_20200418T030745_032176_03B872_778B.SAFE",
+      "pass_key": [
+        "S1A",
+        "032176"
+      ],
+      "mapped_grd": "S1A_IW_GRDH_1SDV_20200418T030719_20200418T030744_032176_03B872_303A",
+      "mapping": "exact",
+      "total_rfi": 9,
+      "total_no_rfi_annotated": 9,
+      "marine_patches": {
+        "rfi": [
+          "DB_OPENSAR_RFI_292",
+          "DB_OPENSAR_RFI_294",
+          "DB_OPENSAR_RFI_295",
+          "DB_OPENSAR_RFI_291",
+          "DB_OPENSAR_RFI_296",
+          "DB_OPENSAR_RFI_297",
+          "DB_OPENSAR_RFI_293",
+          "DB_OPENSAR_RFI_298",
+          "DB_OPENSAR_RFI_290"
+        ],
+        "no_rfi_annotated": [
+          "DB_OPENSAR_RFI_301",
+          "DB_OPENSAR_RFI_299",
+          "DB_OPENSAR_RFI_302",
+          "DB_OPENSAR_RFI_304",
+          "DB_OPENSAR_RFI_306",
+          "DB_OPENSAR_RFI_305",
+          "DB_OPENSAR_RFI_303",
+          "DB_OPENSAR_RFI_307"
+        ]
+      },
+      "outside_crop_bounds": {},
+      "water_label_counts": {
+        "rfi": 9,
+        "no_rfi_annotated": 8
+      },
+      "crop_size_eligible_counts": {
+        "rfi": 9,
+        "no_rfi_annotated": 8
+      },
+      "catalogue": {
+        "query": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=startswith%28Name%2C%27S1A_IW_GRDH_1SDV_20200418T030719_20200418T030744_032176_03B872_%27%29&%24select=Name%2COnline%2CContentDate%2CGeoFootprint&%24top=15",
+        "original_online": true,
+        "verified_cog_alias_online": "S1A_IW_GRDH_1SDV_20200418T030719_20200418T030744_032176_03B872_7381_COG.SAFE",
+        "matching_content_date_utc": {
+          "End": "2020-04-18T03:07:44.210000Z",
+          "Start": "2020-04-18T03:07:19.212000Z"
+        },
+        "matching_footprint_sha256": "0de4b9d6bc4df2036e20a85a2396fc9bab84cbdd5b23221ba10cfb5de2bffe3e"
+      }
+    },
+    {
+      "published_split": "train",
+      "source_slc": "S1A_IW_SLC__1SDV_20200418T210852_20200418T210918_032187_03B8D9_3DBE.SAFE",
+      "pass_key": [
+        "S1A",
+        "032187"
+      ],
+      "mapped_grd": "S1A_IW_GRDH_1SDV_20200418T210853_20200418T210918_032187_03B8D9_64E4",
+      "mapping": "exact",
+      "total_rfi": 20,
+      "total_no_rfi_annotated": 20,
+      "marine_patches": {
+        "rfi": [
+          "DB_OPENSAR_RFI_313",
+          "DB_OPENSAR_RFI_312",
+          "DB_OPENSAR_RFI_311",
+          "DB_OPENSAR_RFI_316",
+          "DB_OPENSAR_RFI_315",
+          "DB_OPENSAR_RFI_318",
+          "DB_OPENSAR_RFI_308",
+          "DB_OPENSAR_RFI_309",
+          "DB_OPENSAR_RFI_310",
+          "DB_OPENSAR_RFI_314",
+          "DB_OPENSAR_RFI_319",
+          "DB_OPENSAR_RFI_317"
+        ],
+        "no_rfi_annotated": [
+          "DB_OPENSAR_RFI_329",
+          "DB_OPENSAR_RFI_333",
+          "DB_OPENSAR_RFI_331",
+          "DB_OPENSAR_RFI_346",
+          "DB_OPENSAR_RFI_343",
+          "DB_OPENSAR_RFI_332",
+          "DB_OPENSAR_RFI_345",
+          "DB_OPENSAR_RFI_328",
+          "DB_OPENSAR_RFI_330",
+          "DB_OPENSAR_RFI_347",
+          "DB_OPENSAR_RFI_344"
+        ]
+      },
+      "outside_crop_bounds": {},
+      "water_label_counts": {
+        "rfi": 12,
+        "no_rfi_annotated": 11
+      },
+      "crop_size_eligible_counts": {
+        "rfi": 12,
+        "no_rfi_annotated": 11
+      },
+      "catalogue": {
+        "query": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=startswith%28Name%2C%27S1A_IW_GRDH_1SDV_20200418T210853_20200418T210918_032187_03B8D9_%27%29&%24select=Name%2COnline%2CContentDate%2CGeoFootprint&%24top=15",
+        "original_online": true,
+        "verified_cog_alias_online": "S1A_IW_GRDH_1SDV_20200418T210853_20200418T210918_032187_03B8D9_7D40_COG.SAFE",
+        "matching_content_date_utc": {
+          "End": "2020-04-18T21:09:18.614000Z",
+          "Start": "2020-04-18T21:08:53.177000Z"
+        },
+        "matching_footprint_sha256": "4f406119412e3974ff3fc00c85aaff5b2da6a7072a276cf15f97bd6d90d3fe88"
+      }
+    },
+    {
+      "published_split": "train",
+      "source_slc": "S1A_IW_SLC__1SDV_20201120T154111_20201120T154138_035334_0420B9_66CE.SAFE",
+      "pass_key": [
+        "S1A",
+        "035334"
+      ],
+      "mapped_grd": "S1A_IW_GRDH_1SDV_20201120T154113_20201120T154138_035334_0420B9_CA0B",
+      "mapping": "exact",
+      "total_rfi": 43,
+      "total_no_rfi_annotated": 41,
+      "marine_patches": {
+        "rfi": [
+          "DB_OPENSAR_RFI_507",
+          "DB_OPENSAR_RFI_504",
+          "DB_OPENSAR_RFI_502",
+          "DB_OPENSAR_RFI_506",
+          "DB_OPENSAR_RFI_503",
+          "DB_OPENSAR_RFI_501",
+          "DB_OPENSAR_RFI_505"
+        ],
+        "no_rfi_annotated": [
+          "DB_OPENSAR_RFI_564",
+          "DB_OPENSAR_RFI_549",
+          "DB_OPENSAR_RFI_565",
+          "DB_OPENSAR_RFI_552",
+          "DB_OPENSAR_RFI_562",
+          "DB_OPENSAR_RFI_555",
+          "DB_OPENSAR_RFI_550",
+          "DB_OPENSAR_RFI_570",
+          "DB_OPENSAR_RFI_563",
+          "DB_OPENSAR_RFI_547",
+          "DB_OPENSAR_RFI_569",
+          "DB_OPENSAR_RFI_560",
+          "DB_OPENSAR_RFI_572",
+          "DB_OPENSAR_RFI_556",
+          "DB_OPENSAR_RFI_553",
+          "DB_OPENSAR_RFI_557",
+          "DB_OPENSAR_RFI_551",
+          "DB_OPENSAR_RFI_571",
+          "DB_OPENSAR_RFI_554",
+          "DB_OPENSAR_RFI_566",
+          "DB_OPENSAR_RFI_568",
+          "DB_OPENSAR_RFI_558",
+          "DB_OPENSAR_RFI_567",
+          "DB_OPENSAR_RFI_548",
+          "DB_OPENSAR_RFI_561"
+        ]
+      },
+      "outside_crop_bounds": {},
+      "water_label_counts": {
+        "rfi": 7,
+        "no_rfi_annotated": 25
+      },
+      "crop_size_eligible_counts": {
+        "rfi": 7,
+        "no_rfi_annotated": 25
+      },
+      "catalogue": {
+        "query": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=startswith%28Name%2C%27S1A_IW_GRDH_1SDV_20201120T154113_20201120T154138_035334_0420B9_%27%29&%24select=Name%2COnline%2CContentDate%2CGeoFootprint&%24top=15",
+        "original_online": true,
+        "verified_cog_alias_online": "S1A_IW_GRDH_1SDV_20201120T154113_20201120T154138_035334_0420B9_EAF8_COG.SAFE",
+        "matching_content_date_utc": {
+          "End": "2020-11-20T15:41:38.075000Z",
+          "Start": "2020-11-20T15:41:13.077000Z"
+        },
+        "matching_footprint_sha256": "84abe4dede1bfe546eb99f75480a4a9db6e81ce710f9a12a39626dbc9bca840f"
+      }
+    },
+    {
+      "published_split": "train",
+      "source_slc": "S1A_IW_SLC__1SDV_20201122T025208_20201122T025235_035355_042179_3723.SAFE",
+      "pass_key": [
+        "S1A",
+        "035355"
+      ],
+      "mapped_grd": "S1A_IW_GRDH_1SDV_20201122T025209_20201122T025234_035355_042179_DC81",
+      "mapping": "exact",
+      "total_rfi": 9,
+      "total_no_rfi_annotated": 11,
+      "marine_patches": {
+        "rfi": [
+          "DB_OPENSAR_RFI_456",
+          "DB_OPENSAR_RFI_460",
+          "DB_OPENSAR_RFI_455",
+          "DB_OPENSAR_RFI_459",
+          "DB_OPENSAR_RFI_458"
+        ],
+        "no_rfi_annotated": [
+          "DB_OPENSAR_RFI_466",
+          "DB_OPENSAR_RFI_472",
+          "DB_OPENSAR_RFI_464",
+          "DB_OPENSAR_RFI_471",
+          "DB_OPENSAR_RFI_465",
+          "DB_OPENSAR_RFI_470",
+          "DB_OPENSAR_RFI_468",
+          "DB_OPENSAR_RFI_469",
+          "DB_OPENSAR_RFI_467"
+        ]
+      },
+      "outside_crop_bounds": {},
+      "water_label_counts": {
+        "rfi": 5,
+        "no_rfi_annotated": 9
+      },
+      "crop_size_eligible_counts": {
+        "rfi": 5,
+        "no_rfi_annotated": 9
+      },
+      "catalogue": {
+        "query": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=startswith%28Name%2C%27S1A_IW_GRDH_1SDV_20201122T025209_20201122T025234_035355_042179_%27%29&%24select=Name%2COnline%2CContentDate%2CGeoFootprint&%24top=15",
+        "original_online": true,
+        "verified_cog_alias_online": "S1A_IW_GRDH_1SDV_20201122T025209_20201122T025234_035355_042179_D566_COG.SAFE",
+        "matching_content_date_utc": {
+          "End": "2020-11-22T02:52:34.709000Z",
+          "Start": "2020-11-22T02:52:09.711000Z"
+        },
+        "matching_footprint_sha256": "752334fefdbe15e2dedc172bded647b63aeb4c38fa84ed3b73db246b2e189cae"
+      }
+    },
+    {
+      "published_split": "train",
+      "source_slc": "S1A_IW_SLC__1SDV_20201209T171758_20201209T171831_035612_042A5A_4467.SAFE",
+      "pass_key": [
+        "S1A",
+        "035612"
+      ],
+      "mapped_grd": "S1A_IW_GRDH_1SDV_20201209T171759_20201209T171831_035612_042A5A_304D",
+      "mapping": "exact",
+      "total_rfi": 20,
+      "total_no_rfi_annotated": 20,
+      "marine_patches": {
+        "rfi": [
+          "DB_OPENSAR_RFI_631",
+          "DB_OPENSAR_RFI_624",
+          "DB_OPENSAR_RFI_632",
+          "DB_OPENSAR_RFI_640",
+          "DB_OPENSAR_RFI_637",
+          "DB_OPENSAR_RFI_623",
+          "DB_OPENSAR_RFI_626",
+          "DB_OPENSAR_RFI_636",
+          "DB_OPENSAR_RFI_630",
+          "DB_OPENSAR_RFI_639",
+          "DB_OPENSAR_RFI_627",
+          "DB_OPENSAR_RFI_635",
+          "DB_OPENSAR_RFI_625",
+          "DB_OPENSAR_RFI_628",
+          "DB_OPENSAR_RFI_634",
+          "DB_OPENSAR_RFI_638",
+          "DB_OPENSAR_RFI_641",
+          "DB_OPENSAR_RFI_633",
+          "DB_OPENSAR_RFI_642",
+          "DB_OPENSAR_RFI_629"
+        ],
+        "no_rfi_annotated": [
+          "DB_OPENSAR_RFI_657",
+          "DB_OPENSAR_RFI_654",
+          "DB_OPENSAR_RFI_659",
+          "DB_OPENSAR_RFI_653",
+          "DB_OPENSAR_RFI_655",
+          "DB_OPENSAR_RFI_652",
+          "DB_OPENSAR_RFI_651",
+          "DB_OPENSAR_RFI_650",
+          "DB_OPENSAR_RFI_656",
+          "DB_OPENSAR_RFI_643",
+          "DB_OPENSAR_RFI_649",
+          "DB_OPENSAR_RFI_660",
+          "DB_OPENSAR_RFI_646",
+          "DB_OPENSAR_RFI_645",
+          "DB_OPENSAR_RFI_644",
+          "DB_OPENSAR_RFI_662",
+          "DB_OPENSAR_RFI_658",
+          "DB_OPENSAR_RFI_661",
+          "DB_OPENSAR_RFI_648",
+          "DB_OPENSAR_RFI_647"
+        ]
+      },
+      "outside_crop_bounds": {},
+      "water_label_counts": {
+        "rfi": 20,
+        "no_rfi_annotated": 20
+      },
+      "crop_size_eligible_counts": {
+        "rfi": 20,
+        "no_rfi_annotated": 20
+      },
+      "catalogue": {
+        "query": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=startswith%28Name%2C%27S1A_IW_GRDH_1SDV_20201209T171759_20201209T171831_035612_042A5A_%27%29&%24select=Name%2COnline%2CContentDate%2CGeoFootprint&%24top=15",
+        "original_online": true,
+        "verified_cog_alias_online": "S1A_IW_GRDH_1SDV_20201209T171759_20201209T171831_035612_042A5A_DFFB_COG.SAFE",
+        "matching_content_date_utc": {
+          "End": "2020-12-09T17:18:31.054000Z",
+          "Start": "2020-12-09T17:17:59.594000Z"
+        },
+        "matching_footprint_sha256": "724a058647b7a63ea91c6413f45ee63f7482bdf3eb12bd7cd3b75c0ee13bc766"
+      }
+    },
+    {
+      "published_split": "train",
+      "source_slc": "S1A_IW_SLC__1SDV_20201216T233626_20201216T233654_035718_042E05_FEEA.SAFE",
+      "pass_key": [
+        "S1A",
+        "035718"
+      ],
+      "mapped_grd": "S1A_IW_GRDH_1SDV_20201216T233628_20201216T233653_035718_042E05_AF62",
+      "mapping": "exact",
+      "total_rfi": 14,
+      "total_no_rfi_annotated": 12,
+      "marine_patches": {
+        "rfi": [
+          "DB_OPENSAR_RFI_666",
+          "DB_OPENSAR_RFI_664",
+          "DB_OPENSAR_RFI_665",
+          "DB_OPENSAR_RFI_663"
+        ],
+        "no_rfi_annotated": [
+          "DB_OPENSAR_RFI_683",
+          "DB_OPENSAR_RFI_680",
+          "DB_OPENSAR_RFI_679",
+          "DB_OPENSAR_RFI_687",
+          "DB_OPENSAR_RFI_684",
+          "DB_OPENSAR_RFI_686",
+          "DB_OPENSAR_RFI_682",
+          "DB_OPENSAR_RFI_688",
+          "DB_OPENSAR_RFI_685",
+          "DB_OPENSAR_RFI_681",
+          "DB_OPENSAR_RFI_678",
+          "DB_OPENSAR_RFI_689"
+        ]
+      },
+      "outside_crop_bounds": {},
+      "water_label_counts": {
+        "rfi": 4,
+        "no_rfi_annotated": 12
+      },
+      "crop_size_eligible_counts": {
+        "rfi": 4,
+        "no_rfi_annotated": 12
+      },
+      "catalogue": {
+        "query": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=startswith%28Name%2C%27S1A_IW_GRDH_1SDV_20201216T233628_20201216T233653_035718_042E05_%27%29&%24select=Name%2COnline%2CContentDate%2CGeoFootprint&%24top=15",
+        "original_online": true,
+        "verified_cog_alias_online": "S1A_IW_GRDH_1SDV_20201216T233628_20201216T233653_035718_042E05_2D46_COG.SAFE",
+        "matching_content_date_utc": {
+          "End": "2020-12-16T23:36:53.445000Z",
+          "Start": "2020-12-16T23:36:28.447000Z"
+        },
+        "matching_footprint_sha256": "4f33c2d391c179a1531f3c95504b847cb3dca4d02fb6a97ace69588a7065b8d6"
+      }
+    },
+    {
+      "published_split": "train",
+      "source_slc": "S1A_IW_SLC__1SDV_20210624T153121_20210624T153149_038483_048A92_2E12.SAFE",
+      "pass_key": [
+        "S1A",
+        "038483"
+      ],
+      "mapped_grd": "S1A_IW_GRDH_1SDV_20210624T153123_20210624T153148_038483_048A92_DBD8",
+      "mapping": "exact",
+      "total_rfi": 27,
+      "total_no_rfi_annotated": 28,
+      "marine_patches": {
+        "rfi": [
+          "DB_OPENSAR_RFI_715",
+          "DB_OPENSAR_RFI_707",
+          "DB_OPENSAR_RFI_702",
+          "DB_OPENSAR_RFI_711",
+          "DB_OPENSAR_RFI_704",
+          "DB_OPENSAR_RFI_695",
+          "DB_OPENSAR_RFI_697",
+          "DB_OPENSAR_RFI_700",
+          "DB_OPENSAR_RFI_720",
+          "DB_OPENSAR_RFI_709",
+          "DB_OPENSAR_RFI_714",
+          "DB_OPENSAR_RFI_713",
+          "DB_OPENSAR_RFI_703",
+          "DB_OPENSAR_RFI_701",
+          "DB_OPENSAR_RFI_698",
+          "DB_OPENSAR_RFI_694",
+          "DB_OPENSAR_RFI_705",
+          "DB_OPENSAR_RFI_691",
+          "DB_OPENSAR_RFI_712",
+          "DB_OPENSAR_RFI_696",
+          "DB_OPENSAR_RFI_693",
+          "DB_OPENSAR_RFI_718",
+          "DB_OPENSAR_RFI_716",
+          "DB_OPENSAR_RFI_710",
+          "DB_OPENSAR_RFI_692",
+          "DB_OPENSAR_RFI_717"
+        ],
+        "no_rfi_annotated": [
+          "DB_OPENSAR_RFI_737",
+          "DB_OPENSAR_RFI_748",
+          "DB_OPENSAR_RFI_739",
+          "DB_OPENSAR_RFI_731",
+          "DB_OPENSAR_RFI_747",
+          "DB_OPENSAR_RFI_752",
+          "DB_OPENSAR_RFI_743",
+          "DB_OPENSAR_RFI_725",
+          "DB_OPENSAR_RFI_730",
+          "DB_OPENSAR_RFI_738",
+          "DB_OPENSAR_RFI_745",
+          "DB_OPENSAR_RFI_727",
+          "DB_OPENSAR_RFI_729",
+          "DB_OPENSAR_RFI_726",
+          "DB_OPENSAR_RFI_749",
+          "DB_OPENSAR_RFI_751",
+          "DB_OPENSAR_RFI_742",
+          "DB_OPENSAR_RFI_750",
+          "DB_OPENSAR_RFI_741",
+          "DB_OPENSAR_RFI_732",
+          "DB_OPENSAR_RFI_736",
+          "DB_OPENSAR_RFI_728",
+          "DB_OPENSAR_RFI_723",
+          "DB_OPENSAR_RFI_744",
+          "DB_OPENSAR_RFI_724",
+          "DB_OPENSAR_RFI_734",
+          "DB_OPENSAR_RFI_746",
+          "DB_OPENSAR_RFI_740"
+        ]
+      },
+      "outside_crop_bounds": {},
+      "water_label_counts": {
+        "rfi": 26,
+        "no_rfi_annotated": 28
+      },
+      "crop_size_eligible_counts": {
+        "rfi": 26,
+        "no_rfi_annotated": 28
+      },
+      "catalogue": {
+        "query": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=startswith%28Name%2C%27S1A_IW_GRDH_1SDV_20210624T153123_20210624T153148_038483_048A92_%27%29&%24select=Name%2COnline%2CContentDate%2CGeoFootprint&%24top=15",
+        "original_online": true,
+        "verified_cog_alias_online": "S1A_IW_GRDH_1SDV_20210624T153123_20210624T153148_038483_048A92_A542_COG.SAFE",
+        "matching_content_date_utc": {
+          "End": "2021-06-24T15:31:48.215000Z",
+          "Start": "2021-06-24T15:31:23.217000Z"
+        },
+        "matching_footprint_sha256": "f931bed0ad3dbccd0cb9d31e00bc56bc006c95063248aa700b27ef54918853b1"
+      }
+    },
+    {
+      "published_split": "train",
+      "source_slc": "S1A_IW_SLC__1SDV_20210625T020715_20210625T020743_038490_048AC9_E777.SAFE",
+      "pass_key": [
+        "S1A",
+        "038490"
+      ],
+      "mapped_grd": "S1A_IW_GRDH_1SDV_20210625T020717_20210625T020742_038490_048AC9_EDA9",
+      "mapping": "exact",
+      "total_rfi": 99,
+      "total_no_rfi_annotated": 99,
+      "marine_patches": {
+        "rfi": [
+          "DB_OPENSAR_RFI_883",
+          "DB_OPENSAR_RFI_881",
+          "DB_OPENSAR_RFI_862",
+          "DB_OPENSAR_RFI_885",
+          "DB_OPENSAR_RFI_945",
+          "DB_OPENSAR_RFI_905",
+          "DB_OPENSAR_RFI_882",
+          "DB_OPENSAR_RFI_859",
+          "DB_OPENSAR_RFI_890",
+          "DB_OPENSAR_RFI_907",
+          "DB_OPENSAR_RFI_897",
+          "DB_OPENSAR_RFI_874",
+          "DB_OPENSAR_RFI_917",
+          "DB_OPENSAR_RFI_927",
+          "DB_OPENSAR_RFI_929",
+          "DB_OPENSAR_RFI_901",
+          "DB_OPENSAR_RFI_918",
+          "DB_OPENSAR_RFI_916",
+          "DB_OPENSAR_RFI_858",
+          "DB_OPENSAR_RFI_906",
+          "DB_OPENSAR_RFI_893",
+          "DB_OPENSAR_RFI_904",
+          "DB_OPENSAR_RFI_915",
+          "DB_OPENSAR_RFI_939",
+          "DB_OPENSAR_RFI_909",
+          "DB_OPENSAR_RFI_942",
+          "DB_OPENSAR_RFI_875",
+          "DB_OPENSAR_RFI_910",
+          "DB_OPENSAR_RFI_899",
+          "DB_OPENSAR_RFI_866",
+          "DB_OPENSAR_RFI_876",
+          "DB_OPENSAR_RFI_943",
+          "DB_OPENSAR_RFI_932",
+          "DB_OPENSAR_RFI_887",
+          "DB_OPENSAR_RFI_926",
+          "DB_OPENSAR_RFI_860",
+          "DB_OPENSAR_RFI_894",
+          "DB_OPENSAR_RFI_877",
+          "DB_OPENSAR_RFI_855",
+          "DB_OPENSAR_RFI_903",
+          "DB_OPENSAR_RFI_891",
+          "DB_OPENSAR_RFI_912",
+          "DB_OPENSAR_RFI_871",
+          "DB_OPENSAR_RFI_944",
+          "DB_OPENSAR_RFI_857",
+          "DB_OPENSAR_RFI_867",
+          "DB_OPENSAR_RFI_898",
+          "DB_OPENSAR_RFI_870",
+          "DB_OPENSAR_RFI_928",
+          "DB_OPENSAR_RFI_911",
+          "DB_OPENSAR_RFI_856",
+          "DB_OPENSAR_RFI_925",
+          "DB_OPENSAR_RFI_896",
+          "DB_OPENSAR_RFI_895",
+          "DB_OPENSAR_RFI_908",
+          "DB_OPENSAR_RFI_872",
+          "DB_OPENSAR_RFI_869",
+          "DB_OPENSAR_RFI_930",
+          "DB_OPENSAR_RFI_892",
+          "DB_OPENSAR_RFI_854",
+          "DB_OPENSAR_RFI_888",
+          "DB_OPENSAR_RFI_861",
+          "DB_OPENSAR_RFI_902",
+          "DB_OPENSAR_RFI_878",
+          "DB_OPENSAR_RFI_884",
+          "DB_OPENSAR_RFI_880",
+          "DB_OPENSAR_RFI_851",
+          "DB_OPENSAR_RFI_852",
+          "DB_OPENSAR_RFI_900",
+          "DB_OPENSAR_RFI_853",
+          "DB_OPENSAR_RFI_931",
+          "DB_OPENSAR_RFI_914",
+          "DB_OPENSAR_RFI_879",
+          "DB_OPENSAR_RFI_889",
+          "DB_OPENSAR_RFI_913",
+          "DB_OPENSAR_RFI_868",
+          "DB_OPENSAR_RFI_886",
+          "DB_OPENSAR_RFI_924",
+          "DB_OPENSAR_RFI_940",
+          "DB_OPENSAR_RFI_865",
+          "DB_OPENSAR_RFI_941",
+          "DB_OPENSAR_RFI_873"
+        ],
+        "no_rfi_annotated": [
+          "DB_OPENSAR_RFI_1031",
+          "DB_OPENSAR_RFI_1015",
+          "DB_OPENSAR_RFI_1009",
+          "DB_OPENSAR_RFI_1025",
+          "DB_OPENSAR_RFI_1017",
+          "DB_OPENSAR_RFI_1014",
+          "DB_OPENSAR_RFI_1027",
+          "DB_OPENSAR_RFI_1019",
+          "DB_OPENSAR_RFI_1050",
+          "DB_OPENSAR_RFI_1011",
+          "DB_OPENSAR_RFI_1032",
+          "DB_OPENSAR_RFI_1008",
+          "DB_OPENSAR_RFI_981",
+          "DB_OPENSAR_RFI_995",
+          "DB_OPENSAR_RFI_1044",
+          "DB_OPENSAR_RFI_1047",
+          "DB_OPENSAR_RFI_1045",
+          "DB_OPENSAR_RFI_1033",
+          "DB_OPENSAR_RFI_1034",
+          "DB_OPENSAR_RFI_1035",
+          "DB_OPENSAR_RFI_1012",
+          "DB_OPENSAR_RFI_1043",
+          "DB_OPENSAR_RFI_1013",
+          "DB_OPENSAR_RFI_1049",
+          "DB_OPENSAR_RFI_1042",
+          "DB_OPENSAR_RFI_1016",
+          "DB_OPENSAR_RFI_1028",
+          "DB_OPENSAR_RFI_1048",
+          "DB_OPENSAR_RFI_1018",
+          "DB_OPENSAR_RFI_1046",
+          "DB_OPENSAR_RFI_1029",
+          "DB_OPENSAR_RFI_996",
+          "DB_OPENSAR_RFI_1010",
+          "DB_OPENSAR_RFI_1030",
+          "DB_OPENSAR_RFI_1020"
+        ]
+      },
+      "outside_crop_bounds": {},
+      "water_label_counts": {
+        "rfi": 82,
+        "no_rfi_annotated": 35
+      },
+      "crop_size_eligible_counts": {
+        "rfi": 82,
+        "no_rfi_annotated": 35
+      },
+      "catalogue": {
+        "query": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=startswith%28Name%2C%27S1A_IW_GRDH_1SDV_20210625T020717_20210625T020742_038490_048AC9_%27%29&%24select=Name%2COnline%2CContentDate%2CGeoFootprint&%24top=15",
+        "original_online": true,
+        "verified_cog_alias_online": "S1A_IW_GRDH_1SDV_20210625T020717_20210625T020742_038490_048AC9_D026_COG.SAFE",
+        "matching_content_date_utc": {
+          "End": "2021-06-25T02:07:42.445000Z",
+          "Start": "2021-06-25T02:07:17.446000Z"
+        },
+        "matching_footprint_sha256": "42b2283ccf1935e3073c7a7f33371bfe719f2b1a6bc483a76e7a212e7a1568b3"
+      }
+    },
+    {
+      "published_split": "train",
+      "source_slc": "S1A_IW_SLC__1SDV_20210627T045931_20210627T045958_038521_048BBC_65BA.SAFE",
+      "pass_key": [
+        "S1A",
+        "038521"
+      ],
+      "mapped_grd": "S1A_IW_GRDH_1SDV_20210627T045933_20210627T045958_038521_048BBC_9524",
+      "mapping": "exact",
+      "total_rfi": 48,
+      "total_no_rfi_annotated": 44,
+      "marine_patches": {
+        "rfi": [
+          "DB_OPENSAR_RFI_782",
+          "DB_OPENSAR_RFI_783",
+          "DB_OPENSAR_RFI_791",
+          "DB_OPENSAR_RFI_762",
+          "DB_OPENSAR_RFI_799",
+          "DB_OPENSAR_RFI_753",
+          "DB_OPENSAR_RFI_773",
+          "DB_OPENSAR_RFI_792",
+          "DB_OPENSAR_RFI_766",
+          "DB_OPENSAR_RFI_754",
+          "DB_OPENSAR_RFI_769",
+          "DB_OPENSAR_RFI_759",
+          "DB_OPENSAR_RFI_785",
+          "DB_OPENSAR_RFI_778",
+          "DB_OPENSAR_RFI_768",
+          "DB_OPENSAR_RFI_761",
+          "DB_OPENSAR_RFI_765",
+          "DB_OPENSAR_RFI_775",
+          "DB_OPENSAR_RFI_794",
+          "DB_OPENSAR_RFI_786",
+          "DB_OPENSAR_RFI_767",
+          "DB_OPENSAR_RFI_779",
+          "DB_OPENSAR_RFI_774",
+          "DB_OPENSAR_RFI_800",
+          "DB_OPENSAR_RFI_758",
+          "DB_OPENSAR_RFI_776",
+          "DB_OPENSAR_RFI_801",
+          "DB_OPENSAR_RFI_796",
+          "DB_OPENSAR_RFI_760",
+          "DB_OPENSAR_RFI_757",
+          "DB_OPENSAR_RFI_764",
+          "DB_OPENSAR_RFI_784",
+          "DB_OPENSAR_RFI_797",
+          "DB_OPENSAR_RFI_798",
+          "DB_OPENSAR_RFI_756",
+          "DB_OPENSAR_RFI_787",
+          "DB_OPENSAR_RFI_795",
+          "DB_OPENSAR_RFI_755",
+          "DB_OPENSAR_RFI_763",
+          "DB_OPENSAR_RFI_770",
+          "DB_OPENSAR_RFI_777",
+          "DB_OPENSAR_RFI_771",
+          "DB_OPENSAR_RFI_772"
+        ],
+        "no_rfi_annotated": [
+          "DB_OPENSAR_RFI_847",
+          "DB_OPENSAR_RFI_830",
+          "DB_OPENSAR_RFI_814",
+          "DB_OPENSAR_RFI_826",
+          "DB_OPENSAR_RFI_843",
+          "DB_OPENSAR_RFI_831",
+          "DB_OPENSAR_RFI_832",
+          "DB_OPENSAR_RFI_825",
+          "DB_OPENSAR_RFI_835",
+          "DB_OPENSAR_RFI_838",
+          "DB_OPENSAR_RFI_813",
+          "DB_OPENSAR_RFI_840",
+          "DB_OPENSAR_RFI_829",
+          "DB_OPENSAR_RFI_807",
+          "DB_OPENSAR_RFI_824",
+          "DB_OPENSAR_RFI_833",
+          "DB_OPENSAR_RFI_844",
+          "DB_OPENSAR_RFI_839",
+          "DB_OPENSAR_RFI_834",
+          "DB_OPENSAR_RFI_845",
+          "DB_OPENSAR_RFI_827",
+          "DB_OPENSAR_RFI_842",
+          "DB_OPENSAR_RFI_849",
+          "DB_OPENSAR_RFI_848",
+          "DB_OPENSAR_RFI_836",
+          "DB_OPENSAR_RFI_837",
+          "DB_OPENSAR_RFI_823",
+          "DB_OPENSAR_RFI_805",
+          "DB_OPENSAR_RFI_828",
+          "DB_OPENSAR_RFI_806",
+          "DB_OPENSAR_RFI_822",
+          "DB_OPENSAR_RFI_841",
+          "DB_OPENSAR_RFI_850",
+          "DB_OPENSAR_RFI_846",
+          "DB_OPENSAR_RFI_812",
+          "DB_OPENSAR_RFI_804"
+        ]
+      },
+      "outside_crop_bounds": {},
+      "water_label_counts": {
+        "rfi": 43,
+        "no_rfi_annotated": 36
+      },
+      "crop_size_eligible_counts": {
+        "rfi": 43,
+        "no_rfi_annotated": 36
+      },
+      "catalogue": {
+        "query": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=startswith%28Name%2C%27S1A_IW_GRDH_1SDV_20210627T045933_20210627T045958_038521_048BBC_%27%29&%24select=Name%2COnline%2CContentDate%2CGeoFootprint&%24top=15",
+        "original_online": true,
+        "verified_cog_alias_online": "S1A_IW_GRDH_1SDV_20210627T045933_20210627T045958_038521_048BBC_4C98_COG.SAFE",
+        "matching_content_date_utc": {
+          "End": "2021-06-27T04:59:58.017000Z",
+          "Start": "2021-06-27T04:59:33.019000Z"
+        },
+        "matching_footprint_sha256": "6b763ebefb240724fc130c076e965abba9df3fc77372f78c2d86b1b62261a8bc"
+      }
+    },
+    {
+      "published_split": "val",
+      "source_slc": "S1A_IW_SLC__1SDV_20200320T171749_20200320T171822_031762_03A9DA_FBDF.SAFE",
+      "pass_key": [
+        "S1A",
+        "031762"
+      ],
+      "mapped_grd": "S1A_IW_GRDH_1SDV_20200320T171751_20200320T171822_031762_03A9DA_3F0E",
+      "mapping": "exact",
+      "total_rfi": 26,
+      "total_no_rfi_annotated": 24,
+      "marine_patches": {
+        "rfi": [
+          "DB_OPENSAR_RFI_180",
+          "DB_OPENSAR_RFI_179",
+          "DB_OPENSAR_RFI_175",
+          "DB_OPENSAR_RFI_184",
+          "DB_OPENSAR_RFI_195",
+          "DB_OPENSAR_RFI_178",
+          "DB_OPENSAR_RFI_183",
+          "DB_OPENSAR_RFI_181",
+          "DB_OPENSAR_RFI_191",
+          "DB_OPENSAR_RFI_201",
+          "DB_OPENSAR_RFI_199",
+          "DB_OPENSAR_RFI_192",
+          "DB_OPENSAR_RFI_193",
+          "DB_OPENSAR_RFI_187",
+          "DB_OPENSAR_RFI_194",
+          "DB_OPENSAR_RFI_177",
+          "DB_OPENSAR_RFI_198",
+          "DB_OPENSAR_RFI_182",
+          "DB_OPENSAR_RFI_186",
+          "DB_OPENSAR_RFI_190",
+          "DB_OPENSAR_RFI_200",
+          "DB_OPENSAR_RFI_196",
+          "DB_OPENSAR_RFI_188",
+          "DB_OPENSAR_RFI_197",
+          "DB_OPENSAR_RFI_176",
+          "DB_OPENSAR_RFI_189"
+        ],
+        "no_rfi_annotated": [
+          "DB_OPENSAR_RFI_219",
+          "DB_OPENSAR_RFI_208",
+          "DB_OPENSAR_RFI_217",
+          "DB_OPENSAR_RFI_207",
+          "DB_OPENSAR_RFI_214",
+          "DB_OPENSAR_RFI_203",
+          "DB_OPENSAR_RFI_205",
+          "DB_OPENSAR_RFI_210",
+          "DB_OPENSAR_RFI_209",
+          "DB_OPENSAR_RFI_218",
+          "DB_OPENSAR_RFI_206",
+          "DB_OPENSAR_RFI_221",
+          "DB_OPENSAR_RFI_215",
+          "DB_OPENSAR_RFI_204",
+          "DB_OPENSAR_RFI_220",
+          "DB_OPENSAR_RFI_223",
+          "DB_OPENSAR_RFI_216",
+          "DB_OPENSAR_RFI_202",
+          "DB_OPENSAR_RFI_213"
+        ]
+      },
+      "outside_crop_bounds": {},
+      "water_label_counts": {
+        "rfi": 26,
+        "no_rfi_annotated": 19
+      },
+      "crop_size_eligible_counts": {
+        "rfi": 26,
+        "no_rfi_annotated": 19
+      },
+      "catalogue": {
+        "query": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=startswith%28Name%2C%27S1A_IW_GRDH_1SDV_20200320T171751_20200320T171822_031762_03A9DA_%27%29&%24select=Name%2COnline%2CContentDate%2CGeoFootprint&%24top=15",
+        "original_online": true,
+        "verified_cog_alias_online": "S1A_IW_GRDH_1SDV_20200320T171751_20200320T171822_031762_03A9DA_5D6C_COG.SAFE",
+        "matching_content_date_utc": {
+          "End": "2020-03-20T17:18:22.559000Z",
+          "Start": "2020-03-20T17:17:51.113000Z"
+        },
+        "matching_footprint_sha256": "fb16712f1dbcf9f8636a84731c62c43fed82917ceacd2d993d826fae9fb1d72f"
+      }
+    }
+  ],
+  "proposed_calibration_qa_pairs": [
+    {
+      "region": "North Sea off Denmark",
+      "pass_key": [
+        "S1A",
+        "035612"
+      ],
+      "patches": [
+        {
+          "patch": "DB_OPENSAR_RFI_639",
+          "label": 1,
+          "mask_shape": [
+            1515,
+            1515
+          ],
+          "marked_pixels": 955784,
+          "crop_epsg": 32632,
+          "crop_shape": [
+            1888,
+            790
+          ]
+        },
+        {
+          "patch": "DB_OPENSAR_RFI_662",
+          "label": 0,
+          "mask_shape": [
+            1515,
+            1515
+          ],
+          "marked_pixels": 0,
+          "crop_epsg": 32632,
+          "crop_shape": [
+            1899,
+            773
+          ]
+        }
+      ]
+    },
+    {
+      "region": "Baltic Sea",
+      "pass_key": [
+        "S1A",
+        "038521"
+      ],
+      "patches": [
+        {
+          "patch": "DB_OPENSAR_RFI_785",
+          "label": 1,
+          "mask_shape": [
+            1524,
+            1524
+          ],
+          "marked_pixels": 1095719,
+          "crop_epsg": 32634,
+          "crop_shape": [
+            1894,
+            851
+          ]
+        },
+        {
+          "patch": "DB_OPENSAR_RFI_850",
+          "label": 0,
+          "mask_shape": [
+            1519,
+            1519
+          ],
+          "marked_pixels": 0,
+          "crop_epsg": 32634,
+          "crop_shape": [
+            1909,
+            892
+          ]
+        }
+      ]
+    },
+    {
+      "region": "Atlantic off Ireland",
+      "pass_key": [
+        "S1A",
+        "030873"
+      ],
+      "patches": [
+        {
+          "patch": "DB_OPENSAR_RFI_87",
+          "label": 1,
+          "mask_shape": [
+            1501,
+            1501
+          ],
+          "marked_pixels": 120198,
+          "crop_epsg": 32629,
+          "crop_shape": [
+            1946,
+            962
+          ]
+        },
+        {
+          "patch": "DB_OPENSAR_RFI_166",
+          "label": 0,
+          "mask_shape": [
+            1501,
+            1501
+          ],
+          "marked_pixels": 0,
+          "crop_epsg": 32629,
+          "crop_shape": [
+            1967,
+            1009
+          ]
+        }
+      ]
+    }
+  ],
+  "resources": {
+    "inventory_elapsed_seconds": 60.88,
+    "allocated_before_bytes": 2745348096,
+    "allocated_after_bytes": 2745348096,
+    "storage_cap_bytes": 5000000000,
+    "image_bytes_acquired": 0,
+    "new_source_files_bytes": 10626078,
+    "projected_shortlist_peak_bytes": 3013783552,
+    "projection_method": "Six 32 MiB response allowances plus 64 MiB in-flight reserve, added to last allocated storage snapshot."
+  }
+}
