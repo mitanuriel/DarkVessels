@@ -27,14 +27,29 @@ class Resources:
     elapsed_seconds: float = 0
 
 
-def check_resources(observed, *, pending_disk=0, pending_seconds=0):
+@dataclass(frozen=True)
+class ExternalResources:
+    free_bytes: int
+    disk_bytes: int = 0
+
+
+def check_resources(observed, *, pending_disk=0, pending_seconds=0,
+                    external=None, pending_external=0):
+    external_disk = external.disk_bytes if external else 0
     values = (observed.free_bytes, observed.disk_bytes, observed.resident_bytes,
-              observed.elapsed_seconds, pending_disk, pending_seconds)
+              observed.elapsed_seconds, pending_disk, pending_seconds, external_disk, pending_external)
+    if external:
+        values += (external.free_bytes,)
     if any(not isfinite(value) or value < 0 for value in values):
         raise BudgetError("Resource bounds require nonnegative finite observations")
-    if (observed.disk_bytes + pending_disk > DISK_CAP
-            or observed.free_bytes - pending_disk < FREE_RESERVE):
-        raise BudgetError("Peak disk cap or free-volume reserve would be crossed")
+    if pending_external and not external:
+        raise BudgetError("External allocation requires a verified volume")
+    if observed.disk_bytes + external_disk + pending_disk + pending_external > DISK_CAP:
+        raise BudgetError("Combined peak disk cap would be crossed")
+    if observed.free_bytes - pending_disk < FREE_RESERVE:
+        raise BudgetError("Internal free-volume reserve would be crossed")
+    if external and pending_external > external.free_bytes:
+        raise BudgetError("External volume has insufficient free space")
     if (observed.resident_bytes >= RAM_CAP or observed.elapsed_seconds >= RUN_SECONDS
             or observed.elapsed_seconds + pending_seconds > RUN_SECONDS):
         raise BudgetError("RAM or per-run time guard")
@@ -95,8 +110,10 @@ class Ledger:
         with self._transaction() as connection:
             return _total(value for name, value in self._rows(connection) if name == stage)
 
-    def reserve(self, run_id, stage, planned, observed, *, pending_disk=0):
-        check_resources(observed, pending_disk=pending_disk, pending_seconds=planned.seconds)
+    def reserve(self, run_id, stage, planned, observed, *, pending_disk=0,
+                external=None, pending_external=0, retry_of=None):
+        check_resources(observed, pending_disk=pending_disk, pending_seconds=planned.seconds,
+                        external=external, pending_external=pending_external)
         if stage not in STAGE_LIMITS or not isinstance(run_id, str) or not run_id.strip():
             raise BudgetError("Unknown budget stage or run identity")
         if ((stage == "offline" and (planned.requests or planned.inbound))
@@ -109,8 +126,9 @@ class Ledger:
             process_cap, patch_cap = STAGE_LIMITS[stage]
             if stage_usage.process > process_cap or len(stage_usage.patches) > patch_cap:
                 raise BudgetError("Stage Process or distinct-patch cap would be exceeded")
-            if stage == "compatibility" and (stage_usage.requests > 3
-                    or stage_usage.inbound > 4 * 1024**2 + 320 * 1024):
+            previous = self._authorize_fresh(connection, stage, retry_of)
+            if stage == "compatibility" and (stage_usage.requests - previous.requests > 3
+                    or stage_usage.inbound - previous.inbound > 4 * 1024**2 + 320 * 1024):
                 raise BudgetError("Compatibility transfer or attempt cap would be exceeded")
             total = _total([planned] + [value for _, value in rows])
             if (total.seconds > 8 * 3600 or total.inbound > 3_000_000_000
@@ -121,6 +139,30 @@ class Ledger:
                                    (run_id, stage, json.dumps(asdict(planned))))
             except sqlite3.IntegrityError as exc:
                 raise BudgetError("Run identity already reserved") from exc
+            if retry_of is not None:
+                connection.execute("INSERT INTO fresh_compatibility VALUES (?, ?)", (retry_of, run_id))
+
+    @staticmethod
+    def _authorize_fresh(connection, stage, retry_of):
+        if retry_of is None:
+            return Usage()
+        if stage != "compatibility":
+            raise BudgetError("Fresh approval is specific to the compatibility check")
+        connection.execute("CREATE TABLE IF NOT EXISTS fresh_compatibility "
+                           "(previous_id TEXT PRIMARY KEY, run_id TEXT NOT NULL UNIQUE)")
+        if connection.execute("SELECT 1 FROM fresh_compatibility").fetchone():
+            raise BudgetError("The single fresh compatibility authorization has been used")
+        row = connection.execute(
+            "SELECT actual FROM runs WHERE id = ? AND stage = 'compatibility'", (retry_of,)
+        ).fetchone()
+        if not row or row[0] is None:
+            raise BudgetError("Fresh approval requires a settled compatibility attempt")
+        previous = Usage(**json.loads(row[0]))
+        if previous.requests > 1 or previous.process or previous.patches:
+            raise BudgetError("Fresh approval applies only to the pre-Catalog stop")
+        if connection.execute("SELECT COUNT(*) FROM runs WHERE stage='compatibility'").fetchone()[0] != 1:
+            raise BudgetError("Unexpected compatibility attempt history")
+        return previous
 
     def settle(self, run_id, actual):
         with self._transaction() as connection:
