@@ -89,3 +89,42 @@ The approved payload remains pinned. The next prerequisite is restored free spac
 | Peak observed transport RSS | 34,504,704 bytes |
 
 The two attempts and 2,410 response-body bytes were settled in the aggregate ledger. Cumulative usage is 350.396 s, 3,641,112 inbound bytes, 24 attempts, one previously retained diagnostic sample and zero Process attempts. No additional artifacts or imagery were acquired. Compatibility results remain unmeasured, and all later approvals remain in force. A fresh authentication and quota check need owner authorization before another attempt.
+
+## External storage adaptation — 14 December 2026
+
+**Decision.** Keep the repository, worktree, arm64 Python, pinned virtual environment, secrets, SQLite ledger and account diagnostics on the internal volume. Put experiment data, approved model files, data caches, raster scratch files and compatible outputs under `/Volumes/Backup Plus/DarkVessels`. The external storage configuration is a local JSON file with `mount`, `root` and `volume_uuid` fields, read by [the mount-bound storage helper](../../../experiments/ml-optical-quality/storage.py). The five storage directories are `datasets`, `models`, `cache`, `scratch` and `outputs`. The request runner uses guarded external paths and has no implicit internal fallback. SQLite and the credential file are outside those paths.
+
+**Drive preflight.** `diskutil` reported a mounted, writable ExFAT volume at `/Volumes/Backup Plus`, UUID `585E1EB6-549A-3DD9-9691-C08AD73AEED2`, USB, 2,000,125,296,640 bytes total and 1,989,266,636,800 bytes free at inspection. The host could not determine SSD/HDD type. The intended directory was pre-existing, on a separate filesystem device from the internal checkout and runtime. A retained small write, fsync and read-back fixture verified access. The helper pins the mounted device and root identity, refuses symlinks and path traversal, and uses directory-relative exclusive file opens. It checks identity before and after file I/O. A missing, moved or replaced mount blocks the operation.
+
+**Verified copy.** Copied 40 allowlisted files, **56,617,833 logical bytes**, including the retained CloudSEN12+ sample and labels, local caches and raster scratch files, OData evidence and the approved Nano weights, configuration and license. Each copy was read back and checked against the source SHA-256. Independently pinned artifacts also matched their original recorded hashes. The manifest is retained both internally and under `outputs/storage-verification/` on the external volume, with SHA-256 `e051be4efed026db90a07f0ae17b65f3478203fd3731d98015d724bb97d1c28c`. Original files and evidence remain in place. Credentials, tokens, private account diagnostics and the live ledger were excluded from the copy.
+
+**Resource accounting.** The copy took **14.175 s** in the ledger and consumed zero provider requests or inbound bytes. Combined measured allocation, including the internal originals and external copies, was **3,253,043,200 bytes** after the manifest write. External allocation was **69,992,448 bytes**, including ExFAT clusters, metadata and macOS sidecar files. That was higher than the **63,045,632-byte** initial external growth estimate. The per-file checks re-read actual allocation and reserved extra filesystem blocks before each write. The combined measured allocation stayed below **5 GB**, and the internal volume stayed above the **25 GiB** reserve. Future reservations should include ExFAT allocation blocks and sidecars. No original was removed.
+
+**Verification.** All **40 offline tests passed**, with seven added checks for volume identity, loss or replacement, alias-free file writes, bounded reads, combined peak and reserve math, and fresh-attempt accounting. The original quota-stop charges remain settled in the internal ledger. One explicitly approved fresh attempt can follow a settled pre-Catalog stop while retaining the historical bytes, time and attempt counts in the aggregate ledger. The per-run envelope and the single Process attempt and compatibility crop caps still apply. The original RFI branch, source and artifacts were preserved.
+
+**Later benchmarks.** External USB and ExFAT I/O can affect file reads, model loading and scratch writes. The media type and throughput remain unmeasured. Use the same volume and configuration for paired runs, define cold and warm cache conditions, and report I/O separately from model compute and network time. The migration and this check do not set or verify the provisional operational limits.
+
+## OPT-T10 fresh attempt — 14 December 2026
+
+**Blocked at returned data QA.** The owner authorized one fresh attempt after the storage adaptation. Immediately before acquisition, the guard observed **27,376,963,584 internal free bytes (25.50 GiB)** and **3,253,059,584 bytes** allocated across the retained internal runtime and artifacts and external artifacts. With **1 MiB** of additional internal scratch/accounting space and **128 MiB** reserved externally, projected combined allocation was **3,388,325,888 bytes**. Projected internal free space stayed above **25 GiB**. Copied reference rasters and model files matched their pinned hashes. The Process payload retained SHA-256 `70145edd61685bbdef8899034ddfd241a22765ad462c06bcd742bd441399d362`. No new dependency or model acquisition was required.
+
+The corrected quota parser verified both monthly balances before Catalog or Process. Catalog returned exactly the approved SAFE product, with timestamp **2019-12-07 10:19:00.205 UTC** and footprint coverage of the full crop. The single Process POST returned HTTP 200 and a **6,656-byte** archive. The archive had the expected named members, grid, CRS, dtypes and bands. Its metadata reported service version `5.358.0` and an empty tile list. `dataMask` contained **0 of 65,536 valid pixels**. Reflectance and QA bands contained zeros. The response could not establish the selected product or any usable measurement footprint, so it was rejected before reflectance comparison, registration and encoder inference. Zero values in the response were never interpreted as clear pixels. The evidence does not establish why the service returned no matching tiles.
+
+| Phase | Attempts | Inbound body bytes | Reported processing units |
+| --- | ---: | ---: | ---: |
+| Authentication | 1 | 2,091 | — |
+| Account-only quota preflight | 1 | 319 | — |
+| Catalog | 1 | 2,176 | 0.01 |
+| Process | 1 | 6,656 | 2.333333 |
+| **Total** | **4** | **11,242** | **2.343333** |
+
+The approved three-call acquisition envelope includes authentication, Catalog and Process. The separately accounted quota GET is the fourth preflight call. The whole sequence took **2.813 s**, and the offline response inspection settled at **0.658 s**. Peak observed transport RSS was **54,181,888 bytes**, and response-inspection RSS peaked at **70,811,648 bytes**. The final observed combined allocation was **3,254,128,640 bytes** and internal free space was **27,000,213,504 bytes**. Cumulative ledger usage including the migration and all prior work was **368.042 s, 3,652,354 inbound bytes and 28 attempts**, with one retained diagnostic development sample, one compatibility crop attempt and one Process call.
+
+| Acceptance evidence | Result |
+| --- | --- |
+| Provenance and aligned raster structure | Catalog exact match and full footprint coverage. Output was 256 × 256 in EPSG:32631 at the approved affine, with 12 Float32 reflectance bands and three UInt8 QA bands. Returned tile provenance failed. |
+| Reflectance differences and 5 m registration | **Not run.** The approved comparison population had no valid provider pixels. |
+| Valid token coverage and spatial output | Zero candidate tokens from the empty valid mask. Encoder and spatial head were not run. |
+| Encoder repeatability | **Not run.** The approved tolerances remain recorded. |
+
+The archive and inspection are stored on the external volume in `outputs/opt-t10-attempt-02/`. Archive SHA-256 is `2ba34990d07b4ac3e17de025bbe4f48ada049168a85de590a7f51bd26e248e08`. No retry or request widening occurred. The diagnostic acquisition exclusion remains in force. Operational limits, cohort acquisition, fitting, held-out evaluation and integration stay gated.

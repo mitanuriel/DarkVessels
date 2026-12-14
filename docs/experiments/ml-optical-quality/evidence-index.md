@@ -67,3 +67,12 @@ The 33 tests also passed with socket and subprocess audit hooks set to fail any 
 | Storage on intended volume | **Pass.** The run guard found 30.10 GiB free and 28.71 GiB projected after the 1.5 GB reservation. Projected experiment storage was 4.68 GB. Both approved storage limits held. |
 | Account quota | **Blocked at the local parser.** Token and account-only usage returned HTTP 200. The response used strings for the balances and the parser dropped them. The corrected parser passed offline fixtures. |
 | Catalog, Process and measurements | **Not run.** Two accounted preflight requests used 2,410 bytes in 0.596 s. No Catalog or Process call followed, and no retry was attempted. [Recheck and ledger evidence](logbook.md#opt-t10-storage-and-quota-recheck--12-december-2026) |
+
+## 14 December 2026 · External storage and fresh OPT-T10 attempt
+
+| Check | Result |
+| --- | --- |
+| External storage identity and write access | **Pass.** The USB ExFAT volume `/Volumes/Backup Plus` matched the configured UUID. A guarded write, fsync and read-back passed. Runtime, credentials and ledger remain internal. [Storage decision and checks](logbook.md#external-storage-adaptation--14-december-2026) |
+| Copy and resource guards | **Pass.** All 40 files matched their originals by SHA-256, with originals retained. Combined observed storage at migration was 3.25 GB, including the copies. All 40 offline tests passed. |
+| Fresh attempt preflight and Catalog | **Pass.** Both storage limits and both provider quota meters passed. The pinned request was unchanged and Catalog identified the exact SAFE product and full crop. |
+| Process and OPT-AC-10 | **Blocked.** One Process response matched the expected raster grid and bands, but returned no tile provenance and 0/65,536 valid pixels. No numerical comparison, registration or encoder measurements were produced. The fresh attempt used 11,242 inbound bytes and 2.813 s in the live sequence, with no retry. [L2A attempt evidence](logbook.md#opt-t10-fresh-attempt--14-december-2026) |
