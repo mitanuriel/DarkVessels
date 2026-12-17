@@ -4,7 +4,7 @@
 **Tasks:** `TDD-03`\
 **Purpose:** Define the safe, deterministic data used by default tests and demonstrations before any application code or live Copernicus call exists.
 
-**Related documents:** [acceptance-test catalogue](acceptance-catalogue.md) · [traceability matrix](traceability.md) · [test strategy](test-strategy.md)
+**Related documents:** [acceptance-test catalogue](acceptance-catalogue.md) · [traceability matrix](../../docs/testing/traceability.md) · [test strategy](../../docs/testing/test-strategy.md)
 
 ## Contract rules
 

@@ -6,24 +6,28 @@ DarkVessels is a controlled mock/test platform for the final Datamatiker project
 
 Gate A and the .NET foundation safety gate have passed. The fixture-mode MVP is in Phase 2: PostgreSQL-backed accounts and orders, explicit session or bounded persistent login, safe sign-out, selection, offers, simulated checkout, fixture fulfilment/results, redacted operations diagnostics, and a local worker-heartbeat/readiness boundary are implemented and evidenced. Separate lightweight Web, Worker, PostGIS, and one-shot Migrator containers now provide a locally and CI-verified predeployment foundation. Browser acceptance, production Identity migrations and backup/restore, customer live-Copernicus wiring, Hetzner deployment, and performance measurement remain incomplete. The owner-approved CI workflow protects the implemented test layers and includes an independent container smoke job without claiming Phase 3 or production readiness.
 
+## Specifications
+
+- [Specification map](specs/README.md) and [constitution](specs/constitution.md)
+- [Product specification](specs/product/specs.md)
+- [P0 acceptance-test catalogue](specs/verification/acceptance-catalogue.md)
+- [Fixture contract v1](specs/verification/fixture-contract.md)
+- [Map-first web experience](specs/product/map-first-web-experience.md)
+- [Operational health OpenAPI contract](specs/contracts/operational-health.openapi.json)
+- [Copernicus Sentinel Hub OpenAPI client projection](specs/contracts/copernicus-sentinel-hub.openapi.yaml)
+
 ## Project documentation
 
-- [Product specification](docs/requirements/specs.md)
 - [Progressive .NET technical plan](docs/requirements/plan.md)
 - [TDD-first task backlog](docs/requirements/tasks.md)
 - [Test-first delivery routine](docs/requirements/delivery-routine.md)
 - [P0 traceability matrix](docs/testing/traceability.md)
-- [P0 acceptance-test catalogue](docs/testing/acceptance-catalogue.md)
-- [Fixture contract v1](docs/testing/fixture-contract.md)
 - [Test strategy and source policy](docs/testing/test-strategy.md)
 - [CI verification profile](docs/testing/ci-pipeline.md)
 - [Minimal domain and lifecycle design](docs/architecture/minimal-domain-and-lifecycle.md)
 - [Security, UI flow, and operations design](docs/architecture/security-ui-operations.md)
-- [Map-first web experience](docs/architecture/map-first-web-experience.md)
 - [Containerized runtime topology and local runbook](docs/architecture/containerized-runtime.md)
 - [As-is dependency graph](docs/architecture/as-is-dependency-graph.md)
-- [Operational health OpenAPI contract](docs/architecture/operational-health.openapi.json)
-- [Copernicus Sentinel Hub OpenAPI client projection](docs/architecture/copernicus-sentinel-hub.openapi.yaml)
 - [Repository guide for AI-assisted work](AGENTS.md)
 - [Mutation-testing feasibility (proposed)](docs/testing/mutation-testing-feasibility.md)
 - [Gate A review](docs/architecture/gate-a-review.md)

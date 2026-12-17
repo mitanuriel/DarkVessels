@@ -4,7 +4,7 @@
 **Tasks:** `ARC-02`, `ARC-03`, `ARC-04`\
 **Purpose:** Define the smallest stable vocabulary and boundaries needed to write honest C# tests without copying the historical startup architecture.
 
-**Related documents:** [product specification](../requirements/specs.md) · [acceptance-test catalogue](../testing/acceptance-catalogue.md) · [fixture contract](../testing/fixture-contract.md)
+**Related documents:** [product specification](../../specs/product/specs.md) · [acceptance-test catalogue](../../specs/verification/acceptance-catalogue.md) · [fixture contract](../../specs/verification/fixture-contract.md)
 
 ## Design constraints
 

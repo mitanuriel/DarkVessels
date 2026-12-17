@@ -4,7 +4,7 @@
 **Planning context:** Solo project, approximately two months, with C#/.NET as a deliberate learning goal\
 **Purpose:** Build a small, testable, presentation-safe DarkVessels platform as a controlled case study for the final thesis/report. The platform is the means to produce credible evidence about software quality, DevOps, infrastructure, CI/CD, deployment, and operational trade-offs.
 
-**Related documents:** [validated product specification](specs.md) · [task backlog](tasks.md) · [thesis evidence logbook](../thesis/logbook.md) · [thesis evidence index](../thesis/evidence-index.md)
+**Related documents:** [validated product specification](../../specs/product/specs.md) · [task backlog](tasks.md) · [thesis evidence logbook](../thesis/logbook.md) · [thesis evidence index](../thesis/evidence-index.md)
 
 ## 1. Decision record
 
@@ -126,9 +126,9 @@ Before feature implementation, create and validate:
 - versioned fixtures: demo users/roles, organisations, GeoJSON AOIs, date ranges, offers, previews, markers, lifecycle outcomes, and safe error responses; and
 - a test-environment design that uses actual PostgreSQL/PostGIS where spatial/database behaviour matters.
 
-**Current Phase 0 artefacts:** [P0 traceability matrix](../testing/traceability.md), [P0 acceptance-test catalogue](../testing/acceptance-catalogue.md), [fixture contract v1](../testing/fixture-contract.md), and [test strategy](../testing/test-strategy.md). They remain the specification baseline. Selected foundation behaviour is now automated and evidenced in the logbook; the full P0 catalogue is not yet automated or passed.
+**Current Phase 0 artefacts:** [P0 traceability matrix](../testing/traceability.md), [P0 acceptance-test catalogue](../../specs/verification/acceptance-catalogue.md), [fixture contract v1](../../specs/verification/fixture-contract.md), and [test strategy](../testing/test-strategy.md). They remain the specification baseline. Selected foundation behaviour is now automated and evidenced in the logbook; the full P0 catalogue is not yet automated or passed.
 
-**Current architecture direction:** [minimal domain/lifecycle design](../architecture/minimal-domain-and-lifecycle.md), [security/UI/operations design](../architecture/security-ui-operations.md), [map-first web experience](../architecture/map-first-web-experience.md), and [Gate A review](../architecture/gate-a-review.md) were approved at Gate A or subsequently specified by the project owner. `UX-02` to `UX-04` now provide locally tested map-first shell, safe order-index, full-map selection composition, and client/markup contracts; the described browser, worker, security, operational, live-provider, and deployment behaviours otherwise remain implementation work rather than established runtime facts.
+**Current architecture direction:** [minimal domain/lifecycle design](../architecture/minimal-domain-and-lifecycle.md), [security/UI/operations design](../architecture/security-ui-operations.md), [map-first web experience](../../specs/product/map-first-web-experience.md), and [Gate A review](../architecture/gate-a-review.md) were approved at Gate A or subsequently specified by the project owner. `UX-02` to `UX-04` now provide locally tested map-first shell, safe order-index, full-map selection composition, and client/markup contracts; the described browser, worker, security, operational, live-provider, and deployment behaviours otherwise remain implementation work rather than established runtime facts.
 
 ## 5. Progressive delivery plan
 
@@ -203,7 +203,7 @@ For every row, write/extend the acceptance and automated tests first, then imple
 
 **`DEV-08D` update (17 November 2026):** The terminal performance-evidence record now retains an observed queue age only when the persisted sequence-zero `Queued` event precedes the durable `Acquiring` claim. The existing live provider seam already records its monotonic acquisition duration when available; it now records explicit `0` automatic retries because the current worker has no retry scheduler. The protected comparison report keeps these values nullable and renders unavailable history/fixture timing as `Unavailable`, never as an estimate or zero. A fifth migration adds only nullable columns and refuses a downgrade that would discard recorded queue/retry values. This remains controlled/synthetic evidence and does not implement retry policy, queue scheduling, a live provider probe, deployed telemetry, or a benchmark.
 
-**Architecture and contract review:** Document the integrated application in the [as-is dependency graph](../architecture/as-is-dependency-graph.md), separating direct .NET project references from local Compose service relationships. Keep a [source-controlled OpenAPI 3.0 description](../architecture/operational-health.openapi.json) of the two existing health GET operations. Verify path, method, status, JSON shape, and safe vocabulary against the built application with fixtures and controlled readiness outcomes. Do not serve Swagger/OpenAPI, change production routes or middleware, add a runtime dependency, or make live calls.
+**Architecture and contract review:** Document the integrated application in the [as-is dependency graph](../architecture/as-is-dependency-graph.md), separating direct .NET project references from local Compose service relationships. Keep a [source-controlled OpenAPI 3.0 description](../../specs/contracts/operational-health.openapi.json) of the two existing health GET operations. Verify path, method, status, JSON shape, and safe vocabulary against the built application with fixtures and controlled readiness outcomes. Do not serve Swagger/OpenAPI, change production routes or middleware, add a runtime dependency, or make live calls.
 
 **`DEV-08` completion update (18 November 2026):** The four bounded operations scenarios are complete. `AT-OPS-01` proves an operator-only correlated lifecycle projection, `AT-OPS-02` proves controlled diagnostic redaction-by-dropping, `AT-OPS-03` proves separate Web liveness and database/worker readiness, and `AT-OPS-04` proves observed-or-unavailable lifecycle evidence. Their feature PRs passed the hosted verification and quality gates, including the disposable PostGIS categories. This completes the P0 operations slice, not provider-specific readiness, multi-worker composition, deployed telemetry, or deployment.
 
@@ -232,7 +232,7 @@ The [mutation-testing proposal](../testing/mutation-testing-feasibility.md) reco
 
 **Exit criterion:** The P0 fixture flow can be demonstrated from a clean, repeatable deployment with evidence for tests, roles, lifecycle, and operations.
 
-**`UX-01`/`UX-02` update (12 November 2026):** The project owner requested a full-page map-first experience with compact navigation. The resulting [map-first web experience](../architecture/map-first-web-experience.md) specifies and now locally implements a public global map overview, an always-discoverable menu, role-aware rendered links, responsive workflow/map styling, fixture/simulated labelling, and no-JavaScript/tile fallback text. It does not add a browser live-mode control, an order browser for operators, a generic checkout path, external data access, or browser-test evidence.
+**`UX-01`/`UX-02` update (12 November 2026):** The project owner requested a full-page map-first experience with compact navigation. The resulting [map-first web experience](../../specs/product/map-first-web-experience.md) specifies and now locally implements a public global map overview, an always-discoverable menu, role-aware rendered links, responsive workflow/map styling, fixture/simulated labelling, and no-JavaScript/tile fallback text. It does not add a browser live-mode control, an order browser for operators, a generic checkout path, external data access, or browser-test evidence.
 
 **`UX-03` update (12 November 2026):** The now-implemented protected `/orders` index reuses the canonical `RequestingUser` and `PurchaseOrderReadService` visibility boundary. Buyer receives only own summaries; Maritime Analyst receives same-organisation summaries; Platform Operator receives neither the route nor an order-navigation link. The index projects only an order link, collection, fixture source mode, lifecycle state, and acquisition timestamp. It adds no owner/organisation/selection/confirmation/correlation/preview data, generic checkout, bulk action, or browser proof; controlled browser and viewport evidence remain `DEV-10`.
 
@@ -276,7 +276,7 @@ The [mutation-testing proposal](../testing/mutation-testing-feasibility.md) reco
 
 **Exit criterion:** A bounded live order either produces a provenance-labelled preview or a correct safe terminal outcome. The fixture demo remains unaffected if the provider is unavailable.
 
-**Outbound contract review:** The separate [outbound OpenAPI projection](../architecture/copernicus-sentinel-hub.openapi.yaml) documents only the Copernicus Data Space operations the bounded adapter calls when explicitly enabled. Check the projection against the adapter, offline tests and official provider references. Distinguish the adapter’s own limits and outcome mapping from vendor guarantees. Do not register the adapter, enable live mode, change authentication, or access the provider.
+**Outbound contract review:** The separate [outbound OpenAPI projection](../../specs/contracts/copernicus-sentinel-hub.openapi.yaml) documents only the Copernicus Data Space operations the bounded adapter calls when explicitly enabled. Check the projection against the adapter, offline tests and official provider references. Distinguish the adapter’s own limits and outcome mapping from vendor guarantees. Do not register the adapter, enable live mode, change authentication, or access the provider.
 
 ### Phase 5 — Follow-up scope only if time remains
 
@@ -336,7 +336,7 @@ DarkVessels retains the principles but removes the historical product-specific c
 
 ## 9. Reference material
 
-- [Validated product specification](specs.md)
+- [Validated product specification](../../specs/product/specs.md)
 - [Task backlog](tasks.md)
 - [Historic thesis](/Users/elinakamby/Downloads/docs/Hovedopgave_Elina_Kamby.pdf)
 - [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)

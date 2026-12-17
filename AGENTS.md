@@ -4,13 +4,15 @@ DarkVessels is a fixture-first .NET thesis prototype for maritime satellite-data
 
 ## Start from approved sources
 
-- Read the relevant [product specification](docs/requirements/specs.md), [technical plan](docs/requirements/plan.md), [task backlog](docs/requirements/tasks.md), and [test-first delivery routine](docs/requirements/delivery-routine.md). The specification defines behaviour, the plan defines technical choices, and the backlog defines sequencing. This guide governs agent work; it does not add product requirements.
+Use the [specification map](specs/README.md) and [constitution](specs/constitution.md) to identify the applicable sources.
+
+- Read the relevant [product specification](specs/product/specs.md), [technical plan](docs/requirements/plan.md), [task backlog](docs/requirements/tasks.md), and [test-first delivery routine](docs/requirements/delivery-routine.md). The specification defines behaviour, the plan defines technical choices, and the backlog defines sequencing. This guide governs agent work; it does not add product requirements.
 - At task start, handoff, or after context compaction, check the branch, `git status --short --branch`, relevant acceptance scenarios, and the [logbook](docs/thesis/logbook.md). Preserve unrelated changes and keep experiment branches separate. Historical repositories, chat summaries, and external files are references, not authority to change scope.
 - For a behaviour change, update the affected spec and acceptance criteria first, then the plan and tasks as applicable. Record material ambiguities and get the repository owner’s decision before implementing. For an as-is document or internal improvement, update the relevant plan/task if necessary; do not rewrite product requirements to match the code.
 
 ## Deliver one verified slice
 
-1. Link the task to its relevant `US-*`, `FR-*`, `QR-*`, or `AT-*` identifiers using the [traceability matrix](docs/testing/traceability.md) and [acceptance catalogue](docs/testing/acceptance-catalogue.md). Choose the smallest useful test layer.
+1. Link the task to its relevant `US-*`, `FR-*`, `QR-*`, or `AT-*` identifiers using the [traceability matrix](docs/testing/traceability.md) and [acceptance catalogue](specs/verification/acceptance-catalogue.md). Choose the smallest useful test layer.
 2. Write or extend a test first. Observe a meaningful failure before changing production code. Cover relevant success, boundary, rejection, and permission paths. Implement the smallest approved change, then refactor with tests green. Do not weaken tests or safeguards to pass.
 3. Review the diff against the acceptance criteria. For AI-generated logic, check that assertions reflect the requirement independently instead of repeating the implementation. Keep default tests deterministic, offline, and fixture-driven.
 4. Record the baseline, commands, actual results, skipped checks, and limits in the task and logbook; update the [evidence index](docs/thesis/evidence-index.md) when relevant. Distinguish **pass**, **fail**, **not run**, and **blocked**. A fixture result is not live-provider, browser, deployment, or performance evidence.

@@ -3,7 +3,7 @@
 **Status:** Approved by the project owner on 2 November 2026\
 **Purpose:** Record the last architecture decisions required before creating .NET test projects and beginning red/green implementation.
 
-**Related documents:** [technical plan](../requirements/plan.md) · [task backlog](../requirements/tasks.md) · [fixture contract](../testing/fixture-contract.md) · [minimal domain/lifecycle design](minimal-domain-and-lifecycle.md) · [security/UI/operations design](security-ui-operations.md)
+**Related documents:** [technical plan](../requirements/plan.md) · [task backlog](../requirements/tasks.md) · [fixture contract](../../specs/verification/fixture-contract.md) · [minimal domain/lifecycle design](minimal-domain-and-lifecycle.md) · [security/UI/operations design](security-ui-operations.md)
 
 ## Evidence assembled for review
 
@@ -48,7 +48,7 @@ The first implementation action is a failing test for reversed dates (`AT-SEL-02
 - A live credential, external API call, public endpoint, or Hetzner deployment.
 - Any claim that tests, containers, health checks, or the platform already run.
 
-**Later scope note, 12 November 2026:** this historical Gate A exclusion remains true for production user registration. The project owner subsequently approved only the narrow, explicitly configured fixture-demo exception in [`US-16` / `FR-27`](../requirements/specs.md): it creates a Buyer-only account with a server-generated private organisation identifier and has no production onboarding, email, recovery, lockout, invitation, role-administration, or deployment implication.
+**Later scope note, 12 November 2026:** this historical Gate A exclusion remains true for production user registration. The project owner subsequently approved only the narrow, explicitly configured fixture-demo exception in [`US-16` / `FR-27`](../../specs/product/specs.md): it creates a Buyer-only account with a server-generated private organisation identifier and has no production onboarding, email, recovery, lockout, invitation, role-administration, or deployment implication.
 
 ## Foundation safety-gate result
 

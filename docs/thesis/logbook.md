@@ -3,7 +3,7 @@
 **Status:** Living factual record\
 **Purpose:** Capture decisions, experiments, test outcomes, operational observations, and limitations while DarkVessels is planned and built. This logbook is raw evidence for the final thesis/report; it is not polished thesis prose.
 
-**Related documents:** [product specification](../requirements/specs.md) · [technical plan](../requirements/plan.md) · [task backlog](../requirements/tasks.md) · [evidence index](evidence-index.md)
+**Related documents:** [product specification](../../specs/product/specs.md) · [technical plan](../requirements/plan.md) · [task backlog](../requirements/tasks.md) · [evidence index](evidence-index.md)
 
 ## SEC-ID-01
 
@@ -180,9 +180,9 @@ Created a P0 traceability matrix and a technology-neutral Given/When/Then accept
 ### Evidence
 
 - Traceability matrix: [traceability.md](../testing/traceability.md)
-- Acceptance-test catalogue: [acceptance-catalogue.md](../testing/acceptance-catalogue.md)
+- Acceptance-test catalogue: [acceptance-catalogue.md](../../specs/verification/acceptance-catalogue.md)
 - Backlog update: [tasks.md](../requirements/tasks.md)
-- AI assistance and independent verification: AI assisted the scenario drafting. The catalogue was checked against every P0 story acceptance criterion in [specs.md](../requirements/specs.md); no test execution or implementation result was inferred from the documents.
+- AI assistance and independent verification: AI assisted the scenario drafting. The catalogue was checked against every P0 story acceptance criterion in [specs.md](../../specs/product/specs.md); no test execution or implementation result was inferred from the documents.
 
 ### Observed result
 
@@ -210,7 +210,7 @@ Created a versioned `fixtures/v1` manifest with safe organisations, role identit
 
 ### Evidence
 
-- Fixture contract: [fixture-contract.md](../testing/fixture-contract.md)
+- Fixture contract: [fixture-contract.md](../../specs/verification/fixture-contract.md)
 - Test strategy: [test-strategy.md](../testing/test-strategy.md)
 - Versioned fixture manifest: [manifest.json](../../fixtures/v1/manifest.json)
 - AI assistance and independent verification: AI assisted the initial fixture shape and policy. JSON syntax, declared fixture references, and source-mode separation were checked locally; no application outcome or performance measurement is claimed.
@@ -675,7 +675,7 @@ The validation accepts `2024-09-09` through `2024-10-09` as exactly 31 inclusive
 - Commit: `ca0cb7b` — `feat: enforce configured date range limits`
 - Implementation: [DateRange.cs](../../src/DarkVessels.Domain/Selections/DateRange.cs)
 - Tests: [DateRangeTests.cs](../../tests/DarkVessels.Domain.Tests/Selections/DateRangeTests.cs)
-- Fixture/bound reference: [fixture-contract.md](../testing/fixture-contract.md) and [manifest.json](../../fixtures/v1/manifest.json)
+- Fixture/bound reference: [fixture-contract.md](../../specs/verification/fixture-contract.md) and [manifest.json](../../fixtures/v1/manifest.json)
 - Compile-red: the test project reported `CS0246` because `DateRangeLimit` did not exist.
 - Behaviour-red: `1` failed and `4` passed; the 32-day input was incorrectly accepted by the first compiling implementation.
 - Focused green run: `5` passed, `0` failed.
@@ -2258,7 +2258,7 @@ How can the functional but visually raw Razor Pages prototype become a coherent,
 
 ### Method or change
 
-The current Web project was reviewed against the product flow and security constraints. The audit found no shared Razor layout, no site stylesheet or responsive shell, a minimal home page, fixed-size inline map containers, and only detail routes for orders/operations. The design response is [map-first web experience](../architecture/map-first-web-experience.md): the public home becomes a full-viewport world-map overview; a small upper-corner control opens compact navigation; and authorised workflow pages use a responsive side/bottom information panel above contextual map content.
+The current Web project was reviewed against the product flow and security constraints. The audit found no shared Razor layout, no site stylesheet or responsive shell, a minimal home page, fixed-size inline map containers, and only detail routes for orders/operations. The design response is [map-first web experience](../../specs/product/map-first-web-experience.md): the public home becomes a full-viewport world-map overview; a small upper-corner control opens compact navigation; and authorised workflow pages use a responsive side/bottom information panel above contextual map content.
 
 The owner described the menu as initially invisible. The documented refinement makes it visually quiet but always discoverable: it remains a native, labelled, keyboard-focusable control with visible focus, `aria-expanded`, explicit close behaviour, and `Escape` support. The navigation matrix exposes only sign-in to visitors and scoped request/order entries to Buyers and Analysts once the separately planned ownership-filtered order index exists; it exposes no customer-record browser to Operators. A generic purchase/checkout link is explicitly disallowed because checkout still depends on a server-authorised selection and offer.
 
@@ -3165,8 +3165,8 @@ This completion is not a claim of a real-provider health probe, multi-worker run
 ### Method and observed evidence
 
 - The specification, technical plan and task updates preceded the contracts in local commits `4d6d3eb` and `514b0a5`. The [as-is graph](../architecture/as-is-dependency-graph.md) was checked against eight project files: 13 exact direct references and no cycles. Compose relationships were cross-checked against source, not run.
-- Before adding the [inbound operational OpenAPI JSON](../architecture/operational-health.openapi.json), four compiled contract tests failed on the missing artifact. After adding it, the four contract tests and the existing fixture health endpoint test passed. The new tests use in-process HTTP and deterministic health-check replacements; they cover anonymous liveness/200, healthy readiness/200, degraded-worker readiness/503 and unhealthy-dependency readiness/503 without a real database.
-- The separate [Copernicus OpenAPI YAML](../architecture/copernicus-sentinel-hub.openapi.yaml) is a client-side projection for the unregistered adapter, not an inbound API or new provider activation. Static verification checked parsing, the three POST operations, server and OAuth token URL, media types, and all eight local references. The artifact records its official vendor references; it was not validated by a full OpenAPI meta-schema validator.
+- Before adding the [inbound operational OpenAPI JSON](../../specs/contracts/operational-health.openapi.json), four compiled contract tests failed on the missing artifact. After adding it, the four contract tests and the existing fixture health endpoint test passed. The new tests use in-process HTTP and deterministic health-check replacements; they cover anonymous liveness/200, healthy readiness/200, degraded-worker readiness/503 and unhealthy-dependency readiness/503 without a real database.
+- The separate [Copernicus OpenAPI YAML](../../specs/contracts/copernicus-sentinel-hub.openapi.yaml) is a client-side projection for the unregistered adapter, not an inbound API or new provider activation. Static verification checked parsing, the three POST operations, server and OAuth token URL, media types, and all eight local references. The artifact records its official vendor references; it was not validated by a full OpenAPI meta-schema validator.
 - Added [repository agent guidance](../../AGENTS.md), adapted from the [prior Vejle procurement guide](https://github.com/mitanuriel/anskaffelsesplatform/blob/main/AGENTS.md) and verified against this repository’s commands and gates. [Mutation-testing feasibility](../testing/mutation-testing-feasibility.md) is a proposal only. No Stryker installation, mutation execution, timing, score, or new merge gate is recorded.
 - Restored the solution using only the existing NuGet cache with audit disabled for that offline restore. `dotnet format DarkVessels.sln --verify-no-changes --no-restore` and `dotnet build DarkVessels.sln -c Release --no-restore --warnaserror` passed (zero build warnings/errors). The Release solution suite filtered with `Category!=PostGIS&Category!=LiveCopernicus&Category!=LiveCopernicusPreview` passed 517 tests (99 Domain, 277 Infrastructure, 141 Web), with no failures or skips among selected tests.
 
@@ -3189,3 +3189,12 @@ Documentation only. No product tests, hosted CI or Sonar checks ran. No push, PR
 The repository owner delegated routine feature PR validation and review to agents. Existing scope approvals, required hosted checks and the repository owner’s exclusive release role remain in force.
 
 After [run #145](https://github.com/mitanuriel/DarkVessels/actions/runs/50111958564) failed on Identity advisories, [PR #62](https://github.com/mitanuriel/DarkVessels/pull/62) passed [CI #146](https://github.com/mitanuriel/DarkVessels/actions/runs/50113789121) and the Sonar quality gate and merged into `develop` at `127ad90`. The combined source snapshot passed forced audited restore, transitive vulnerability scan, format verification, strict Release build, EF snapshot, 58 targeted authentication/health tests and all 517 default tests. The hosted PostGIS results for #62 apply to that patch only.
+
+## DOC-02
+
+On 17 December 2026, move the six specifications listed in the [specification map](../../specs/README.md) from the documentation tree on `develop` at `eb36357`. Keep traceability, technical decisions, test strategy and historical evidence in place. Only the Web test project reads the health JSON from its source path. Its output path stays unchanged.
+
+- Compare each move with the baseline using Git and Python, allowing only relative link updates. Both OpenAPI files matched byte for byte. The Markdown relative link and anchor scan and stale path search passed. The plan's pre-existing absolute historic thesis link is outside the repository and did not resolve locally.
+- With SDK 10.0.402 and two logical processors, restore from the local cache only (`dotnet restore DarkVessels.sln --source "$HOME/.nuget/packages" --disable-parallel -p:NuGetAudit=false -m:1`). No advisory scan ran. `dotnet build DarkVessels.sln -c Release --no-restore --warnaserror -m:1` passed with zero warnings and errors. `dotnet format DarkVessels.sln --verify-no-changes --no-restore` passed.
+- `dotnet test tests/DarkVessels.Web.IntegrationTests -c Release --no-build --no-restore --filter FullyQualifiedName~OperationalHealthContractTests` passed all four cases with no skips. `cmp` confirmed the copied JSON matched the source.
+- The full suite, Docker, PostGIS, live providers, hosted CI and Sonar were outside this local check.

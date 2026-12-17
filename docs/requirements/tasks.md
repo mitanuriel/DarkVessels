@@ -3,14 +3,14 @@
 **Status:** Planning backlog\
 **Purpose:** Track the work needed to turn the validated specification into a tested, deployable MVP.
 
-**Related documents:** [validated product specification](specs.md) · [technical plan](plan.md) · [P0 traceability matrix](../testing/traceability.md) · [P0 acceptance-test catalogue](../testing/acceptance-catalogue.md) · [fixture contract](../testing/fixture-contract.md) · [test strategy](../testing/test-strategy.md)
+**Related documents:** [validated product specification](../../specs/product/specs.md) · [technical plan](plan.md) · [P0 traceability matrix](../testing/traceability.md) · [P0 acceptance-test catalogue](../../specs/verification/acceptance-catalogue.md) · [fixture contract](../../specs/verification/fixture-contract.md) · [test strategy](../testing/test-strategy.md)
 
 ## Working rules
 
 1. This is a living execution backlog, not a second product specification.
 2. No implementation task may begin before **Gate A — plan approval** is passed.
 3. Each implementation slice follows TDD: specify the relevant acceptance tests first, make them pass in fixture mode, then add only the production behaviour required.
-4. A task may not expand the validated scope without changing [specs.md](specs.md).
+4. A task may not expand the validated scope without changing [specs.md](../../specs/product/specs.md).
 5. Each completed planning, quality, integration, CI/CD, deployment, performance, or incident task must update the [thesis evidence logbook](../thesis/logbook.md) and, where relevant, the [evidence index](../thesis/evidence-index.md).
 6. CI/CD workflow YAML, deployment-specific Docker/Compose configuration, secret provisioning, and Hetzner work require an owner-present, explicitly approved session. On 11 November 2026, the owner approved the narrow early `CI-01` verification workflow; it is not deployment configuration and does not mark Phase 2 or `DEV-10` complete. The local `compose.test.yml` PostGIS harness remains a test-only profile.
 7. Every task and vertical slice follows the mandatory [test-first delivery routine](delivery-routine.md): readiness, feature branch from `develop`, red-green-refactor, relevant local proof, factual evidence, commit/push, feature PR to `develop`, passed CI/Sonar checks, then a separate verified release PR from `develop` to `main`.
@@ -38,6 +38,7 @@
 | ID | Task | Specification trace | Depends on | Status | Definition of done |
 | --- | --- | --- | --- | --- | --- |
 | DOC-01 | Split the validated baseline into specification, plan, and task documents with cross-links. | All | — | Done | `specs.md`, `plan.md`, and `tasks.md` exist; the old combined baseline is no longer a competing source of truth. |
+| DOC-02 | Group product and map UI specifications, acceptance and fixture rules, and HTTP contracts under `specs/`. Keep delivery, design and evidence in `docs/`. | DOC-01, UX-01, TDD-02/03, QA-API-01 | DOC-01 | Done | Preserve wording and IDs, resolve relative links and anchors, remove stale paths and verify the copied health contract with offline tests. [Local checks](../thesis/logbook.md#doc-02) passed on `eb36357` plus the moves, including 4/4 health cases. Hosted checks pending. |
 | INF-00 | Initialise the DarkVessels source home with local Git, a classic .NET solution, repository hygiene, and project orientation. | Project foundation | DOC-01 | Done | `DarkVessels.sln`, `.gitignore`, and `README.md` exist; the local baseline is committed and contains no premature production application. |
 | THS-01 | Establish the thesis evidence logbook and evidence index. | Revised assignment focus; all P0 | DOC-01 | Done | A factual logbook template and thesis-theme evidence map exist; no runtime result is invented. |
 | THS-02 | Capture and index factual evidence continuously while the platform is planned, built, tested, deployed, and evaluated. | All | THS-01 | Ongoing | Every completed relevant task links to a logbook entry and supporting safe artefacts. |
@@ -57,7 +58,7 @@
 | ARC-04 | Design the fixture contract, live-Copernicus adapter contract, provenance model, and result-storage policy. | US-03, US-04, US-07, US-12 | TDD-03, TDD-04 | Done | Contracts define success, no-data, invalid request, auth/configuration error, rate limit, timeout, and malformed response. |
 | ARC-05 | Design authentication, organisation isolation, role permissions, configuration, secret handling, and log redaction. | US-00, US-04, US-09, US-11; FR-15, FR-18, FR-23 | TDD-02 | Done | Permissions and sensitive-data rules are testable and documented. |
 | ARC-06 | Design map/AOI validation, offer selection, simulated checkout, and result-map flows. | US-01, US-02, US-07, US-11, US-12, US-14 | TDD-02, ARC-02 | Done | Screen/endpoint flow identifies validations, errors, and needed fields without adding scope. |
-| UX-01 | Specify the map-first application shell, accessible role-aware navigation, responsive workflow panels, and no-network map fallback. | US-15; FR-25, FR-26; QR-17 | ARC-05, ARC-06 | Done | [Map-first web experience](../architecture/map-first-web-experience.md), product requirements, traceability, acceptance scenarios, and planning evidence define the visual direction and safety boundaries without claiming UI/browser implementation. |
+| UX-01 | Specify the map-first application shell, accessible role-aware navigation, responsive workflow panels, and no-network map fallback. | US-15; FR-25, FR-26; QR-17 | ARC-05, ARC-06 | Done | [Map-first web experience](../../specs/product/map-first-web-experience.md), product requirements, traceability, acceptance scenarios, and planning evidence define the visual direction and safety boundaries without claiming UI/browser implementation. |
 | ARC-07 | Design observability, health/readiness, performance measurements, deployment topology, and Hetzner verification procedure. | US-09; QR-09, QR-10, QR-13 | TDD-04 | Done | Metrics/events, checks, configuration, deployment steps, and verification evidence are defined. |
 
 ## Gate A — Plan approval

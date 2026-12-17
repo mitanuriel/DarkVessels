@@ -4,7 +4,7 @@
 **Tasks:** `TDD-04`\
 **Purpose:** Define how the acceptance catalogue becomes a small, reliable .NET test suite without making ordinary development or CI dependent on Copernicus.
 
-**Related documents:** [acceptance-test catalogue](acceptance-catalogue.md) · [fixture contract](fixture-contract.md) · [technical plan](../requirements/plan.md)
+**Related documents:** [acceptance-test catalogue](../../specs/verification/acceptance-catalogue.md) · [fixture contract](../../specs/verification/fixture-contract.md) · [technical plan](../requirements/plan.md)
 
 ## Non-negotiable test rules
 
