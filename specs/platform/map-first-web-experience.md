@@ -4,7 +4,7 @@
 **Tasks:** `UX-01`, `UX-02`, `UX-03`, `UX-04`; browser evidence `DEV-10`
 **Purpose:** Turn the product owner's map-first visual direction into an accessible, scope-safe interface specification for the existing fixture-first workflow.
 
-**Related documents:** [product specification](specs.md) · [security, UI flow, and operations design](../../docs/architecture/security-ui-operations.md) · [technical plan](../../docs/requirements/plan.md) · [acceptance catalogue](../verification/acceptance-catalogue.md)
+**Related documents:** [product specification](specs.md) · [security, UI flow, and operations design](../../docs/architecture/security-ui-operations.md) · [technical plan](plan.md) · [acceptance catalogue](../verification/acceptance-catalogue.md)
 
 ## 1. Design decision and boundaries
 

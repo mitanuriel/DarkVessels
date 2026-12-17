@@ -4,7 +4,7 @@
 **Planning context:** Solo project, approximately two months, with C#/.NET as a deliberate learning goal\
 **Purpose:** Build a small, testable, presentation-safe DarkVessels platform as a controlled case study for the final thesis/report. The platform is the means to produce credible evidence about software quality, DevOps, infrastructure, CI/CD, deployment, and operational trade-offs.
 
-**Related documents:** [validated product specification](../../specs/product/specs.md) · [task backlog](tasks.md) · [thesis evidence logbook](../thesis/logbook.md) · [thesis evidence index](../thesis/evidence-index.md)
+**Related documents:** [validated product specification](specs.md) · [task backlog](tasks.md) · [thesis evidence logbook](../../docs/thesis/logbook.md) · [thesis evidence index](../../docs/thesis/evidence-index.md)
 
 ## 1. Decision record
 
@@ -87,9 +87,9 @@ Live Copernicus remains a validated P0 requirement. Fixture mode protects the de
 
 Platform code, TDD, fixtures, and the narrow local PostGIS test profile may continue while the fixture-mode MVP is built. The project owner wants to be present for the later infrastructure work. Therefore, do **not** create or configure any CI/CD workflow YAML, deployment-specific Dockerfile/Compose file, reverse proxy/TLS configuration, secret provisioning, or Hetzner resource without an explicit owner-present session and confirmation.
 
-**Owner-approved early CI exception (11 November 2026):** In an explicit owner-present session, the owner approved a narrow GitHub Actions verification workflow before Phase 2 is complete. It runs the existing formatter, warning-free Release build, fixture-default tests, and sequential disposable PostGIS categories; it has no live credentials, deployment, image publication, or Hetzner action. This starts neither Phase 3 nor deployment work: it makes the already-implemented TDD layers regressible while the remaining Phase 2 functionality is built. The full contract and exclusions are in [the CI verification profile](../testing/ci-pipeline.md).
+**Owner-approved early CI exception (11 November 2026):** In an explicit owner-present session, the owner approved a narrow GitHub Actions verification workflow before Phase 2 is complete. It runs the existing formatter, warning-free Release build, fixture-default tests, and sequential disposable PostGIS categories; it has no live credentials, deployment, image publication, or Hetzner action. This starts neither Phase 3 nor deployment work: it makes the already-implemented TDD layers regressible while the remaining Phase 2 functionality is built. The full contract and exclusions are in [the CI verification profile](../../docs/testing/ci-pipeline.md).
 
-[`compose.test.yml`](../../compose.test.yml) is an exception only in the narrow sense that it is a disposable loopback-only test harness for the current PostGIS integration test. It is not a web/worker deployment topology and must not be extended into one before the deferred infrastructure phase. See the [local PostGIS profile](../testing/postgis-integration.md).
+[`compose.test.yml`](../../compose.test.yml) is an exception only in the narrow sense that it is a disposable loopback-only test harness for the current PostGIS integration test. It is not a web/worker deployment topology and must not be extended into one before the deferred infrastructure phase. See the [local PostGIS profile](../../docs/testing/postgis-integration.md).
 
 ## 4. Test-first development rules
 
@@ -105,7 +105,7 @@ TDD is the foundation of this plan.
 
 ### Delivery routine for every slice
 
-The project follows the mandatory [test-first delivery routine](delivery-routine.md) for every task: confirm readiness; branch from current `develop`; make the smallest relevant test red; implement and refactor to green; verify locally; record factual evidence; commit and push; validate the feature PR through CI/SonarQube Cloud; merge to `develop`; and move only a verified release PR from `develop` to `main`. CI is the independent regression gate after local TDD work; it does not replace acceptance evidence or authorise deployment.
+The project follows the mandatory [test-first delivery routine](../../docs/requirements/delivery-routine.md) for every task: confirm readiness; branch from current `develop`; make the smallest relevant test red; implement and refactor to green; verify locally; record factual evidence; commit and push; validate the feature PR through CI/SonarQube Cloud; merge to `develop`; and move only a verified release PR from `develop` to `main`. CI is the independent regression gate after local TDD work; it does not replace acceptance evidence or authorise deployment.
 
 ### Test layers
 
@@ -126,15 +126,15 @@ Before feature implementation, create and validate:
 - versioned fixtures: demo users/roles, organisations, GeoJSON AOIs, date ranges, offers, previews, markers, lifecycle outcomes, and safe error responses; and
 - a test-environment design that uses actual PostgreSQL/PostGIS where spatial/database behaviour matters.
 
-**Current Phase 0 artefacts:** [P0 traceability matrix](../testing/traceability.md), [P0 acceptance-test catalogue](../../specs/verification/acceptance-catalogue.md), [fixture contract v1](../../specs/verification/fixture-contract.md), and [test strategy](../testing/test-strategy.md). They remain the specification baseline. Selected foundation behaviour is now automated and evidenced in the logbook; the full P0 catalogue is not yet automated or passed.
+**Current Phase 0 artefacts:** [P0 traceability matrix](../../docs/testing/traceability.md), [P0 acceptance-test catalogue](../verification/acceptance-catalogue.md), [fixture contract v1](../verification/fixture-contract.md), and [test strategy](../../docs/testing/test-strategy.md). They remain the specification baseline. Selected foundation behaviour is now automated and evidenced in the logbook; the full P0 catalogue is not yet automated or passed.
 
-**Current architecture direction:** [minimal domain/lifecycle design](../architecture/minimal-domain-and-lifecycle.md), [security/UI/operations design](../architecture/security-ui-operations.md), [map-first web experience](../../specs/product/map-first-web-experience.md), and [Gate A review](../architecture/gate-a-review.md) were approved at Gate A or subsequently specified by the project owner. `UX-02` to `UX-04` now provide locally tested map-first shell, safe order-index, full-map selection composition, and client/markup contracts; the described browser, worker, security, operational, live-provider, and deployment behaviours otherwise remain implementation work rather than established runtime facts.
+**Current architecture direction:** [minimal domain/lifecycle design](../../docs/architecture/minimal-domain-and-lifecycle.md), [security/UI/operations design](../../docs/architecture/security-ui-operations.md), [map-first web experience](map-first-web-experience.md), and [Gate A review](../../docs/architecture/gate-a-review.md) were approved at Gate A or subsequently specified by the project owner. `UX-02` to `UX-04` now provide locally tested map-first shell, safe order-index, full-map selection composition, and client/markup contracts; the described browser, worker, security, operational, live-provider, and deployment behaviours otherwise remain implementation work rather than established runtime facts.
 
 ## 5. Progressive delivery plan
 
 Each phase has a clear outcome. We do not start the next phase merely because time has passed.
 
-Each phase exit also requires a factual entry in the [thesis evidence logbook](../thesis/logbook.md) and a link from the [evidence index](../thesis/evidence-index.md). A planned activity is not an observed result.
+Each phase exit also requires a factual entry in the [thesis evidence logbook](../../docs/thesis/logbook.md) and a link from the [evidence index](../../docs/thesis/evidence-index.md). A planned activity is not an observed result.
 
 ### Phase 0 — Test-first design (no production behaviour)
 
@@ -176,7 +176,7 @@ Continue with .NET only when all four statements are true:
 
 If the gate fails, make the Django pivot decision **then**, while the reusable specification/scenarios/fixtures still preserve most planning work. Do not wait for a late rewrite.
 
-**Foundation safety-gate result (3 November 2026): Passed — continue with .NET for the fixture-mode MVP.** The four narrow proofs are: (1) a `DateRange` TDD slice ([`LOG-2026-11-02-07`](../thesis/logbook.md#log-2026-11-02-07--gate-a-approved-and-first-daterange-tdd-slice-completed)); (2) real PostGIS AOI persistence ([`LOG-2026-11-02-09`](../thesis/logbook.md#log-2026-11-02-09--real-postgis-aoi-persistence-proven-with-an-explicit-local-profile)); (3) fixture processor/persistence `no_data` ([`LOG-2026-11-03-01`](../thesis/logbook.md#log-2026-11-03-01--fixture-processor-persists-a-deterministic-no_data-outcome)); and (4) persisted buyer/analyst resource filtering ([`LOG-2026-11-03-02`](../thesis/logbook.md#log-2026-11-03-02--persisted-access-proof-completes-the-net-foundation-safety-gate)). This is a feasibility and learning-risk decision only. It does **not** prove Identity/session authentication, a hosted worker, atomic concurrent claiming, the complete P0 workflow, migrations, live Copernicus, CI/CD, or Hetzner deployment.
+**Foundation safety-gate result (3 November 2026): Passed — continue with .NET for the fixture-mode MVP.** The four narrow proofs are: (1) a `DateRange` TDD slice ([`LOG-2026-11-02-07`](../../docs/thesis/logbook.md#log-2026-11-02-07--gate-a-approved-and-first-daterange-tdd-slice-completed)); (2) real PostGIS AOI persistence ([`LOG-2026-11-02-09`](../../docs/thesis/logbook.md#log-2026-11-02-09--real-postgis-aoi-persistence-proven-with-an-explicit-local-profile)); (3) fixture processor/persistence `no_data` ([`LOG-2026-11-03-01`](../../docs/thesis/logbook.md#log-2026-11-03-01--fixture-processor-persists-a-deterministic-no_data-outcome)); and (4) persisted buyer/analyst resource filtering ([`LOG-2026-11-03-02`](../../docs/thesis/logbook.md#log-2026-11-03-02--persisted-access-proof-completes-the-net-foundation-safety-gate)). This is a feasibility and learning-risk decision only. It does **not** prove Identity/session authentication, a hosted worker, atomic concurrent claiming, the complete P0 workflow, migrations, live Copernicus, CI/CD, or Hetzner deployment.
 
 ### Phase 2 — Fixture-mode MVP vertical slices
 
@@ -203,7 +203,7 @@ For every row, write/extend the acceptance and automated tests first, then imple
 
 **`DEV-08D` update (17 November 2026):** The terminal performance-evidence record now retains an observed queue age only when the persisted sequence-zero `Queued` event precedes the durable `Acquiring` claim. The existing live provider seam already records its monotonic acquisition duration when available; it now records explicit `0` automatic retries because the current worker has no retry scheduler. The protected comparison report keeps these values nullable and renders unavailable history/fixture timing as `Unavailable`, never as an estimate or zero. A fifth migration adds only nullable columns and refuses a downgrade that would discard recorded queue/retry values. This remains controlled/synthetic evidence and does not implement retry policy, queue scheduling, a live provider probe, deployed telemetry, or a benchmark.
 
-**Architecture and contract review:** Document the integrated application in the [as-is dependency graph](../architecture/as-is-dependency-graph.md), separating direct .NET project references from local Compose service relationships. Keep a [source-controlled OpenAPI 3.0 description](../../specs/contracts/operational-health.openapi.json) of the two existing health GET operations. Verify path, method, status, JSON shape, and safe vocabulary against the built application with fixtures and controlled readiness outcomes. Do not serve Swagger/OpenAPI, change production routes or middleware, add a runtime dependency, or make live calls.
+**Architecture and contract review:** Document the integrated application in the [as-is dependency graph](../../docs/architecture/as-is-dependency-graph.md), separating direct .NET project references from local Compose service relationships. Keep a [source-controlled OpenAPI 3.0 description](../contracts/operational-health.openapi.json) of the two existing health GET operations. Verify path, method, status, JSON shape, and safe vocabulary against the built application with fixtures and controlled readiness outcomes. Do not serve Swagger/OpenAPI, change production routes or middleware, add a runtime dependency, or make live calls.
 
 **`DEV-08` completion update (18 November 2026):** The four bounded operations scenarios are complete. `AT-OPS-01` proves an operator-only correlated lifecycle projection, `AT-OPS-02` proves controlled diagnostic redaction-by-dropping, `AT-OPS-03` proves separate Web liveness and database/worker readiness, and `AT-OPS-04` proves observed-or-unavailable lifecycle evidence. Their feature PRs passed the hosted verification and quality gates, including the disposable PostGIS categories. This completes the P0 operations slice, not provider-specific readiness, multi-worker composition, deployed telemetry, or deployment.
 
@@ -232,7 +232,7 @@ The [QA-MUT-01 pilot](#qa-mut-01) measures sensitivity to date validation change
 
 **Exit criterion:** The P0 fixture flow can be demonstrated from a clean, repeatable deployment with evidence for tests, roles, lifecycle, and operations.
 
-**`UX-01`/`UX-02` update (12 November 2026):** The project owner requested a full-page map-first experience with compact navigation. The resulting [map-first web experience](../../specs/product/map-first-web-experience.md) specifies and now locally implements a public global map overview, an always-discoverable menu, role-aware rendered links, responsive workflow/map styling, fixture/simulated labelling, and no-JavaScript/tile fallback text. It does not add a browser live-mode control, an order browser for operators, a generic checkout path, external data access, or browser-test evidence.
+**`UX-01`/`UX-02` update (12 November 2026):** The project owner requested a full-page map-first experience with compact navigation. The resulting [map-first web experience](map-first-web-experience.md) specifies and now locally implements a public global map overview, an always-discoverable menu, role-aware rendered links, responsive workflow/map styling, fixture/simulated labelling, and no-JavaScript/tile fallback text. It does not add a browser live-mode control, an order browser for operators, a generic checkout path, external data access, or browser-test evidence.
 
 **`UX-03` update (12 November 2026):** The now-implemented protected `/orders` index reuses the canonical `RequestingUser` and `PurchaseOrderReadService` visibility boundary. Buyer receives only own summaries; Maritime Analyst receives same-organisation summaries; Platform Operator receives neither the route nor an order-navigation link. The index projects only an order link, collection, fixture source mode, lifecycle state, and acquisition timestamp. It adds no owner/organisation/selection/confirmation/correlation/preview data, generic checkout, bulk action, or browser proof; controlled browser and viewport evidence remain `DEV-10`.
 
@@ -276,7 +276,7 @@ The [QA-MUT-01 pilot](#qa-mut-01) measures sensitivity to date validation change
 
 **Exit criterion:** A bounded live order either produces a provenance-labelled preview or a correct safe terminal outcome. The fixture demo remains unaffected if the provider is unavailable.
 
-**Outbound contract review:** The separate [outbound OpenAPI projection](../../specs/contracts/copernicus-sentinel-hub.openapi.yaml) documents only the Copernicus Data Space operations the bounded adapter calls when explicitly enabled. Check the projection against the adapter, offline tests and official provider references. Distinguish the adapter’s own limits and outcome mapping from vendor guarantees. Do not register the adapter, enable live mode, change authentication, or access the provider.
+**Outbound contract review:** The separate [outbound OpenAPI projection](../contracts/copernicus-sentinel-hub.openapi.yaml) documents only the Copernicus Data Space operations the bounded adapter calls when explicitly enabled. Check the projection against the adapter, offline tests and official provider references. Distinguish the adapter’s own limits and outcome mapping from vendor guarantees. Do not register the adapter, enable live mode, change authentication, or access the provider.
 
 ### Phase 5 — Follow-up scope only if time remains
 
@@ -336,7 +336,7 @@ DarkVessels retains the principles but removes the historical product-specific c
 
 ## 9. Reference material
 
-- [Validated product specification](../../specs/product/specs.md)
+- [Validated product specification](specs.md)
 - [Task backlog](tasks.md)
 - [Historic thesis](/Users/elinakamby/Downloads/docs/Hovedopgave_Elina_Kamby.pdf)
 - [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)
@@ -347,4 +347,4 @@ DarkVessels retains the principles but removes the historical product-specific c
 
 ## QA-MUT-01
 
-Run the [diagnostic specification](../testing/test-strategy.md#qa-mut-01) with an opt-in local runner, isolated tool directory and exact Domain-relative mutation filter. Use the existing Domain.Tests project, retain local reports and index reviewed evidence. [Task and verification](tasks.md#qa-mut-01)
+Run the [diagnostic specification](../../docs/testing/test-strategy.md#qa-mut-01) with an opt-in local runner, isolated tool directory and exact Domain-relative mutation filter. Use the existing Domain.Tests project, retain local reports and index reviewed evidence. [Task and verification](tasks.md#qa-mut-01)

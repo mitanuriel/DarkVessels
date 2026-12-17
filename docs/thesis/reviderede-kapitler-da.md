@@ -80,7 +80,7 @@ Arbejdet viser, at DevOps i denne sammenhæng handler om mere end automatisering
 
 ## Kilder i repositoryet
 
-- `specs/product/specs.md` og `docs/requirements/plan.md` for funktionel afgrænsning og planlagt arbejde.
+- `specs/platform/specs.md` og `specs/platform/plan.md` for funktionel afgrænsning og planlagt arbejde.
 - `docs/architecture/minimal-domain-and-lifecycle.md` og `docs/architecture/containerized-runtime.md` for arkitektur og runtime.
 - `specs/verification/acceptance-catalogue.md`, `docs/testing/traceability.md` og `docs/testing/postgis-integration.md` for testgrundlag.
 - `docs/thesis/evidence-index.md` og `docs/thesis/logbook.md` for verificerede resultater, begrænsninger og miljø.

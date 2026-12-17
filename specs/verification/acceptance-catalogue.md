@@ -3,7 +3,7 @@
 **Status:** Specified — selected foundation behaviour is automated and executed; the full P0 catalogue remains pending\
 **Purpose:** Define the testable behaviour before production code is created. This is the source catalogue for later C# domain, integration, browser, and opt-in live tests.
 
-**Related documents:** [product specification](../product/specs.md) · [traceability matrix](../../docs/testing/traceability.md) · [technical plan](../../docs/requirements/plan.md)
+**Related documents:** [product specification](../platform/specs.md) · [traceability matrix](../../docs/testing/traceability.md) · [technical plan](../platform/plan.md)
 
 ## Test policy
 

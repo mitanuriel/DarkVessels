@@ -3,7 +3,7 @@
 **Status:** Active evidence map — local and hosted CI/SonarQube, bounded live catalogue/preview results, synthetic-provider live-result persistence, explicit nullable performance evidence and protected comparison reporting, bounded unregistered transient-retry scheduling, private staging-retention automation, narrow orphan-preview compensation, protected source-aware presentation seams, guarded operational-schema evolution, and a locally/hosted-CI verified container topology recorded; no customer live-order, actual live-preview delivery, composed retention service, production upgrade, remote deployment, or Hetzner result claimed\
 **Purpose:** Map the final thesis/report themes to the evidence that must be collected while the isolated mock/test environment is planned, built, tested, deployed, and evaluated.
 
-**Related documents:** [evidence logbook](logbook.md) · [product specification](../../specs/product/specs.md) · [technical plan](../requirements/plan.md) · [task backlog](../requirements/tasks.md)
+**Related documents:** [evidence logbook](logbook.md) · [product specification](../../specs/platform/specs.md) · [technical plan](../../specs/platform/plan.md) · [task backlog](../../specs/platform/tasks.md)
 
 ## Evidence map
 

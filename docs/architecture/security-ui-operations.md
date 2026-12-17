@@ -4,7 +4,7 @@
 **Tasks:** `ARC-05`, `ARC-06`, `ARC-07`\
 **Purpose:** Keep the web workflow, security boundary, and DevOps evidence small enough for a solo project while preserving the validated P0 behaviour.
 
-**Related documents:** [product specification](../../specs/product/specs.md) · [minimal domain/lifecycle design](minimal-domain-and-lifecycle.md) · [map-first web experience](../../specs/product/map-first-web-experience.md) · [test strategy](../testing/test-strategy.md)
+**Related documents:** [product specification](../../specs/platform/specs.md) · [minimal domain/lifecycle design](minimal-domain-and-lifecycle.md) · [map-first web experience](../../specs/platform/map-first-web-experience.md) · [test strategy](../testing/test-strategy.md)
 
 ## Authentication, roles, and ownership
 
@@ -104,7 +104,7 @@ For stable browser tests, the result page exposes fixture marker coordinates and
 
 ### Map-first shell refinement
 
-The [map-first web experience](../../specs/product/map-first-web-experience.md) refines this workflow into a full-viewport world-map shell with compact, accessible upper-corner navigation and responsive workflow panels. It preserves the route and access model above: the public home contains no protected data, a generic “purchase” link cannot bypass selection/offer validation, and the Buyer/Analyst `/orders` index uses its own ownership-filtered server-side projection. Platform Operators remain limited to safe operations/health context and receive no customer-record browser.
+The [map-first web experience](../../specs/platform/map-first-web-experience.md) refines this workflow into a full-viewport world-map shell with compact, accessible upper-corner navigation and responsive workflow panels. It preserves the route and access model above: the public home contains no protected data, a generic “purchase” link cannot bypass selection/offer validation, and the Buyer/Analyst `/orders` index uses its own ownership-filtered server-side projection. Platform Operators remain limited to safe operations/health context and receive no customer-record browser.
 
 The shared layout, stylesheet, menu disclosure, map/panel composition, and no-network tile fallback are now locally implemented. `DEV-02B` adds the separately gated fixture-demo account route and public registration links; it does not widen customer data access or create production identity capability. Browser accessibility evidence remains later implementation work; local server-rendered/contract-test evidence is not a claim of browser, screen-reader, responsive, visual, or deployment proof.
 

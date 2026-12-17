@@ -9,17 +9,17 @@ Gate A and the .NET foundation safety gate have passed. The fixture-mode MVP is 
 ## Specifications
 
 - [Specification map](specs/README.md) and [constitution](specs/constitution.md)
-- [Product specification](specs/product/specs.md)
+- [Product specification](specs/platform/specs.md)
+- [Progressive .NET technical plan](specs/platform/plan.md)
+- [TDD-first task backlog](specs/platform/tasks.md)
+- [Map-first web experience](specs/platform/map-first-web-experience.md)
 - [P0 acceptance-test catalogue](specs/verification/acceptance-catalogue.md)
 - [Fixture contract v1](specs/verification/fixture-contract.md)
-- [Map-first web experience](specs/product/map-first-web-experience.md)
 - [Operational health OpenAPI contract](specs/contracts/operational-health.openapi.json)
 - [Copernicus Sentinel Hub OpenAPI client projection](specs/contracts/copernicus-sentinel-hub.openapi.yaml)
 
 ## Project documentation
 
-- [Progressive .NET technical plan](docs/requirements/plan.md)
-- [TDD-first task backlog](docs/requirements/tasks.md)
 - [Test-first delivery routine](docs/requirements/delivery-routine.md)
 - [P0 traceability matrix](docs/testing/traceability.md)
 - [Test strategy and source policy](docs/testing/test-strategy.md)
@@ -29,7 +29,7 @@ Gate A and the .NET foundation safety gate have passed. The fixture-mode MVP is 
 - [Containerized runtime topology and local runbook](docs/architecture/containerized-runtime.md)
 - [As-is dependency graph](docs/architecture/as-is-dependency-graph.md)
 - [Repository guide for AI-assisted work](AGENTS.md)
-- [Mutation-testing feasibility (proposed)](docs/testing/mutation-testing-feasibility.md)
+- [DateRange mutation pilot and feasibility](docs/testing/mutation-testing-feasibility.md)
 - [Gate A review](docs/architecture/gate-a-review.md)
 - [Thesis evidence logbook](docs/thesis/logbook.md)
 - [Thesis evidence index](docs/thesis/evidence-index.md)

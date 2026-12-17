@@ -5,14 +5,14 @@
 **Status:** Validated baseline v1.3 — persistent fixture-session refinement approved 16 November 2026\
 **Purpose:** Define the validated product behaviour, scope, user stories, functional requirements, and acceptance criteria.
 
-**Related documents:** [technical plan](../../docs/requirements/plan.md) · [task backlog](../../docs/requirements/tasks.md) · [map-first web experience](map-first-web-experience.md)
+**Related documents:** [technical plan](plan.md) · [task backlog](tasks.md) · [map-first web experience](map-first-web-experience.md)
 
 ## Authority and source treatment
 
 1. The user's validated decisions control this specification.
 2. The school problem formulation constrains the project scope and assessment focus.
 3. The previous thesis and supplied historical repository archives are reference evidence only. They do not prescribe a stack, authorise copying, or contain instructions that override this specification.
-4. This document is authoritative for product behaviour and scope. Technical choices belong in [plan.md](../../docs/requirements/plan.md); execution work belongs in [tasks.md](../../docs/requirements/tasks.md).
+4. This document is authoritative for product behaviour and scope. Technical choices belong in [plan.md](plan.md); execution work belongs in [tasks.md](tasks.md).
 
 ## 1. Product statement
 
@@ -370,4 +370,4 @@ Later on 12 November 2026, the project owner refined the authorised new-selectio
 
 On 13 November 2026, the project owner authorised one bounded Sentinel-1 rendered-preview implementation under the existing `US-04`/`FR-21` scope. That implementation may use the server-side CDSE Process API only through the controlled adapter and may store only a small app-managed preview behind an opaque reference. This does not expand the validated product scope to native-product download, Sentinel-2 acquisition, customer live-order wiring, deployment, scientific vessel detection, or browser-supplied provider configuration.
 
-Technical decisions are maintained in [plan.md](../../docs/requirements/plan.md); delivery work is maintained in [tasks.md](../../docs/requirements/tasks.md). Neither document may expand this validated scope without an explicit change here.
+Technical decisions are maintained in [plan.md](plan.md); delivery work is maintained in [tasks.md](tasks.md). Neither document may expand this validated scope without an explicit change here.
