@@ -3,7 +3,7 @@
 **Status:** Planning backlog\
 **Purpose:** Track the work needed to turn the validated specification into a tested, deployable MVP.
 
-**Related documents:** [validated product specification](specs.md) · [technical plan](plan.md) · [P0 traceability matrix](../testing/traceability.md) · [P0 acceptance-test catalogue](../testing/acceptance-catalogue.md) · [fixture contract](../testing/fixture-contract.md) · [test strategy](../testing/test-strategy.md)
+**Related documents:** [validated product specification](specs.md) · [technical plan](plan.md) · [P0 traceability matrix](../../docs/testing/traceability.md) · [P0 acceptance-test catalogue](../verification/acceptance-catalogue.md) · [fixture contract](../verification/fixture-contract.md) · [test strategy](../../docs/testing/test-strategy.md)
 
 ## Working rules
 
@@ -11,13 +11,13 @@
 2. No implementation task may begin before **Gate A — plan approval** is passed.
 3. Each implementation slice follows TDD: specify the relevant acceptance tests first, make them pass in fixture mode, then add only the production behaviour required.
 4. A task may not expand the validated scope without changing [specs.md](specs.md).
-5. Each completed planning, quality, integration, CI/CD, deployment, performance, or incident task must update the [thesis evidence logbook](../thesis/logbook.md) and, where relevant, the [evidence index](../thesis/evidence-index.md).
+5. Each completed planning, quality, integration, CI/CD, deployment, performance, or incident task must update the [thesis evidence logbook](../../docs/thesis/logbook.md) and, where relevant, the [evidence index](../../docs/thesis/evidence-index.md).
 6. CI/CD workflow YAML, deployment-specific Docker/Compose configuration, secret provisioning, and Hetzner work require an owner-present, explicitly approved session. On 11 November 2026, the owner approved the narrow early `CI-01` verification workflow; it is not deployment configuration and does not mark Phase 2 or `DEV-10` complete. The local `compose.test.yml` PostGIS harness remains a test-only profile.
-7. Every task and vertical slice follows the mandatory [test-first delivery routine](delivery-routine.md): readiness, feature branch from `develop`, red-green-refactor, relevant local proof, factual evidence, commit/push, feature PR to `develop`, passed CI/Sonar checks, then a separate verified release PR from `develop` to `main`.
+7. Every task and vertical slice follows the mandatory [test-first delivery routine](../../docs/requirements/delivery-routine.md): readiness, feature branch from `develop`, red-green-refactor, relevant local proof, factual evidence, commit/push, feature PR to `develop`, passed CI/Sonar checks, then a separate verified release PR from `develop` to `main`.
 
 ## Identity security maintenance
 
-`SEC-ID-01` (QR-16, QR-07) — Local verification passed for the Identity 10.0.16 patch. [Audit and regression evidence](../thesis/logbook.md#sec-id-01).
+`SEC-ID-01` (QR-16, QR-07) — Local verification passed for the Identity 10.0.16 patch. [Audit and regression evidence](../../docs/thesis/logbook.md#sec-id-01).
 
 ## Status legend
 
@@ -38,6 +38,8 @@
 | ID | Task | Specification trace | Depends on | Status | Definition of done |
 | --- | --- | --- | --- | --- | --- |
 | DOC-01 | Split the validated baseline into specification, plan, and task documents with cross-links. | All | — | Done | `specs.md`, `plan.md`, and `tasks.md` exist; the old combined baseline is no longer a competing source of truth. |
+| DOC-02 | Group product and map UI specifications, acceptance and fixture rules, and HTTP contracts under `specs/`. Keep delivery, design and evidence in `docs/`. | DOC-01, UX-01, TDD-02/03, QA-API-01 | DOC-01 | Done | Preserve wording and IDs, resolve relative links and anchors, remove stale paths and verify the copied health contract with offline tests. [Local checks](../../docs/thesis/logbook.md#doc-02) passed on `eb36357` plus the moves, including 4/4 health cases. Hosted checks pending. |
+| DOC-03 | Keep the existing specification, plan and tasks in `specs/active/`. Index significant new features in numbered `specs/changes/` folders with creation dates in the metadata. | DOC-02 | DOC-02 | Done | Preserve the existing documents and IDs. [Local verification](../../docs/thesis/logbook.md#doc-03) against `8fbe134` passed for links, DateRange pilot references, Release build and all four health cases. |
 | INF-00 | Initialise the DarkVessels source home with local Git, a classic .NET solution, repository hygiene, and project orientation. | Project foundation | DOC-01 | Done | `DarkVessels.sln`, `.gitignore`, and `README.md` exist; the local baseline is committed and contains no premature production application. |
 | THS-01 | Establish the thesis evidence logbook and evidence index. | Revised assignment focus; all P0 | DOC-01 | Done | A factual logbook template and thesis-theme evidence map exist; no runtime result is invented. |
 | THS-02 | Capture and index factual evidence continuously while the platform is planned, built, tested, deployed, and evaluated. | All | THS-01 | Ongoing | Every completed relevant task links to a logbook entry and supporting safe artefacts. |
@@ -57,7 +59,7 @@
 | ARC-04 | Design the fixture contract, live-Copernicus adapter contract, provenance model, and result-storage policy. | US-03, US-04, US-07, US-12 | TDD-03, TDD-04 | Done | Contracts define success, no-data, invalid request, auth/configuration error, rate limit, timeout, and malformed response. |
 | ARC-05 | Design authentication, organisation isolation, role permissions, configuration, secret handling, and log redaction. | US-00, US-04, US-09, US-11; FR-15, FR-18, FR-23 | TDD-02 | Done | Permissions and sensitive-data rules are testable and documented. |
 | ARC-06 | Design map/AOI validation, offer selection, simulated checkout, and result-map flows. | US-01, US-02, US-07, US-11, US-12, US-14 | TDD-02, ARC-02 | Done | Screen/endpoint flow identifies validations, errors, and needed fields without adding scope. |
-| UX-01 | Specify the map-first application shell, accessible role-aware navigation, responsive workflow panels, and no-network map fallback. | US-15; FR-25, FR-26; QR-17 | ARC-05, ARC-06 | Done | [Map-first web experience](../architecture/map-first-web-experience.md), product requirements, traceability, acceptance scenarios, and planning evidence define the visual direction and safety boundaries without claiming UI/browser implementation. |
+| UX-01 | Specify the map-first application shell, accessible role-aware navigation, responsive workflow panels, and no-network map fallback. | US-15; FR-25, FR-26; QR-17 | ARC-05, ARC-06 | Done | [Map-first web experience](map-first-web-experience.md), product requirements, traceability, acceptance scenarios, and planning evidence define the visual direction and safety boundaries without claiming UI/browser implementation. |
 | ARC-07 | Design observability, health/readiness, performance measurements, deployment topology, and Hetzner verification procedure. | US-09; QR-09, QR-10, QR-13 | TDD-04 | Done | Metrics/events, checks, configuration, deployment steps, and verification evidence are defined. |
 
 ## Gate A — Plan approval
@@ -70,7 +72,7 @@ Implementation begins only after these are approved:
 4. security and organisation-boundary design; and
 5. deployment and operational-evidence plan.
 
-Gate A was approved by the project owner on 2 November 2026. The approval record is in [Gate A review](../architecture/gate-a-review.md).
+Gate A was approved by the project owner on 2 November 2026. The approval record is in [Gate A review](../../docs/architecture/gate-a-review.md).
 
 ## Phase 2 — P0 MVP implementation slices
 
@@ -112,7 +114,7 @@ All tasks below are blocked until Gate A passes. Their ordering is intentional: 
 | QA-ARCH-01 | Document the as-is application dependency graph. | QR-07; architecture evidence | Integrated application baseline | Done | Label the baseline; reconcile every direct .NET project reference and distinguish runtime service relationships from build edges. |
 | QA-API-01 | Describe and verify the existing operational HTTP contract. | US-09; FR-16; QR-07; AT-OPS-03 | DEV-08C | Done | A checked-in contract describes only the two anonymous health probes; tests compare liveness 200 and readiness 200/503 status, JSON shape, and safe vocabulary. No runtime change or live calls. |
 | QA-CDSE-01 | Document the bounded outbound Copernicus HTTP contract separately. | US-04; FR-21; QR-07 | DEV-09D; DEV-09E | Done | The client projection matches the three existing adapter operations, documents source and local bounds, and is verified offline without enabling provider use. |
-| QA-AGENT-01 | Document repository instructions for AI contributors. | Process only, QR-07 and QR-16 | Test-first delivery routine | Done | Root `AGENTS.md` preserves spec-first TDD and evidence requirements. Agents may merge verified feature PRs into `develop`. Only the repository owner may open and merge release PRs into `main`. See [local review](../thesis/logbook.md#log-2026-12-17-02). |
+| QA-AGENT-01 | Document repository instructions for AI contributors. | Process only, QR-07 and QR-16 | Test-first delivery routine | Done | Root `AGENTS.md` preserves spec-first TDD and evidence requirements. Agents may merge verified feature PRs into `develop`. Only the repository owner may open and merge release PRs into `main`. See [local review](../../docs/thesis/logbook.md#log-2026-12-17-02). |
 | QA-MUT-01 | [Evaluate DateRange test sensitivity](#qa-mut-01). | FR-02, QR-01, QR-03, QR-07 | Existing Domain tests | Done (local diagnostic) | Verify file scope in reports and review survivors against the inclusive date rules. |
 
 ## Deliberate follow-up backlog
@@ -156,8 +158,8 @@ An implementation task is done when:
 
 ## QA-MUT-01
 
-**Diagnostic run complete with a generation limitation.** [Criteria and reproduction](../testing/test-strategy.md#qa-mut-01) · [Plan](plan.md#qa-mut-01) · [Results and skipped checks](../thesis/logbook.md#qa-mut-01). On base `99664cc`, `python3 scripts/date-range-mutation.py` passed 99 then 100 tests. The new single-day assertion caught one survivor (17 then 18 killed of 20 tested). Only DateRange had reported mutants. Stryker generated project-wide candidates before filtering. Formatting and Release build passed for Domain.Tests.
+**Diagnostic run complete with a generation limitation.** [Criteria and reproduction](../../docs/testing/test-strategy.md#qa-mut-01) · [Plan](plan.md#qa-mut-01) · [Results and skipped checks](../../docs/thesis/logbook.md#qa-mut-01). On base `99664cc`, `python3 scripts/date-range-mutation.py` passed 99 then 100 tests. The new single-day assertion caught one survivor (17 then 18 killed of 20 tested). Only DateRange had reported mutants. Stryker generated project-wide candidates before filtering. Formatting and Release build passed for Domain.Tests.
 
-Integration verification on `210fd99` (base `eb36357`) repeated the post-test pilot in 24.0 seconds with 18/20 killed. Audited restore, formatting, strict Release build and 518 default tests passed. See the [commands and scope limits](../thesis/logbook.md#integration-verification-on-develop-base-eb36357).
+Integration verification on `210fd99` (base `eb36357`) repeated the post-test pilot in 24.0 seconds with 18/20 killed. Audited restore, formatting, strict Release build and 518 default tests passed. See the [commands and scope limits](../../docs/thesis/logbook.md#integration-verification-on-develop-base-eb36357).
 
-[PR #63](https://github.com/mitanuriel/DarkVessels/pull/63) follow-up at `55f2745`: 10 offline Python tests passed. The Sonar workflow now collects Python coverage. A separate local pilot reproduced 18/20 in 17.4 seconds. [Evidence](../thesis/logbook.md#python-runner-coverage)
+[PR #63](https://github.com/mitanuriel/DarkVessels/pull/63) follow-up at `55f2745`: 10 offline Python tests passed. The Sonar workflow now collects Python coverage. A separate local pilot reproduced 18/20 in 17.4 seconds. [Evidence](../../docs/thesis/logbook.md#python-runner-coverage)

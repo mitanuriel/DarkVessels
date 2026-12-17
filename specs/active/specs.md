@@ -5,7 +5,7 @@
 **Status:** Validated baseline v1.3 — persistent fixture-session refinement approved 16 November 2026\
 **Purpose:** Define the validated product behaviour, scope, user stories, functional requirements, and acceptance criteria.
 
-**Related documents:** [technical plan](plan.md) · [task backlog](tasks.md) · [map-first web experience](../architecture/map-first-web-experience.md)
+**Related documents:** [technical plan](plan.md) · [task backlog](tasks.md) · [map-first web experience](map-first-web-experience.md)
 
 ## Authority and source treatment
 
@@ -360,7 +360,7 @@ Drawing markers on a map is small, normal web-application work. Producing a **cr
 
 The product requirements baseline was validated by the project owner on 29 October 2026. This confirms the P0 stories, their acceptance criteria, the performance experiment, and the MVP boundary described in this document.
 
-On 12 November 2026, the project owner requested a map-first full-page experience with compact navigation. `US-15`, `FR-25`, `FR-26`, and `QR-17` record that refinement together with the detailed [map-first web experience](../architecture/map-first-web-experience.md). The same-day `UX-02` slice implements the shared Razor shell, responsive stylesheet, role-safe rendered navigation, and local markup/client contracts. It is not evidence of browser viewport behaviour, keyboard or screen-reader execution, contrast evaluation, external tile availability, deployment, hosted CI, or a completed accessibility evaluation.
+On 12 November 2026, the project owner requested a map-first full-page experience with compact navigation. `US-15`, `FR-25`, `FR-26`, and `QR-17` record that refinement together with the detailed [map-first web experience](map-first-web-experience.md). The same-day `UX-02` slice implements the shared Razor shell, responsive stylesheet, role-safe rendered navigation, and local markup/client contracts. It is not evidence of browser viewport behaviour, keyboard or screen-reader execution, contrast evaluation, external tile availability, deployment, hosted CI, or a completed accessibility evaluation.
 
 Later on 12 November 2026, the project owner approved the narrow `US-16`/`FR-27` scope change: an explicitly configured fixture-demo registration path may create a Buyer-only account with a server-generated private organisation identifier and send that user to the existing protected map workflow. It is not approval for production/open registration, email verification, password recovery, lockout, invitations, role administration, SSO, or a deployment identity schema.
 

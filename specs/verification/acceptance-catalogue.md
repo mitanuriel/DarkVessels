@@ -3,7 +3,7 @@
 **Status:** Specified — selected foundation behaviour is automated and executed; the full P0 catalogue remains pending\
 **Purpose:** Define the testable behaviour before production code is created. This is the source catalogue for later C# domain, integration, browser, and opt-in live tests.
 
-**Related documents:** [product specification](../requirements/specs.md) · [traceability matrix](traceability.md) · [technical plan](../requirements/plan.md)
+**Related documents:** [product specification](../active/specs.md) · [traceability matrix](../../docs/testing/traceability.md) · [technical plan](../active/plan.md)
 
 ## Test policy
 
@@ -483,7 +483,7 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** health or readiness is requested.\
 **Then** `/health/live` remains a successful Web-process response while `/health/ready` reports the `database` and `worker` dependency status separately and returns `503` until both are healthy. The response contains only fixed status strings. Fixture/live-disabled mode does not contact a provider; live-provider availability remains `DEV-09` work.
 
-**Contract evidence (`QA-API-01`):** The [static OpenAPI description](../architecture/operational-health.openapi.json) is compared with the real Web endpoints using anonymous fixture HTTP and deterministic readiness checks. This protects the JSON response shape and status codes, but does not replace the real PostGIS tests.
+**Contract evidence (`QA-API-01`):** The [static OpenAPI description](../contracts/operational-health.openapi.json) is compared with the real Web endpoints using anonymous fixture HTTP and deterministic readiness checks. This protects the JSON response shape and status codes, but does not replace the real PostGIS tests.
 
 ### AT-OPS-04 — Preserve measured lifecycle timing without inventing fixture performance
 
