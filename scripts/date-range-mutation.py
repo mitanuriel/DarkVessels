@@ -19,7 +19,7 @@ config.write_text('<configuration><packageSources><clear/>'
                   '<add key="nuget.org" value="https://api.nuget.org/v3/index.json"/>'
                   '</packageSources></configuration>')
 os.environ.update(NUGET_HTTP_CACHE_PATH=str(scratch / "http"),
-                  RestoreConfigFile=str(config), NuGetAudit="false",
+                  RestoreConfigFile=str(config), NuGetAudit="true",
                   DOTNET_CLI_TELEMETRY_OPTOUT="1")
 # Keep the tool outside cloud-synced Documents on macOS.
 version = "5.0.0"
@@ -38,7 +38,7 @@ if not stryker.exists():
            "--tool-path", tools, "--configfile", config,
            env=dict(os.environ, NUGET_PACKAGES=str(cache / "packages")))
 if not (tools / ".store/dotnet-stryker" / version).is_dir():
-    raise SystemExit("Unexpected local tool version. Use a fresh worktree.")
+    raise SystemExit("Unexpected local tool version. Check the versioned tool cache.")
 
 dotnet("restore", "--configfile", config)
 dotnet("test", "-c", "Release", "--no-restore")

@@ -65,3 +65,6 @@ The final thesis/report will be drafted from the logbook and evidence index afte
 - planned architecture from implemented behaviour;
 - fixture-mode evidence from live-Copernicus evidence; and
 - measured results from interpretation or future-work recommendations.
+
+
+**Architecture and contract review:** [`LOG-2026-12-17-01`](logbook.md#log-2026-12-17-01--architecture-and-http-contracts-reviewed) records the verified project-reference graph, operational health contract red/green test, separate outbound CDSE projection, agent guidance, and research-only mutation proposal. No new runtime or external result is claimed.

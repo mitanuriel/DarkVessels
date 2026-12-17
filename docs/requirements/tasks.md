@@ -15,6 +15,10 @@
 6. CI/CD workflow YAML, deployment-specific Docker/Compose configuration, secret provisioning, and Hetzner work require an owner-present, explicitly approved session. On 11 November 2026, the owner approved the narrow early `CI-01` verification workflow; it is not deployment configuration and does not mark Phase 2 or `DEV-10` complete. The local `compose.test.yml` PostGIS harness remains a test-only profile.
 7. Every task and vertical slice follows the mandatory [test-first delivery routine](delivery-routine.md): readiness, feature branch from `develop`, red-green-refactor, relevant local proof, factual evidence, commit/push, feature PR to `develop`, passed CI/Sonar checks, then a separate verified release PR from `develop` to `main`.
 
+## Identity security maintenance
+
+`SEC-ID-01` (QR-16, QR-07) — Local verification passed for the Identity 10.0.16 patch. [Audit and regression evidence](../thesis/logbook.md#sec-id-01).
+
 ## Status legend
 
 | Status | Meaning |
@@ -100,6 +104,16 @@ All tasks below are blocked until Gate A passes. Their ordering is intentional: 
 | --- | --- | --- | --- | --- | --- |
 | CI-01 | Add the early GitHub Actions verification gate for the implemented TDD layers. | QR-01 to QR-05, QR-07, QR-12, QR-14, QR-16 | TDD-04; owner approval | In progress | `ci.yml` runs on integration/release pull requests and pushes to `develop` or `main`; it restores the pinned SDK, verifies formatting, builds Release with warnings as errors, runs all existing default fixture tests and sequential disposable PostGIS categories, and retains safe test artifacts. It now also has an independent `Containerize` job that resolves Compose, builds separated images, enforces size/non-root/no-SDK gates, applies migrations explicitly to fresh PostGIS, starts Web/Worker, verifies liveness/readiness and separate containers, then removes the disposable volumes. PR `#39` revision `b912426` passed Verify, Containerize, Sonar analysis, and the published quality gate. Configure the observed CI and Sonar status checks as branch-protection requirements before marking the gate complete. A read-only GitHub check found that the current private-repository plan requires GitHub Pro or a public repository to enable branch protection, so the remaining enforcement step is an owner account/repository decision; the manual delivery rule remains mandatory. Browser, live, remote deployment, registry publication, and performance checks remain explicitly excluded until their artefacts exist. |
 | SON-01 | Configure SonarQube Cloud analysis and quality gate. | QR-01, QR-03, QR-07, QR-16 | CI-01; owner-provided SonarQube Cloud project | Done | Repository `SONAR_TOKEN` secret and exact project/organisation variables enabled the trusted PR workflow; the scanner collects coverage from both default suites and the tagged disposable-PostGIS categories, then publishes `SonarCloud Code Analysis` as the quality-gate status. Its published status is ready to require together with CI when branch protection is configured. |
+
+## Architecture and QA review
+
+| ID | Task | Specification trace | Depends on | Status | Definition of done |
+| --- | --- | --- | --- | --- | --- |
+| QA-ARCH-01 | Document the as-is application dependency graph. | QR-07; architecture evidence | Integrated application baseline | Done | Label the baseline; reconcile every direct .NET project reference and distinguish runtime service relationships from build edges. |
+| QA-API-01 | Describe and verify the existing operational HTTP contract. | US-09; FR-16; QR-07; AT-OPS-03 | DEV-08C | Done | A checked-in contract describes only the two anonymous health probes; tests compare liveness 200 and readiness 200/503 status, JSON shape, and safe vocabulary. No runtime change or live calls. |
+| QA-CDSE-01 | Document the bounded outbound Copernicus HTTP contract separately. | US-04; FR-21; QR-07 | DEV-09D; DEV-09E | Done | The client projection matches the three existing adapter operations, documents source and local bounds, and is verified offline without enabling provider use. |
+| QA-AGENT-01 | Document repository instructions for AI contributors. | Process only, QR-07 and QR-16 | Test-first delivery routine | Done | Root `AGENTS.md` preserves spec-first TDD and evidence requirements. Agents may merge verified feature PRs into `develop`. Only the repository owner may open and merge release PRs into `main`. See [local review](../thesis/logbook.md#log-2026-12-17-02). |
+| QA-MUT-01 | [Evaluate DateRange test sensitivity](#qa-mut-01). | FR-02, QR-01, QR-03, QR-07 | Existing Domain tests | Done (local diagnostic) | Verify file scope in reports and review survivors against the inclusive date rules. |
 
 ## Deliberate follow-up backlog
 

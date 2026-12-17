@@ -5,6 +5,18 @@
 
 **Related documents:** [product specification](../requirements/specs.md) · [technical plan](../requirements/plan.md) · [task backlog](../requirements/tasks.md) · [evidence index](evidence-index.md)
 
+## SEC-ID-01
+
+**17 December 2026 — Identity dependency maintenance (QR-16, QR-07)**
+
+[PR #61, CI run #145](https://github.com/mitanuriel/DarkVessels/actions/runs/50111958564/job/154511018596) failed at `ddd4298` during the strict build. On unmodified `develop` at `99664cc`, an audited restore reproduced [NU1902](https://github.com/advisories/GHSA-47j5-f64q-w7xc) for Identity.EntityFrameworkCore and Identity.Core and [NU1903](https://github.com/advisories/GHSA-fq9x-gv3c-8fxr) for Identity.Core at 10.0.13.
+
+Changing the Web reference to `Microsoft.AspNetCore.Identity.EntityFrameworkCore` 10.0.16 resolved Identity.Stores and Identity.Core to 10.0.16 in Web integration tests. No audit suppression, application logic or schema change.
+
+- `dotnet restore DarkVessels.sln --force --no-http-cache -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror` against NuGet.org passed. `dotnet list DarkVessels.sln package --vulnerable --include-transitive --no-restore` reported no known vulnerable packages in all eight projects.
+- `dotnet format DarkVessels.sln --verify-no-changes --no-restore`, Release build with `--warnaserror` (zero warnings or errors) and the CI operational migration snapshot check passed.
+- `dotnet test` in Release with the CI default filter passed 99 Domain, 277 Infrastructure and 137 Web tests. The focused Web authentication and health filter passed 54 of those tests. No local Docker/PostGIS or live-provider run. Hosted checks remain separate evidence.
+
 ## How to use this logbook
 
 Create an entry whenever a meaningful decision, test, integration result, CI/CD run, deployment, measurement, defect, or scope change occurs. Record facts while they are fresh.
@@ -3142,6 +3154,41 @@ This completion is not a claim of a real-provider health probe, multi-worker run
 ### Impact and next action
 
 `DEV-08` is now **Done (bounded P0 operations slice)**. `DEV-09` remains in progress because application live-order forwarding, actual live-preview delivery, poison-work policy, and production/deployment evidence remain intentionally incomplete. The reviewed planned-downtime adoption runner is already available through the Migrator; it does not make a production upgrade claim. `DEV-10`, `DEV-11`, `CI-01`, and `P2-01` retain their documented dependencies or owner decisions.
+
+
+## LOG-2026-12-17-01 — Architecture and HTTP contracts reviewed
+
+**Phase/tasks:** `QA-ARCH-01`, `QA-API-01`, `QA-CDSE-01`, `QA-AGENT-01`, `QA-MUT-01`\
+**Specification trace:** `US-09` / `FR-16` / `AT-OPS-03`; `US-04` / `FR-21`; `QR-07` evidence discipline\
+**Environment:** Local isolated review from integrated `develop` at `99664cc`; .NET SDK `10.0.402`
+
+### Method and observed evidence
+
+- The specification, technical plan and task updates preceded the contracts in local commits `4d6d3eb` and `514b0a5`. The [as-is graph](../architecture/as-is-dependency-graph.md) was checked against eight project files: 13 exact direct references and no cycles. Compose relationships were cross-checked against source, not run.
+- Before adding the [inbound operational OpenAPI JSON](../architecture/operational-health.openapi.json), four compiled contract tests failed on the missing artifact. After adding it, the four contract tests and the existing fixture health endpoint test passed. The new tests use in-process HTTP and deterministic health-check replacements; they cover anonymous liveness/200, healthy readiness/200, degraded-worker readiness/503 and unhealthy-dependency readiness/503 without a real database.
+- The separate [Copernicus OpenAPI YAML](../architecture/copernicus-sentinel-hub.openapi.yaml) is a client-side projection for the unregistered adapter, not an inbound API or new provider activation. Static verification checked parsing, the three POST operations, server and OAuth token URL, media types, and all eight local references. The artifact records its official vendor references; it was not validated by a full OpenAPI meta-schema validator.
+- Added [repository agent guidance](../../AGENTS.md), adapted from the [prior Vejle procurement guide](https://github.com/mitanuriel/anskaffelsesplatform/blob/main/AGENTS.md) and verified against this repository’s commands and gates. [Mutation-testing feasibility](../testing/mutation-testing-feasibility.md) was a proposal at this checkpoint. The [subsequent pilot](#qa-mut-01) records execution separately.
+- Restored the solution using only the existing NuGet cache with audit disabled for that offline restore. `dotnet format DarkVessels.sln --verify-no-changes --no-restore` and `dotnet build DarkVessels.sln -c Release --no-restore --warnaserror` passed (zero build warnings/errors). The Release solution suite filtered with `Category!=PostGIS&Category!=LiveCopernicus&Category!=LiveCopernicusPreview` passed 517 tests (99 Domain, 277 Infrastructure, 141 Web), with no failures or skips among selected tests.
+
+### Limits
+
+Parallel AI agents drafted the artifacts; the integration review checked project references, contract structure and observed .NET test results against the actual source. No provider, Docker/PostGIS, hosted CI/Sonar, deployment, full OpenAPI validator, or visual Mermaid renderer was used; no runtime source changed.
+
+## LOG-2026-12-17-02
+
+**QA-AGENT-01 — Feature and release permissions (QR-07, QR-16)**
+
+The isolated `feature/architecture-qa-review` worktree started clean at `0e85daa` (`git status --short --branch`, `git rev-parse HEAD`). Reviewed [agent instructions](../../AGENTS.md) against [delivery steps 7–10](../requirements/delivery-routine.md). Agents may merge verified feature PRs into `develop`. Only the repository owner may open and merge the release PR into `main`.
+
+Reviewed the changes with `git diff -U0`. `git diff --check` passed. A Python check verified 20 local references in the guide, routine, task row and log entry, including the new logbook anchor.
+
+Documentation only. No product tests, hosted CI or Sonar checks ran. No push, PR or merge occurred.
+
+### QA-AGENT-01 follow-up — Feature PR review
+
+The repository owner delegated routine feature PR validation and review to agents. Existing scope approvals, required hosted checks and the repository owner’s exclusive release role remain in force.
+
+After [run #145](https://github.com/mitanuriel/DarkVessels/actions/runs/50111958564) failed on Identity advisories, [PR #62](https://github.com/mitanuriel/DarkVessels/pull/62) passed [CI #146](https://github.com/mitanuriel/DarkVessels/actions/runs/50113789121) and the Sonar quality gate and merged into `develop` at `127ad90`. The combined source snapshot passed forced audited restore, transitive vulnerability scan, format verification, strict Release build, EF snapshot, 58 targeted authentication/health tests and all 517 default tests. The hosted PostGIS results for #62 apply to that patch only.
 
 ## QA-MUT-01
 
