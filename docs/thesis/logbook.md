@@ -3305,3 +3305,25 @@ A `python3 -B` byte comparison against `git show origin/develop:<path>` confirme
 Passed locally with the AGENTS.md solution commands, serial build and tests (-m:1), restore --disable-parallel -p:NuGetAudit=true -p:NuGetAuditMode=all --warnaserror, Release build --warnaserror (zero warnings), default tests (100 Domain, 277 Infrastructure, 144 Web, zero skipped), dotnet format --verify-no-changes --no-restore and npm run test:client before and after client edits. Existing Node dependencies sufficed. No changes to spatial input validation, persistence or database queries. PostGIS and containers left to hosted verification. Live and deployment checks not run. Consult the feature PR for exact hosted results.
 
 PR #71 at 27d8808 passed Verify, Hadolint, Containerize, Analyze and the SonarCloud gate. The PR analysis still reported one low maintainability suggestion to make LoadUsers static. Store its reusable options on the existing singleton catalog to retain the injected instance API and scope the cache to the host. The strict local Release rebuild passed. Recheck the new head separately.
+
+## UX-05
+
+17 December 2026. Compare develop 900477e with 23ba252 against AT-UX-01, AT-UX-03, AT-UX-04 and AT-MAP-02. The five HTML findings came from [SON-02](../testing/sonar-triage.md). The rule suggested native elements. Browser checks established which differences mattered in use.
+
+| Baseline finding | Observation and decision |
+| --- | --- |
+| Home region and selection region (2) | Chrome already exposed both names. Named sections preserve them and their descriptions. At 390 × 844 the header and request panel covered drawing controls and attribution. At desktop width the alternative input covered zoom. Separate the targets and reserve space for attribution. |
+| Home status (1) | The fallback was readable. A native output preserves the status and one tile-error handler avoids replacing the same message for every failed tile. |
+| Review and result images (2) | Both image roles hid the attribution links in the observed accessibility tree. Tab skipped result markers and went directly to Leaflet. Labelled figures expose the links and the result markers now have individual names, coordinates and keyboard activation. A static image would lose those controls. |
+
+With external tiles blocked, the original drawing, review and result views lacked a tile-failure message. The new messages keep instructions, validation and simulation context separate. Read-only maps still disable keyboard panning and editing. The marker popup still uses validated plain text.
+
+### Verification
+
+- Before implementation, the focused Web run failed the four expected markup assertions (19 passed). The Node result check observed keyboard disabled. The drawing fallback test failed and the home tile listener used repeated registration.
+- After implementation, dotnet test tests/DarkVessels.Web.IntegrationTests -c Release --no-restore with the MapFirstShellTests, SelectionDraftFormTests, SelectionReviewMapTests and ResultDetailsTests filter passed all 23. The client fixture now preserves the initial submit type from the rendered fallback button.
+- Ran the AGENTS.md solution commands with SDK 10.0.402, DOTNET_PROCESSOR_COUNT=2, serial build and tests. Restore with --disable-parallel -p:NuGetAudit=true -p:NuGetAuditMode=all --warnaserror passed. Strict Release build passed with zero warnings. Default tests passed (100 Domain, 277 Infrastructure, 144 Web, zero skipped). npm run test:client, dotnet format --verify-no-changes --no-restore and git diff --check origin/develop passed.
+- Browser method. Replay the first successful-page fixture HTML of each focused test class on loopback with app CSS and JS, local Leaflet 1.9.4 matching the pinned script and stylesheet hashes, external tiles blocked and form submission disabled. Inspect Chrome's accessibility tree, tab from navigation into results, activate markers with Enter and Space, dismiss with Escape, then tab to attribution. Check selection zoom, disclosure, attribution and tile feedback by hit testing. Omit scripts to inspect static home text and open Alternative area input with Enter, then Tab into the labelled GeoJSON field.
+- Observed both named markers, visible focus, popup activation and dismissal, retained marker focus, separate attribution links on both figures and readable blocked-tile messages on all four pages. Checked desktop and compact fixtures, including 390 × 844. Rechecked drawing controls at 320 × 640 after finding the narrower header wrapped. No screen-reader speech, live tiles, browser purchase, full JavaScript-disabled browser session, deployment or provider test claimed. PostGIS and container checks left to CI.
+
+The other static findings remain separate decisions. For example, the client test files contain top-level Node assertions that execute through the repository runner even though the scanner flagged missing test cases. Rule matches alone do not measure user impact or the regression risk of changing existing contracts.
