@@ -133,3 +133,16 @@ Fixture tests assert that measurement fields exist or are explicitly `unavailabl
 3. Record revision, SDK, tool, command, elapsed time, every status count, limitations and survivor analysis. For a requirement gap, add a focused assertion first, verify against unchanged code and repeat under the same cap to check detection. Leave equivalent or unspecified changes documented. Keep generated output outside Git.
 
 [Technical plan](../requirements/plan.md#qa-mut-01) · [Task](../requirements/tasks.md#qa-mut-01)
+
+### Reproduce the pilot
+
+From a clean, isolated POSIX worktree with Python 3.9+, the SDK in `global.json`, adequate free space and access to official NuGet for missing packages, run from the root:
+
+```sh
+df -h .
+python3 scripts/date-range-mutation.py
+```
+
+The [runner](../../scripts/date-range-mutation.py) installs the pinned CLI on first use in `~/.cache/DarkVessels/date-range/5.0.0/tools`, outside synced Documents. It restores only Domain.Tests and its reference, runs the Release baseline and starts the 600-second clock at Stryker launch. Use the printed paths under `artifacts/date-range/run-*/reports/`. Open the HTML locally and check the JSON file entries with nonempty `mutants`. Reports contain source and local paths. Keep them private and out of Git.
+
+Stryker 5 enumerates candidates across Domain before applying `--mutate Selections/DateRange.cs`. The filter limits mutation tests and reported mutants, **not initial candidate generation**. The runner checks the project root, sole nonempty file path and source text. Discard partial results on nonzero exit. Review survivors against requirements before adding tests. [Observed runs and limitations](../thesis/logbook.md#qa-mut-01)

@@ -142,4 +142,4 @@ An implementation task is done when:
 
 ## QA-MUT-01
 
-**Specified.** Run the one-file DateRange pilot from integrated develop `99664cc`, verify the reports and triage survivors under the [diagnostic acceptance criteria](../testing/test-strategy.md#qa-mut-01). Follow the [technical plan](plan.md#qa-mut-01) and record results in the thesis logbook and evidence index.
+**Diagnostic run complete with a generation limitation.** [Criteria and reproduction](../testing/test-strategy.md#qa-mut-01) · [Plan](plan.md#qa-mut-01) · [Results and skipped checks](../thesis/logbook.md#qa-mut-01). On base `99664cc`, `python3 scripts/date-range-mutation.py` passed 99 then 100 tests. The new single-day assertion caught one survivor (17 then 18 killed of 20 tested). Only DateRange had reported mutants. Stryker generated project-wide candidates before filtering. Formatting and Release build passed for Domain.Tests.

@@ -3142,3 +3142,19 @@ This completion is not a claim of a real-provider health probe, multi-worker run
 ### Impact and next action
 
 `DEV-08` is now **Done (bounded P0 operations slice)**. `DEV-09` remains in progress because application live-order forwarding, actual live-preview delivery, poison-work policy, and production/deployment evidence remain intentionally incomplete. The reviewed planned-downtime adoption runner is already available through the Migrator; it does not make a production upgrade claim. `DEV-10`, `DEV-11`, `CI-01`, and `P2-01` retain their documented dependencies or owner decisions.
+
+## QA-MUT-01
+
+17 December 2026 · [Diagnostic criteria and command](../testing/test-strategy.md#qa-mut-01) · integrated base `99664cc`, specification `e0934a8`, runner and test `b641a4e`. No production changes. Ran `python3 scripts/date-range-mutation.py` on macOS, SDK 10.0.402, Stryker.NET 5.0.0, VSTest Release, concurrency 1, 600 s per invocation. Two early launches from synced Documents failed (4.6 s process termination and 58.7 s assembly load failure, compiler DLL marked dataless). No scores for either. Installing the same pinned tool in the local cache resolved startup.
+
+| Local report directory under artifacts/date-range | Domain baseline | Mutation wall time | Killed | Survived | Ignored | NoCoverage / Timeout / CompileError / other |
+| --- | --- | --- | --- | --- | --- | --- |
+| run-tm1hdgyj/reports (original tests at e0934a8, working runner) | 99 passed | 21.4 s | 17 | 3 | 5 | 0 / 0 / 0 / 0 |
+| run-si9x3coj/reports (b641a4e contents) | 100 passed | 17.8 s | 18 | 2 | 5 | 0 / 0 / 0 / 0 |
+
+Both baselines had zero failures and skips. Verified local `mutation-report.html` and `mutation-report.json`. Both JSON reports have 14 source entries, 13 empty mutant lists and 25 entries only for `src/DarkVessels.Domain/Selections/DateRange.cs`, matching the original text. The 5 ignored entries are redundant blocks. **Generation limitation:** both CLI logs count 692 initial candidates across Domain, including 39 compile errors, 628 exclusions by file filter and 5 ignored blocks, leaving 20 tested. Only testing and nonempty report entries were file-scoped. The diagnostic detected 17/20 then 18/20. These observations cannot establish strictly one-file candidate generation or wider acceptance coverage.
+
+- Line 19, mutant 562 changed `end < start` to `end <= start`. A single day is within the 31 inclusive days in US-11 AC1 and is not reversed under AT-SEL-02. The original tests missed this. Added only `TryCreate_WhenStartAndEndAreTheSameDay_AcceptsOneInclusiveDay`. It passed normally and was the sole test named in the rerun’s `killedBy` for 562.
+- Line 17, mutant 560 removed the null guard. A null limit violates the non-null caller contract. No specified null-exception behaviour was found. Line 50, mutant 581 emptied the configuration exception message. The tests already require rejection and the wording is unspecified. Both survived again. Neither warrants a product change or a wording assertion.
+
+Passed `dotnet format tests/DarkVessels.Domain.Tests --no-restore --verify-no-changes` and `dotnet build tests/DarkVessels.Domain.Tests -c Release --no-restore --warnaserror` (0 warnings/errors). Kept checks local to the affected projects. Full solution, database, providers, CI and deployment were not run.
