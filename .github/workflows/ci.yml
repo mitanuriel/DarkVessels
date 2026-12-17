@@ -149,7 +149,7 @@ jobs:
       - name: Lint application and PostGIS Dockerfiles
         working-directory: ${{ runner.temp }}
         run: |
-          curl --fail --silent --show-error --location --retry 3 \
+          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location --retry 3 \
             https://github.com/hadolint/hadolint/releases/download/v2.16.1/hadolint-linux-x86_64 \
             --output hadolint
           echo 'a61d39d96e6567f80066a978f37374116392ebae7024f1e09130eb1c96402244  hadolint' | sha256sum -c -
