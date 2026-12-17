@@ -4,6 +4,8 @@ DarkVessels is a fixture-first .NET thesis prototype for maritime satellite-data
 
 ## Start from approved sources
 
+Start with the [repository map](docs/repository-map.md) to find the relevant code, focused tests and evidence for a task. Check the route against your branch at handoff.
+
 Use the [specification map](specs/README.md) and [constitution](specs/constitution.md) to identify the applicable sources. Use `specs/active/` for the existing baseline. For a significant new feature, follow the [numbering and creation-date convention](specs/changes/README.md).
 
 - Read the relevant [product specification](specs/active/specs.md), [technical plan](specs/active/plan.md), [task backlog](specs/active/tasks.md), and [test-first delivery routine](docs/requirements/delivery-routine.md). The specification defines behaviour, the plan defines technical choices, and the backlog defines sequencing. This guide governs agent work; it does not add product requirements.

@@ -3259,6 +3259,12 @@ Refined the draft at `3b845e0` using the [reference constitution](https://github
 
 A local `python3 -B` check resolved all 20 constitution links and checked 511 relative links including 95 anchors across the repository. It compared both examples with the catalogue traces and verified the numbering and creation-date convention. `git diff --check origin/develop` passed. Only documentation changed. No local runtime tests, Docker or live checks ran.
 
+## DOC-05
+
+AI assistance proposed seven task routes. Kept product scope in the specifications and linked the routes to implementation, focused tests and evidence. Reviewed fixture wiring in Web and Worker against the optional Copernicus route and checked the order list against its visibility query and tests.
+
+At `38ee60d` against `17b4d39`, a local `python3 -B` check compared 83 links in the map, README and agent guide with `git ls-tree` and matched eight story IDs and ten explicit acceptance IDs to specification headings. Both pointers resolved. `git diff --check origin/develop HEAD` passed. The map and pointers matched `afdb8b9`. No local runtime, browser or live checks ran for this documentation change. Hosted checks are recorded on the PR.
+
 ## CI-01A Unused assignments
 
 On `eb36357` (QR-16, SDK 10.0.402), the existing format and Release build commands both passed a temporary Domain method that assigned `int value = input;`, immediately overwrote it with `value = 42;` and returned it. With only IDE0059 set to warning, the same format command exited 2 with IDE0059 at `LintProbe.cs(7,13)` and no other findings. The probe was removed before clean verification.
@@ -3273,3 +3279,5 @@ dotnet test DarkVessels.sln -c Release --no-build --no-restore --filter 'Categor
 Clean formatting passed. The first clean build lost MSBuild workers (MSB4166). A retry with `-m:1 --disable-build-servers` passed, followed by 99 Domain, 277 Infrastructure and 141 Web fixture tests passing. The standard build then passed with zero warnings and errors. The local package cache supplied all eight projects. Hosted CI, Sonar, package audit, Docker, PostGIS and live checks were not run.
 
 After integrating `17b4d39`, the same cache-only restore, formatter and filtered tests passed. The Release build with `-m:1 --disable-build-servers` and warnings as errors passed with zero warnings. All 518 fixture tests passed (100 Domain, 277 Infrastructure, 141 Web). `python3 -B -m unittest discover -s tests/python` passed all 10 runner tests. The negative probe above was on the earlier base. No local package audit, container, PostGIS, live or hosted result is inferred from these checks.
+
+After integrating the documentation changes in `97be70b`, the same formatter, strict Release build (zero warnings and errors), 518 fixture tests and 10 Python tests passed again.

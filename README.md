@@ -20,6 +20,7 @@ Gate A and the .NET foundation safety gate have passed. The fixture-mode MVP is 
 
 ## Project documentation
 
+- [Repository map by task](docs/repository-map.md) — implementation paths, focused tests and evidence
 - [Test-first delivery routine](docs/requirements/delivery-routine.md)
 - [P0 traceability matrix](docs/testing/traceability.md)
 - [Test strategy and source policy](docs/testing/test-strategy.md)
