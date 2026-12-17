@@ -3189,3 +3189,16 @@ Documentation only. No product tests, hosted CI or Sonar checks ran. No push, PR
 The repository owner delegated routine feature PR validation and review to agents. Existing scope approvals, required hosted checks and the repository owner’s exclusive release role remain in force.
 
 After [run #145](https://github.com/mitanuriel/DarkVessels/actions/runs/50111958564) failed on Identity advisories, [PR #62](https://github.com/mitanuriel/DarkVessels/pull/62) passed [CI #146](https://github.com/mitanuriel/DarkVessels/actions/runs/50113789121) and the Sonar quality gate and merged into `develop` at `127ad90`. The combined source snapshot passed forced audited restore, transitive vulnerability scan, format verification, strict Release build, EF snapshot, 58 targeted authentication/health tests and all 517 default tests. The hosted PostGIS results for #62 apply to that patch only.
+
+## CI-01A — Unused assignments
+
+On `eb36357` (QR-16, SDK 10.0.402), the existing format and Release build commands both passed a temporary Domain method that assigned `int value = input;`, immediately overwrote it with `value = 42;` and returned it. With only IDE0059 set to warning, the same format command exited 2 with IDE0059 at `LintProbe.cs(7,13)` and no other findings. The probe was removed before clean verification.
+
+```sh
+dotnet restore DarkVessels.sln --source "$HOME/.nuget/packages"
+dotnet format DarkVessels.sln --verify-no-changes --no-restore
+dotnet build DarkVessels.sln --configuration Release --no-restore --warnaserror
+dotnet test DarkVessels.sln -c Release --no-build --no-restore --filter 'Category!=PostGIS&Category!=LiveCopernicus&Category!=LiveCopernicusPreview' -m:1
+```
+
+Clean formatting passed. The first clean build lost MSBuild workers (MSB4166). A retry with `-m:1 --disable-build-servers` passed, followed by 99 Domain, 277 Infrastructure and 141 Web fixture tests passing. The standard build then passed with zero warnings and errors. The local package cache supplied all eight projects. Hosted CI, Sonar, package audit, Docker, PostGIS and live checks were not run.
