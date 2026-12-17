@@ -3205,3 +3205,19 @@ Both baselines had zero failures and skips. Verified local `mutation-report.html
 - Line 17, mutant 560 removed the null guard. A null limit violates the non-null caller contract. No specified null-exception behaviour was found. Line 50, mutant 581 emptied the configuration exception message. The tests already require rejection and the wording is unspecified. Both survived again. Neither warrants a product change or a wording assertion.
 
 Passed `dotnet format tests/DarkVessels.Domain.Tests --no-restore --verify-no-changes` and `dotnet build tests/DarkVessels.Domain.Tests -c Release --no-restore --warnaserror` (0 warnings/errors). Kept checks local to the affected projects. Full solution, database, providers, CI and deployment were not run.
+
+### Integration verification on develop base eb36357
+
+On 17 December 2026, tested an exported Git snapshot of `210fd99` outside synced Documents. The runner now enables NuGet auditing. Repeated the post-test pilot only with SDK 10.0.402 and Stryker.NET 5.0.0 under the same one-worker, 600-second limit. The original before/after measurements above remain historical.
+
+```sh
+python3 scripts/date-range-mutation.py
+dotnet restore DarkVessels.sln --force -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror --configfile artifacts/date-range/NuGet.Config
+dotnet format DarkVessels.sln --verify-no-changes --no-restore
+dotnet build DarkVessels.sln -c Release --no-restore --warnaserror -m:1
+dotnet test DarkVessels.sln -c Release --no-build --no-restore --filter 'Category!=PostGIS&Category!=LiveCopernicus&Category!=LiveCopernicusPreview' -m:1
+```
+
+The baseline passed 100 tests. In 24.0 seconds, the pilot reproduced 18 killed, 2 survived (560 and 581), 5 ignored and zero other reported statuses. Only DateRange.cs had mutants in the 14 JSON source entries. The single-day test alone killed 562. Verified HTML and JSON in `artifacts/date-range/run-_85kcqbt/reports/` within the local snapshot. The same 692 candidates, 39 compile errors, 628 file exclusions and 5 ignored blocks left 20 tested. The observed 18/20 applies only to those mutants.
+
+Audited restore and formatting passed. The strict build had zero warnings and errors. All 518 selected tests passed (100 Domain, 277 Infrastructure, 141 Web), with zero failed or skipped. No local Docker, PostGIS, live-provider or deployment checks ran. Hosted checks are tracked separately on the PR.

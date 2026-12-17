@@ -157,3 +157,5 @@ An implementation task is done when:
 ## QA-MUT-01
 
 **Diagnostic run complete with a generation limitation.** [Criteria and reproduction](../testing/test-strategy.md#qa-mut-01) · [Plan](plan.md#qa-mut-01) · [Results and skipped checks](../thesis/logbook.md#qa-mut-01). On base `99664cc`, `python3 scripts/date-range-mutation.py` passed 99 then 100 tests. The new single-day assertion caught one survivor (17 then 18 killed of 20 tested). Only DateRange had reported mutants. Stryker generated project-wide candidates before filtering. Formatting and Release build passed for Domain.Tests.
+
+Integration verification on `210fd99` (base `eb36357`) repeated the post-test pilot in 24.0 seconds with 18/20 killed. Audited restore, formatting, strict Release build and 518 default tests passed. See the [commands and scope limits](../thesis/logbook.md#integration-verification-on-develop-base-eb36357).
