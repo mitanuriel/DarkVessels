@@ -38,6 +38,11 @@ function renderResultMap({
         tileLayer(url, options) {
             calls.tiles.push({ url, options });
             return {
+                once(event, callback) {
+                    assert.equal(event, "tileerror");
+                    calls.tileError = callback;
+                    return this;
+                },
                 addTo(target) {
                     assert.equal(target, map);
                     return this;
@@ -46,6 +51,13 @@ function renderResultMap({
         },
         marker(coordinates, options) {
             const marker = {
+                on(event, callback) {
+                    assert.equal(event, "keydown");
+                    marker.keydown = callback;
+                    return marker;
+                },
+                openPopup() { marker.open = true; },
+                closePopup() { marker.open = false; },
                 bindPopup(content) {
                     calls.popups.push(content);
                     return marker;
@@ -121,6 +133,11 @@ function renderSelectionReviewMap({
         tileLayer(url, options) {
             calls.tiles.push({ url, options });
             return {
+                once(event, callback) {
+                    assert.equal(event, "tileerror");
+                    calls.tileError = callback;
+                    return this;
+                },
                 addTo(target) {
                     assert.equal(target, map);
                     return this;
@@ -197,11 +214,25 @@ const safeMarkers = JSON.stringify([
     assert.equal(calls.markers[1].coordinates[0], 56.006);
     assert.equal(calls.markers[1].coordinates[1], 10.007);
     assert.deepEqual(calls.popups.map(popup => popup.textContent), ["Simulated demo marker", "Simulated demo marker"]);
+    assert.equal(calls.markers[0].options.keyboard, true);
+    assert.equal(calls.markers[0].options.alt, "Simulated demo marker 1, latitude 56.004, longitude 10.003");
+    assert.equal(calls.markers[1].options.alt, "Simulated demo marker 2, latitude 56.006, longitude 10.007");
+    const first = calls.markerGroup[0];
+    let prevented = false;
+    first.keydown({ originalEvent: { key: " ", preventDefault() { prevented = true; } } });
+    assert.equal(prevented, true);
+    assert.equal(first.open, true);
+    first.keydown({ originalEvent: { key: "Tab" } });
+    assert.equal(first.open, true);
+    first.keydown({ originalEvent: { key: "Escape" } });
+    assert.equal(first.open, false);
     assert.equal(calls.fitBounds.bounds, "safe-marker-bounds");
     assert.equal(calls.fitBounds.options.padding[0], 20);
     assert.equal(calls.fitBounds.options.padding[1], 20);
     assert.equal(calls.fitBounds.options.maxZoom, 13);
     assert.equal(status.textContent, "The map shows 2 simulated demo markers.");
+    calls.tileError();
+    assert.equal(status.textContent, "The map shows 2 simulated demo markers. Some background map tiles are unavailable.");
 }
 
 {
@@ -306,6 +337,8 @@ const safeMarkers = JSON.stringify([
     assert.equal(calls.polygons[0].coordinates[0][1], 10);
     assert.equal(calls.fitBounds.bounds, "safe-selection-bounds");
     assert.equal(status.textContent, "The selected area is shown on this read-only map.");
+    calls.tileError();
+    assert.equal(status.textContent, "The selected area is shown on this read-only map. Some background map tiles are unavailable.");
 }
 
 {

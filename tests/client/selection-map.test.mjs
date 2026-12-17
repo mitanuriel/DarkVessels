@@ -10,7 +10,7 @@ const validAoi = JSON.stringify({
     coordinates: [[[10, 56], [10.01, 56], [10.01, 56.01], [10, 56]]]
 });
 
-function createElement({ hidden = false, open = false, value = "", checked = false, disabled = false } = {}) {
+function createElement({ hidden = false, open = false, value = "", type = "", checked = false, disabled = false } = {}) {
     const listeners = new Map();
     const attributes = new Map();
     const element = {
@@ -21,7 +21,7 @@ function createElement({ hidden = false, open = false, value = "", checked = fal
         dataset: {},
         style: {},
         textContent: "",
-        type: "",
+        type,
         value,
         classList: {
             values: new Set(),
@@ -79,6 +79,8 @@ function renderSelectionMap({
     const aoiValidation = createElement();
     aoiValidation.textContent = serverAoiError;
     const status = createElement();
+    const basemapStatus = createElement();
+    basemapStatus.textContent = "Map unavailable. Use Alternative area input.";
     const requestReadiness = createElement();
     const collectionPicker = createElement();
     const areaActions = areaActionsAvailable ? createElement({ hidden: true }) : null;
@@ -130,7 +132,14 @@ function renderSelectionMap({
         },
         tileLayer(_url, options) {
             calls.tileOptions = options;
-            return { addTo() {} };
+            return {
+                once(event, callback) {
+                    assert.equal(event, "tileerror");
+                    calls.tileError = callback;
+                    return this;
+                },
+                addTo() {}
+            };
         },
         layerGroup() {
             return {
@@ -165,6 +174,7 @@ function renderSelectionMap({
         Input_AoiGeoJson: aoiInput,
         "selection-aoi-validation": aoiValidation,
         "selection-map-status": status,
+        "selection-basemap-status": basemapStatus,
         "selection-request-readiness": requestReadiness,
         "selection-collection-picker": collectionPicker,
         "selection-area-actions": areaActions,
@@ -202,6 +212,7 @@ function renderSelectionMap({
 
     return {
         aoiInput,
+        basemapStatus,
         alternativeInput,
         alternativeConfirmDraftButton,
         areaActions,
@@ -464,6 +475,8 @@ function renderSelectionMap({
 {
     const view = renderSelectionMap({ leafletAvailable: false });
 
+    assert.match(view.basemapStatus.textContent, /Alternative area input/);
+    assert.equal(view.alternativeConfirmDraftButton.type, "submit");
     assert.equal(view.areaActions.hidden, true);
     assert.equal(view.areaActions.open, false);
     assert.equal(view.alternativeInput.open, false);
@@ -475,3 +488,11 @@ function renderSelectionMap({
 
 assert.doesNotMatch(selectionMapScript, /\.submit\s*\(|(?:window\.)?location(?:\.|\s*=)|\/checkout/);
 assert.doesNotMatch(selectionMapScript, /selection-map-undo/);
+
+{
+    const view = renderSelectionMap();
+    assert.equal(view.basemapStatus.textContent, "");
+    view.calls.tileError();
+    assert.match(view.basemapStatus.textContent, /tiles are unavailable/);
+    assert.match(view.status.textContent, /at least three points/);
+}

@@ -177,3 +177,4 @@ Integration verification on `210fd99` (base `eb36357`) repeated the post-test pi
 ## UX-05 · Verify five map accessibility findings (17 December 2026)
 
 From develop 900477e, trace US-15 and US-14 to FR-24..26, QR-17, AT-UX-01, AT-UX-03 and AT-MAP-02. Check named regions, status feedback, both read-only maps and marker keyboard operation. Exercise missing scripts, blocked tiles, fallback instructions and existing visibility guards. Run affected tests first, then client, format, strict build and default suites. Record browser scope and limitations separately from assistive technology testing.
+- AT-UX-04 follow-up. At 390 × 844 the header intercepted the alternative input summary and the request panel covered attribution. At desktop width the summary covered zoom. Separate these control areas and verify keyboard and pointer targets on the same fixtures.

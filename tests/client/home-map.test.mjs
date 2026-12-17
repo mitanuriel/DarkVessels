@@ -33,7 +33,7 @@ function renderHomeMap({ leafletAvailable = true, mapAvailable = true, fallbackA
                     calls.tileTarget = target;
                     return tiles;
                 },
-                on(eventName, callback) {
+                once(eventName, callback) {
                     calls.tileErrors.push({ callback, eventName });
                     return tiles;
                 }
