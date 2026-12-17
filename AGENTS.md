@@ -39,8 +39,9 @@ For persistence, spatial validation, resource access, checkout, or other databas
 
 Follow the [delivery routine](docs/requirements/delivery-routine.md) for each authorised slice.
 
-- Agents may commit and push changes on a `feature/<purpose>` branch created from `develop` and open a feature PR targeting `develop`.
-- Agents may merge that PR into `develop` only after all required checks pass, including `Continuous Integration / Verify` and the `SonarCloud Code Analysis` quality gate. Complete the relevant verification, validation and review, and record test results and limitations in the task and logbook before merging.
+- Agents may commit and push changes on a `feature/<purpose>` branch created from `develop`.
+- Agents may open a feature PR to `develop` only after completing relevant local verification and validation against the acceptance criteria and recording test results and limitations in the task and logbook.
+- Agents may merge that PR into `develop` only after review is complete and all required hosted checks pass, including `Continuous Integration / Verify` and the `SonarCloud Code Analysis` quality gate.
 - Only Elina may open and merge the separate release PR from `develop` to `main`. The same gates apply. Agents must never open a PR targeting `main`, push directly to `main`, or merge into `main`. Feature branches must never go directly to `main`.
 
 Local test results alone do not authorise a merge or deployment. Do not delete `main` or `develop`.
