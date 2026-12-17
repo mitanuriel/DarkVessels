@@ -1,0 +1,87 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "DarkVessels Operational Health",
+    "version": "1.0.0",
+    "description": "Documents the two existing anonymous health probes only. This static document is not hosted by the app. It excludes Razor Pages, browser assets, and outbound provider calls."
+  },
+  "paths": {
+    "/health/live": {
+      "get": {
+        "operationId": "getLiveness",
+        "summary": "Check that the web process responds",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Web process responds; no dependency is checked.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Liveness" } } }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "getReadiness",
+        "summary": "Check database and worker readiness",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Database and worker are healthy.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ready" } } }
+          },
+          "503": {
+            "description": "At least one dependency is not healthy.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NotReady" } } }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Liveness": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "components"],
+        "properties": {
+          "status": { "type": "string", "enum": ["healthy"] },
+          "components": { "type": "object", "additionalProperties": false, "properties": {} }
+        }
+      },
+      "Ready": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "components"],
+        "properties": {
+          "status": { "type": "string", "enum": ["healthy"] },
+          "components": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["database", "worker"],
+            "properties": {
+              "database": { "type": "string", "enum": ["healthy"] },
+              "worker": { "type": "string", "enum": ["healthy"] }
+            }
+          }
+        }
+      },
+      "NotReady": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "components"],
+        "properties": {
+          "status": { "type": "string", "enum": ["not_ready"] },
+          "components": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["database", "worker"],
+            "properties": {
+              "database": { "type": "string", "enum": ["healthy", "unhealthy"] },
+              "worker": { "type": "string", "enum": ["healthy", "degraded", "unhealthy"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -3,7 +3,19 @@
 **Status:** Living factual record\
 **Purpose:** Capture decisions, experiments, test outcomes, operational observations, and limitations while DarkVessels is planned and built. This logbook is raw evidence for the final thesis/report; it is not polished thesis prose.
 
-**Related documents:** [product specification](../requirements/specs.md) · [technical plan](../requirements/plan.md) · [task backlog](../requirements/tasks.md) · [evidence index](evidence-index.md)
+**Related documents:** [product specification](../../specs/active/specs.md) · [technical plan](../../specs/active/plan.md) · [task backlog](../../specs/active/tasks.md) · [evidence index](evidence-index.md)
+
+## SEC-ID-01
+
+**17 December 2026 — Identity dependency maintenance (QR-16, QR-07)**
+
+[PR #61, CI run #145](https://github.com/mitanuriel/DarkVessels/actions/runs/50111958564/job/154511018596) failed at `ddd4298` during the strict build. On unmodified `develop` at `99664cc`, an audited restore reproduced [NU1902](https://github.com/advisories/GHSA-47j5-f64q-w7xc) for Identity.EntityFrameworkCore and Identity.Core and [NU1903](https://github.com/advisories/GHSA-fq9x-gv3c-8fxr) for Identity.Core at 10.0.13.
+
+Changing the Web reference to `Microsoft.AspNetCore.Identity.EntityFrameworkCore` 10.0.16 resolved Identity.Stores and Identity.Core to 10.0.16 in Web integration tests. No audit suppression, application logic or schema change.
+
+- `dotnet restore DarkVessels.sln --force --no-http-cache -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror` against NuGet.org passed. `dotnet list DarkVessels.sln package --vulnerable --include-transitive --no-restore` reported no known vulnerable packages in all eight projects.
+- `dotnet format DarkVessels.sln --verify-no-changes --no-restore`, Release build with `--warnaserror` (zero warnings or errors) and the CI operational migration snapshot check passed.
+- `dotnet test` in Release with the CI default filter passed 99 Domain, 277 Infrastructure and 137 Web tests. The focused Web authentication and health filter passed 54 of those tests. No local Docker/PostGIS or live-provider run. Hosted checks remain separate evidence.
 
 ## How to use this logbook
 
@@ -72,8 +84,8 @@ Created this factual logbook and the associated evidence index. Updated the tech
 
 ### Evidence
 
-- Technical plan: [plan.md](../requirements/plan.md)
-- Task backlog: [tasks.md](../requirements/tasks.md)
+- Technical plan: [plan.md](../../specs/active/plan.md)
+- Task backlog: [tasks.md](../../specs/active/tasks.md)
 - Evidence map: [evidence-index.md](evidence-index.md)
 - AI assistance and independent verification: AI assisted the documentation structure; the structure was checked against the revised project problem statement and the validated project specification. No runtime claims were generated.
 
@@ -103,10 +115,10 @@ Selected the lean .NET direction: Razor Pages, small Leaflet integration, Identi
 
 ### Evidence
 
-- Technical decision: [plan.md](../requirements/plan.md#1-decision-record)
-- Scope guardrails: [plan.md](../requirements/plan.md#3-scope-guardrails)
-- Foundation gate: [plan.md](../requirements/plan.md#phase-1--net-test-foundation-and-safety-gate)
-- Backlog record: [tasks.md](../requirements/tasks.md#phase-1--technical-planning-and-architecture)
+- Technical decision: [plan.md](../../specs/active/plan.md#1-decision-record)
+- Scope guardrails: [plan.md](../../specs/active/plan.md#3-scope-guardrails)
+- Foundation gate: [plan.md](../../specs/active/plan.md#phase-1--net-test-foundation-and-safety-gate)
+- Backlog record: [tasks.md](../../specs/active/tasks.md#phase-1--technical-planning-and-architecture)
 - AI assistance and independent verification: The alternatives were researched against the project specification, historic thesis context, and official framework documentation. The decision remains subject to the documented foundation gate; no runtime feasibility result is claimed yet.
 
 ### Observed result
@@ -168,9 +180,9 @@ Created a P0 traceability matrix and a technology-neutral Given/When/Then accept
 ### Evidence
 
 - Traceability matrix: [traceability.md](../testing/traceability.md)
-- Acceptance-test catalogue: [acceptance-catalogue.md](../testing/acceptance-catalogue.md)
-- Backlog update: [tasks.md](../requirements/tasks.md)
-- AI assistance and independent verification: AI assisted the scenario drafting. The catalogue was checked against every P0 story acceptance criterion in [specs.md](../requirements/specs.md); no test execution or implementation result was inferred from the documents.
+- Acceptance-test catalogue: [acceptance-catalogue.md](../../specs/verification/acceptance-catalogue.md)
+- Backlog update: [tasks.md](../../specs/active/tasks.md)
+- AI assistance and independent verification: AI assisted the scenario drafting. The catalogue was checked against every P0 story acceptance criterion in [specs.md](../../specs/active/specs.md); no test execution or implementation result was inferred from the documents.
 
 ### Observed result
 
@@ -198,7 +210,7 @@ Created a versioned `fixtures/v1` manifest with safe organisations, role identit
 
 ### Evidence
 
-- Fixture contract: [fixture-contract.md](../testing/fixture-contract.md)
+- Fixture contract: [fixture-contract.md](../../specs/verification/fixture-contract.md)
 - Test strategy: [test-strategy.md](../testing/test-strategy.md)
 - Versioned fixture manifest: [manifest.json](../../fixtures/v1/manifest.json)
 - AI assistance and independent verification: AI assisted the initial fixture shape and policy. JSON syntax, declared fixture references, and source-mode separation were checked locally; no application outcome or performance measurement is claimed.
@@ -364,8 +376,8 @@ The project owner requested that CI/CD pipelines, deployment YAML, and Hetzner c
 
 ### Evidence
 
-- Delivery boundary: [plan.md](../requirements/plan.md#owner-present-infrastructure-boundary)
-- Backlog rule: [tasks.md](../requirements/tasks.md#working-rules)
+- Delivery boundary: [plan.md](../../specs/active/plan.md#owner-present-infrastructure-boundary)
+- Backlog rule: [tasks.md](../../specs/active/tasks.md#working-rules)
 - Local test-harness distinction: [postgis-integration.md](../testing/postgis-integration.md)
 - AI assistance and independent verification: AI converted the owner instruction into explicit scope constraints. The affected documents were checked for a clear separation between local test support and CI/deployment/server work.
 
@@ -663,7 +675,7 @@ The validation accepts `2024-09-09` through `2024-10-09` as exactly 31 inclusive
 - Commit: `ca0cb7b` — `feat: enforce configured date range limits`
 - Implementation: [DateRange.cs](../../src/DarkVessels.Domain/Selections/DateRange.cs)
 - Tests: [DateRangeTests.cs](../../tests/DarkVessels.Domain.Tests/Selections/DateRangeTests.cs)
-- Fixture/bound reference: [fixture-contract.md](../testing/fixture-contract.md) and [manifest.json](../../fixtures/v1/manifest.json)
+- Fixture/bound reference: [fixture-contract.md](../../specs/verification/fixture-contract.md) and [manifest.json](../../fixtures/v1/manifest.json)
 - Compile-red: the test project reported `CS0246` because `DateRangeLimit` did not exist.
 - Behaviour-red: `1` failed and `4` passed; the 32-day input was incorrectly accepted by the first compiling implementation.
 - Focused green run: `5` passed, `0` failed.
@@ -2246,7 +2258,7 @@ How can the functional but visually raw Razor Pages prototype become a coherent,
 
 ### Method or change
 
-The current Web project was reviewed against the product flow and security constraints. The audit found no shared Razor layout, no site stylesheet or responsive shell, a minimal home page, fixed-size inline map containers, and only detail routes for orders/operations. The design response is [map-first web experience](../architecture/map-first-web-experience.md): the public home becomes a full-viewport world-map overview; a small upper-corner control opens compact navigation; and authorised workflow pages use a responsive side/bottom information panel above contextual map content.
+The current Web project was reviewed against the product flow and security constraints. The audit found no shared Razor layout, no site stylesheet or responsive shell, a minimal home page, fixed-size inline map containers, and only detail routes for orders/operations. The design response is [map-first web experience](../../specs/active/map-first-web-experience.md): the public home becomes a full-viewport world-map overview; a small upper-corner control opens compact navigation; and authorised workflow pages use a responsive side/bottom information panel above contextual map content.
 
 The owner described the menu as initially invisible. The documented refinement makes it visually quiet but always discoverable: it remains a native, labelled, keyboard-focusable control with visible focus, `aria-expanded`, explicit close behaviour, and `Escape` support. The navigation matrix exposes only sign-in to visitors and scoped request/order entries to Buyers and Analysts once the separately planned ownership-filtered order index exists; it exposes no customer-record browser to Operators. A generic purchase/checkout link is explicitly disallowed because checkout still depends on a server-authorised selection and offer.
 
@@ -3108,4 +3120,174 @@ This is local component/default-suite evidence for a future composition seam, no
 
 ### Impact and next action
 
-`P1-03` completes the final bounded P1 reliability slice. All P1 items are now complete as unregistered, explicitly limited seams. The next unlocked product candidate is `P2-01`, only if its curated fixture-AIS labelling remains unambiguous; `DEV-10` browser evidence and Hetzner deployment remain owner-present work.
+`P1-03` completes the final bounded P1 reliability slice. All P1 items are now complete as unregistered, explicitly limited seams. `P2-01` remains parked until all P0 as well as P1 work is complete and its fixture-AIS labelling can remain unambiguous; `DEV-10` browser evidence and Hetzner deployment remain owner-present work.
+
+## LOG-2026-11-18-01 — Bounded P0 operations slice reconciled as complete
+
+**Phase/task:** P0 operations, `DEV-08` completion reconciliation\
+**Specification trace:** `US-09` AC1–AC3; `FR-14` to `FR-16`; `QR-01`; `QR-06`; `QR-10`; `QR-14`; `AT-OPS-01..04`\
+**Thesis theme:** Safe observability, evidence-led completion, and explicit operational limits\
+**Environment:** Existing local and hosted evidence only; no new provider request, credential access, customer-flow change, deployment action, or production configuration
+
+### Question or hypothesis
+
+Do the already merged operations slices collectively satisfy the bounded P0 operational requirement without silently turning local fixture/controlled evidence into a deployment or live-provider claim?
+
+### Method or change
+
+The task record and traceability were reconciled against its four acceptance scenarios. `DEV-08A` supplies the operator-only correlated lifecycle projection; `DEV-08B` proves closed safe-diagnostic mapping and redaction-by-dropping; `DEV-08C` supplies the Worker heartbeat and separate liveness/readiness boundary; and `DEV-08D` supplies observed-or-unavailable lifecycle evidence with guarded persistence. No production code or runtime configuration was changed in this reconciliation.
+
+### Evidence
+
+- `LOG-2026-11-11-16`, `LOG-2026-11-11-17`, and `LOG-2026-11-11-18` record the first three slices' local, disposable-PostGIS, protected HTTP, and hosted-gate evidence.
+- `LOG-2026-11-17-06` records `AT-OPS-04`, including the warning-free build, default regression suites, guarded migration, and PR `#50`'s clean hosted disposable-PostGIS verification after the local Docker outage.
+- The acceptance catalogue and traceability map `AT-OPS-01..04` to `US-09`, `FR-14..16`, and the relevant quality requirements. The task is complete at that bounded level; its remaining exclusions are explicitly retained.
+
+### Observed result
+
+An operator can receive only a redacted, correlated lifecycle view; known synthetic sensitive values cannot pass the controlled diagnostic boundary; health separates the Web process from database/worker readiness; and lifecycle timing remains measured or unavailable rather than invented. Every stated P0 operations acceptance slice has evidence.
+
+### Interpretation and limitation
+
+This completion is not a claim of a real-provider health probe, multi-worker runtime, hosted observability sink, browser study, production configuration, or deployment. Those are separate future scope and cannot be inferred from the completed local/hosted test evidence.
+
+### Impact and next action
+
+`DEV-08` is now **Done (bounded P0 operations slice)**. `DEV-09` remains in progress because application live-order forwarding, actual live-preview delivery, poison-work policy, and production/deployment evidence remain intentionally incomplete. The reviewed planned-downtime adoption runner is already available through the Migrator; it does not make a production upgrade claim. `DEV-10`, `DEV-11`, `CI-01`, and `P2-01` retain their documented dependencies or owner decisions.
+
+
+## LOG-2026-12-17-01 — Architecture and HTTP contracts reviewed
+
+**Phase/tasks:** `QA-ARCH-01`, `QA-API-01`, `QA-CDSE-01`, `QA-AGENT-01`, `QA-MUT-01`\
+**Specification trace:** `US-09` / `FR-16` / `AT-OPS-03`; `US-04` / `FR-21`; `QR-07` evidence discipline\
+**Environment:** Local isolated review from integrated `develop` at `99664cc`; .NET SDK `10.0.402`
+
+### Method and observed evidence
+
+- The specification, technical plan and task updates preceded the contracts in local commits `4d6d3eb` and `514b0a5`. The [as-is graph](../architecture/as-is-dependency-graph.md) was checked against eight project files: 13 exact direct references and no cycles. Compose relationships were cross-checked against source, not run.
+- Before adding the [inbound operational OpenAPI JSON](../../specs/contracts/operational-health.openapi.json), four compiled contract tests failed on the missing artifact. After adding it, the four contract tests and the existing fixture health endpoint test passed. The new tests use in-process HTTP and deterministic health-check replacements; they cover anonymous liveness/200, healthy readiness/200, degraded-worker readiness/503 and unhealthy-dependency readiness/503 without a real database.
+- The separate [Copernicus OpenAPI YAML](../../specs/contracts/copernicus-sentinel-hub.openapi.yaml) is a client-side projection for the unregistered adapter, not an inbound API or new provider activation. Static verification checked parsing, the three POST operations, server and OAuth token URL, media types, and all eight local references. The artifact records its official vendor references; it was not validated by a full OpenAPI meta-schema validator.
+- Added [repository agent guidance](../../AGENTS.md), adapted from the [prior Vejle procurement guide](https://github.com/mitanuriel/anskaffelsesplatform/blob/main/AGENTS.md) and verified against this repository’s commands and gates. [Mutation-testing feasibility](../testing/mutation-testing-feasibility.md) was a proposal at this checkpoint. The [subsequent pilot](#qa-mut-01) records execution separately.
+- Restored the solution using only the existing NuGet cache with audit disabled for that offline restore. `dotnet format DarkVessels.sln --verify-no-changes --no-restore` and `dotnet build DarkVessels.sln -c Release --no-restore --warnaserror` passed (zero build warnings/errors). The Release solution suite filtered with `Category!=PostGIS&Category!=LiveCopernicus&Category!=LiveCopernicusPreview` passed 517 tests (99 Domain, 277 Infrastructure, 141 Web), with no failures or skips among selected tests.
+
+### Limits
+
+Parallel AI agents drafted the artifacts; the integration review checked project references, contract structure and observed .NET test results against the actual source. No provider, Docker/PostGIS, hosted CI/Sonar, deployment, full OpenAPI validator, or visual Mermaid renderer was used; no runtime source changed.
+
+## LOG-2026-12-17-02
+
+**QA-AGENT-01 — Feature and release permissions (QR-07, QR-16)**
+
+The isolated `feature/architecture-qa-review` worktree started clean at `0e85daa` (`git status --short --branch`, `git rev-parse HEAD`). Reviewed [agent instructions](../../AGENTS.md) against [delivery steps 7–10](../requirements/delivery-routine.md). Agents may merge verified feature PRs into `develop`. Only the repository owner may open and merge the release PR into `main`.
+
+Reviewed the changes with `git diff -U0`. `git diff --check` passed. A Python check verified 20 local references in the guide, routine, task row and log entry, including the new logbook anchor.
+
+Documentation only. No product tests, hosted CI or Sonar checks ran. No push, PR or merge occurred.
+
+### QA-AGENT-01 follow-up — Feature PR review
+
+The repository owner delegated routine feature PR validation and review to agents. Existing scope approvals, required hosted checks and the repository owner’s exclusive release role remain in force.
+
+After [run #145](https://github.com/mitanuriel/DarkVessels/actions/runs/50111958564) failed on Identity advisories, [PR #62](https://github.com/mitanuriel/DarkVessels/pull/62) passed [CI #146](https://github.com/mitanuriel/DarkVessels/actions/runs/50113789121) and the Sonar quality gate and merged into `develop` at `127ad90`. The combined source snapshot passed forced audited restore, transitive vulnerability scan, format verification, strict Release build, EF snapshot, 58 targeted authentication/health tests and all 517 default tests. The hosted PostGIS results for #62 apply to that patch only.
+
+## QA-MUT-01
+
+17 December 2026 · [Diagnostic criteria and command](../testing/test-strategy.md#qa-mut-01) · integrated base `99664cc`, specification `e0934a8`, runner and test `b641a4e`. No production changes. Ran `python3 scripts/date-range-mutation.py` on macOS, SDK 10.0.402, Stryker.NET 5.0.0, VSTest Release, concurrency 1, 600 s per invocation. Two early launches from synced Documents failed (4.6 s process termination and 58.7 s assembly load failure, compiler DLL marked dataless). No scores for either. Installing the same pinned tool in the local cache resolved startup.
+
+| Local report directory under artifacts/date-range | Domain baseline | Mutation wall time | Killed | Survived | Ignored | NoCoverage / Timeout / CompileError / other |
+| --- | --- | --- | --- | --- | --- | --- |
+| run-tm1hdgyj/reports (original tests at e0934a8, working runner) | 99 passed | 21.4 s | 17 | 3 | 5 | 0 / 0 / 0 / 0 |
+| run-si9x3coj/reports (b641a4e contents) | 100 passed | 17.8 s | 18 | 2 | 5 | 0 / 0 / 0 / 0 |
+
+Both baselines had zero failures and skips. Verified local `mutation-report.html` and `mutation-report.json`. Both JSON reports have 14 source entries, 13 empty mutant lists and 25 entries only for `src/DarkVessels.Domain/Selections/DateRange.cs`, matching the original text. The 5 ignored entries are redundant blocks. **Generation limitation:** both CLI logs count 692 initial candidates across Domain, including 39 compile errors, 628 exclusions by file filter and 5 ignored blocks, leaving 20 tested. Only testing and nonempty report entries were file-scoped. The diagnostic detected 17/20 then 18/20. These observations cannot establish strictly one-file candidate generation or wider acceptance coverage.
+
+- Line 19, mutant 562 changed `end < start` to `end <= start`. A single day is within the 31 inclusive days in US-11 AC1 and is not reversed under AT-SEL-02. The original tests missed this. Added only `TryCreate_WhenStartAndEndAreTheSameDay_AcceptsOneInclusiveDay`. It passed normally and was the sole test named in the rerun’s `killedBy` for 562.
+- Line 17, mutant 560 removed the null guard. A null limit violates the non-null caller contract. No specified null-exception behaviour was found. Line 50, mutant 581 emptied the configuration exception message. The tests already require rejection and the wording is unspecified. Both survived again. Neither warrants a product change or a wording assertion.
+
+Passed `dotnet format tests/DarkVessels.Domain.Tests --no-restore --verify-no-changes` and `dotnet build tests/DarkVessels.Domain.Tests -c Release --no-restore --warnaserror` (0 warnings/errors). Kept checks local to the affected projects. Full solution, database, providers, CI and deployment were not run.
+
+### Integration verification on develop base eb36357
+
+On 17 December 2026, tested an exported Git snapshot of `210fd99` outside synced Documents. The runner now enables NuGet auditing. Repeated the post-test pilot only with SDK 10.0.402 and Stryker.NET 5.0.0 under the same one-worker, 600-second limit. The original before/after measurements above remain historical.
+
+```sh
+python3 scripts/date-range-mutation.py
+dotnet restore DarkVessels.sln --force -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror --configfile artifacts/date-range/NuGet.Config
+dotnet format DarkVessels.sln --verify-no-changes --no-restore
+dotnet build DarkVessels.sln -c Release --no-restore --warnaserror -m:1
+dotnet test DarkVessels.sln -c Release --no-build --no-restore --filter 'Category!=PostGIS&Category!=LiveCopernicus&Category!=LiveCopernicusPreview' -m:1
+```
+
+The baseline passed 100 tests. In 24.0 seconds, the pilot reproduced 18 killed, 2 survived (560 and 581), 5 ignored and zero other reported statuses. Only DateRange.cs had mutants in the 14 JSON source entries. The single-day test alone killed 562. Verified HTML and JSON in `artifacts/date-range/run-_85kcqbt/reports/` within the local snapshot. The same 692 candidates, 39 compile errors, 628 file exclusions and 5 ignored blocks left 20 tested. The observed 18/20 applies only to those mutants.
+
+Audited restore and formatting passed. The strict build had zero warnings and errors. All 518 selected tests passed (100 Domain, 277 Infrastructure, 141 Web), with zero failed or skipped. No local Docker, PostGIS, live-provider or deployment checks ran. Hosted checks are tracked separately on the PR.
+
+### Python runner coverage
+
+[PR #63](https://github.com/mitanuriel/DarkVessels/pull/63) at `a480294` passed CI and scanner execution but failed the Sonar gate at 0% new-code coverage against 80% required. The workflow collected .NET and JavaScript coverage only. At `55f2745`, added offline tests for tool selection, baseline failure, process isolation, timeout, report scope, stale or missing evidence and status counting. A missing report originally raised an unpacking error. It now exits with an explicit no-score message.
+
+With Python 3.13.1 and coverage.py 7.13.4, `python -B -m coverage run --branch -m unittest discover -s tests/python -v` passed 10 tests. `python -m coverage xml -o TestResults/python/coverage.xml` reported 64/65 statements and 11/12 branches covered for the runner. The [Sonar workflow](../../.github/workflows/sonarqube-cloud.yml) imports this format without any mutation job, coverage exclusion or threshold change.
+
+Separately, `python3 scripts/date-range-mutation.py` on a local export of `55f2745` passed 100 Domain tests with SDK 10.0.402. Stryker 5.0.0 took 17.4 seconds with one worker and the 600-second limit. Both reports in `artifacts/date-range/run-lkj8s1da/reports/` passed validation. Only DateRange.cs had reported mutants (18 killed, 2 survived, 5 ignored, zero other statuses). The same project-wide generation limitation applies. The earlier full solution results belong to `210fd99`. No local Docker or live provider was used.
+
+## DOC-02
+
+On 17 December 2026, move the six specifications listed in the [specification map](../../specs/README.md) from the documentation tree on `develop` at `eb36357`. Keep traceability, technical decisions, test strategy and historical evidence in place. Only the Web test project reads the health JSON from its source path. Its output path stays unchanged.
+
+- Compare each move with the baseline using Git and Python, allowing only relative link updates. Both OpenAPI files matched byte for byte. The Markdown relative link and anchor scan and stale path search passed. The plan's pre-existing absolute historic thesis link is outside the repository and did not resolve locally.
+- With SDK 10.0.402 and two logical processors, restore from the local cache only (`dotnet restore DarkVessels.sln --source "$HOME/.nuget/packages" --disable-parallel -p:NuGetAudit=false -m:1`). No advisory scan ran. `dotnet build DarkVessels.sln -c Release --no-restore --warnaserror -m:1` passed with zero warnings and errors. `dotnet format DarkVessels.sln --verify-no-changes --no-restore` passed.
+- `dotnet test tests/DarkVessels.Web.IntegrationTests -c Release --no-build --no-restore --filter FullyQualifiedName~OperationalHealthContractTests` passed all four cases with no skips. `cmp` confirmed the copied JSON matched the source.
+- The full suite, Docker, PostGIS, live providers, hosted CI and Sonar were outside this local check.
+
+## DOC-03
+
+After integrating PR #63 at `8fbe134`, keep the existing [platform specification](../../specs/active/specs.md), [plan](../../specs/active/plan.md) and [tasks](../../specs/active/tasks.md) together. Keep future significant work in the [change index](../../specs/changes/README.md). No feature specifications were backfilled. The DateRange pilot retains its original instructions, generation limits and evidence.
+
+Compared all eight moves with Git and Python, allowing only path changes and the DOC-02 and DOC-03 task entries. Relative links, heading anchors and stale paths passed inspection. The historic thesis reference remains external. Both OpenAPI files matched the baseline byte for byte.
+
+Some previous build outputs were cloud placeholders. Verified a fresh local export of the staged tree with the same cache-only restore, strict Release build, format, health test and file comparison commands as DOC-02. Zero build warnings or errors, 4/4 health cases passed and the output contract matched. `python3 -B -m unittest discover -s tests/python -q` passed 10/10 offline runner tests. No local mutation run, full suite, advisory scan, Docker, PostGIS or live-provider check. Hosted checks are tracked on the PR.
+
+## DOC-04
+
+Expanded the [constitution](../../specs/constitution.md) after the layout merge at `e4d4d6c`. Task checkpoint `bcaea1f` recorded the scope before editing. Reviewed the seven principles against the delivery routine, agent guide, test strategy and CI profile.
+
+`git diff --check e4d4d6c` passed. A local `python3 -B` check resolved all 15 constitution links relative to the file, compared the creation-date convention with the change index and checked the P0 acceptance rule against QR-01. The checkout example matches US-11, FR-03, FR-04 and AT-CHK-02. The diff covers only the constitution, backlog and this log. No local build, runtime tests or live checks ran for this documentation change. Hosted results belong to the PR.
+
+### DOC-04 follow-up
+
+Refined the draft at `3b845e0` using the [reference constitution](https://github.com/mitanuriel/anskaffelsesplatform/blob/d53823acb4ec15e0397458cfadbb7a6ecb65be1a/specs/constitution.md) for structure. AI assistance proposed the wording. Checked the persisted order and investigation counts against AT-CHK-02 and the direct record request and disclosure limits against AT-AUTH-03. Reviewed QR-01, deterministic fixtures, simulated marker labels and the agent and owner responsibilities against the approved DarkVessels sources.
+
+A local `python3 -B` check resolved all 20 constitution links and checked 511 relative links including 95 anchors across the repository. It compared both examples with the catalogue traces and verified the numbering and creation-date convention. `git diff --check origin/develop` passed. Only documentation changed. No local runtime tests, Docker or live checks ran.
+
+## DOC-05
+
+AI assistance proposed seven task routes. Kept product scope in the specifications and linked the routes to implementation, focused tests and evidence. Reviewed fixture wiring in Web and Worker against the optional Copernicus route and checked the order list against its visibility query and tests.
+
+At `38ee60d` against `17b4d39`, a local `python3 -B` check compared 83 links in the map, README and agent guide with `git ls-tree` and matched eight story IDs and ten explicit acceptance IDs to specification headings. Both pointers resolved. `git diff --check origin/develop HEAD` passed. The map and pointers matched `afdb8b9`. No local runtime, browser or live checks ran for this documentation change. Hosted checks are recorded on the PR.
+
+## CI-01A Unused assignments
+
+On `eb36357` (QR-16, SDK 10.0.402), the existing format and Release build commands both passed a temporary Domain method that assigned `int value = input;`, immediately overwrote it with `value = 42;` and returned it. With only IDE0059 set to warning, the same format command exited 2 with IDE0059 at `LintProbe.cs(7,13)` and no other findings. The probe was removed before clean verification.
+
+```sh
+dotnet restore DarkVessels.sln --source "$HOME/.nuget/packages"
+dotnet format DarkVessels.sln --verify-no-changes --no-restore
+dotnet build DarkVessels.sln --configuration Release --no-restore --warnaserror
+dotnet test DarkVessels.sln -c Release --no-build --no-restore --filter 'Category!=PostGIS&Category!=LiveCopernicus&Category!=LiveCopernicusPreview' -m:1
+```
+
+Clean formatting passed. The first clean build lost MSBuild workers (MSB4166). A retry with `-m:1 --disable-build-servers` passed, followed by 99 Domain, 277 Infrastructure and 141 Web fixture tests passing. The standard build then passed with zero warnings and errors. The local package cache supplied all eight projects. Hosted CI, Sonar, package audit, Docker, PostGIS and live checks were not run.
+
+After integrating `17b4d39`, the same cache-only restore, formatter and filtered tests passed. The Release build with `-m:1 --disable-build-servers` and warnings as errors passed with zero warnings. All 518 fixture tests passed (100 Domain, 277 Infrastructure, 141 Web). `python3 -B -m unittest discover -s tests/python` passed all 10 runner tests. The negative probe above was on the earlier base. No local package audit, container, PostGIS, live or hosted result is inferred from these checks.
+
+After integrating the documentation changes in `97be70b`, the same formatter, strict Release build (zero warnings and errors), 518 fixture tests and 10 Python tests passed again.
+
+## CI-01 Dockerfile lint
+
+On 17 December 2026, checked both tracked Dockerfiles at `17b4d39` for QR-16. Verified the macOS ARM64 and Linux x86_64 downloads against the [Hadolint 2.16.1 checksums](https://github.com/hadolint/hadolint/releases/download/v2.16.1/checksums.sha256). Used the native binary in a temporary directory.
+
+- `hadolint Dockerfile docker/postgis/Dockerfile` exited 1 at the default threshold. DL3059 flagged three consecutive build steps (separate restores and directory creation). DL3066 flagged the .NET base image's `$APP_UID` and the PostGIS image's named `postgres` account. Neither finding indicated a root user or justified changing build layers or image identities. Keep all five messages visible.
+- `hadolint --failure-threshold warning Dockerfile docker/postgis/Dockerfile` exited 0. Appending `USER root` to a temporary copy of the second file and substituting it in the same command produced DL3002 and exit 1.
+- Ruby YAML comparison confirmed the existing workflow was unchanged apart from the new job. `bash -n` passed. The extracted script verified the Linux download with `sha256sum -c -` and ran the native executable from a separate runner temp path. Local .NET, Docker, hosted and live checks were outside this local preflight. Check the PR for hosted results.
+- On PR #68 at `f1841f5`, Hadolint, Verify, Containerize and Analyze passed. The [quality gate](https://github.com/mitanuriel/DarkVessels/runs/154578008182) failed on unrestricted curl redirects. Restricted both the initial request and redirects to HTTPS and retained checksum verification.
+- At `1c8f7d6`, [all three CI jobs](https://github.com/mitanuriel/DarkVessels/actions/runs/50131264242), [Analyze](https://github.com/mitanuriel/DarkVessels/actions/runs/50131264170) and the published SonarCloud gate passed. PR #67 then changed the base, requiring fresh checks.

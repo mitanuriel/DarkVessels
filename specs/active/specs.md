@@ -5,7 +5,7 @@
 **Status:** Validated baseline v1.3 — persistent fixture-session refinement approved 16 November 2026\
 **Purpose:** Define the validated product behaviour, scope, user stories, functional requirements, and acceptance criteria.
 
-**Related documents:** [technical plan](plan.md) · [task backlog](tasks.md) · [map-first web experience](../architecture/map-first-web-experience.md)
+**Related documents:** [technical plan](plan.md) · [task backlog](tasks.md) · [map-first web experience](map-first-web-experience.md)
 
 ## Authority and source treatment
 
@@ -253,6 +253,8 @@ As a platform operator, I want safe operational information for each investigati
 2. Given a log or error is emitted, when it is stored or shown, then secrets, access tokens, and complete sensitive configuration values are redacted.
 3. Given the external source or worker is unavailable, when a health or readiness check is requested, then the platform reports the degraded dependency separately from the application process itself.
 
+**FR-16 scope clarification:** The existing machine-facing HTTP contract is limited to the anonymous GET liveness and readiness probes. A checked-in OpenAPI description records and verifies this operational contract; it does not create a customer API. Razor workflows and their browser-only preview, and outbound Copernicus calls, are excluded. Document the existing Copernicus adapter usage separately as a client-side OpenAPI projection under US-04/FR-21. It is not a DarkVessels inbound route, a complete vendor specification, or approval to enable or call the provider.
+
 #### US-10 — Clean up temporary acquisition data (P1)
 
 As a platform operator, I want temporary downloads to be managed and cleaned up so that repeated processing does not exhaust storage.
@@ -358,7 +360,7 @@ Drawing markers on a map is small, normal web-application work. Producing a **cr
 
 The product requirements baseline was validated by the project owner on 29 October 2026. This confirms the P0 stories, their acceptance criteria, the performance experiment, and the MVP boundary described in this document.
 
-On 12 November 2026, the project owner requested a map-first full-page experience with compact navigation. `US-15`, `FR-25`, `FR-26`, and `QR-17` record that refinement together with the detailed [map-first web experience](../architecture/map-first-web-experience.md). The same-day `UX-02` slice implements the shared Razor shell, responsive stylesheet, role-safe rendered navigation, and local markup/client contracts. It is not evidence of browser viewport behaviour, keyboard or screen-reader execution, contrast evaluation, external tile availability, deployment, hosted CI, or a completed accessibility evaluation.
+On 12 November 2026, the project owner requested a map-first full-page experience with compact navigation. `US-15`, `FR-25`, `FR-26`, and `QR-17` record that refinement together with the detailed [map-first web experience](map-first-web-experience.md). The same-day `UX-02` slice implements the shared Razor shell, responsive stylesheet, role-safe rendered navigation, and local markup/client contracts. It is not evidence of browser viewport behaviour, keyboard or screen-reader execution, contrast evaluation, external tile availability, deployment, hosted CI, or a completed accessibility evaluation.
 
 Later on 12 November 2026, the project owner approved the narrow `US-16`/`FR-27` scope change: an explicitly configured fixture-demo registration path may create a Buyer-only account with a server-generated private organisation identifier and send that user to the existing protected map workflow. It is not approval for production/open registration, email verification, password recovery, lockout, invitations, role administration, SSO, or a deployment identity schema.
 

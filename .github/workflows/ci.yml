@@ -135,6 +135,28 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  hadolint:
+    name: Hadolint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Lint application and PostGIS Dockerfiles
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location --retry 3 \
+            https://github.com/hadolint/hadolint/releases/download/v2.16.1/hadolint-linux-x86_64 \
+            --output hadolint
+          echo 'a61d39d96e6567f80066a978f37374116392ebae7024f1e09130eb1c96402244  hadolint' | sha256sum -c -
+          chmod +x hadolint
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/hadolint" --failure-threshold warning Dockerfile docker/postgis/Dockerfile
+
   containerize:
     name: Containerize
     runs-on: ubuntu-latest

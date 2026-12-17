@@ -28,6 +28,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="../../specs/contracts/operational-health.openapi.json"
+             Condition="Exists('../../specs/contracts/operational-health.openapi.json')"
+             Link="Contracts/operational-health.openapi.json"
+             CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\fixtures\v1\selections.geojson"
              Link="Fixtures\selections.geojson"
              CopyToOutputDirectory="PreserveNewest" />

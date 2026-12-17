@@ -1,0 +1,10 @@
+# Significant changes
+
+Existing features are covered by the [active specification](../active/specs.md), [plan](../active/plan.md) and [tasks](../active/tasks.md).
+
+For each significant new feature, use the next three-digit number and a short name, starting with `001`. Keep `specs.md`, `plan.md` and `tasks.md` together in a stable folder such as `specs/changes/001-short-feature-name/`.
+
+Record the actual creation date as `Created: YYYY-MM-DD` in the new `specs.md`. Add the same date below and link the feature title to its specification.
+
+| Number | Feature | Created | Status |
+| --- | --- | --- | --- |

@@ -4,7 +4,7 @@
 **Applies to:** Every planning, production-code, test, quality, and operational slice\
 **Purpose:** Turn the test-first plan, GitFlow branches, CI evidence, and release discipline into one repeatable way of completing work without treating a green pipeline as a substitute for an acceptance result.
 
-**Related documents:** [product specification](specs.md) · [technical plan](plan.md) · [task backlog](tasks.md) · [test strategy](../testing/test-strategy.md) · [CI verification profile](../testing/ci-pipeline.md) · [thesis evidence logbook](../thesis/logbook.md)
+**Related documents:** [product specification](../../specs/active/specs.md) · [technical plan](../../specs/active/plan.md) · [task backlog](../../specs/active/tasks.md) · [test strategy](../testing/test-strategy.md) · [CI verification profile](../testing/ci-pipeline.md) · [thesis evidence logbook](../thesis/logbook.md)
 
 ## The routine for one task or vertical slice
 
@@ -15,9 +15,9 @@
 5. **Verify locally.** Run formatting, a Release build with warnings as errors, and the affected default tests. Run the disposable PostGIS categories sequentially whenever persistence, spatial validation, resource access, checkout, or another real-database boundary changes. Do not treat an explicitly skipped PostGIS test as that boundary having passed.
 6. **Record factual evidence.** Update the task status, traceability where needed, and the logbook/evidence index with commands, observed results, limitations, and safe artefact links. Never record a planned action, an assumed cloud result, or a secret as an observation.
 7. **Commit and push.** Create small, descriptive commits on the feature branch and push them. Feature branches do not run a duplicate push CI job; opening or updating the pull request provides the shared hosted feedback. Resolve a red result before merging.
-8. **Open one pull request to `develop`.** The PR describes the scope, relevant tests, limitations, and documentation changes. A feature branch must never be merged separately into both `develop` and `main`. Inspect the pull-request results: `Continuous Integration / Verify` must pass, and `SonarCloud Code Analysis` must report a passed quality gate. Branch protection makes this rule platform-enforced; until then, it remains a mandatory manual rule.
-9. **Merge only verified work.** Merge the feature PR into `develop` only after the required checks, review appropriate to the project, and documented task evidence are complete. Delete the merged feature branch when no longer needed.
-10. **Release deliberately.** Move `develop` to `main` only through a release PR after the same verification gates pass. A `main` merge means a verified release candidate; it does not itself deploy, publish an image, contact Copernicus, or alter Hetzner.
+8. **Open one pull request to `develop`.** Open the PR only after local verification and validation against the applicable acceptance criteria are complete and documented. The PR describes the scope, relevant tests, limitations, and documentation changes. A feature branch must never be merged separately into both `develop` and `main`. Inspect the pull-request results: `Continuous Integration / Verify` must pass, and `SonarCloud Code Analysis` must report a passed quality gate. Branch protection makes this rule platform-enforced; until then, it remains a mandatory manual rule.
+9. **Merge only verified work.** Agents may open and merge feature PRs to `develop` without manual verification, validation or approval from the repository owner. The agent reviews the final diff and documented task evidence, resolves blocking feedback and confirms all required checks and repository-required reviews pass for the current PR head before merging. Existing scope and safety approvals still apply. Delete the merged feature branch when no longer needed.
+10. **Release deliberately.** Release only through a PR from `develop` to `main`. Only the repository owner may open this PR and merge it after the same verification gates pass. Agents must never open PRs targeting `main`, push directly to `main`, or merge into `main`. A `main` merge means a verified release candidate and does not itself deploy, publish an image, contact Copernicus, or alter Hetzner.
 
 ## Current enforcement and limits
 
