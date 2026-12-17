@@ -15,6 +15,10 @@
 6. CI/CD workflow YAML, deployment-specific Docker/Compose configuration, secret provisioning, and Hetzner work require an owner-present, explicitly approved session. On 11 November 2026, the owner approved the narrow early `CI-01` verification workflow; it is not deployment configuration and does not mark Phase 2 or `DEV-10` complete. The local `compose.test.yml` PostGIS harness remains a test-only profile.
 7. Every task and vertical slice follows the mandatory [test-first delivery routine](delivery-routine.md): readiness, feature branch from `develop`, red-green-refactor, relevant local proof, factual evidence, commit/push, feature PR to `develop`, passed CI/Sonar checks, then a separate verified release PR from `develop` to `main`.
 
+## Identity security maintenance
+
+`SEC-ID-01` (QR-16, QR-07) — Local verification passed for the Identity 10.0.16 patch. [Audit and regression evidence](../thesis/logbook.md#sec-id-01).
+
 ## Status legend
 
 | Status | Meaning |
