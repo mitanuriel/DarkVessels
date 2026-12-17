@@ -4,7 +4,7 @@
 **Tasks:** `CI-01`; `SON-01` complete\
 **Purpose:** Keep the existing test-first feedback loop and local deployment shape verifiable in every pull request without turning incomplete browser, remote deployment, live-provider, or performance work into a false passing claim.
 
-**Related documents:** [technical plan](../../specs/platform/plan.md) · [task backlog](../../specs/platform/tasks.md) · [test strategy](test-strategy.md) · [local PostGIS profile](postgis-integration.md) · [containerized runtime](../architecture/containerized-runtime.md) · [thesis evidence logbook](../thesis/logbook.md)
+**Related documents:** [technical plan](../../specs/active/plan.md) · [task backlog](../../specs/active/tasks.md) · [test strategy](test-strategy.md) · [local PostGIS profile](postgis-integration.md) · [containerized runtime](../architecture/containerized-runtime.md) · [thesis evidence logbook](../thesis/logbook.md)
 
 ## Trigger and branch policy
 

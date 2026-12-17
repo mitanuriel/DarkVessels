@@ -3,7 +3,7 @@
 **Status:** Living factual record\
 **Purpose:** Capture decisions, experiments, test outcomes, operational observations, and limitations while DarkVessels is planned and built. This logbook is raw evidence for the final thesis/report; it is not polished thesis prose.
 
-**Related documents:** [product specification](../../specs/platform/specs.md) · [technical plan](../../specs/platform/plan.md) · [task backlog](../../specs/platform/tasks.md) · [evidence index](evidence-index.md)
+**Related documents:** [product specification](../../specs/active/specs.md) · [technical plan](../../specs/active/plan.md) · [task backlog](../../specs/active/tasks.md) · [evidence index](evidence-index.md)
 
 ## SEC-ID-01
 
@@ -84,8 +84,8 @@ Created this factual logbook and the associated evidence index. Updated the tech
 
 ### Evidence
 
-- Technical plan: [plan.md](../../specs/platform/plan.md)
-- Task backlog: [tasks.md](../../specs/platform/tasks.md)
+- Technical plan: [plan.md](../../specs/active/plan.md)
+- Task backlog: [tasks.md](../../specs/active/tasks.md)
 - Evidence map: [evidence-index.md](evidence-index.md)
 - AI assistance and independent verification: AI assisted the documentation structure; the structure was checked against the revised project problem statement and the validated project specification. No runtime claims were generated.
 
@@ -115,10 +115,10 @@ Selected the lean .NET direction: Razor Pages, small Leaflet integration, Identi
 
 ### Evidence
 
-- Technical decision: [plan.md](../../specs/platform/plan.md#1-decision-record)
-- Scope guardrails: [plan.md](../../specs/platform/plan.md#3-scope-guardrails)
-- Foundation gate: [plan.md](../../specs/platform/plan.md#phase-1--net-test-foundation-and-safety-gate)
-- Backlog record: [tasks.md](../../specs/platform/tasks.md#phase-1--technical-planning-and-architecture)
+- Technical decision: [plan.md](../../specs/active/plan.md#1-decision-record)
+- Scope guardrails: [plan.md](../../specs/active/plan.md#3-scope-guardrails)
+- Foundation gate: [plan.md](../../specs/active/plan.md#phase-1--net-test-foundation-and-safety-gate)
+- Backlog record: [tasks.md](../../specs/active/tasks.md#phase-1--technical-planning-and-architecture)
 - AI assistance and independent verification: The alternatives were researched against the project specification, historic thesis context, and official framework documentation. The decision remains subject to the documented foundation gate; no runtime feasibility result is claimed yet.
 
 ### Observed result
@@ -181,8 +181,8 @@ Created a P0 traceability matrix and a technology-neutral Given/When/Then accept
 
 - Traceability matrix: [traceability.md](../testing/traceability.md)
 - Acceptance-test catalogue: [acceptance-catalogue.md](../../specs/verification/acceptance-catalogue.md)
-- Backlog update: [tasks.md](../../specs/platform/tasks.md)
-- AI assistance and independent verification: AI assisted the scenario drafting. The catalogue was checked against every P0 story acceptance criterion in [specs.md](../../specs/platform/specs.md); no test execution or implementation result was inferred from the documents.
+- Backlog update: [tasks.md](../../specs/active/tasks.md)
+- AI assistance and independent verification: AI assisted the scenario drafting. The catalogue was checked against every P0 story acceptance criterion in [specs.md](../../specs/active/specs.md); no test execution or implementation result was inferred from the documents.
 
 ### Observed result
 
@@ -376,8 +376,8 @@ The project owner requested that CI/CD pipelines, deployment YAML, and Hetzner c
 
 ### Evidence
 
-- Delivery boundary: [plan.md](../../specs/platform/plan.md#owner-present-infrastructure-boundary)
-- Backlog rule: [tasks.md](../../specs/platform/tasks.md#working-rules)
+- Delivery boundary: [plan.md](../../specs/active/plan.md#owner-present-infrastructure-boundary)
+- Backlog rule: [tasks.md](../../specs/active/tasks.md#working-rules)
 - Local test-harness distinction: [postgis-integration.md](../testing/postgis-integration.md)
 - AI assistance and independent verification: AI converted the owner instruction into explicit scope constraints. The affected documents were checked for a clear separation between local test support and CI/deployment/server work.
 
@@ -2258,7 +2258,7 @@ How can the functional but visually raw Razor Pages prototype become a coherent,
 
 ### Method or change
 
-The current Web project was reviewed against the product flow and security constraints. The audit found no shared Razor layout, no site stylesheet or responsive shell, a minimal home page, fixed-size inline map containers, and only detail routes for orders/operations. The design response is [map-first web experience](../../specs/platform/map-first-web-experience.md): the public home becomes a full-viewport world-map overview; a small upper-corner control opens compact navigation; and authorised workflow pages use a responsive side/bottom information panel above contextual map content.
+The current Web project was reviewed against the product flow and security constraints. The audit found no shared Razor layout, no site stylesheet or responsive shell, a minimal home page, fixed-size inline map containers, and only detail routes for orders/operations. The design response is [map-first web experience](../../specs/active/map-first-web-experience.md): the public home becomes a full-viewport world-map overview; a small upper-corner control opens compact navigation; and authorised workflow pages use a responsive side/bottom information panel above contextual map content.
 
 The owner described the menu as initially invisible. The documented refinement makes it visually quiet but always discoverable: it remains a native, labelled, keyboard-focusable control with visible focus, `aria-expanded`, explicit close behaviour, and `Escape` support. The navigation matrix exposes only sign-in to visitors and scoped request/order entries to Buyers and Analysts once the separately planned ownership-filtered order index exists; it exposes no customer-record browser to Operators. A generic purchase/checkout link is explicitly disallowed because checkout still depends on a server-authorised selection and offer.
 
@@ -3241,7 +3241,7 @@ On 17 December 2026, move the six specifications listed in the [specification ma
 
 ## DOC-03
 
-After integrating PR #63 at `8fbe134`, keep the existing [platform specification](../../specs/platform/specs.md), [plan](../../specs/platform/plan.md) and [tasks](../../specs/platform/tasks.md) together. No feature specifications were backfilled. The DateRange pilot retains its original instructions, generation limits and evidence.
+After integrating PR #63 at `8fbe134`, keep the existing [platform specification](../../specs/active/specs.md), [plan](../../specs/active/plan.md) and [tasks](../../specs/active/tasks.md) together. Keep future significant work in the [change index](../../specs/changes/README.md). No feature specifications were backfilled. The DateRange pilot retains its original instructions, generation limits and evidence.
 
 Compared all eight moves with Git and Python, allowing only path changes and the DOC-02 and DOC-03 task entries. Relative links, heading anchors and stale paths passed inspection. The historic thesis reference remains external. Both OpenAPI files matched the baseline byte for byte.
 

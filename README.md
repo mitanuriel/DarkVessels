@@ -9,10 +9,10 @@ Gate A and the .NET foundation safety gate have passed. The fixture-mode MVP is 
 ## Specifications
 
 - [Specification map](specs/README.md) and [constitution](specs/constitution.md)
-- [Product specification](specs/platform/specs.md)
-- [Progressive .NET technical plan](specs/platform/plan.md)
-- [TDD-first task backlog](specs/platform/tasks.md)
-- [Map-first web experience](specs/platform/map-first-web-experience.md)
+- [Product specification](specs/active/specs.md)
+- [Progressive .NET technical plan](specs/active/plan.md)
+- [TDD-first task backlog](specs/active/tasks.md)
+- [Map-first web experience](specs/active/map-first-web-experience.md)
 - [P0 acceptance-test catalogue](specs/verification/acceptance-catalogue.md)
 - [Fixture contract v1](specs/verification/fixture-contract.md)
 - [Operational health OpenAPI contract](specs/contracts/operational-health.openapi.json)

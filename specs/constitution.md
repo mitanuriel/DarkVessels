@@ -1,6 +1,6 @@
 # How DarkVessels uses specifications
 
-The [validated product specification](platform/specs.md) defines scope and behaviour. The UI, acceptance, fixture and HTTP specifications detail that behaviour. The [plan](platform/plan.md) records technical choices and the [backlog](platform/tasks.md) sets the sequence. Resolve scope ambiguities with the owner before implementation.
+The [validated product specification](active/specs.md) defines scope and behaviour. The UI, acceptance, fixture and HTTP specifications detail that behaviour. The [plan](active/plan.md) records technical choices and the [backlog](active/tasks.md) sets the sequence. Resolve scope ambiguities with the owner before implementation.
 
 Follow the approved [test-first delivery routine](../docs/requirements/delivery-routine.md) and [agent guide](../AGENTS.md). For behaviour changes, update the specification and acceptance criteria first. Link a failing test to the requirement, implement the smallest change and verify the result independently against the criteria, including when AI drafts the test or code.
 

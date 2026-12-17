@@ -3,7 +3,7 @@
 **Status:** Test-first design baseline — selected foundation scenarios are partially automated; full P0 coverage remains specified only\
 **Purpose:** Connect each P0 requirement to a named acceptance scenario, future implementation slice, and thesis evidence.
 
-**Related documents:** [product specification](../../specs/platform/specs.md) · [technical plan](../../specs/platform/plan.md) · [task backlog](../../specs/platform/tasks.md) · [acceptance-test catalogue](../../specs/verification/acceptance-catalogue.md)
+**Related documents:** [product specification](../../specs/active/specs.md) · [technical plan](../../specs/active/plan.md) · [task backlog](../../specs/active/tasks.md) · [acceptance-test catalogue](../../specs/verification/acceptance-catalogue.md)
 
 ## Reading this matrix
 

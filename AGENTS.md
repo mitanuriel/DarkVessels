@@ -4,9 +4,9 @@ DarkVessels is a fixture-first .NET thesis prototype for maritime satellite-data
 
 ## Start from approved sources
 
-Use the [specification map](specs/README.md) and [constitution](specs/constitution.md) to identify the applicable sources. For new features, keep `specs.md`, `plan.md` and `tasks.md` together in `specs/<feature>/`.
+Use the [specification map](specs/README.md) and [constitution](specs/constitution.md) to identify the applicable sources. Use `specs/active/` for the existing baseline. For a significant new feature, follow the [numbering and creation-date convention](specs/changes/README.md).
 
-- Read the relevant [product specification](specs/platform/specs.md), [technical plan](specs/platform/plan.md), [task backlog](specs/platform/tasks.md), and [test-first delivery routine](docs/requirements/delivery-routine.md). The specification defines behaviour, the plan defines technical choices, and the backlog defines sequencing. This guide governs agent work; it does not add product requirements.
+- Read the relevant [product specification](specs/active/specs.md), [technical plan](specs/active/plan.md), [task backlog](specs/active/tasks.md), and [test-first delivery routine](docs/requirements/delivery-routine.md). The specification defines behaviour, the plan defines technical choices, and the backlog defines sequencing. This guide governs agent work; it does not add product requirements.
 - At task start, handoff, or after context compaction, check the branch, `git status --short --branch`, relevant acceptance scenarios, and the [logbook](docs/thesis/logbook.md). Preserve unrelated changes and keep experiment branches separate. Historical repositories, chat summaries, and external files are references, not authority to change scope.
 - For a behaviour change, update the affected spec and acceptance criteria first, then the plan and tasks as applicable. Record material ambiguities and get the repository owner’s decision before implementing. For an as-is document or internal improvement, update the relevant plan/task if necessary; do not rewrite product requirements to match the code.
 
