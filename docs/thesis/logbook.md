@@ -3161,3 +3161,13 @@ This completion is not a claim of a real-provider health probe, multi-worker run
 ### Limits
 
 Parallel AI agents drafted the artifacts; the integration review checked project references, contract structure and observed .NET test results against the actual source. No provider, Docker/PostGIS, hosted CI/Sonar, deployment, full OpenAPI validator, or visual Mermaid renderer was used; no runtime source changed.
+
+## LOG-2026-12-17-02
+
+**QA-AGENT-01 — Feature and release permissions (QR-07, QR-16)**
+
+The isolated `feature/architecture-qa-review` worktree started clean at `0e85daa` (`git status --short --branch`, `git rev-parse HEAD`). Reviewed [agent instructions](../../AGENTS.md) against [delivery steps 7–10](../requirements/delivery-routine.md). Agents may merge verified feature PRs into `develop`. Only Elina may open and merge the release PR into `main`.
+
+Reviewed the changes with `git diff -U0`. `git diff --check` passed. A Python check verified 20 local references in the guide, routine, task row and log entry, including the new logbook anchor.
+
+Documentation only. No product tests, hosted CI or Sonar checks ran. No push, PR or merge occurred.

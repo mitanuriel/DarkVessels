@@ -35,7 +35,15 @@ npm run test:client
 
 For persistence, spatial validation, resource access, checkout, or other database-boundary changes, follow the [disposable PostGIS runbook](docs/testing/postgis-integration.md). Run tagged Infrastructure and Web tests sequentially. A skipped database test is not a pass. For operational EF changes, also run the migration snapshot check defined in [CI](.github/workflows/ci.yml).
 
-Work on one `feature/<purpose>` branch from `develop` when authorised. Follow the [delivery routine](docs/requirements/delivery-routine.md): feature PR to `develop`, verified CI and SonarQube Cloud checks, then a separate owner-controlled release PR from `develop` to `main`. Do not merge or deploy simply because local tests passed. Do not delete `main` or `develop`.
+## Feature branches and releases
+
+Follow the [delivery routine](docs/requirements/delivery-routine.md) for each authorised slice.
+
+- Agents may commit and push changes on a `feature/<purpose>` branch created from `develop` and open a feature PR targeting `develop`.
+- Agents may merge that PR into `develop` only after all required checks pass, including `Continuous Integration / Verify` and the `SonarCloud Code Analysis` quality gate. Complete the relevant verification, validation and review, and record test results and limitations in the task and logbook before merging.
+- Only Elina may open and merge the separate release PR from `develop` to `main`. The same gates apply. Agents must never open a PR targeting `main`, push directly to `main`, or merge into `main`. Feature branches must never go directly to `main`.
+
+Local test results alone do not authorise a merge or deployment. Do not delete `main` or `develop`.
 
 ## Approval and safety boundaries
 
