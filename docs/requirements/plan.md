@@ -338,3 +338,7 @@ DarkVessels retains the principles but removes the historical product-specific c
 - [Hosted services / Worker Service](https://learn.microsoft.com/en-gb/aspnet/core/fundamentals/host/hosted-services?view=aspnetcore-10.0)
 - [EF Core spatial data](https://learn.microsoft.com/en-us/ef/core/modeling/spatial) and [Npgsql NetTopologySuite mapping](https://www.npgsql.org/efcore/mapping/nts.html)
 - [ASP.NET Core integration tests](https://learn.microsoft.com/en-us/aspnet/core/testing/integration-testing)
+
+## QA-MUT-01
+
+Implement the [diagnostic specification](../testing/test-strategy.md#qa-mut-01) with an opt-in local runner, isolated tool directory and exact Domain-relative mutation filter. Use the existing Domain.Tests project, retain local reports and index reviewed evidence. [Task and verification](tasks.md#qa-mut-01)

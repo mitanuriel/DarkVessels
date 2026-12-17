@@ -123,3 +123,13 @@ Fixture tests assert that measurement fields exist or are explicitly `unavailabl
 2. Confirm fixture-first/offline-by-default and the explicit live-test gate.
 3. Confirm the provisional request bounds in the fixture contract.
 4. Confirm that xUnit is the initial .NET test framework.
+
+## QA-MUT-01
+
+**Diagnostic specification.** Can the existing xUnit Domain suite detect changes to date ordering and inclusive limits? Trace [FR-02, US-01 AC2, US-02 AC1, QR-03 and QR-07](../requirements/specs.md) to the date checks in [AT-SEL-02 and AT-SEL-03](acceptance-catalogue.md). This experiment cannot establish absence of downstream side effects or completeness of the requirements.
+
+1. Opt in locally in an isolated worktree. Require a passing Release Domain.Tests baseline. Use pinned Stryker.NET 5.0.0, VSTest, one worker and at most 600 seconds per mutation run. Keep default restores, product behaviour, CI and deployment unchanged. No providers, credentials, Docker, dashboard or score gate.
+2. Require readable local HTML and JSON reports for that run. Verify the sole mutated source is `src/DarkVessels.Domain/Selections/DateRange.cs` and at least one mutant is killed, survives or has no coverage. If setup, baseline, time limit or report validation fails, record the blocker without a score.
+3. Record revision, SDK, tool, command, elapsed time, every status count, limitations and survivor analysis. For a requirement gap, add a focused assertion first, verify against unchanged code and repeat under the same cap to check detection. Leave equivalent or unspecified changes documented. Keep generated output outside Git.
+
+[Technical plan](../requirements/plan.md#qa-mut-01) · [Task](../requirements/tasks.md#qa-mut-01)
