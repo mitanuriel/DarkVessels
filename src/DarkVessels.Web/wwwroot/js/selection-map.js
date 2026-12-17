@@ -220,9 +220,11 @@
 
     const updateRequestStatus = () => {
         if (!hasArea()) {
+            const remaining = 3 - points.length;
+            const unit = remaining === 1 ? "point" : "points";
             status.textContent = points.length === 0
                 ? "Use the map to add at least three points, or open the alternative area input."
-                : `Add ${3 - points.length} more point${3 - points.length === 1 ? "" : "s"} to draw an area.`;
+                : `Add ${remaining} more ${unit} to draw an area.`;
             requestReadiness.textContent = "Select an area, dates, and a collection to purchase data. You can also load a known fixture example to explore the complete purchase flow.";
             return;
         }

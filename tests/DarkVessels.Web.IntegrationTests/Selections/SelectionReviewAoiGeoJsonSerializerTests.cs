@@ -84,6 +84,42 @@ public sealed class SelectionReviewAoiGeoJsonSerializerTests
         Assert.Equal("stored_aoi_not_renderable", result.ErrorCode);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void TrySerialize_WhenOneClosingOrdinateDiffersByOneStep_ReturnsUnavailable(int ordinate)
+    {
+        var polygon = CreatePolygon();
+        var sequence = polygon.ExteriorRing.CoordinateSequence;
+        var last = sequence.Count - 1;
+        sequence.SetOrdinate(last, ordinate, Math.BitIncrement(sequence.GetOrdinate(0, ordinate)));
+        polygon.GeometryChanged();
+
+        var result = _serializer.TrySerialize(polygon);
+
+        Assert.Null(result.GeoJson);
+        Assert.Equal("stored_aoi_not_renderable", result.ErrorCode);
+    }
+
+    [Fact]
+    public void TrySerialize_WhenOnlyClosingAltitudeDiffers_EmitsClosedTwoDimensionalRing()
+    {
+        var polygon = new GeometryFactory(new PrecisionModel(), 4326).CreatePolygon(
+        [
+            new CoordinateZ(10, 56, 1),
+            new CoordinateZ(11, 56, 2),
+            new CoordinateZ(11, 57, 3),
+            new CoordinateZ(10, 56, 4)
+        ]);
+
+        var result = _serializer.TrySerialize(polygon);
+
+        using var document = JsonDocument.Parse(Assert.IsType<string>(result.GeoJson));
+        var ring = document.RootElement.GetProperty("coordinates")[0];
+        Assert.Equal(2, ring[0].GetArrayLength());
+        Assert.True(JsonElement.DeepEquals(ring[0], ring[3]));
+    }
+
     private static Polygon CreatePolygon(int srid = 4326)
     {
         var geometryFactory = new GeometryFactory(new PrecisionModel(), srid);

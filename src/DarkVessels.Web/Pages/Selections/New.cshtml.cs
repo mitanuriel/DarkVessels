@@ -82,7 +82,7 @@ public sealed class NewModel(
             .Discover(CreateOfferDiscoverySelection(
                 selectionId,
                 requestingUser!,
-                validationResult.Value!))
+                validationResult.Value))
             .Offers;
 
         return offers.Count == 1

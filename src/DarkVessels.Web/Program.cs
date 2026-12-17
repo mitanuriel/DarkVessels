@@ -188,6 +188,6 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 }).AllowAnonymous();
 app.MapRazorPages();
 
-app.Run();
+await app.RunAsync();
 
 public partial class Program;

@@ -166,3 +166,10 @@ An implementation task is done when:
 Integration verification on `210fd99` (base `eb36357`) repeated the post-test pilot in 24.0 seconds with 18/20 killed. Audited restore, formatting, strict Release build and 518 default tests passed. See the [commands and scope limits](../../docs/thesis/logbook.md#integration-verification-on-develop-base-eb36357).
 
 [PR #63](https://github.com/mitanuriel/DarkVessels/pull/63) follow-up at `55f2745`: 10 offline Python tests passed. The Sonar workflow now collects Python coverage. A separate local pilot reproduced 18/20 in 17.4 seconds. [Evidence](../../docs/thesis/logbook.md#python-runner-coverage)
+
+## SON-02 · Web reliability and focused cleanup (17 December 2026)
+
+- Specification checkpoint (US-01, AT-SEL-01, US-09, AT-OPS-03, QR-16). Keep the review polygon exactly closed in X and Y, reject malformed stored geometry safely, and preserve host lifetime, anonymous probes and fixture startup. No product, storage, access or HTTP contract changes.
+- Plan. Compare the main inventory with develop. Characterise one-step endpoint mismatches and differing altitude before using exact two-dimensional coordinate equality. Await the host. Limit cleanup to Web code with existing fixture checks. Keep provider, schema, policy and unrelated test-suite changes separate.
+- Tasks. Run focused serializer and host tests before and after refactoring, then check parser, fixture users, client assertions, audit, format, strict build and default suites. Record local results and remaining hosted checks.
+- Local checks passed on develop base ada9060 with the [recorded commands and limits](../../docs/thesis/logbook.md#son-02), including 15 focused and 521 default tests. See [inventory and deferrals](../../docs/testing/sonar-triage.md). PR verification pending at handoff to CI. No main closure claimed.
