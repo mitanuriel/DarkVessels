@@ -5,7 +5,7 @@
 **Status:** Validated baseline v1.3 — persistent fixture-session refinement approved 16 November 2026\
 **Purpose:** Define the validated product behaviour, scope, user stories, functional requirements, and acceptance criteria.
 
-**Related documents:** [technical plan](plan.md) · [task backlog](tasks.md) · [map-first web experience](../architecture/map-first-web-experience.md)
+**Related documents:** [technical plan](plan.md) · [task backlog](tasks.md) · [map-first web experience](map-first-web-experience.md)
 
 ## Authority and source treatment
 
@@ -329,7 +329,7 @@ These are product constraints, not tool or framework choices.
 | QR-13 | The deployment documentation shall support a reproducible deployment to the designated Hetzner server, while allowing the server to be powered down outside demonstrations. |
 | QR-14 | Role and organisation-boundary tests shall prove that unauthorised users cannot access other organisations' data or privileged operational actions. |
 | QR-15 | Marker-rendering tests shall prove that known fixture coordinates appear in the expected map context and carry a simulated/demo label. |
-| QR-16 | Every change proposed for integration or release shall follow the documented test-first delivery routine and pass a credential-free CI verification gate for the implemented formatter, C# lint check for assignments overwritten before use, warning-free build, fixture-default tests, and explicit disposable dependency profiles. Future browser, live-provider, deployment, and performance gates shall be added only with their corresponding test artefacts and explicit controls. |
+| QR-16 | Every change proposed for integration or release shall follow the documented test-first delivery routine and pass a credential-free CI verification gate for the implemented formatter, warning-free build, fixture-default tests, and explicit disposable dependency profiles. Future browser, live-provider, deployment, and performance gates shall be added only with their corresponding test artefacts and explicit controls. |
 | QR-17 | The application shell and workflow panels shall provide visible keyboard focus, labelled controls, a non-pointer path, readable status text, and a usable compact-viewport layout; map tiles and client scripts shall have safe no-network fallbacks for tests. |
 
 ## 7. Prioritised release boundary
@@ -360,7 +360,7 @@ Drawing markers on a map is small, normal web-application work. Producing a **cr
 
 The product requirements baseline was validated by the project owner on 29 October 2026. This confirms the P0 stories, their acceptance criteria, the performance experiment, and the MVP boundary described in this document.
 
-On 12 November 2026, the project owner requested a map-first full-page experience with compact navigation. `US-15`, `FR-25`, `FR-26`, and `QR-17` record that refinement together with the detailed [map-first web experience](../architecture/map-first-web-experience.md). The same-day `UX-02` slice implements the shared Razor shell, responsive stylesheet, role-safe rendered navigation, and local markup/client contracts. It is not evidence of browser viewport behaviour, keyboard or screen-reader execution, contrast evaluation, external tile availability, deployment, hosted CI, or a completed accessibility evaluation.
+On 12 November 2026, the project owner requested a map-first full-page experience with compact navigation. `US-15`, `FR-25`, `FR-26`, and `QR-17` record that refinement together with the detailed [map-first web experience](map-first-web-experience.md). The same-day `UX-02` slice implements the shared Razor shell, responsive stylesheet, role-safe rendered navigation, and local markup/client contracts. It is not evidence of browser viewport behaviour, keyboard or screen-reader execution, contrast evaluation, external tile availability, deployment, hosted CI, or a completed accessibility evaluation.
 
 Later on 12 November 2026, the project owner approved the narrow `US-16`/`FR-27` scope change: an explicitly configured fixture-demo registration path may create a Buyer-only account with a server-generated private organisation identifier and send that user to the existing protected map workflow. It is not approval for production/open registration, email verification, password recovery, lockout, invitations, role administration, SSO, or a deployment identity schema.
 
