@@ -5,6 +5,18 @@
 
 **Related documents:** [product specification](../requirements/specs.md) · [technical plan](../requirements/plan.md) · [task backlog](../requirements/tasks.md) · [evidence index](evidence-index.md)
 
+## SEC-ID-01
+
+**17 December 2026 — Identity dependency maintenance (QR-16, QR-07)**
+
+[PR #61, CI run #145](https://github.com/mitanuriel/DarkVessels/actions/runs/50111958564/job/154511018596) failed at `ddd4298` during the strict build. On unmodified `develop` at `99664cc`, an audited restore reproduced [NU1902](https://github.com/advisories/GHSA-47j5-f64q-w7xc) for Identity.EntityFrameworkCore and Identity.Core and [NU1903](https://github.com/advisories/GHSA-fq9x-gv3c-8fxr) for Identity.Core at 10.0.13.
+
+Changing the Web reference to `Microsoft.AspNetCore.Identity.EntityFrameworkCore` 10.0.16 resolved Identity.Stores and Identity.Core to 10.0.16 in Web integration tests. No audit suppression, application logic or schema change.
+
+- `dotnet restore DarkVessels.sln --force --no-http-cache -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror` against NuGet.org passed. `dotnet list DarkVessels.sln package --vulnerable --include-transitive --no-restore` reported no known vulnerable packages in all eight projects.
+- `dotnet format DarkVessels.sln --verify-no-changes --no-restore`, Release build with `--warnaserror` (zero warnings or errors) and the CI operational migration snapshot check passed.
+- `dotnet test` in Release with the CI default filter passed 99 Domain, 277 Infrastructure and 137 Web tests. The focused Web authentication and health filter passed 54 of those tests. No local Docker/PostGIS or live-provider run. Hosted checks remain separate evidence.
+
 ## How to use this logbook
 
 Create an entry whenever a meaningful decision, test, integration result, CI/CD run, deployment, measurement, defect, or scope change occurs. Record facts while they are fresh.
