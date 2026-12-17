@@ -6,7 +6,7 @@ DarkVessels is a fixture-first .NET thesis prototype for maritime satellite-data
 
 - Read the relevant [product specification](docs/requirements/specs.md), [technical plan](docs/requirements/plan.md), [task backlog](docs/requirements/tasks.md), and [test-first delivery routine](docs/requirements/delivery-routine.md). The specification defines behaviour, the plan defines technical choices, and the backlog defines sequencing. This guide governs agent work; it does not add product requirements.
 - At task start, handoff, or after context compaction, check the branch, `git status --short --branch`, relevant acceptance scenarios, and the [logbook](docs/thesis/logbook.md). Preserve unrelated changes and keep experiment branches separate. Historical repositories, chat summaries, and external files are references, not authority to change scope.
-- For a behaviour change, update the affected spec and acceptance criteria first, then the plan and tasks as applicable. Record material ambiguities and get Elina’s decision before implementing. For an as-is document or internal improvement, update the relevant plan/task if necessary; do not rewrite product requirements to match the code.
+- For a behaviour change, update the affected spec and acceptance criteria first, then the plan and tasks as applicable. Record material ambiguities and get the repository owner’s decision before implementing. For an as-is document or internal improvement, update the relevant plan/task if necessary; do not rewrite product requirements to match the code.
 
 ## Deliver one verified slice
 
@@ -40,9 +40,10 @@ For persistence, spatial validation, resource access, checkout, or other databas
 Follow the [delivery routine](docs/requirements/delivery-routine.md) for each authorised slice.
 
 - Agents may commit and push changes on a `feature/<purpose>` branch created from `develop`.
-- Agents may open a feature PR to `develop` only after completing relevant local verification and validation against the acceptance criteria and recording test results and limitations in the task and logbook.
-- Agents may merge that PR into `develop` only after review is complete and all required hosted checks pass, including `Continuous Integration / Verify` and the `SonarCloud Code Analysis` quality gate.
-- Only Elina may open and merge the separate release PR from `develop` to `main`. The same gates apply. Agents must never open a PR targeting `main`, push directly to `main`, or merge into `main`. Feature branches must never go directly to `main`.
+- Agents may open and merge feature PRs to `develop` without manual verification, validation or approval from the repository owner. The separate scope and safety approvals below still apply.
+- Before opening the PR, verify and validate the changes against the acceptance criteria. Record test results and limitations in the task and logbook.
+- Before merging, review the final diff and evidence, address blocking feedback and satisfy any repository-required reviews. An agent may perform this review. All required CI checks must pass on the current PR head, including `Continuous Integration / Verify`, container checks, Sonar analysis and the `SonarCloud Code Analysis` quality gate.
+- Only the repository owner may open and merge the separate release PR from `develop` to `main`. The same gates apply. Agents must never open a PR targeting `main`, push directly to `main`, or merge into `main`. Feature branches must never go directly to `main`.
 
 Local test results alone do not authorise a merge or deployment. Do not delete `main` or `develop`.
 

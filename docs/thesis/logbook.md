@@ -3178,8 +3178,14 @@ Parallel AI agents drafted the artifacts; the integration review checked project
 
 **QA-AGENT-01 — Feature and release permissions (QR-07, QR-16)**
 
-The isolated `feature/architecture-qa-review` worktree started clean at `0e85daa` (`git status --short --branch`, `git rev-parse HEAD`). Reviewed [agent instructions](../../AGENTS.md) against [delivery steps 7–10](../requirements/delivery-routine.md). Agents may merge verified feature PRs into `develop`. Only Elina may open and merge the release PR into `main`.
+The isolated `feature/architecture-qa-review` worktree started clean at `0e85daa` (`git status --short --branch`, `git rev-parse HEAD`). Reviewed [agent instructions](../../AGENTS.md) against [delivery steps 7–10](../requirements/delivery-routine.md). Agents may merge verified feature PRs into `develop`. Only the repository owner may open and merge the release PR into `main`.
 
 Reviewed the changes with `git diff -U0`. `git diff --check` passed. A Python check verified 20 local references in the guide, routine, task row and log entry, including the new logbook anchor.
 
 Documentation only. No product tests, hosted CI or Sonar checks ran. No push, PR or merge occurred.
+
+### QA-AGENT-01 follow-up — Feature PR review
+
+The repository owner delegated routine feature PR validation and review to agents. Existing scope approvals, required hosted checks and the repository owner’s exclusive release role remain in force.
+
+After [run #145](https://github.com/mitanuriel/DarkVessels/actions/runs/50111958564) failed on Identity advisories, [PR #62](https://github.com/mitanuriel/DarkVessels/pull/62) passed [CI #146](https://github.com/mitanuriel/DarkVessels/actions/runs/50113789121) and the Sonar quality gate and merged into `develop` at `127ad90`. The combined source snapshot passed forced audited restore, transitive vulnerability scan, format verification, strict Release build, EF snapshot, 58 targeted authentication/health tests and all 517 default tests. The hosted PostGIS results for #62 apply to that patch only.
