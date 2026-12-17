@@ -253,7 +253,7 @@ As a platform operator, I want safe operational information for each investigati
 2. Given a log or error is emitted, when it is stored or shown, then secrets, access tokens, and complete sensitive configuration values are redacted.
 3. Given the external source or worker is unavailable, when a health or readiness check is requested, then the platform reports the degraded dependency separately from the application process itself.
 
-**FR-16 scope clarification:** The existing machine-facing HTTP contract is limited to the anonymous GET liveness and readiness probes. A checked-in OpenAPI description records and verifies this operational contract; it does not create a customer API. Razor workflows and their browser-only preview, and outbound Copernicus calls, are excluded.
+**FR-16 scope clarification:** The existing machine-facing HTTP contract is limited to the anonymous GET liveness and readiness probes. A checked-in OpenAPI description records and verifies this operational contract; it does not create a customer API. Razor workflows and their browser-only preview, and outbound Copernicus calls, are excluded. Document the existing Copernicus adapter usage separately as a client-side OpenAPI projection under US-04/FR-21. It is not a DarkVessels inbound route, a complete vendor specification, or approval to enable or call the provider.
 
 #### US-10 — Clean up temporary acquisition data (P1)
 

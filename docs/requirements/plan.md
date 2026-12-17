@@ -274,6 +274,8 @@ The early verification workflow is intentionally an exception to timing, not a s
 
 **Exit criterion:** A bounded live order either produces a provenance-labelled preview or a correct safe terminal outcome. The fixture demo remains unaffected if the provider is unavailable.
 
+**Outbound contract review:** Document only the Copernicus Data Space operations the bounded adapter actually calls. Check the projection against the adapter, offline tests and official provider references. Distinguish the adapter’s own limits and outcome mapping from vendor guarantees. Do not register the adapter, enable live mode, change authentication, or access the provider.
+
 ### Phase 5 — Follow-up scope only if time remains
 
 - Completed: bounded retry and repeated-delivery hardening.
