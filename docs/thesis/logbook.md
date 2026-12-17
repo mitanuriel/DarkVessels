@@ -3252,3 +3252,9 @@ Some previous build outputs were cloud placeholders. Verified a fresh local expo
 Expanded the [constitution](../../specs/constitution.md) after the layout merge at `e4d4d6c`. Task checkpoint `bcaea1f` recorded the scope before editing. Reviewed the seven principles against the delivery routine, agent guide, test strategy and CI profile.
 
 `git diff --check e4d4d6c` passed. A local `python3 -B` check resolved all 15 constitution links relative to the file, compared the creation-date convention with the change index and checked the P0 acceptance rule against QR-01. The checkout example matches US-11, FR-03, FR-04 and AT-CHK-02. The diff covers only the constitution, backlog and this log. No local build, runtime tests or live checks ran for this documentation change. Hosted results belong to the PR.
+
+### DOC-04 follow-up
+
+Refined the draft at `3b845e0` using the [reference constitution](https://github.com/mitanuriel/anskaffelsesplatform/blob/d53823acb4ec15e0397458cfadbb7a6ecb65be1a/specs/constitution.md) for structure. AI assistance proposed the wording. Checked the persisted order and investigation counts against AT-CHK-02 and the direct record request and disclosure limits against AT-AUTH-03. Reviewed QR-01, deterministic fixtures, simulated marker labels and the agent and owner responsibilities against the approved DarkVessels sources.
+
+A local `python3 -B` check resolved all 20 constitution links and checked 510 relative links including 94 anchors across the repository. It compared both examples with the catalogue traces and verified the numbering and creation-date convention. `git diff --check origin/develop` passed. Only documentation changed. No local runtime tests, Docker or live checks ran.
