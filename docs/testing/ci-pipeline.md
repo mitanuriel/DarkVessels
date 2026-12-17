@@ -8,7 +8,7 @@
 
 ## Trigger and branch policy
 
-[`ci.yml`](../../.github/workflows/ci.yml) runs on pull requests to `develop` or `main`, pushes to those two integration/release branches, and deliberate manual dispatches. A feature branch receives its hosted verification when its pull request opens or updates, rather than once for its push and again for the same pull request. Each pull-request revision therefore has one core CI run and one separate SonarQube Cloud analysis; a merge to `develop` or `main` deliberately re-verifies the resulting branch commit. The job has read-only repository permission, serialises superseded runs for the same pull request or branch, and publishes its TRX and OpenCover files for 14 days.
+Run [`ci.yml`](../../.github/workflows/ci.yml) for pull requests targeting `develop` or `main`, pushes to `main` and manual dispatches. A push to `develop` must skip Verify, Hadolint and Containerize while retaining SonarQube Cloud branch analysis. If a release PR is open, updating its head can still trigger a separate PR run. The job has read-only repository permission, serialises superseded runs for the same pull request or branch, and publishes its TRX and OpenCover files for 14 days.
 
 The first hosted push and pull-request CI runs passed on 11 November 2026; the SonarQube Cloud scanner and its `SonarCloud Code Analysis` quality gate also passed. Configure `Continuous Integration / Verify` and `SonarCloud Code Analysis` as required status checks for both protected branches before treating the process as enforced. Feature branches target `develop`; only a release pull request may move verified `develop` to `main`. See the [delivery routine](../requirements/delivery-routine.md).
 
