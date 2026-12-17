@@ -3221,3 +3221,11 @@ dotnet test DarkVessels.sln -c Release --no-build --no-restore --filter 'Categor
 The baseline passed 100 tests. In 24.0 seconds, the pilot reproduced 18 killed, 2 survived (560 and 581), 5 ignored and zero other reported statuses. Only DateRange.cs had mutants in the 14 JSON source entries. The single-day test alone killed 562. Verified HTML and JSON in `artifacts/date-range/run-_85kcqbt/reports/` within the local snapshot. The same 692 candidates, 39 compile errors, 628 file exclusions and 5 ignored blocks left 20 tested. The observed 18/20 applies only to those mutants.
 
 Audited restore and formatting passed. The strict build had zero warnings and errors. All 518 selected tests passed (100 Domain, 277 Infrastructure, 141 Web), with zero failed or skipped. No local Docker, PostGIS, live-provider or deployment checks ran. Hosted checks are tracked separately on the PR.
+
+### Python runner coverage
+
+[PR #63](https://github.com/mitanuriel/DarkVessels/pull/63) at `a480294` passed CI and scanner execution but failed the Sonar gate at 0% new-code coverage against 80% required. The workflow collected .NET and JavaScript coverage only. At `55f2745`, added offline tests for tool selection, baseline failure, process isolation, timeout, report scope, stale or missing evidence and status counting. A missing report originally raised an unpacking error. It now exits with an explicit no-score message.
+
+With Python 3.13.1 and coverage.py 7.13.4, `python -B -m coverage run --branch -m unittest discover -s tests/python -v` passed 10 tests. `python -m coverage xml -o TestResults/python/coverage.xml` reported 64/65 statements and 11/12 branches covered for the runner. The [Sonar workflow](../../.github/workflows/sonarqube-cloud.yml) imports this format without any mutation job, coverage exclusion or threshold change.
+
+Separately, `python3 scripts/date-range-mutation.py` on a local export of `55f2745` passed 100 Domain tests with SDK 10.0.402. Stryker 5.0.0 took 17.4 seconds with one worker and the 600-second limit. Both reports in `artifacts/date-range/run-lkj8s1da/reports/` passed validation. Only DateRange.cs had reported mutants (18 killed, 2 survived, 5 ignored, zero other statuses). The same project-wide generation limitation applies. The earlier full solution results belong to `210fd99`. No local Docker or live provider was used.
