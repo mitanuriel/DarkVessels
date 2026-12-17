@@ -3258,3 +3258,9 @@ Expanded the [constitution](../../specs/constitution.md) after the layout merge 
 Refined the draft at `3b845e0` using the [reference constitution](https://github.com/mitanuriel/anskaffelsesplatform/blob/d53823acb4ec15e0397458cfadbb7a6ecb65be1a/specs/constitution.md) for structure. AI assistance proposed the wording. Checked the persisted order and investigation counts against AT-CHK-02 and the direct record request and disclosure limits against AT-AUTH-03. Reviewed QR-01, deterministic fixtures, simulated marker labels and the agent and owner responsibilities against the approved DarkVessels sources.
 
 A local `python3 -B` check resolved all 20 constitution links and checked 511 relative links including 95 anchors across the repository. It compared both examples with the catalogue traces and verified the numbering and creation-date convention. `git diff --check origin/develop` passed. Only documentation changed. No local runtime tests, Docker or live checks ran.
+
+## DOC-05
+
+AI assistance proposed seven task routes. Kept product scope in the specifications and linked the routes to implementation, focused tests and evidence. Reviewed fixture wiring in Web and Worker against the optional Copernicus route and checked the order list against its visibility query and tests.
+
+At `38ee60d` against `17b4d39`, a local `python3 -B` check compared 83 links in the map, README and agent guide with `git ls-tree` and matched eight story IDs and ten explicit acceptance IDs to specification headings. Both pointers resolved. `git diff --check origin/develop HEAD` passed. The map and pointers matched `afdb8b9`. No local runtime, browser or live checks ran for this documentation change. Hosted checks are recorded on the PR.
