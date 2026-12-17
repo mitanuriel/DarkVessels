@@ -142,6 +142,10 @@ All viewport variants must retain:
 
 Only lifecycle/validation changes that matter to the user should use a polite live region. The interface must not announce every map movement or decorate arbitrary text as an alert.
 
+### Map semantics and feedback (QR-17)
+
+Visitors and authorised users can identify the home and drawing regions by name and read their descriptions. On selection review and fixture results, assistive technology can reach map attribution and any marker controls individually. Users can identify simulated markers by position, open a popup from the keyboard, dismiss it and continue tabbing without enabling map editing. Failed background tiles produce readable feedback without erasing the selection instructions, validation or simulation notice.
+
 ## 6. Basemap, fixture, and no-network policy
 
 The full-world landing map is a presentation surface. It may use the existing configured Leaflet basemap with its required attribution, but neither it nor the menu may call Copernicus, load customer data, or enable live mode in the browser.

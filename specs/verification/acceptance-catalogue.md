@@ -103,6 +103,8 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** the home page renders at a normal desktop or compact viewport.\
 **Then** it presents a full-viewport global map context and concise non-map explanation, exposes a discoverable navigation trigger, and contains no selection, order, organisation, result, operator, or catalogue data.
 
+The named overview references a status that remains readable without scripts and announces a tile failure once.
+
 ### AT-UX-02 — Keep compact navigation accessible and role-safe
 
 **Trace:** `US-15` AC2 to AC5; `US-00` AC2 to AC5; `US-16` AC1 to AC3; `FR-18`, `FR-23`, `FR-25`, `FR-27`; `QR-12`, `QR-14`, `QR-17`\
@@ -129,6 +131,8 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **Given** an authorised buyer or analyst has no usable pointer interaction, map tiles, or JavaScript.\
 **When** they open the new-selection workflow and use the explicit labelled `Alternative area input` disclosure to enter valid or invalid GeoJSON/date/collection values through labelled HTML controls.\
 **Then** the page explains its state, retains the labelled GeoJSON alternative, applies the same server-side validation, and shows clear text feedback without relying on the map to submit the request.
+
+The named interactive map retains instructions and status. Tile failure leaves the alternative usable. On review, the named map exposes attribution links separately from the description.
 
 ### AT-UX-04 — Keep the map/canvas shell usable across viewports
 
@@ -442,6 +446,8 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **Given** simulated markers are displayed.\
 **When** the user views their legend, label, or popup.\
 **Then** they are labelled simulated/demo markers and are not called detected vessels or dark vessels.
+
+A keyboard user can focus each distinctly labelled simulated marker, open its popup with Enter or Space, dismiss it with Escape and move on to attribution. A tile failure preserves the marker context.
 
 ### AT-MAP-03 — Do not fabricate live detection markers
 
