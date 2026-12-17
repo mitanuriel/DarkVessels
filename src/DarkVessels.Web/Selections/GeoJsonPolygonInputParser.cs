@@ -9,6 +9,8 @@ namespace DarkVessels.Web.Selections;
 /// </summary>
 public sealed class GeoJsonPolygonInputParser
 {
+    private const string InvalidGeoJsonCode = "aoi_invalid_geojson";
+
     public GeoJsonPolygonParseResult TryParse(string? geoJson)
     {
         if (string.IsNullOrWhiteSpace(geoJson))
@@ -24,7 +26,7 @@ public sealed class GeoJsonPolygonInputParser
                 !root.TryGetProperty("type", out var type) ||
                 type.ValueKind != JsonValueKind.String)
             {
-                return Invalid("aoi_invalid_geojson");
+                return Invalid(InvalidGeoJsonCode);
             }
 
             if (!string.Equals(type.GetString(), "Polygon", StringComparison.Ordinal))
@@ -35,7 +37,7 @@ public sealed class GeoJsonPolygonInputParser
             if (!root.TryGetProperty("coordinates", out var rings) ||
                 rings.ValueKind != JsonValueKind.Array)
             {
-                return Invalid("aoi_invalid_geojson");
+                return Invalid(InvalidGeoJsonCode);
             }
 
             if (rings.GetArrayLength() != 1)
@@ -46,7 +48,7 @@ public sealed class GeoJsonPolygonInputParser
             var exteriorRing = rings[0];
             if (exteriorRing.ValueKind != JsonValueKind.Array)
             {
-                return Invalid("aoi_invalid_geojson");
+                return Invalid(InvalidGeoJsonCode);
             }
 
             var positions = new List<Wgs84Position>();
@@ -58,7 +60,7 @@ public sealed class GeoJsonPolygonInputParser
                     !position[0].TryGetDouble(out var longitude) ||
                     !position[1].TryGetDouble(out var latitude))
                 {
-                    return Invalid("aoi_invalid_geojson");
+                    return Invalid(InvalidGeoJsonCode);
                 }
 
                 positions.Add(new Wgs84Position(longitude, latitude));
@@ -69,7 +71,7 @@ public sealed class GeoJsonPolygonInputParser
         }
         catch (JsonException)
         {
-            return Invalid("aoi_invalid_geojson");
+            return Invalid(InvalidGeoJsonCode);
         }
     }
 
