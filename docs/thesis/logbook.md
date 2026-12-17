@@ -3246,3 +3246,9 @@ After integrating PR #63 at `8fbe134`, keep the existing [platform specification
 Compared all eight moves with Git and Python, allowing only path changes and the DOC-02 and DOC-03 task entries. Relative links, heading anchors and stale paths passed inspection. The historic thesis reference remains external. Both OpenAPI files matched the baseline byte for byte.
 
 Some previous build outputs were cloud placeholders. Verified a fresh local export of the staged tree with the same cache-only restore, strict Release build, format, health test and file comparison commands as DOC-02. Zero build warnings or errors, 4/4 health cases passed and the output contract matched. `python3 -B -m unittest discover -s tests/python -q` passed 10/10 offline runner tests. No local mutation run, full suite, advisory scan, Docker, PostGIS or live-provider check. Hosted checks are tracked on the PR.
+
+## DOC-04
+
+Expanded the [constitution](../../specs/constitution.md) after the layout merge at `e4d4d6c`. Task checkpoint `bcaea1f` recorded the scope before editing. Reviewed the seven principles against the delivery routine, agent guide, test strategy and CI profile.
+
+`git diff --check e4d4d6c` passed. A local `python3 -B` check resolved all 15 constitution links relative to the file, compared the creation-date convention with the change index and checked the P0 acceptance rule against QR-01. The checkout example matches US-11, FR-03, FR-04 and AT-CHK-02. The diff covers only the constitution, backlog and this log. No local build, runtime tests or live checks ran for this documentation change. Hosted results belong to the PR.
