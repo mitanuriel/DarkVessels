@@ -483,6 +483,8 @@ Concrete size, date-span, offer-count, and preview-size limits will be set in th
 **When** health or readiness is requested.\
 **Then** `/health/live` remains a successful Web-process response while `/health/ready` reports the `database` and `worker` dependency status separately and returns `503` until both are healthy. The response contains only fixed status strings. Fixture/live-disabled mode does not contact a provider; live-provider availability remains `DEV-09` work.
 
+**Contract evidence (`QA-API-01`):** The [static OpenAPI description](../architecture/operational-health.openapi.json) is compared with the real Web endpoints using anonymous fixture HTTP and deterministic readiness checks. This protects the JSON response shape and status codes, but does not replace the real PostGIS tests.
+
 ### AT-OPS-04 — Preserve measured lifecycle timing without inventing fixture performance
 
 **Trace:** `US-09`; `QR-10`; `FR-13` evidence support\
