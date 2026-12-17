@@ -3259,6 +3259,12 @@ Refined the draft at `3b845e0` using the [reference constitution](https://github
 
 A local `python3 -B` check resolved all 20 constitution links and checked 511 relative links including 95 anchors across the repository. It compared both examples with the catalogue traces and verified the numbering and creation-date convention. `git diff --check origin/develop` passed. Only documentation changed. No local runtime tests, Docker or live checks ran.
 
+## DOC-05
+
+AI assistance proposed seven task routes. Kept product scope in the specifications and linked the routes to implementation, focused tests and evidence. Reviewed fixture wiring in Web and Worker against the optional Copernicus route and checked the order list against its visibility query and tests.
+
+At `38ee60d` against `17b4d39`, a local `python3 -B` check compared 83 links in the map, README and agent guide with `git ls-tree` and matched eight story IDs and ten explicit acceptance IDs to specification headings. Both pointers resolved. `git diff --check origin/develop HEAD` passed. The map and pointers matched `afdb8b9`. No local runtime, browser or live checks ran for this documentation change. Hosted checks are recorded on the PR.
+
 ### CI-01 Dockerfile lint
 
 On 17 December 2026, checked both tracked Dockerfiles at `17b4d39` for QR-16. Verified the macOS ARM64 and Linux x86_64 downloads against the [Hadolint 2.16.1 checksums](https://github.com/hadolint/hadolint/releases/download/v2.16.1/checksums.sha256). Used the native binary in a temporary directory.
@@ -3266,3 +3272,4 @@ On 17 December 2026, checked both tracked Dockerfiles at `17b4d39` for QR-16. Ve
 - `hadolint Dockerfile docker/postgis/Dockerfile` exited 1 at the default threshold. DL3059 flagged three consecutive build steps (separate restores and directory creation). DL3066 flagged the .NET base image's `$APP_UID` and the PostGIS image's named `postgres` account. Neither finding indicated a root user or justified changing build layers or image identities. Keep all five messages visible.
 - `hadolint --failure-threshold warning Dockerfile docker/postgis/Dockerfile` exited 0. Appending `USER root` to a temporary copy of the second file and substituting it in the same command produced DL3002 and exit 1.
 - Ruby YAML comparison confirmed the existing workflow was unchanged apart from the new job. `bash -n` passed. The extracted script verified the Linux download with `sha256sum -c -` and ran the native executable from a separate runner temp path. Local .NET, Docker, hosted and live checks were outside this local preflight. Check the PR for hosted results.
+- On PR #68 at `f1841f5`, Hadolint, Verify, Containerize and Analyze passed. The [quality gate](https://github.com/mitanuriel/DarkVessels/runs/154578008182) failed on unrestricted curl redirects. Restricted both the initial request and redirects to HTTPS and retained checksum verification.
