@@ -221,6 +221,7 @@ For every row, write/extend the acceptance and automated tests first, then imple
 
 The early verification workflow is intentionally an exception to timing, not a substitute for this phase's exit criteria. Phase 3 still begins only after the Phase 2 fixture-MVP exit criterion is met.
 
+- For QR-16, use the existing solution-wide `dotnet format --verify-no-changes` step with SDK rule IDE0059 at warning severity. Verify that a temporary overwritten assignment fails with IDE0059 and that the unchanged solution passes after removing the probe. Preserve the Release warning policy.
 - Run the default test suite in CI with no live credentials or internet dependency.
 - Run focused PostGIS integration tests and a small fixture-mode browser suite.
 - Validate and refine the implemented map-first shell, compact accessible navigation, and responsive workflow panels through controlled browser evidence without weakening fixture, ownership, or no-network constraints.

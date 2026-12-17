@@ -3265,7 +3265,24 @@ AI assistance proposed seven task routes. Kept product scope in the specificatio
 
 At `38ee60d` against `17b4d39`, a local `python3 -B` check compared 83 links in the map, README and agent guide with `git ls-tree` and matched eight story IDs and ten explicit acceptance IDs to specification headings. Both pointers resolved. `git diff --check origin/develop HEAD` passed. The map and pointers matched `afdb8b9`. No local runtime, browser or live checks ran for this documentation change. Hosted checks are recorded on the PR.
 
-### CI-01 Dockerfile lint
+## CI-01A Unused assignments
+
+On `eb36357` (QR-16, SDK 10.0.402), the existing format and Release build commands both passed a temporary Domain method that assigned `int value = input;`, immediately overwrote it with `value = 42;` and returned it. With only IDE0059 set to warning, the same format command exited 2 with IDE0059 at `LintProbe.cs(7,13)` and no other findings. The probe was removed before clean verification.
+
+```sh
+dotnet restore DarkVessels.sln --source "$HOME/.nuget/packages"
+dotnet format DarkVessels.sln --verify-no-changes --no-restore
+dotnet build DarkVessels.sln --configuration Release --no-restore --warnaserror
+dotnet test DarkVessels.sln -c Release --no-build --no-restore --filter 'Category!=PostGIS&Category!=LiveCopernicus&Category!=LiveCopernicusPreview' -m:1
+```
+
+Clean formatting passed. The first clean build lost MSBuild workers (MSB4166). A retry with `-m:1 --disable-build-servers` passed, followed by 99 Domain, 277 Infrastructure and 141 Web fixture tests passing. The standard build then passed with zero warnings and errors. The local package cache supplied all eight projects. Hosted CI, Sonar, package audit, Docker, PostGIS and live checks were not run.
+
+After integrating `17b4d39`, the same cache-only restore, formatter and filtered tests passed. The Release build with `-m:1 --disable-build-servers` and warnings as errors passed with zero warnings. All 518 fixture tests passed (100 Domain, 277 Infrastructure, 141 Web). `python3 -B -m unittest discover -s tests/python` passed all 10 runner tests. The negative probe above was on the earlier base. No local package audit, container, PostGIS, live or hosted result is inferred from these checks.
+
+After integrating the documentation changes in `97be70b`, the same formatter, strict Release build (zero warnings and errors), 518 fixture tests and 10 Python tests passed again.
+
+## CI-01 Dockerfile lint
 
 On 17 December 2026, checked both tracked Dockerfiles at `17b4d39` for QR-16. Verified the macOS ARM64 and Linux x86_64 downloads against the [Hadolint 2.16.1 checksums](https://github.com/hadolint/hadolint/releases/download/v2.16.1/checksums.sha256). Used the native binary in a temporary directory.
 
@@ -3273,3 +3290,4 @@ On 17 December 2026, checked both tracked Dockerfiles at `17b4d39` for QR-16. Ve
 - `hadolint --failure-threshold warning Dockerfile docker/postgis/Dockerfile` exited 0. Appending `USER root` to a temporary copy of the second file and substituting it in the same command produced DL3002 and exit 1.
 - Ruby YAML comparison confirmed the existing workflow was unchanged apart from the new job. `bash -n` passed. The extracted script verified the Linux download with `sha256sum -c -` and ran the native executable from a separate runner temp path. Local .NET, Docker, hosted and live checks were outside this local preflight. Check the PR for hosted results.
 - On PR #68 at `f1841f5`, Hadolint, Verify, Containerize and Analyze passed. The [quality gate](https://github.com/mitanuriel/DarkVessels/runs/154578008182) failed on unrestricted curl redirects. Restricted both the initial request and redirects to HTTPS and retained checksum verification.
+- At `1c8f7d6`, [all three CI jobs](https://github.com/mitanuriel/DarkVessels/actions/runs/50131264242), [Analyze](https://github.com/mitanuriel/DarkVessels/actions/runs/50131264170) and the published SonarCloud gate passed. PR #67 then changed the base, requiring fresh checks.
