@@ -3281,3 +3281,13 @@ Clean formatting passed. The first clean build lost MSBuild workers (MSB4166). A
 After integrating `17b4d39`, the same cache-only restore, formatter and filtered tests passed. The Release build with `-m:1 --disable-build-servers` and warnings as errors passed with zero warnings. All 518 fixture tests passed (100 Domain, 277 Infrastructure, 141 Web). `python3 -B -m unittest discover -s tests/python` passed all 10 runner tests. The negative probe above was on the earlier base. No local package audit, container, PostGIS, live or hosted result is inferred from these checks.
 
 After integrating the documentation changes in `97be70b`, the same formatter, strict Release build (zero warnings and errors), 518 fixture tests and 10 Python tests passed again.
+
+## CI-01 Dockerfile lint
+
+On 17 December 2026, checked both tracked Dockerfiles at `17b4d39` for QR-16. Verified the macOS ARM64 and Linux x86_64 downloads against the [Hadolint 2.16.1 checksums](https://github.com/hadolint/hadolint/releases/download/v2.16.1/checksums.sha256). Used the native binary in a temporary directory.
+
+- `hadolint Dockerfile docker/postgis/Dockerfile` exited 1 at the default threshold. DL3059 flagged three consecutive build steps (separate restores and directory creation). DL3066 flagged the .NET base image's `$APP_UID` and the PostGIS image's named `postgres` account. Neither finding indicated a root user or justified changing build layers or image identities. Keep all five messages visible.
+- `hadolint --failure-threshold warning Dockerfile docker/postgis/Dockerfile` exited 0. Appending `USER root` to a temporary copy of the second file and substituting it in the same command produced DL3002 and exit 1.
+- Ruby YAML comparison confirmed the existing workflow was unchanged apart from the new job. `bash -n` passed. The extracted script verified the Linux download with `sha256sum -c -` and ran the native executable from a separate runner temp path. Local .NET, Docker, hosted and live checks were outside this local preflight. Check the PR for hosted results.
+- On PR #68 at `f1841f5`, Hadolint, Verify, Containerize and Analyze passed. The [quality gate](https://github.com/mitanuriel/DarkVessels/runs/154578008182) failed on unrestricted curl redirects. Restricted both the initial request and redirects to HTTPS and retained checksum verification.
+- At `1c8f7d6`, [all three CI jobs](https://github.com/mitanuriel/DarkVessels/actions/runs/50131264242), [Analyze](https://github.com/mitanuriel/DarkVessels/actions/runs/50131264170) and the published SonarCloud gate passed. PR #67 then changed the base, requiring fresh checks.
