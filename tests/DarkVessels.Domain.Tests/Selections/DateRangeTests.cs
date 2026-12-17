@@ -7,6 +7,16 @@ public sealed class DateRangeTests
     private static readonly DateRangeLimit ThirtyOneInclusiveDays = new(maximumInclusiveDays: 31);
 
     [Fact]
+    public void TryCreate_WhenStartAndEndAreTheSameDay_AcceptsOneInclusiveDay()
+    {
+        var day = new DateOnly(2024, 9, 9);
+
+        var result = DateRange.TryCreate(day, day, ThirtyOneInclusiveDays);
+
+        Assert.True(result.IsValid);
+    }
+
+    [Fact]
     public void TryCreate_WhenEndPrecedesStart_ReturnsEndDateFieldError()
     {
         var result = DateRange.TryCreate(

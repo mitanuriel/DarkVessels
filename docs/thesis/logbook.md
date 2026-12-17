@@ -3167,7 +3167,7 @@ This completion is not a claim of a real-provider health probe, multi-worker run
 - The specification, technical plan and task updates preceded the contracts in local commits `4d6d3eb` and `514b0a5`. The [as-is graph](../architecture/as-is-dependency-graph.md) was checked against eight project files: 13 exact direct references and no cycles. Compose relationships were cross-checked against source, not run.
 - Before adding the [inbound operational OpenAPI JSON](../../specs/contracts/operational-health.openapi.json), four compiled contract tests failed on the missing artifact. After adding it, the four contract tests and the existing fixture health endpoint test passed. The new tests use in-process HTTP and deterministic health-check replacements; they cover anonymous liveness/200, healthy readiness/200, degraded-worker readiness/503 and unhealthy-dependency readiness/503 without a real database.
 - The separate [Copernicus OpenAPI YAML](../../specs/contracts/copernicus-sentinel-hub.openapi.yaml) is a client-side projection for the unregistered adapter, not an inbound API or new provider activation. Static verification checked parsing, the three POST operations, server and OAuth token URL, media types, and all eight local references. The artifact records its official vendor references; it was not validated by a full OpenAPI meta-schema validator.
-- Added [repository agent guidance](../../AGENTS.md), adapted from the [prior Vejle procurement guide](https://github.com/mitanuriel/anskaffelsesplatform/blob/main/AGENTS.md) and verified against this repository’s commands and gates. [Mutation-testing feasibility](../testing/mutation-testing-feasibility.md) is a proposal only. No Stryker installation, mutation execution, timing, score, or new merge gate is recorded.
+- Added [repository agent guidance](../../AGENTS.md), adapted from the [prior Vejle procurement guide](https://github.com/mitanuriel/anskaffelsesplatform/blob/main/AGENTS.md) and verified against this repository’s commands and gates. [Mutation-testing feasibility](../testing/mutation-testing-feasibility.md) was a proposal at this checkpoint. The [subsequent pilot](#qa-mut-01) records execution separately.
 - Restored the solution using only the existing NuGet cache with audit disabled for that offline restore. `dotnet format DarkVessels.sln --verify-no-changes --no-restore` and `dotnet build DarkVessels.sln -c Release --no-restore --warnaserror` passed (zero build warnings/errors). The Release solution suite filtered with `Category!=PostGIS&Category!=LiveCopernicus&Category!=LiveCopernicusPreview` passed 517 tests (99 Domain, 277 Infrastructure, 141 Web), with no failures or skips among selected tests.
 
 ### Limits
@@ -3189,6 +3189,46 @@ Documentation only. No product tests, hosted CI or Sonar checks ran. No push, PR
 The repository owner delegated routine feature PR validation and review to agents. Existing scope approvals, required hosted checks and the repository owner’s exclusive release role remain in force.
 
 After [run #145](https://github.com/mitanuriel/DarkVessels/actions/runs/50111958564) failed on Identity advisories, [PR #62](https://github.com/mitanuriel/DarkVessels/pull/62) passed [CI #146](https://github.com/mitanuriel/DarkVessels/actions/runs/50113789121) and the Sonar quality gate and merged into `develop` at `127ad90`. The combined source snapshot passed forced audited restore, transitive vulnerability scan, format verification, strict Release build, EF snapshot, 58 targeted authentication/health tests and all 517 default tests. The hosted PostGIS results for #62 apply to that patch only.
+
+## QA-MUT-01
+
+17 December 2026 · [Diagnostic criteria and command](../testing/test-strategy.md#qa-mut-01) · integrated base `99664cc`, specification `e0934a8`, runner and test `b641a4e`. No production changes. Ran `python3 scripts/date-range-mutation.py` on macOS, SDK 10.0.402, Stryker.NET 5.0.0, VSTest Release, concurrency 1, 600 s per invocation. Two early launches from synced Documents failed (4.6 s process termination and 58.7 s assembly load failure, compiler DLL marked dataless). No scores for either. Installing the same pinned tool in the local cache resolved startup.
+
+| Local report directory under artifacts/date-range | Domain baseline | Mutation wall time | Killed | Survived | Ignored | NoCoverage / Timeout / CompileError / other |
+| --- | --- | --- | --- | --- | --- | --- |
+| run-tm1hdgyj/reports (original tests at e0934a8, working runner) | 99 passed | 21.4 s | 17 | 3 | 5 | 0 / 0 / 0 / 0 |
+| run-si9x3coj/reports (b641a4e contents) | 100 passed | 17.8 s | 18 | 2 | 5 | 0 / 0 / 0 / 0 |
+
+Both baselines had zero failures and skips. Verified local `mutation-report.html` and `mutation-report.json`. Both JSON reports have 14 source entries, 13 empty mutant lists and 25 entries only for `src/DarkVessels.Domain/Selections/DateRange.cs`, matching the original text. The 5 ignored entries are redundant blocks. **Generation limitation:** both CLI logs count 692 initial candidates across Domain, including 39 compile errors, 628 exclusions by file filter and 5 ignored blocks, leaving 20 tested. Only testing and nonempty report entries were file-scoped. The diagnostic detected 17/20 then 18/20. These observations cannot establish strictly one-file candidate generation or wider acceptance coverage.
+
+- Line 19, mutant 562 changed `end < start` to `end <= start`. A single day is within the 31 inclusive days in US-11 AC1 and is not reversed under AT-SEL-02. The original tests missed this. Added only `TryCreate_WhenStartAndEndAreTheSameDay_AcceptsOneInclusiveDay`. It passed normally and was the sole test named in the rerun’s `killedBy` for 562.
+- Line 17, mutant 560 removed the null guard. A null limit violates the non-null caller contract. No specified null-exception behaviour was found. Line 50, mutant 581 emptied the configuration exception message. The tests already require rejection and the wording is unspecified. Both survived again. Neither warrants a product change or a wording assertion.
+
+Passed `dotnet format tests/DarkVessels.Domain.Tests --no-restore --verify-no-changes` and `dotnet build tests/DarkVessels.Domain.Tests -c Release --no-restore --warnaserror` (0 warnings/errors). Kept checks local to the affected projects. Full solution, database, providers, CI and deployment were not run.
+
+### Integration verification on develop base eb36357
+
+On 17 December 2026, tested an exported Git snapshot of `210fd99` outside synced Documents. The runner now enables NuGet auditing. Repeated the post-test pilot only with SDK 10.0.402 and Stryker.NET 5.0.0 under the same one-worker, 600-second limit. The original before/after measurements above remain historical.
+
+```sh
+python3 scripts/date-range-mutation.py
+dotnet restore DarkVessels.sln --force -p:NuGetAudit=true -p:NuGetAuditMode=all -warnaserror --configfile artifacts/date-range/NuGet.Config
+dotnet format DarkVessels.sln --verify-no-changes --no-restore
+dotnet build DarkVessels.sln -c Release --no-restore --warnaserror -m:1
+dotnet test DarkVessels.sln -c Release --no-build --no-restore --filter 'Category!=PostGIS&Category!=LiveCopernicus&Category!=LiveCopernicusPreview' -m:1
+```
+
+The baseline passed 100 tests. In 24.0 seconds, the pilot reproduced 18 killed, 2 survived (560 and 581), 5 ignored and zero other reported statuses. Only DateRange.cs had mutants in the 14 JSON source entries. The single-day test alone killed 562. Verified HTML and JSON in `artifacts/date-range/run-_85kcqbt/reports/` within the local snapshot. The same 692 candidates, 39 compile errors, 628 file exclusions and 5 ignored blocks left 20 tested. The observed 18/20 applies only to those mutants.
+
+Audited restore and formatting passed. The strict build had zero warnings and errors. All 518 selected tests passed (100 Domain, 277 Infrastructure, 141 Web), with zero failed or skipped. No local Docker, PostGIS, live-provider or deployment checks ran. Hosted checks are tracked separately on the PR.
+
+### Python runner coverage
+
+[PR #63](https://github.com/mitanuriel/DarkVessels/pull/63) at `a480294` passed CI and scanner execution but failed the Sonar gate at 0% new-code coverage against 80% required. The workflow collected .NET and JavaScript coverage only. At `55f2745`, added offline tests for tool selection, baseline failure, process isolation, timeout, report scope, stale or missing evidence and status counting. A missing report originally raised an unpacking error. It now exits with an explicit no-score message.
+
+With Python 3.13.1 and coverage.py 7.13.4, `python -B -m coverage run --branch -m unittest discover -s tests/python -v` passed 10 tests. `python -m coverage xml -o TestResults/python/coverage.xml` reported 64/65 statements and 11/12 branches covered for the runner. The [Sonar workflow](../../.github/workflows/sonarqube-cloud.yml) imports this format without any mutation job, coverage exclusion or threshold change.
+
+Separately, `python3 scripts/date-range-mutation.py` on a local export of `55f2745` passed 100 Domain tests with SDK 10.0.402. Stryker 5.0.0 took 17.4 seconds with one worker and the 600-second limit. Both reports in `artifacts/date-range/run-lkj8s1da/reports/` passed validation. Only DateRange.cs had reported mutants (18 killed, 2 survived, 5 ignored, zero other statuses). The same project-wide generation limitation applies. The earlier full solution results belong to `210fd99`. No local Docker or live provider was used.
 
 ## DOC-02
 

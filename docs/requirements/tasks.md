@@ -114,7 +114,7 @@ All tasks below are blocked until Gate A passes. Their ordering is intentional: 
 | QA-API-01 | Describe and verify the existing operational HTTP contract. | US-09; FR-16; QR-07; AT-OPS-03 | DEV-08C | Done | A checked-in contract describes only the two anonymous health probes; tests compare liveness 200 and readiness 200/503 status, JSON shape, and safe vocabulary. No runtime change or live calls. |
 | QA-CDSE-01 | Document the bounded outbound Copernicus HTTP contract separately. | US-04; FR-21; QR-07 | DEV-09D; DEV-09E | Done | The client projection matches the three existing adapter operations, documents source and local bounds, and is verified offline without enabling provider use. |
 | QA-AGENT-01 | Document repository instructions for AI contributors. | Process only, QR-07 and QR-16 | Test-first delivery routine | Done | Root `AGENTS.md` preserves spec-first TDD and evidence requirements. Agents may merge verified feature PRs into `develop`. Only the repository owner may open and merge release PRs into `main`. See [local review](../thesis/logbook.md#log-2026-12-17-02). |
-| QA-MUT-01 | Assess a narrowly scoped mutation-testing pilot. | QR-01; QR-07; supplementary QA evidence | Existing domain tests | Done (feasibility only; pilot not run) | Identify exact candidate scope, tool compatibility, resource limits, evidence and survivor triage; leave adoption, execution, and CI gating out of this review. |
+| QA-MUT-01 | [Evaluate DateRange test sensitivity](#qa-mut-01). | FR-02, QR-01, QR-03, QR-07 | Existing Domain tests | Done (local diagnostic) | Verify file scope in reports and review survivors against the inclusive date rules. |
 
 ## Deliberate follow-up backlog
 
@@ -154,3 +154,11 @@ An implementation task is done when:
 6. traceability, operational evidence, and deployment verification are updated; and
 7. the thesis evidence logbook/index is updated with factual results, limitations, and safe artefact links; and
 8. the result has been reviewed for regressions and remains within the approved MVP scope.
+
+## QA-MUT-01
+
+**Diagnostic run complete with a generation limitation.** [Criteria and reproduction](../testing/test-strategy.md#qa-mut-01) · [Plan](plan.md#qa-mut-01) · [Results and skipped checks](../thesis/logbook.md#qa-mut-01). On base `99664cc`, `python3 scripts/date-range-mutation.py` passed 99 then 100 tests. The new single-day assertion caught one survivor (17 then 18 killed of 20 tested). Only DateRange had reported mutants. Stryker generated project-wide candidates before filtering. Formatting and Release build passed for Domain.Tests.
+
+Integration verification on `210fd99` (base `eb36357`) repeated the post-test pilot in 24.0 seconds with 18/20 killed. Audited restore, formatting, strict Release build and 518 default tests passed. See the [commands and scope limits](../thesis/logbook.md#integration-verification-on-develop-base-eb36357).
+
+[PR #63](https://github.com/mitanuriel/DarkVessels/pull/63) follow-up at `55f2745`: 10 offline Python tests passed. The Sonar workflow now collects Python coverage. A separate local pilot reproduced 18/20 in 17.4 seconds. [Evidence](../thesis/logbook.md#python-runner-coverage)

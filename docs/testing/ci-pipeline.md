@@ -28,7 +28,7 @@ On 11 November 2026, a read-only GitHub branch-protection request for this priva
 | Domain, fixture-infrastructure, and fixture-web suites | The fast default regression stays green and fixture-first, including the hosted-worker and safe health-check seams. | No Docker, credentials, or live provider. |
 | Disposable PostGIS profile and tagged Infrastructure/Web suites | Real spatial mapping, persistence, access, checkout, worker-heartbeat, HTTP readiness, and operational migration/adoption boundaries keep working. | The loopback-only `compose.test.yml` ordinary and separately named migration databases; test assemblies run sequentially. |
 | Core CI TRX/OpenCover artifact | A failed or passed core run remains inspectable as .NET test evidence. | Contains no live credential or deployment configuration. |
-| Sonar OpenCover/LCOV artifact | A failed or passed Sonar run retains the imported .NET and client-map coverage evidence. | Contains no live credential or deployment configuration. |
+| Sonar OpenCover/LCOV/Cobertura artifact | A failed or passed Sonar run retains the imported .NET, client-map and Python coverage evidence. | Contains no live credential or deployment configuration. |
 | Compose resolution and separated image build | The checked-in Web, Worker, Migrator, and PostGIS topology resolves from documented non-secret configuration and can be built from source. | Independent `Containerize` job; fixture policy only. |
 | Runtime image gate | Web, Worker, and Migrator remain below explicit size ceilings, declare a non-root user, and contain no .NET SDK; the PostGIS wrapper also declares its non-root `postgres` runtime user. | Local Docker image inspection; no container mutation or external provider. |
 | Fresh database, explicit migration, and health smoke | The Migrator can prepare a new isolated database before separate Web/Worker startup, and the published Web endpoint reports live and ready. | Fresh named Compose project and volumes removed in the job's unconditional teardown. |
@@ -46,6 +46,8 @@ This workflow deliberately does **not** run browser tests (no meaningful fixture
 - Secret: `SONAR_TOKEN`
 - Repository variable: `SONAR_PROJECT_KEY`
 - Repository variable: `SONAR_ORGANIZATION`
+
+The [Python tests](../../tests/python/test_date_range_mutation.py) use temporary reports and simulated processes. Run `python3 -B -m unittest discover -s tests/python -v` from the repository root. The Sonar job uses Python 3.13 and coverage.py 7.13.4 in a temporary virtual environment. It imports `TestResults/python/coverage.xml` through `sonar.python.coverage.reportPaths`. The [mutation pilot](test-strategy.md#qa-mut-01) remains local and optional. CI neither installs Stryker nor evaluates a mutation score.
 
 The client LCOV report is written by `c8` and its `SF:` paths are normalised to absolute checkout paths by [`normalise-lcov-paths.mjs`](../../tests/client/normalise-lcov-paths.mjs). In this multi-project .NET solution, [`DarkVessels.Web.csproj`](../../src/DarkVessels.Web/DarkVessels.Web.csproj) owns `sonar.javascript.lcov.reportPaths`, so the Web module resolves the report against the same module that owns the static scripts. Do not move that setting back to the global scanner command or replace it with a coverage exclusion: an earlier PR run found the file but could not resolve its paths. `npm ci --ignore-scripts` is intentional because this locked test tooling has no install-time build requirement.
 
