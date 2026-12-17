@@ -3291,3 +3291,17 @@ On 17 December 2026, checked both tracked Dockerfiles at `17b4d39` for QR-16. Ve
 - Ruby YAML comparison confirmed the existing workflow was unchanged apart from the new job. `bash -n` passed. The extracted script verified the Linux download with `sha256sum -c -` and ran the native executable from a separate runner temp path. Local .NET, Docker, hosted and live checks were outside this local preflight. Check the PR for hosted results.
 - On PR #68 at `f1841f5`, Hadolint, Verify, Containerize and Analyze passed. The [quality gate](https://github.com/mitanuriel/DarkVessels/runs/154578008182) failed on unrestricted curl redirects. Restricted both the initial request and redirects to HTTPS and retained checksum verification.
 - At `1c8f7d6`, [all three CI jobs](https://github.com/mitanuriel/DarkVessels/actions/runs/50131264242), [Analyze](https://github.com/mitanuriel/DarkVessels/actions/runs/50131264170) and the published SonarCloud gate passed. PR #67 then changed the base, requiring fresh checks.
+
+## CI-01 Push filters
+
+On 17 December 2026 at `0df46dd` (QR-16), a local `ruby -ryaml` check parsed both workflows and compared their [event filters](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) against five cases. Initially only the ordinary CI push to `develop` failed the expectation. After removing that branch from the push filter, both workflows matched PRs targeting either branch, pushes to `main` and manual dispatch. Only Sonar matched pushes to `develop`.
+
+A `python3 -B` byte comparison against `git show origin/develop:<path>` confirmed that the single push filter was the entire workflow change. Sonar and all jobs were unchanged. `git diff --check origin/develop` passed. These checks model trigger selection locally. No local application, container or live tests ran. See the PR for hosted results.
+
+## SON-02
+
+17 December 2026, develop ada9060, SDK 10.0.402 with DOTNET_PROCESSOR_COUNT=2. [Inventory and decisions](../testing/sonar-triage.md). The serializer, health and parser filter passed 15 cases before and after c5abf4a. New XY boundary and Z cases characterised existing behaviour. No functional red or product defect was observed. The client test added explicit singular and plural checks before simplifying the string. The Web factory exercises fixture seeding.
+
+Passed locally with the AGENTS.md solution commands, serial build and tests (-m:1), restore --disable-parallel -p:NuGetAudit=true -p:NuGetAuditMode=all --warnaserror, Release build --warnaserror (zero warnings), default tests (100 Domain, 277 Infrastructure, 144 Web, zero skipped), dotnet format --verify-no-changes --no-restore and npm run test:client before and after client edits. Existing Node dependencies sufficed. No changes to spatial input validation, persistence or database queries. PostGIS and containers left to hosted verification. Live and deployment checks not run. Consult the feature PR for exact hosted results.
+
+PR #71 at 27d8808 passed Verify, Hadolint, Containerize, Analyze and the SonarCloud gate. The PR analysis still reported one low maintainability suggestion to make LoadUsers static. Store its reusable options on the existing singleton catalog to retain the injected instance API and scope the cache to the host. The strict local Release rebuild passed. Recheck the new head separately.

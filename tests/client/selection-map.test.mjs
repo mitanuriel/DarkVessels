@@ -268,7 +268,9 @@ function renderSelectionMap({
     assert.match(view.status.textContent, /at least three points/i);
 
     view.calls.mapEvents.get("click")({ latlng: { lat: 56, lng: 10 } });
+    assert.equal(view.status.textContent, "Add 2 more points to draw an area.");
     view.calls.mapEvents.get("click")({ latlng: { lat: 56.1, lng: 10.1 } });
+    assert.equal(view.status.textContent, "Add 1 more point to draw an area.");
 
     assert.equal(view.areaActions.hidden, true);
     assert.equal(view.calls.polygonCount, 0);
