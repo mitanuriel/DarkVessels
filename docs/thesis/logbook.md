@@ -3142,3 +3142,22 @@ This completion is not a claim of a real-provider health probe, multi-worker run
 ### Impact and next action
 
 `DEV-08` is now **Done (bounded P0 operations slice)**. `DEV-09` remains in progress because application live-order forwarding, actual live-preview delivery, poison-work policy, and production/deployment evidence remain intentionally incomplete. The reviewed planned-downtime adoption runner is already available through the Migrator; it does not make a production upgrade claim. `DEV-10`, `DEV-11`, `CI-01`, and `P2-01` retain their documented dependencies or owner decisions.
+
+
+## LOG-2026-12-17-01 — Architecture and HTTP contracts reviewed
+
+**Phase/tasks:** `QA-ARCH-01`, `QA-API-01`, `QA-CDSE-01`, `QA-AGENT-01`, `QA-MUT-01`\
+**Specification trace:** `US-09` / `FR-16` / `AT-OPS-03`; `US-04` / `FR-21`; `QR-07` evidence discipline\
+**Environment:** Local isolated review from integrated `develop` at `99664cc`; .NET SDK `10.0.402`
+
+### Method and observed evidence
+
+- The specification, technical plan and task updates preceded the contracts in local commits `4d6d3eb` and `514b0a5`. The [as-is graph](../architecture/as-is-dependency-graph.md) was checked against eight project files: 13 exact direct references and no cycles. Compose relationships were cross-checked against source, not run.
+- Before adding the [inbound operational OpenAPI JSON](../architecture/operational-health.openapi.json), four compiled contract tests failed on the missing artifact. After adding it, the four contract tests and the existing fixture health endpoint test passed. The new tests use in-process HTTP and deterministic health-check replacements; they cover anonymous liveness/200, healthy readiness/200, degraded-worker readiness/503 and unhealthy-dependency readiness/503 without a real database.
+- The separate [Copernicus OpenAPI YAML](../architecture/copernicus-sentinel-hub.openapi.yaml) is a client-side projection for the unregistered adapter, not an inbound API or new provider activation. Static verification checked parsing, the three POST operations, server and OAuth token URL, media types, and all eight local references. The artifact records its official vendor references; it was not validated by a full OpenAPI meta-schema validator.
+- Added [repository agent guidance](../../AGENTS.md), adapted from the [prior Vejle procurement guide](https://github.com/mitanuriel/anskaffelsesplatform/blob/main/AGENTS.md) and verified against this repository’s commands and gates. [Mutation-testing feasibility](../testing/mutation-testing-feasibility.md) is a proposal only. No Stryker installation, mutation execution, timing, score, or new merge gate is recorded.
+- Restored the solution using only the existing NuGet cache with audit disabled for that offline restore. `dotnet format DarkVessels.sln --verify-no-changes --no-restore` and `dotnet build DarkVessels.sln -c Release --no-restore --warnaserror` passed (zero build warnings/errors). The Release solution suite filtered with `Category!=PostGIS&Category!=LiveCopernicus&Category!=LiveCopernicusPreview` passed 517 tests (99 Domain, 277 Infrastructure, 141 Web), with no failures or skips among selected tests.
+
+### Limits
+
+Parallel AI agents drafted the artifacts; the integration review checked project references, contract structure and observed .NET test results against the actual source. No provider, Docker/PostGIS, hosted CI/Sonar, deployment, full OpenAPI validator, or visual Mermaid renderer was used; no runtime source changed.

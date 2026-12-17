@@ -203,7 +203,7 @@ For every row, write/extend the acceptance and automated tests first, then imple
 
 **`DEV-08D` update (17 November 2026):** The terminal performance-evidence record now retains an observed queue age only when the persisted sequence-zero `Queued` event precedes the durable `Acquiring` claim. The existing live provider seam already records its monotonic acquisition duration when available; it now records explicit `0` automatic retries because the current worker has no retry scheduler. The protected comparison report keeps these values nullable and renders unavailable history/fixture timing as `Unavailable`, never as an estimate or zero. A fifth migration adds only nullable columns and refuses a downgrade that would discard recorded queue/retry values. This remains controlled/synthetic evidence and does not implement retry policy, queue scheduling, a live provider probe, deployed telemetry, or a benchmark.
 
-**Architecture and contract review:** Document the integrated application as it exists, separating direct .NET project references from the local Compose service relationships. Keep a source-controlled OpenAPI 3.0 description of the two existing health GET operations. Verify path, method, status, JSON shape, and safe vocabulary against the built application with fixtures and controlled readiness outcomes. Do not serve Swagger/OpenAPI, change production routes or middleware, add a runtime dependency, or make live calls.
+**Architecture and contract review:** Document the integrated application in the [as-is dependency graph](../architecture/as-is-dependency-graph.md), separating direct .NET project references from local Compose service relationships. Keep a [source-controlled OpenAPI 3.0 description](../architecture/operational-health.openapi.json) of the two existing health GET operations. Verify path, method, status, JSON shape, and safe vocabulary against the built application with fixtures and controlled readiness outcomes. Do not serve Swagger/OpenAPI, change production routes or middleware, add a runtime dependency, or make live calls.
 
 **`DEV-08` completion update (18 November 2026):** The four bounded operations scenarios are complete. `AT-OPS-01` proves an operator-only correlated lifecycle projection, `AT-OPS-02` proves controlled diagnostic redaction-by-dropping, `AT-OPS-03` proves separate Web liveness and database/worker readiness, and `AT-OPS-04` proves observed-or-unavailable lifecycle evidence. Their feature PRs passed the hosted verification and quality gates, including the disposable PostGIS categories. This completes the P0 operations slice, not provider-specific readiness, multi-worker composition, deployed telemetry, or deployment.
 
@@ -227,6 +227,8 @@ The early verification workflow is intentionally an exception to timing, not a s
 - Produce safe logs, health/readiness checks, status/provenance evidence, and the agreed performance measurements where available.
 - Deploy the fixture-mode stack reproducibly to Hetzner and document start, verify, stop, and restart procedures.
 - Prepare the presentation path and a backup local/container demonstration path.
+
+The [mutation-testing proposal](../testing/mutation-testing-feasibility.md) records an optional, non-blocking domain pilot for test sensitivity. It does not change the default test strategy, runtime behaviour, or CI gates and has not been run.
 
 **Exit criterion:** The P0 fixture flow can be demonstrated from a clean, repeatable deployment with evidence for tests, roles, lifecycle, and operations.
 
@@ -274,7 +276,7 @@ The early verification workflow is intentionally an exception to timing, not a s
 
 **Exit criterion:** A bounded live order either produces a provenance-labelled preview or a correct safe terminal outcome. The fixture demo remains unaffected if the provider is unavailable.
 
-**Outbound contract review:** Document only the Copernicus Data Space operations the bounded adapter actually calls. Check the projection against the adapter, offline tests and official provider references. Distinguish the adapter’s own limits and outcome mapping from vendor guarantees. Do not register the adapter, enable live mode, change authentication, or access the provider.
+**Outbound contract review:** The separate [outbound OpenAPI projection](../architecture/copernicus-sentinel-hub.openapi.yaml) documents only the Copernicus Data Space operations the bounded adapter calls when explicitly enabled. Check the projection against the adapter, offline tests and official provider references. Distinguish the adapter’s own limits and outcome mapping from vendor guarantees. Do not register the adapter, enable live mode, change authentication, or access the provider.
 
 ### Phase 5 — Follow-up scope only if time remains
 
