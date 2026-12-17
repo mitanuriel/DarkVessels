@@ -41,6 +41,7 @@ a:hover {
 
 a:focus-visible,
 button:focus-visible,
+summary:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
     outline: 3px solid var(--dv-focus);
@@ -417,8 +418,14 @@ button:hover,
     border: 1px solid var(--dv-border);
     border-radius: 0.75rem;
     height: clamp(21rem, 48dvh, 38rem);
+    margin: 0;
     max-width: none;
     width: 100%;
+}
+
+#result-map .leaflet-marker-icon:focus-visible {
+    outline: 3px solid var(--dv-navy-950);
+    box-shadow: 0 0 0 6px var(--dv-focus);
 }
 
 #selection-map-status,
@@ -497,7 +504,7 @@ button:hover,
 .selection-date-timeline {
     align-items: end;
     border-radius: 1rem;
-    bottom: 0.75rem;
+    bottom: 1.65rem;
     column-gap: 0.85rem;
     display: grid;
     grid-template-columns: minmax(9rem, 0.85fr) minmax(18rem, 1.5fr) auto auto;
@@ -806,8 +813,19 @@ button:hover,
     top: 4.5rem;
 }
 
-.app-shell--selection .leaflet-bottom {
-    bottom: 10.5rem;
+#selection-map .leaflet-top.leaflet-left {
+    left: auto;
+    right: 0.75rem;
+}
+
+#selection-map:focus-visible {
+    outline: 3px solid var(--dv-focus);
+    outline-offset: -4px;
+}
+
+.leaflet-control a:focus-visible {
+    outline: 3px solid var(--dv-navy-950);
+    outline-offset: -2px;
 }
 
 #result-preview {
@@ -848,6 +866,7 @@ button:hover,
 }
 
 .home-map-scrim {
+    pointer-events: none;
     background: linear-gradient(180deg, rgba(4, 17, 31, 0.18), rgba(4, 17, 31, 0.72));
     z-index: 1;
 }
@@ -975,15 +994,21 @@ button:hover,
 
     .app-shell--selection .site-header {
         align-items: center;
-        flex-wrap: nowrap;
-        min-height: 3.75rem;
-        padding: 0.5rem 1rem;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+        gap: 0.4rem;
+        padding: 0.5rem;
+    }
+
+    .app-shell--selection .site-navigation-trigger,
+    .app-shell--selection .site-hierarchy-back {
+        font-size: 0.82rem;
+        padding: 0.4rem;
     }
 
     .app-shell--selection .mode-badge {
-        margin-left: auto;
-        order: initial;
-        width: auto;
+        grid-column: 1 / -1;
+        background: var(--dv-navy-950);
     }
 
     .app-shell--selection .site-brand__name {
@@ -991,7 +1016,8 @@ button:hover,
     }
 
     .selection-date-timeline {
-        bottom: 0.65rem;
+        max-height: max(10rem, calc(100dvh - 15rem));
+        overflow-y: auto;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         padding: 0.65rem 0.7rem;
     }
@@ -1001,6 +1027,7 @@ button:hover,
     }
 
     .selection-date-timeline__dates {
+        grid-column: 1 / -1;
         gap: 0.45rem;
     }
 
@@ -1020,7 +1047,10 @@ button:hover,
 
     .selection-map-alternative {
         left: 0.65rem;
-        top: 4.5rem;
+        top: 7.5rem;
+        max-width: calc(100% - 4.5rem);
+        max-height: calc(100dvh - 10rem);
+        overflow-y: auto;
     }
 
     .selection-area-actions {
@@ -1034,11 +1064,7 @@ button:hover,
     }
 
     .app-shell--selection .leaflet-top {
-        top: 4.25rem;
-    }
-
-    .app-shell--selection .leaflet-bottom {
-        bottom: 11rem;
+        top: 7rem;
     }
 
     .home-map-stage {

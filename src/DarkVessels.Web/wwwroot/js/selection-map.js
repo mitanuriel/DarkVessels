@@ -10,6 +10,7 @@
     const startDateValidation = document.getElementById("selection-start-date-validation");
     const endDateValidation = document.getElementById("selection-end-date-validation");
     const status = document.getElementById("selection-map-status");
+    const basemapStatus = document.getElementById("selection-basemap-status");
     const requestReadiness = document.getElementById("selection-request-readiness");
     const collectionPicker = document.getElementById("selection-collection-picker");
     const areaActions = document.getElementById("selection-area-actions");
@@ -28,7 +29,7 @@
     const collectionsValidation = document.getElementById("selection-collections-validation");
     const collectionInputs = [...document.querySelectorAll('input[name="Input.Collections"]')];
 
-    if (!mapElement || !stage || !form || !aoiInput || !startDateInput || !endDateInput || !status || !requestReadiness || !collectionPicker ||
+    if (!mapElement || !stage || !form || !aoiInput || !startDateInput || !endDateInput || !status || !basemapStatus || !requestReadiness || !collectionPicker ||
         !areaActions || !mapReviewDraftButton || !requestReviewDraftButton || !demoSelectionButton || !clearAreaButton ||
         !confirmationCard || !confirmationDates || !confirmationCollections || !confirmDraftButton ||
         !editDraftButton || !alternativeInput || !alternativeConfirmDraftButton || !window.L) {
@@ -65,12 +66,15 @@
         bounceAtZoomLimits: false,
         worldCopyJump: false
     }).setView(initialOperatingCentre, minimumOperatingZoom);
+    basemapStatus.textContent = "";
     window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         minZoom: minimumOperatingZoom,
         maxZoom: 19,
         noWrap: true,
         bounds: worldBounds,
         attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
+    }).once("tileerror", () => {
+        basemapStatus.textContent = "Some background map tiles are unavailable. You can use Alternative area input.";
     }).addTo(map);
 
     const vertices = window.L.layerGroup().addTo(map);
