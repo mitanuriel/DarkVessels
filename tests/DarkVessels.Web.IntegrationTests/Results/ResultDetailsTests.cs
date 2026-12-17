@@ -41,7 +41,10 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
         Assert.Contains("Simulated fixture processing; no vessel-detection model was run.", html, StringComparison.Ordinal);
         Assert.Contains("id=\"result-preview\"", html, StringComparison.Ordinal);
         Assert.Contains($"src=\"{PreviewPath()}\"", html, StringComparison.Ordinal);
-        Assert.Contains("id=\"result-map\"", html, StringComparison.Ordinal);
+        Assert.Contains("<figure id=\"result-map\"", html, StringComparison.Ordinal);
+        Assert.Contains("aria-describedby=\"result-map-description result-map-status\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"result-map-description\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"result-map-status\" aria-live=\"polite\"", html, StringComparison.Ordinal);
         Assert.Contains("data-marker-json=", html, StringComparison.Ordinal);
         Assert.Contains("read-only-leaflet-map.js", html, StringComparison.Ordinal);
         Assert.Contains("marker-demo-001", html, StringComparison.Ordinal);

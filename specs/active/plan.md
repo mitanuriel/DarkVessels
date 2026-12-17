@@ -349,3 +349,7 @@ DarkVessels retains the principles but removes the historical product-specific c
 ## QA-MUT-01
 
 Run the [diagnostic specification](../../docs/testing/test-strategy.md#qa-mut-01) with an opt-in local runner, isolated tool directory and exact Domain-relative mutation filter. Use the existing Domain.Tests project, retain local reports and index reviewed evidence. [Task and verification](tasks.md#qa-mut-01)
+
+## UX-05 · Map accessibility
+
+Preserve the labelled region and status semantics on home and selection using native HTML. Use labelled figures for the two Leaflet composites so links and marker controls remain accessible. Keep read-only navigation settings separate from marker keyboard activation. Verify with fixture Razor responses, deterministic client tests and a local browser with external tiles blocked. Preserve safe marker text, permission boundaries and no-script alternatives.

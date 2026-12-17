@@ -36,13 +36,26 @@
         return;
     }
 
-    const map = window.DarkVesselsMaps.createReadOnlyMap(mapElement);
+    const map = window.DarkVesselsMaps.createReadOnlyMap(mapElement, status);
 
-    const markerLayer = window.L.featureGroup(markers.map(marker => {
+    const markerLayer = window.L.featureGroup(markers.map((marker, index) => {
         const popupContent = document.createElement("span");
         popupContent.textContent = marker.label;
-        return window.L.marker([marker.latitude, marker.longitude], { keyboard: false })
-            .bindPopup(popupContent);
+        const pin = window.L.marker([marker.latitude, marker.longitude], {
+            keyboard: true,
+            alt: `${marker.label} ${index + 1}, latitude ${marker.latitude}, longitude ${marker.longitude}`
+        }).bindPopup(popupContent);
+
+        // Leaflet 1.9 handles Enter. Map-wide keyboard navigation stays disabled.
+        pin.on("keydown", ({ originalEvent }) => {
+            if (originalEvent.key === " ") {
+                originalEvent.preventDefault();
+                pin.openPopup();
+            } else if (originalEvent.key === "Escape") {
+                pin.closePopup();
+            }
+        });
+        return pin;
     })).addTo(map);
 
     map.fitBounds(markerLayer.getBounds(), { padding: [20, 20], maxZoom: 13 });

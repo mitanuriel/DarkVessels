@@ -22,7 +22,7 @@
         attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
     });
 
-    tiles.on("tileerror", () => {
+    tiles.once("tileerror", () => {
         fallback.textContent = "The global map tiles are unavailable. The demonstration description and navigation remain available.";
     });
     tiles.addTo(map);

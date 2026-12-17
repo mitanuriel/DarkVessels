@@ -1,7 +1,7 @@
 (() => {
     "use strict";
 
-    const createReadOnlyMap = mapElement => {
+    const createReadOnlyMap = (mapElement, status) => {
         const map = window.L.map(mapElement, {
             zoomControl: false,
             dragging: false,
@@ -14,6 +14,8 @@
         window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
             attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
+        }).once("tileerror", () => {
+            status.textContent += " Some background map tiles are unavailable.";
         }).addTo(map);
         return map;
     };

@@ -29,7 +29,10 @@ public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
         Assert.DoesNotContain("id=\"signed-in-user\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("id=\"signed-in-organisation\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("id=\"signed-in-role\"", html, StringComparison.Ordinal);
-        Assert.Contains("id=\"selection-map\"", html, StringComparison.Ordinal);
+        Assert.Contains("<section id=\"selection-map\"", html, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"Interactive area-of-interest map\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"selection-basemap-status\"", html, StringComparison.Ordinal);
+        Assert.Contains("Map unavailable", html, StringComparison.Ordinal);
         Assert.Contains("aria-describedby=\"selection-map-instructions selection-map-status\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"selection-map-instructions\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"selection-date-timeline\"", html, StringComparison.Ordinal);
