@@ -78,7 +78,7 @@
 | `QR-13` | `DV-DEP-01`: local `DEV-11A` Compose/image/migration/health/restart evidence and PR `#39` hosted container verification are partial predeployment evidence; registry publication and Hetzner deployment/recovery verification remain planned. |
 | `QR-14` | `AT-AUTH-03..04`, `AT-REG-01..02`, `AT-ORD-01`, `AT-LIFE-03`, `AT-OPS-01` |
 | `QR-15` | `AT-MAP-01..02` |
-| `QR-16` | `CI-01` workflow: formatter, warning-free Release build, default fixture suites, explicit disposable PostGIS categories, and an independent separated-container build/size/non-root/no-SDK/migration/health smoke; future browser/live/remote-deployment gates remain separate until their artefacts exist. |
+| `QR-16` | `CI-01` workflow: formatter with IDE0059 (`CI-01A`), warning-free Release build, default fixture suites, explicit disposable PostGIS categories, and an independent separated-container build/size/non-root/no-SDK/migration/health smoke; future browser/live/remote-deployment gates remain separate until their artefacts exist. |
 | `QR-17` | `AT-UX-01..05`, `AT-ORD-01`; existing `AT-SEL-01..02` keyboard/HTML paths; current semantic HTML/Node disclosure proof; fixture-browser viewport/focus evidence remains `DEV-10`. |
 
 ## Coverage result
