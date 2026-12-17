@@ -228,7 +228,7 @@ The early verification workflow is intentionally an exception to timing, not a s
 - Deploy the fixture-mode stack reproducibly to Hetzner and document start, verify, stop, and restart procedures.
 - Prepare the presentation path and a backup local/container demonstration path.
 
-The [mutation-testing proposal](../testing/mutation-testing-feasibility.md) records an optional, non-blocking domain pilot for test sensitivity. It does not change the default test strategy, runtime behaviour, or CI gates and has not been run.
+The [QA-MUT-01 pilot](#qa-mut-01) measures sensitivity to date validation changes locally. It adds no CI gate.
 
 **Exit criterion:** The P0 fixture flow can be demonstrated from a clean, repeatable deployment with evidence for tests, roles, lifecycle, and operations.
 
@@ -344,3 +344,7 @@ DarkVessels retains the principles but removes the historical product-specific c
 - [Hosted services / Worker Service](https://learn.microsoft.com/en-gb/aspnet/core/fundamentals/host/hosted-services?view=aspnetcore-10.0)
 - [EF Core spatial data](https://learn.microsoft.com/en-us/ef/core/modeling/spatial) and [Npgsql NetTopologySuite mapping](https://www.npgsql.org/efcore/mapping/nts.html)
 - [ASP.NET Core integration tests](https://learn.microsoft.com/en-us/aspnet/core/testing/integration-testing)
+
+## QA-MUT-01
+
+Run the [diagnostic specification](../testing/test-strategy.md#qa-mut-01) with an opt-in local runner, isolated tool directory and exact Domain-relative mutation filter. Use the existing Domain.Tests project, retain local reports and index reviewed evidence. [Task and verification](tasks.md#qa-mut-01)

@@ -51,6 +51,11 @@ jobs:
         # satisfies the supply-chain safety check without weakening the test.
         run: npm ci --ignore-scripts
 
+      - name: Set up Python for runner tests
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
@@ -75,6 +80,7 @@ jobs:
           /o:"${{ vars.SONAR_ORGANIZATION }}"
           /d:sonar.token="$SONAR_TOKEN"
           /d:sonar.cs.opencover.reportsPaths="TestResults/**/coverage.opencover.xml"
+          /d:sonar.python.coverage.reportPaths="TestResults/python/coverage.xml"
 
       - name: Restore
         run: dotnet restore DarkVessels.sln
@@ -86,6 +92,18 @@ jobs:
         # quality gate instead of converting its existing issue backlog into
         # a build failure before analysis can complete.
         run: dotnet build DarkVessels.sln --configuration "$CONFIGURATION" --no-restore
+
+      - name: Test the pilot runner with simulated processes
+        env:
+          SONAR_TOKEN: ""
+          COVERAGE_FILE: ${{ runner.temp }}/.coverage
+        run: |
+          python -m venv "$RUNNER_TEMP/runner-tests"
+          source "$RUNNER_TEMP/runner-tests/bin/activate"
+          python -m pip install --only-binary=:all: --no-deps coverage==7.13.4
+          python -B -m coverage run --branch -m unittest discover -s tests/python -v
+          python -m coverage xml -o TestResults/python/coverage.xml
+          test -s TestResults/python/coverage.xml
 
       - name: Test safe result-map client contract with coverage
         run: npm run test:client:coverage

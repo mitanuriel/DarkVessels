@@ -123,3 +123,26 @@ Fixture tests assert that measurement fields exist or are explicitly `unavailabl
 2. Confirm fixture-first/offline-by-default and the explicit live-test gate.
 3. Confirm the provisional request bounds in the fixture contract.
 4. Confirm that xUnit is the initial .NET test framework.
+
+## QA-MUT-01
+
+**Diagnostic specification.** Can the existing xUnit Domain suite detect changes to date ordering and inclusive limits? Trace [FR-02, US-01 AC2, US-02 AC1, US-11 AC1, QR-03 and QR-07](../requirements/specs.md) to the date checks in [AT-SEL-02 and AT-SEL-03](acceptance-catalogue.md). This experiment cannot establish absence of downstream side effects or completeness of the requirements.
+
+1. Opt in locally in an isolated worktree. Require a passing Release Domain.Tests baseline. Use pinned Stryker.NET 5.0.0, VSTest, one worker and at most 600 seconds per mutation run. Keep Stryker out of default restores, CI and deployment. The [Sonar workflow](ci-pipeline.md#sonarqube-cloud-analysis) covers the Python runner using simulated processes. No providers, credentials, Docker, dashboard or score gate.
+2. Require readable local HTML and JSON reports for that run. Verify the only source with reported mutants is `src/DarkVessels.Domain/Selections/DateRange.cs` and at least one mutant is killed, survives or has no coverage. If setup, baseline, time limit or report validation fails, record the blocker without a score.
+3. Record revision, SDK, tool, command, elapsed time, every status count, limitations and survivor analysis. For a requirement gap, add a focused assertion first, verify against unchanged code and repeat under the same cap to check detection. Leave equivalent or unspecified changes documented. Keep generated output outside Git.
+
+[Technical plan](../requirements/plan.md#qa-mut-01) · [Task](../requirements/tasks.md#qa-mut-01)
+
+### Reproduce the pilot
+
+From a clean, isolated POSIX worktree with Python 3.9+, the SDK in `global.json`, adequate free space and access to official NuGet for audit data and missing packages, run from the root:
+
+```sh
+df -h .
+python3 scripts/date-range-mutation.py
+```
+
+The [runner](../../scripts/date-range-mutation.py) installs the pinned CLI on first use in `~/.cache/DarkVessels/date-range/5.0.0/tools`, outside synced Documents. It restores only Domain.Tests and its reference, runs the Release baseline and starts the 600-second clock at Stryker launch. Use the printed paths under `artifacts/date-range/run-*/reports/`. Open the HTML locally and check the JSON file entries with nonempty `mutants`. Reports contain source and local paths. Keep them private and out of Git.
+
+Stryker 5 enumerates candidates across Domain before applying `--mutate Selections/DateRange.cs`. The filter limits mutation tests and reported mutants, **not initial candidate generation**. The runner checks the project root, sole nonempty file path and source text. Discard partial results on nonzero exit. Review survivors against requirements before adding tests. [Observed runs and limitations](../thesis/logbook.md#qa-mut-01)
