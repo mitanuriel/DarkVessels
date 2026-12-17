@@ -31,7 +31,10 @@ public sealed class SelectionReviewMapTests(SelectionReviewWebFactory factory)
         var requester = Assert.Single(factory.ReadService.FindRequesters);
 
         Assert.Equal(HttpStatusCode.OK, pageResponse.StatusCode);
-        Assert.Contains("id=\"selection-review-map\"", html, StringComparison.Ordinal);
+        Assert.Contains("<figure id=\"selection-review-map\"", html, StringComparison.Ordinal);
+        Assert.Contains("aria-describedby=\"selection-review-map-description selection-review-map-status\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"selection-review-map-description\"", html, StringComparison.Ordinal);
+        Assert.Contains("id=\"selection-review-map-status\" aria-live=\"polite\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"selection-review-map-status\"", html, StringComparison.Ordinal);
         Assert.Contains("aria-label=\"Read-only selected area of interest map\"", html, StringComparison.Ordinal);
         Assert.Contains("JavaScript is required to display the selected area map.", html, StringComparison.Ordinal);

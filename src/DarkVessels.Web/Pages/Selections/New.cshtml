@@ -27,10 +27,9 @@
         <div asp-validation-summary="ModelOnly" class="selection-validation-summary" aria-live="polite"></div>
 
         <div id="selection-map-stage" class="selection-map-stage">
-            <div id="selection-map"
-                 role="region"
+            <section id="selection-map"
                  aria-label="Interactive area-of-interest map"
-                 aria-describedby="selection-map-instructions selection-map-status"></div>
+                 aria-describedby="selection-map-instructions selection-map-status"></section>
             <div class="selection-map-scrim" aria-hidden="true"></div>
 
             <p id="selection-map-instructions" class="visually-hidden">Use the map with a pointer to add at least three vertices. Open the alternative area input to enter a GeoJSON Polygon without a pointer.</p>
@@ -91,7 +90,10 @@
                 </fieldset>
 
                 <div class="selection-request-review">
-                    <p id="selection-request-readiness" aria-live="polite">Select an area, dates, and a collection to purchase data. You can also load a known fixture example to explore the complete purchase flow.</p>
+                    <div>
+                        <p id="selection-basemap-status" aria-live="polite">Map unavailable. Use Alternative area input.</p>
+                        <p id="selection-request-readiness" aria-live="polite">Select an area, dates, and a collection to purchase data. You can also load a known fixture example to explore the complete purchase flow.</p>
+                    </div>
                     <button id="selection-request-review-draft" type="button" disabled>Purchase data</button>
                     <button id="selection-load-demo-request" class="selection-request-review__sample" type="button" hidden>Load a demo request</button>
                 </div>

@@ -27,11 +27,10 @@ public sealed class MapFirstShellTests(Authentication.DarkVesselsWebFactory fact
         Assert.Contains("id=\"site-navigation\"", html, StringComparison.Ordinal);
         Assert.Contains("id=\"site-navigation-no-script\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("id=\"site-hierarchy-back\"", html, StringComparison.Ordinal);
-        Assert.Contains("id=\"home-map\"", html, StringComparison.Ordinal);
-        Assert.Contains("role=\"region\"", html, StringComparison.Ordinal);
+        Assert.Contains("<section id=\"home-map\"", html, StringComparison.Ordinal);
         Assert.Contains("aria-label=\"Read-only illustrative global map\"", html, StringComparison.Ordinal);
         Assert.Contains("aria-describedby=\"home-map-fallback\"", html, StringComparison.Ordinal);
-        Assert.Contains("id=\"home-map-fallback\"", html, StringComparison.Ordinal);
+        Assert.Contains("<output id=\"home-map-fallback\"", html, StringComparison.Ordinal);
         Assert.Contains("/js/site-navigation.js", html, StringComparison.Ordinal);
         Assert.Contains("id=\"site-navigation-register\"", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/account/register\"", html, StringComparison.Ordinal);

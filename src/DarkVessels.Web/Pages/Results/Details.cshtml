@@ -77,11 +77,10 @@ else
         @if (Model.Result.HasMarkers)
         {
             <p id="result-map-legend">Each marker is a Simulated demo marker; markers are not vessel detections.</p>
-            <div id="result-map"
-                 role="img"
+            <figure id="result-map"
                  aria-label="Read-only map of simulated demo markers"
                  aria-describedby="result-map-description result-map-status"
-                 data-marker-json="@Model.Result.MarkerJson"></div>
+                 data-marker-json="@Model.Result.MarkerJson"></figure>
             <p id="result-map-status" aria-live="polite">JavaScript is required to display the simulated marker map. The result details remain available above.</p>
             <p id="result-map-description">This map presents deterministic fixture demonstration markers, not real vessel detections.</p>
         }

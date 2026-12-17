@@ -16,16 +16,15 @@
 }
 
 <section class="home-map-stage" aria-labelledby="home-heading">
-    <div id="home-map"
-         role="region"
+    <section id="home-map"
          aria-label="Read-only illustrative global map"
-         aria-describedby="home-map-fallback"></div>
+         aria-describedby="home-map-fallback"></section>
     <div class="home-map-scrim" aria-hidden="true"></div>
     <div class="home-intro-panel">
         <p class="eyebrow">Maritime data-request demonstration</p>
         <h1 id="home-heading">A bounded view of maritime data ordering.</h1>
         <p>DarkVessels is a fixture-first demonstration platform for selecting an area, reviewing a bounded offer, placing a simulated request, and following its safe fulfilment state.</p>
-        <p id="home-map-fallback" role="status">The global map is illustrative; navigation and the supported workflow remain available if it cannot load.</p>
+        <p><output id="home-map-fallback">The global map is illustrative; navigation and the supported workflow remain available if it cannot load.</output></p>
         @if (canStartDataRequest)
         {
             <a class="button-link home-primary-action" asp-page="/Selections/New">Start a new data request</a>

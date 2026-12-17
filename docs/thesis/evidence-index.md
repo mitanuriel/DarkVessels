@@ -72,3 +72,7 @@ The final thesis/report will be drafted from the logbook and evidence index afte
 ## SON-02
 
 [Main inventory and priorities](../testing/sonar-triage.md) · [Web verification](logbook.md#son-02)
+
+## UX-05
+
+[Five map findings, keyboard checks and limits](logbook.md#ux-05)

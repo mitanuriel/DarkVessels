@@ -45,7 +45,7 @@
         return;
     }
 
-    const map = window.DarkVesselsMaps.createReadOnlyMap(mapElement);
+    const map = window.DarkVesselsMaps.createReadOnlyMap(mapElement, status);
 
     const polygon = window.L.polygon(
         ring.map(coordinate => [coordinate[1], coordinate[0]]),
