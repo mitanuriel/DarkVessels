@@ -16,7 +16,7 @@ public sealed class SelectionReviewAoiGeoJsonSerializer
         var ring = polygon.ExteriorRing?.Coordinates;
         if (polygon.SRID != 4326 || polygon.IsEmpty || !polygon.IsValid || polygon.NumInteriorRings != 0 ||
             ring is null || ring.Length < 4 ||
-            !IsClosed(ring) ||
+            !ring[0].Equals2D(ring[^1]) ||
             !HasThreeDistinctVertices(ring) ||
             ring.Any(coordinate =>
                 !double.IsFinite(coordinate.X) ||
@@ -39,11 +39,8 @@ public sealed class SelectionReviewAoiGeoJsonSerializer
         return SelectionReviewAoiGeoJsonSerializationResult.Renderable(geoJson);
     }
 
-    private static bool IsClosed(IReadOnlyList<Coordinate> ring) =>
-        ring[0].X == ring[^1].X && ring[0].Y == ring[^1].Y;
-
-    private static bool HasThreeDistinctVertices(IReadOnlyList<Coordinate> ring) =>
-        ring.Take(ring.Count - 1)
+    private static bool HasThreeDistinctVertices(Coordinate[] ring) =>
+        ring.Take(ring.Length - 1)
             .Select(coordinate => (coordinate.X, coordinate.Y))
             .Distinct()
             .Count() >= 3;
