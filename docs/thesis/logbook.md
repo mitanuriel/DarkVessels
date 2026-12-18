@@ -3363,3 +3363,11 @@ Sonar reported 0% new coverage because the initial tests lived outside its disco
 18 December 2026 · QR-16 and QR-07 · base bba01e2. The local policy assertion first failed because .github/dependabot.yml was missing. After configuration, Python YAML and jsonschema checks against SchemaStore dependabot-2.0 passed. Assertions covered all three ecosystems, Monday 09:00 Europe/Copenhagen, develop targets, two open PRs per ecosystem, minor/patch groups, major exclusions and glob coverage of all eight project directories.
 
 The solution audit covered 8/8. Format verification, strict Release build and default filtered tests passed (100 Domain, 277 Infrastructure, 144 Web). No local PostGIS or live-provider run. No dependency versions, workflows or secrets changed. The repository Dependabot secret list lacked SONAR_TOKEN. Configuration PR checks cannot prove bot credentials or scheduled execution. Verify the first generated PR after release to main.
+
+## SEC-SCA-03
+
+18 December 2026 · QR-16 and QR-07 · develop base 6235ecd. On Node 20.20.2 and npm 10.8.2, the baseline audit including development dependencies failed at the low threshold with three moderate entries from [glob](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g) through test-exclude and c8. A direct glob replacement broke the older callback API during investigation. c8 12.0.0 alone still resolved glob 13. The scoped overrides also cover minimatch advisories [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) and [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4).
+
+After the lockfile update, npm ci --ignore-scripts --engine-strict, npm run test:client and npm run test:client:coverage passed. npm audit --include=dev --audit-level=low found zero vulnerabilities. The fresh TestResults/javascript/lcov.info matched the saved baseline byte for byte with cmp. Six scripts covered 687/730 lines, 27/27 functions and 199/222 branches. No changes to application scripts, test assertions or CI configuration.
+
+Solution audit 8/8, format verification, strict Release build and default filtered tests passed (100 Domain, 277 Infrastructure, 144 Web). No local PostGIS or live-provider run. Hosted analysis and the published Sonar gate are separate PR evidence. Alert closure depends on release to main.

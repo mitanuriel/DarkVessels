@@ -69,3 +69,9 @@ GitHub reads [Dependabot configuration](../../.github/dependabot.yml) from main 
 This runs independently of the Monday dependency audit. Dependabot alerts still cover main. Handle urgent findings promptly through the normal feature process.
 
 Before relying on bot PRs, the owner must configure a project-scoped SONAR_TOKEN in repository Dependabot secrets. [GitHub isolates these secrets](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-on-actions) from Actions secrets. On the first update, verify the run in Actions, the develop base, package scope and normal CI and Sonar results. Leave failed PRs unmerged. Record any missing permissions without exposing credentials or bypassing verification.
+
+## SEC-SCA-03
+
+For client coverage, use Node 20.19 or later in the CI Node 20 line, or another version supported by c8 12 (`^22.12.0 || >=23`). Node 18 cannot run this coverage toolchain. Run `npm ci --ignore-scripts --engine-strict`, `npm run test:client` and `npm run test:client:coverage` from the repository root.
+
+The temporary npm overrides under test-exclude pin glob 14.0.9 and minimatch 11.0.18 beyond its declared major ranges. Review both pins when updating c8 or test-exclude. Remove each when the upstream ranges allow a patched dependency, regenerate the lockfile and check `npm ls glob minimatch` and `npm audit --include=dev --audit-level=low`. Compare the six LCOV records before and after in the same checkout on the same Node version, then verify the hosted Sonar import and quality gate.
