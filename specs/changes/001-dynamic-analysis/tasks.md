@@ -4,26 +4,26 @@
 
 ## Review boundary
 
-The current deliverable is the proposal and its index and logbook records. Confirm the two-probe scope, offline capture design, manual develop-only pilot, seven-day maximum retention and advisory finding policy before authorising CI or dependency changes. No DA acceptance result has been observed.
+The current deliverable is the proposal and its index and logbook records. The owner selected automatic execution alongside CI with optional manual dispatch. Retain the two-probe scope, offline analysis, seven-day maximum retention and advisory findings. Implementation and dependency changes remain separate. No DA acceptance result has been observed.
 
 ## After approval
 
 Follow the [delivery routine](../../../docs/requirements/delivery-routine.md). For each slice, first record a failing assertion for the intended reason, then implement the minimum and rerun. Use independently authored synthetic examples. Keep all tasks below open until the corresponding evidence exists.
 
-- [ ] **DA-T1 · DA-01** Check workflow structure and permissions offline. Reject additional events, arbitrary inputs, unpinned tools, write permissions, secrets and shared concurrency. Exercise allowed and rejected refs. Compare existing workflow files and required checks with the baseline.
+- [ ] **DA-T1 · DA-01** Check workflow structure and permissions offline. Reject additional events, arbitrary inputs, unpinned tools, write permissions, secrets and shared concurrency. Check the DA-01 event table against CI. Cover pull_request opening, reopening and updates for both base branches, push to main, and workflow_dispatch on develop. Reject other PR bases, tag pushes and other dispatch refs. Verify a feature push updating a PR yields one run and a develop push yields no push run. Compare existing workflow files and required checks with the baseline.
 - [ ] **DA-T2 · DA-02, DA-03** Compare expected probe results with [contract tests](../../../tests/DarkVessels.Web.IntegrationTests/Operations/OperationalHealthContractTests.cs) and [endpoint tests](../../../tests/DarkVessels.Web.IntegrationTests/Operations/HealthEndpointTests.cs). Test invalid fixture configuration, egress, failed migration, stale heartbeat, recovery on the last allowed attempt, deadline expiry and invalid JSON. Verify zero captures on rejection. Confirm the isolated stack on a disposable Linux runner.
 - [ ] **DA-T3 · DA-04** Test exact exchange counts with a stub transport. Reject duplicates, missing entries, wrong origin, method, query, path and redirects before any follow-up. Prove passive processing offline using synthetic HAR controls with independently expected rule results. Simulate empty input and a queue timeout. Require two processed messages for the real fixture.
 - [ ] **DA-T4 · DA-05, DA-06** Test zero and nonzero alerts, invalid reports, upload failure, cancellation and cleanup failure. Put dummy markers in headers, cookies, bodies, alert text and errors. Assert no marker reaches logs, summaries or artifacts. Inspect retention and project resource removal. Never treat a skipped check as passing.
-- [ ] **DA-T5 · DA-01 through DA-06** After the owner-led release, record three manual runs with SHA, tool pins, coverage, outcomes, timings, artifact expiry and alert decisions. Link safe evidence in the [logbook](../../../docs/thesis/logbook.md) and [evidence index](../../../docs/thesis/evidence-index.md). Review whether to continue the pilot. Leave existing gates intact.
+- [ ] **DA-T5 · DA-01 through DA-06** Record an automatic implementation PR run, then a main push and a manual develop run after the owner-led release. Capture event, tested SHA, tool pins, coverage, outcomes, timings, artifact expiry and alert decisions. Link safe evidence in the [logbook](../../../docs/thesis/logbook.md) and [evidence index](../../../docs/thesis/evidence-index.md). Review whether to continue the pilot. Leave existing gates intact.
 
 ## Future delivery and deployment work
 
 - [ ] **DA-T6 · DA-07** Agree the Hetzner domain and expected public IP after provisioning. Specify synthetic cases for valid HTTPS, expired or mismatched certificates, unexpected address, off-site redirect and unavailable server. Review public page coverage beyond health probes.
-- [ ] **DA-T7 · DA-08** Review the isolated active assessment scope, synthetic identities, permission record, stop and recovery criteria. Verify that missing approval or a production target prevents assessment. Keep the develop pilot independent.
+- [ ] **DA-T7 · DA-08** Review the isolated active assessment scope, synthetic identities, permission record, stop and recovery criteria. Verify that missing approval or a production target prevents assessment. Keep the automatic fixture pilot independent.
 - [ ] **DA-T8 · DA-09** Check the proposed release decision table against failed deployment, powered-down host, stale evidence, skipped assessment, incomplete analysis and confirmed findings. Agree promotion and exception ownership before changing gates.
 
 ## Proposal verification
 
 Base develop at `6924e68e027a6ffe8c832bd63d9e5016c16340fa`. AI drafted the design. Reviewed the proposed sequence against CI, Compose, the operational contract and the change convention. The base Compose egress network requires the isolation check in DA-T2. Passed `git diff --cached --check` and a local Python check of 30 relative links in the proposal, index and logbook introduction, index date, six criterion IDs, five task IDs and both health paths against CI and OpenAPI.
 
-The roadmap revision extends the same documentation checks to nine criteria and eight tasks. No executable changes. Build, application tests, Compose startup, ZAP, GitHub Actions and artifact handling were not run. Linux network behaviour and passive import coverage remain open verification items.
+The roadmap revision extends the same documentation checks to nine criteria and eight tasks. The automatic trigger revision checks the DA-01 event table against the existing CI filters and removes obsolete trigger restrictions. No executable changes. Build, application tests, Compose startup, ZAP, GitHub Actions and artifact handling were not run. Linux network behaviour and passive import coverage remain open verification items.

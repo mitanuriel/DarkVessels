@@ -13,6 +13,8 @@ Reviewed the Containerize startup sequence, Compose network settings and anonymo
 
 18 December 2026 · Expanded the proposal following owner feedback on the future Hetzner deployment. DA-07 through DA-09 separate post-deployment HTTPS verification from an independently approved active assessment of an isolated release candidate. No host was contacted or assessed.
 
+18 December 2026 · The owner selected automatic fixture analysis alongside CI. DA-01 supersedes the earlier manual-only proposal at `882501f`. PRs targeting develop or main and pushes to main trigger independent passive checks. Manual develop runs remain available in the design. Compared the event table with the CI filters. No workflow was added or executed.
+
 ## SEC-ID-01
 
 **17 December 2026 — Identity dependency maintenance (QR-16, QR-07)**
