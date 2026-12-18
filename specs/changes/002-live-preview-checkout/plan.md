@@ -1,6 +1,6 @@
 # Technical plan for change 002
 
-Read the [requirements](specs.md) and [test-first tasks](tasks.md). This is a proposed design. Existing controlled adapter and synthetic tests demonstrate individual components only.
+Read the [requirements](specs.md) and [test-first tasks](tasks.md). The owner approved this design on 18 December 2026. Existing controlled adapter and synthetic tests demonstrate individual components only.
 
 ## From selection to result
 

@@ -2,13 +2,13 @@
 
 Created: 2026-12-18
 
-Status: Feature specification for review. The owner approved the user journey. Implementation and acceptance evidence are pending.
+Status: Approved 18 December 2026 and incorporated in baseline v1.4. Implementation in progress.
 
 A Buyer or Maritime Analyst who confirms a live Sentinel-1 offer should see progress and receive a viewable, downloadable image for the selected place and observation time. The purchase remains simulated. A successful confirmation acknowledges the order. The preview becomes available only after successful acquisition and validation.
 
 ## Changes to the active baseline
 
-These amendments target the [product specification](../../active/specs.md) v1.3. Preserve its identifiers and unrelated criteria. The baseline continues to describe the existing workflow until this change is incorporated.
+These amendments target the [product specification](../../active/specs.md) v1.3. Preserve its identifiers and unrelated criteria. The new criteria take precedence over earlier implementation notes.
 
 | Story and criterion | Proposed behaviour |
 | --- | --- |

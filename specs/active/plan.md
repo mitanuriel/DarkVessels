@@ -353,3 +353,7 @@ Run the [diagnostic specification](../../docs/testing/test-strategy.md#qa-mut-01
 ## UX-05 · Map accessibility
 
 Preserve the labelled region and status semantics on home and selection using native HTML. Use labelled figures for the two Leaflet composites so links and marker controls remain accessible. Keep read-only navigation settings separate from marker keyboard activation. Verify with fixture Razor responses, deterministic client tests and a local browser with external tiles blocked. Preserve safe marker text, permission boundaries and no-script alternatives.
+
+## Change 002 — Live preview checkout
+
+Approved 18 December 2026. Follow the [change plan](../changes/002-live-preview-checkout/plan.md) for US-04/05/07/11/12. The order detail replaces the post-confirmation index redirect. Prior evidence describes the earlier release.
