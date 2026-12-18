@@ -61,3 +61,11 @@ Verify runs `bash tests/dependency-audit.sh` offline and `bash scripts/audit-nug
 After release to main, select **Actions → Dependency audit → Run workflow** or wait for Monday at 07:17 UTC. The [workflow](../../.github/workflows/dependency-audit.yml) checks the current develop and main commits separately without deployment credentials. Review each run's revision, sources, counts and findings. Triage failures on the affected branch and route fixes through a feature PR into develop. A failed scheduled run does not revoke earlier merges.
 
 Dependabot alerts monitor main separately. No automatic fix PRs or exceptions are configured. Any exception requires an owner-reviewed change identifying advisory, package/version, rationale, mitigation, expiry and retest. Never treat missing data as a pass. Review CDN Leaflet 1.9.4 and its integrity hashes separately. Images, build tools outside the manifests and runtime exploitability remain outside this check.
+
+## SEC-SCA-02
+
+GitHub reads [Dependabot configuration](../../.github/dependabot.yml) from main after release. Dependabot Updates checks develop on Mondays at 09:00 Europe/Copenhagen. It can also check on configuration changes. Each ecosystem allows two open version-update PRs into develop. Related NuGet data, PostgreSQL and test packages have separate groups. Client tools and Actions each have their own group. Review semantic major upgrades separately. Keep manual merge review and existing gates.
+
+This runs independently of the Monday dependency audit. Dependabot alerts still cover main. Handle urgent findings promptly through the normal feature process.
+
+Before relying on bot PRs, the owner must configure a project-scoped SONAR_TOKEN in repository Dependabot secrets. [GitHub isolates these secrets](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-on-actions) from Actions secrets. On the first update, verify the run in Actions, the develop base, package scope and normal CI and Sonar results. Leave failed PRs unmerged. Record any missing permissions without exposing credentials or bypassing verification.

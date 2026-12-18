@@ -3357,3 +3357,9 @@ PR #76 run 50303284702 at `c30f7e0` failed at readiness and capture. Cleanup pas
 PR #76 · [Hosted run 50304112098](https://github.com/mitanuriel/DarkVessels/actions/runs/50304112098) at `7d15638` passed in 2m49s with Web namespace loopback. ZAP 2.17.1 processed two fixture responses. Rule 10021 flagged the missing X-Content-Type-Options header on liveness at low risk. Readiness had no reported alert. Cleanup passed. Artifact 17229853614 contained only the sanitised JSON summary with a seven-day expiry. This is passive fixture evidence only.
 
 Sonar reported 0% new coverage because the initial tests lived outside its discovery directory. Moved them to `tests/python/test_dynamic_analysis.py` and added independent positive and rejection cases. The focused run passed 13 tests. With coverage 7.13.4, `python -B -m coverage run --branch -m unittest discover -s tests/python` passed 23 tests and measured 95% for the helper. No threshold or exclusions changed. Recheck hosted results at the PR head.
+
+## SEC-SCA-02
+
+18 December 2026 · QR-16 and QR-07 · base bba01e2. The local policy assertion first failed because .github/dependabot.yml was missing. After configuration, Python YAML and jsonschema checks against SchemaStore dependabot-2.0 passed. Assertions covered all three ecosystems, Monday 09:00 Europe/Copenhagen, develop targets, two open PRs per ecosystem, minor/patch groups, major exclusions and glob coverage of all eight project directories.
+
+The solution audit covered 8/8. Format verification, strict Release build and default filtered tests passed (100 Domain, 277 Infrastructure, 144 Web). No local PostGIS or live-provider run. No dependency versions, workflows or secrets changed. The repository Dependabot secret list lacked SONAR_TOKEN. Configuration PR checks cannot prove bot credentials or scheduled execution. Verify the first generated PR after release to main.

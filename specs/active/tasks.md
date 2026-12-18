@@ -185,3 +185,9 @@ From develop 900477e, trace US-15 and US-14 to FR-24..26, QR-17, AT-UX-01, AT-UX
 Require the existing PR restore to audit every project including transitives. Verify direct and transitive failures, incomplete project evidence, unavailable feeds and a clean run offline. On Mondays and manual dispatch, recheck both integration and release branches with current advisory data, including npm development dependencies at high severity and above. Keep fixes reviewed and exclude deployment and image scanning.
 
 Local evidence passed for the [audit policy](../../docs/testing/ci-pipeline.md#sec-sca-01) and [fixture suite](../../docs/thesis/logbook.md#sec-sca-01). Scheduled execution awaits release to main.
+
+## SEC-SCA-02 — Dependabot version updates (QR-16, QR-07)
+
+Check NuGet projects, npm and GitHub Actions on develop every Monday at 09:00 Europe/Copenhagen. Group related updates, exclude semantic major upgrades and allow two open version PRs per ecosystem. Verify configuration and manifest coverage locally. After release to main, confirm the first bot PR targets develop and passes normal checks before merging. Keep automatic fixes and automatic merging off.
+
+Local checks passed. See [policy](../../docs/testing/ci-pipeline.md#sec-sca-02) and [evidence](../../docs/thesis/logbook.md#sec-sca-02). Bot execution and Sonar credentials remain open.
