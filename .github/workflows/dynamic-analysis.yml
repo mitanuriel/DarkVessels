@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
 
       - name: Verify fixture and workflow policies
-        run: python3 -B scripts/dynamic-analysis/test_fixture.py
+        run: python3 -B tests/python/test_dynamic_analysis.py
 
       - name: Capture local probes and analyse offline
         timeout-minutes: 21

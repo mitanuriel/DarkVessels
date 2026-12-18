@@ -3353,3 +3353,7 @@ Local verification used a git archive plus changed workflow, audit and lock file
 Local verification for DA-01 through DA-06 on `4945e68` before integrating the dependency audit passed restore, format verification, strict Release build and all 521 default .NET tests. Hosted checks on the combined revision remain separate.
 
 PR #76 run 50303284702 at `c30f7e0` failed at readiness and capture. Cleanup passed and upload was skipped. The ordinary CI container check passed. Switched collection to Web namespace loopback to eliminate host forwarding on internal networks. The failure stage alone did not establish the underlying cause.
+
+PR #76 · [Hosted run 50304112098](https://github.com/mitanuriel/DarkVessels/actions/runs/50304112098) at `7d15638` passed in 2m49s with Web namespace loopback. ZAP 2.17.1 processed two fixture responses. Rule 10021 flagged the missing X-Content-Type-Options header on liveness at low risk. Readiness had no reported alert. Cleanup passed. Artifact 17229853614 contained only the sanitised JSON summary with a seven-day expiry. This is passive fixture evidence only.
+
+Sonar reported 0% new coverage because the initial tests lived outside its discovery directory. Moved them to `tests/python/test_dynamic_analysis.py` and added independent positive and rejection cases. The focused run passed 13 tests. With coverage 7.13.4, `python -B -m coverage run --branch -m unittest discover -s tests/python` passed 23 tests and measured 95% for the helper. No threshold or exclusions changed. Recheck hosted results at the PR head.

@@ -5,7 +5,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import fixture as f
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts/dynamic-analysis"))
+try:
+    import fixture as f
+finally:
+    sys.path.pop(0)
 
 
 class FixtureTests(unittest.TestCase):
@@ -98,6 +103,74 @@ class FixtureTests(unittest.TestCase):
         run = Path("scripts/dynamic-analysis/run.sh").read_text()
         self.assertIn("--network none --user zap", run)
         self.assertIn("down -v --remove-orphans", run)
+
+    @patch("fixture.HTTPConnection")
+    def test_capture_is_fresh_and_private(self, connection):
+        from unittest.mock import Mock
+        client = connection.return_value
+        responses = []
+        for body in [self.live, self.ready] * 2:
+            response = Mock(status=200)
+            response.headers.get_content_type.return_value = "application/json"
+            response.getheaders.return_value = [("Content-Type", "application/json")]
+            response.read.return_value = json.dumps(body).encode()
+            responses.append(response)
+        client.getresponse.side_effect = responses
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            f.capture(path)
+            self.assertEqual(client.request.call_count, 4)
+            self.assertEqual(client.close.call_count, 4)
+            for name in ("fixture", "control"):
+                entries = json.loads((path / (name + ".har")).read_text())["log"]["entries"]
+                self.assertEqual([x["request"]["url"] for x in entries],
+                                 ["http://127.0.0.1:8080/health/live", "http://127.0.0.1:8080/health/ready"])
+                self.assertEqual("Apache/" in json.dumps(entries), name == "control")
+
+    @patch("fixture.HTTPConnection")
+    def test_unavailable_or_invalid_response(self, connection):
+        response = connection.return_value.getresponse.return_value
+        response.status = 503
+        self.assertIsNone(f.fetch("/health/ready"))
+        with self.assertRaises(ValueError):
+            f.fetch("/health/live")
+        response.status = 200
+        response.headers.get_content_type.return_value = "application/json"
+        for body in [b"invalid", b"a" * 4097, b"{}"]:
+            response.read.return_value = body
+            with self.assertRaises(ValueError):
+                f.fetch("/health/live")
+
+    @patch.dict("os.environ", GITHUB_EVENT_NAME="pull_request", GITHUB_SHA="a"*40,
+                GITHUB_RUN_ID="123", GITHUB_RUN_ATTEMPT="1")
+    def test_sanitised_publication(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            output = directory / "public.json"
+            instance = {"method": "GET", "uri": f.ORIGIN + "/health/live", "evidence": "dummy"}
+            alert = {"instances": [instance], "pluginid": "10036", "riskcode": "1"}
+            data = {"@version": "2.17.1", "site": [{"@name": f.ORIGIN, "alerts": [alert]}]}
+            (directory / "control.json").write_text(json.dumps(data))
+            for alerts, outcome in [([alert], "review"), ([], "clean")]:
+                data["site"][0]["alerts"] = alerts
+                (directory / "fixture.json").write_text(json.dumps(data))
+                f.publish(directory, output)
+                result = json.loads(output.read_text())
+                self.assertEqual(result["outcome"], outcome)
+                self.assertEqual(result["processed"], 2)
+                self.assertNotIn("dummy", output.read_text())
+                self.assertNotIn("http:", output.read_text())
+
+    def test_cli(self):
+        import runpy
+        from contextlib import redirect_stdout, redirect_stderr
+        from io import StringIO
+        with patch.object(sys, "argv", ["fixture.py", "image"]), redirect_stdout(StringIO()) as stdout:
+            runpy.run_path(f.__file__, run_name="__main__")
+            self.assertEqual(stdout.getvalue().strip(), f.IMAGE)
+        with patch.object(sys, "argv", ["fixture.py", "unexpected"]), redirect_stderr(StringIO()):
+            with self.assertRaises(SystemExit):
+                runpy.run_path(f.__file__, run_name="__main__")
 
     def test_workflow(self):
         workflow = Path(".github/workflows/dynamic-analysis.yml").read_text()
