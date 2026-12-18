@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import vm from "node:vm";
 
 function control() {
@@ -15,9 +16,16 @@ elements["result-preview"] = image;
 const frame = elements["scene-frame"];
 const zoomIn = elements["scene-in"];
 const zoomOut = elements["scene-out"];
-vm.runInNewContext(readFileSync("src/DarkVessels.Web/wwwroot/js/scene-viewer.js", "utf8"), {
-    document: { getElementById: id => elements[id] }
-});
+const filename = resolve("src/DarkVessels.Web/wwwroot/js/scene-viewer.js");
+const script = readFileSync(filename, "utf8");
+const deferred = control();
+deferred.getElementById = () => null;
+vm.runInNewContext(script, { document: deferred }, { filename });
+assert.equal(typeof deferred["order-updated"], "function");
+deferred.getElementById = id => elements[id];
+deferred["order-updated"]();
+assert.equal(elements["scene-controls"].hidden, false);
+vm.runInNewContext(script, { document: deferred }, { filename });
 assert.equal(zoomOut.disabled, true);
 zoomIn.click();
 assert.equal(image.style.width, "200%");

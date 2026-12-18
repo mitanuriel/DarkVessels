@@ -1,7 +1,13 @@
-(() => {
+(function enableSceneViewer() {
     "use strict";
 
     const frame = document.getElementById("scene-frame");
+    if (!frame) {
+        document.addEventListener("order-updated", () => {
+            if (document.getElementById("scene-frame")) enableSceneViewer();
+        }, { once: true });
+        return;
+    }
     const image = document.getElementById("result-preview");
     const zoomIn = document.getElementById("scene-in");
     const zoomOut = document.getElementById("scene-out");

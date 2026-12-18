@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import vm from "node:vm";
 
-const script = readFileSync("src/DarkVessels.Web/wwwroot/js/order-progress.js", "utf8");
+const filename = resolve("src/DarkVessels.Web/wwwroot/js/order-progress.js");
+const script = readFileSync(filename, "utf8");
 
 function openOrder(responses) {
     const status = { textContent: "Queued" };
@@ -11,7 +13,8 @@ function openOrder(responses) {
     const timers = [];
     let reloads = 0;
     vm.runInNewContext(script, {
-        document: { getElementById: id => id === "order-progress" ? panel : id === "progress-message" ? message : status },
+        Event,
+        document: { dispatchEvent: event => { panel.updated = event.type; }, getElementById: id => id === "order-progress" ? panel : id === "progress-message" ? message : status },
         location: { pathname: "/orders/one", reload: () => reloads++ },
         AbortSignal,
         DOMParser: class {
@@ -24,7 +27,7 @@ function openOrder(responses) {
             return { status: response, ok: typeof response === "string", text: async () => response };
         },
         setTimeout: callback => timers.push(callback)
-    });
+    }, { filename });
     return { status, message, panel, timers, reloads: () => reloads };
 }
 
@@ -40,6 +43,7 @@ for (const terminal of ["Succeeded", "NoData", "Failed"]) {
     await order.timers.shift()();
     assert.equal(order.reloads(), 0);
     assert.deepEqual(order.panel.nodes, [terminal]);
+    assert.equal(order.panel.updated, "order-updated");
     assert.equal(order.status.textContent, terminal);
     assert.equal(order.timers.length, 0);
 }
@@ -49,4 +53,12 @@ for (const code of [401, 403, 404]) {
     await order.timers.shift()();
     assert.equal(order.timers.length, 0);
     assert.equal(order.reloads(), 0);
+}
+
+{
+    const order = openOrder(Array(120).fill("Queued"));
+    for (let i = 0; i < 120; i++) await order.timers.shift()();
+    assert.equal(order.timers.length, 0);
+    assert.match(order.message.textContent, /paused/);
+    assert.equal(order.panel.updated, undefined);
 }

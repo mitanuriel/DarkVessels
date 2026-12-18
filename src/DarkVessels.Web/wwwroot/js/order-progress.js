@@ -20,6 +20,7 @@
                 if (!result) throw new Error();
                 status.textContent = state;
                 document.getElementById("order-progress").replaceChildren(...result.childNodes);
+                document.dispatchEvent(new Event("order-updated"));
                 return;
             }
             if (!["Queued", "Acquiring", "Processing"].includes(state)) throw new Error();

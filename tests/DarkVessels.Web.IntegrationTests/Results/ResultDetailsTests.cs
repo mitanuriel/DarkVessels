@@ -320,6 +320,11 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
                 services => services.AddSingleton<IProviderPreviewStore>(store)));
             using var client = host.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
             await SignInAsync(client, "buyer-a", ResultPath());
+            factory.OrderReadService.Result = CreateQueuedOrder(CreateLiveSelectedOffer());
+            var queued = await client.GetStringAsync($"/orders/{OrderId:D}");
+            Assert.Contains("scene-viewer.js", queued);
+            Assert.Contains("order-progress.js", queued);
+            Assert.DoesNotContain("id=\"scene-frame\"", queued);
             factory.OrderReadService.Result = CreateSucceededLiveOrder();
             var png = TestRadarPreview.Bytes;
             await File.WriteAllBytesAsync(Path.Combine(directory.FullName, new string('b', 64) + ".png"), png);

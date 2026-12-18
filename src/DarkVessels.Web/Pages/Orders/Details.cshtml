@@ -47,6 +47,10 @@
         case InvestigationState.Acquiring:
         case InvestigationState.Processing:
             <p id="progress-message">Waiting for processing to finish. This page checks for updates automatically when JavaScript is enabled.</p>
+            @if (Model.Order.SelectedOffer.SourceMode == "live")
+            {
+                <script src="~/js/scene-viewer.js" asp-append-version="true" defer></script>
+            }
             <script src="~/js/order-progress.js" asp-append-version="true" defer></script>
             break;
         case InvestigationState.NoData:
