@@ -3337,3 +3337,9 @@ With external tiles blocked, the original drawing, review and result views lacke
 - Observed both named markers, visible focus, popup activation and dismissal, retained marker focus, separate attribution links on both figures and readable blocked-tile messages on all four pages. Checked desktop and compact fixtures, including 390 × 844. Rechecked drawing controls at 320 × 640 after finding the narrower header wrapped. No screen-reader speech, live tiles, browser purchase, full JavaScript-disabled browser session, deployment or provider test claimed. PostGIS and container checks left to CI.
 
 The other static findings remain separate decisions. For example, the client test files contain top-level Node assertions that execute through the repository runner even though the scanner flagged missing test cases. Rule matches alone do not measure user impact or the regression risk of changing existing contracts.
+
+## Automatic passive workflow verification
+
+18 December 2026 · DA-T1 through DA-T5 · Implementation on top of `a36f157`
+
+The first run of `python3 -B scripts/dynamic-analysis/test_fixture.py` failed with the helper absent. A malformed report then exposed a missing version check. All nine offline tests passed after implementation. Checked the trigger block against CI and used independent synthetic responses for health, scope, redaction and missing-control cases. Bash syntax, YAML parsing, merged Compose JSON policy validation and whitespace checks passed. Docker Desktop was offline. Local tests do not establish hosted isolation, ZAP coverage, artifact expiry, cancellation or release event behaviour. Future deployment and active assessment remain out of scope.

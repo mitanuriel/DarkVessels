@@ -1,12 +1,12 @@
 # 001 · Delivery tasks
 
-[Specification](specs.md) · [Plan](plan.md) · Awaiting owner review
+[Specification](specs.md) · [Plan](plan.md) · Fixture pilot in review
 
 ## Review boundary
 
-The current deliverable is the proposal and its index and logbook records. The owner selected automatic execution alongside CI with optional manual dispatch. Retain the two-probe scope, offline analysis, seven-day maximum retention and advisory findings. Implementation and dependency changes remain separate. No DA acceptance result has been observed.
+The owner authorised the standalone passive workflow and implementation PR. The owner selected automatic execution alongside CI with optional manual dispatch. Retain the two-probe scope, offline analysis, seven-day maximum retention and advisory findings. Hosted checks remain open until observed.
 
-## After approval
+## Implementation checks
 
 Follow the [delivery routine](../../../docs/requirements/delivery-routine.md). For each slice, first record a failing assertion for the intended reason, then implement the minimum and rerun. Use independently authored synthetic examples. Keep all tasks below open until the corresponding evidence exists.
 
@@ -27,3 +27,9 @@ Follow the [delivery routine](../../../docs/requirements/delivery-routine.md). F
 Base develop at `6924e68e027a6ffe8c832bd63d9e5016c16340fa`. AI drafted the design. Reviewed the proposed sequence against CI, Compose, the operational contract and the change convention. The base Compose egress network requires the isolation check in DA-T2. Passed `git diff --cached --check` and a local Python check of 30 relative links in the proposal, index and logbook introduction, index date, six criterion IDs, five task IDs and both health paths against CI and OpenAPI.
 
 The roadmap revision extends the same documentation checks to nine criteria and eight tasks. The automatic trigger revision checks the DA-01 event table against the existing CI filters and removes obsolete trigger restrictions. No executable changes. Build, application tests, Compose startup, ZAP, GitHub Actions and artifact handling were not run. Linux network behaviour and passive import coverage remain open verification items.
+
+## Automatic passive workflow verification
+
+18 December 2026 · DA-T1 through DA-T5 · Implementation on top of `a36f157`
+
+The first run of `python3 -B scripts/dynamic-analysis/test_fixture.py` failed with the helper absent. A malformed report then exposed a missing version check. All nine offline tests passed after implementation. Checked the trigger block against CI and used independent synthetic responses for health, scope, redaction and missing-control cases. Bash syntax, YAML parsing, merged Compose JSON policy validation and whitespace checks passed. Docker Desktop was offline. Local tests do not establish hosted isolation, ZAP coverage, artifact expiry, cancellation or release event behaviour. Future deployment and active assessment remain out of scope.

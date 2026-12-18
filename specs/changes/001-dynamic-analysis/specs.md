@@ -2,7 +2,7 @@
 
 Created: 2026-12-18
 
-**Proposed for review · P1 quality improvement** · [Plan](plan.md) · [Tasks](tasks.md)
+**Fixture pilot in review · P1 quality improvement** · [Plan](plan.md) · [Tasks](tasks.md)
 
 A maintainer needs a repeatable way to inspect the HTTP responses of a running DarkVessels fixture and distinguish a passive alert from an incomplete check. The first release covers only the two anonymous operational probes. A clean run says nothing about authenticated pages, access control, browser behaviour, provider integration or deployment security.
 
