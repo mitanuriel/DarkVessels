@@ -191,3 +191,9 @@ Local evidence passed for the [audit policy](../../docs/testing/ci-pipeline.md#s
 Check NuGet projects, npm and GitHub Actions on develop every Monday at 09:00 Europe/Copenhagen. Group related updates, exclude semantic major upgrades and allow two open version PRs per ecosystem. Verify configuration and manifest coverage locally. After release to main, confirm the first bot PR targets develop and passes normal checks before merging. Keep automatic fixes and automatic merging off.
 
 Local checks passed. See [policy](../../docs/testing/ci-pipeline.md#sec-sca-02) and [evidence](../../docs/thesis/logbook.md#sec-sca-02). Bot execution and Sonar credentials remain open.
+
+## SEC-SCA-03 — JavaScript coverage dependency maintenance (QR-16, QR-07)
+
+Address Dependabot alert #4 in the development-only c8 dependency tree. Require a clean npm install with lifecycle scripts disabled, a clean audit including development dependencies, and identical LCOV records for the six client scripts before and after the change on the same Node version. Preserve the client tests, coverage commands and workflow gates. Verify hosted Sonar analysis and the quality gate on the PR head.
+
+Local checks passed on Node 20.20.2. See [SEC-SCA-03 evidence](../../docs/thesis/logbook.md#sec-sca-03) and [override removal criteria](../../docs/testing/ci-pipeline.md#sec-sca-03). Track hosted checks on the maintenance PR. Recheck alert #4 after release to main.
