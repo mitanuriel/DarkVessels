@@ -59,7 +59,7 @@ else
                         <dt>Collection</dt>
                         <dd>@offer.Collection</dd>
                         <dt>Acquired</dt>
-                        <dd>@offer.AcquiredAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)</dd>
+                        <dd>@offer.AcquiredAtUtc.ToUniversalTime().ToString(Model.Selection!.SourceMode == "live" ? "yyyy-MM-dd HH:mm:ss 'UTC'" : "yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)</dd>
                         <dt>Source identifier</dt>
                         <dd>@offer.SourceIdentifier</dd>
                         <dt>Spatial context</dt>
@@ -77,6 +77,10 @@ else
             }
         </ul>
     </section>
+}
+else if (Model.OfferSearch?.SearchFailed == true)
+{
+    <p>Copernicus search is unavailable. Try again later. No order has been created.</p>
 }
 else
 {

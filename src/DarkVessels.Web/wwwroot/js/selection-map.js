@@ -30,7 +30,7 @@
     const collectionInputs = [...document.querySelectorAll('input[name="Input.Collections"]')];
 
     if (!mapElement || !stage || !form || !aoiInput || !startDateInput || !endDateInput || !status || !basemapStatus || !requestReadiness || !collectionPicker ||
-        !areaActions || !mapReviewDraftButton || !requestReviewDraftButton || !demoSelectionButton || !clearAreaButton ||
+        !areaActions || !mapReviewDraftButton || !requestReviewDraftButton || !clearAreaButton ||
         !confirmationCard || !confirmationDates || !confirmationCollections || !confirmDraftButton ||
         !editDraftButton || !alternativeInput || !alternativeConfirmDraftButton || !window.L) {
         return;
@@ -229,7 +229,7 @@
             status.textContent = points.length === 0
                 ? "Use the map to add at least three points, or open the alternative area input."
                 : `Add ${remaining} more ${unit} to draw an area.`;
-            requestReadiness.textContent = "Select an area, dates, and a collection to purchase data. You can also load a known fixture example to explore the complete purchase flow.";
+            requestReadiness.textContent = demoSelectionButton ? "Select an area, dates, and a collection to purchase data. You can also load a known fixture example to explore the complete purchase flow." : "Select an area, dates, and Sentinel-1 to purchase data.";
             return;
         }
 
@@ -449,7 +449,7 @@
     };
 
     stage.classList.add("selection-map-stage--enhanced");
-    demoSelectionButton.hidden = false;
+    if (demoSelectionButton) demoSelectionButton.hidden = false;
     alternativeConfirmDraftButton.type = "button";
     alternativeConfirmDraftButton.textContent = "Purchase data";
     map.on("click", event => {
@@ -462,7 +462,7 @@
     });
     map.on("move zoom", positionAreaActions);
     clearAreaButton.addEventListener("click", clearArea);
-    demoSelectionButton.addEventListener("click", loadDemoSelection);
+    demoSelectionButton?.addEventListener("click", loadDemoSelection);
     mapReviewDraftButton.addEventListener("click", showDraftConfirmation);
     requestReviewDraftButton.addEventListener("click", showDraftConfirmation);
     alternativeConfirmDraftButton.addEventListener("click", () => {

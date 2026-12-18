@@ -9,7 +9,15 @@
 
 <section id="purchase-data" aria-labelledby="purchase-data-heading">
     <h2 id="purchase-data-heading">Confirm purchase</h2>
-    <p id="purchase-fixture-notice">This is a fixture demonstration. No real payment is taken. Confirming creates a demonstration order.</p>
+    @if (Model.Selection!.SourceMode == "live")
+    {
+        <p>Copernicus Sentinel-1 radar imagery · Simulated purchase. No real payment is taken.
+            When processing succeeds, you can view and download a 256 × 256 PNG on your order page.</p>
+    }
+    else
+    {
+        <p id="purchase-fixture-notice">This is a fixture demonstration. No real payment is taken. Confirming creates a demonstration order.</p>
+    }
 
     <dl>
         <dt>Selected area of interest</dt>
@@ -33,7 +41,7 @@
         <dt>Collection</dt>
         <dd>@Model.Offer!.Collection</dd>
         <dt>Acquired</dt>
-        <dd>@Model.Offer.AcquiredAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)</dd>
+        <dd>@Model.Offer.AcquiredAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture)</dd>
         <dt>Source identifier</dt>
         <dd>@Model.Offer.SourceIdentifier</dd>
         <dt>Offer spatial context</dt>

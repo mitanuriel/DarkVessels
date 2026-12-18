@@ -65,7 +65,7 @@
                         <span id="selection-end-date-validation" asp-validation-for="Input.EndDate"></span>
                     </label>
                     <p id="selection-date-limit" class="selection-date-timeline__limit">
-                        Maximum @Model.MaximumInclusiveDays days, including both dates.
+                        Maximum area: @Model.MaximumArea km². Maximum @Model.MaximumInclusiveDays days, including both dates.
                     </p>
                 </div>
 
@@ -92,10 +92,13 @@
                 <div class="selection-request-review">
                     <div>
                         <p id="selection-basemap-status" aria-live="polite">Map unavailable. Use Alternative area input.</p>
-                        <p id="selection-request-readiness" aria-live="polite">Select an area, dates, and a collection to purchase data. You can also load a known fixture example to explore the complete purchase flow.</p>
+                        <p id="selection-request-readiness" aria-live="polite">Select an area, dates, and a collection to purchase data.@(Model.IsLive ? "" : " You can also load a known fixture example to explore the complete purchase flow.")</p>
                     </div>
                     <button id="selection-request-review-draft" type="button" disabled>Purchase data</button>
-                    <button id="selection-load-demo-request" class="selection-request-review__sample" type="button" hidden>Load a demo request</button>
+                    @if (!Model.IsLive)
+                    {
+                        <button id="selection-load-demo-request" class="selection-request-review__sample" type="button" hidden>Load a demo request</button>
+                    }
                 </div>
             </section>
 

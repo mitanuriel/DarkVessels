@@ -9,9 +9,6 @@ namespace DarkVessels.Infrastructure.Workers;
 
 /// <summary>
 /// Claims and fulfils one confirmed live order from persisted state.
-/// It is deliberately unregistered: fixture processing remains the only
-/// application-composed worker path until preview compensation, retention,
-/// poison-work handling, and live policy composition are decided separately.
 /// </summary>
 public interface IConfirmedLiveOrderWorkerTransaction
 {

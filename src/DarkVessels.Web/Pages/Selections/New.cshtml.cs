@@ -15,6 +15,7 @@ namespace DarkVessels.Web.Pages.Selections;
 [Authorize(Roles = nameof(PlatformRole.Buyer) + "," + nameof(PlatformRole.MaritimeAnalyst))]
 public sealed class NewModel(
     RequestingUserFactory requestingUserFactory,
+    DarkVessels.Domain.Selections.AoiAreaLimit areaLimit,
     SelectionDraftValidator selectionDraftValidator,
     SelectionValidationPolicy selectionValidationPolicy,
     SourcePolicySnapshot sourcePolicySnapshot,
@@ -25,6 +26,10 @@ public sealed class NewModel(
     public SelectionDraftFormInput Input { get; set; } = new();
 
     public IReadOnlyList<string> AllowedCollections => selectionValidationPolicy.AllowedCollections.Values;
+
+    public double MaximumArea => areaLimit.MaximumSquareKilometres;
+
+    public bool IsLive => sourcePolicySnapshot.Mode == "live";
 
     public int MaximumInclusiveDays => selectionValidationPolicy.DateRangeLimit.MaximumInclusiveDays;
 
@@ -78,6 +83,11 @@ public sealed class NewModel(
         }
 
         var selectionId = creationResult.SelectionId!.Value;
+        if (IsLive)
+        {
+            return RedirectToPage("Details", new { selectionId });
+        }
+
         var offers = offerDiscoveryService
             .Discover(CreateOfferDiscoverySelection(
                 selectionId,
@@ -156,7 +166,7 @@ public sealed class NewModel(
         "polygon_insufficient_distinct_vertices" => "The AOI polygon needs at least three distinct vertices.",
         "coordinate_not_finite" or "coordinate_out_of_bounds" => "The AOI coordinates are not valid WGS84 values.",
         "invalid_geometry" => "The AOI polygon is not valid.",
-        "area_exceeds_limit" => "The selected area is too large for this request. Zoom in and draw a smaller area.",
+        "area_exceeds_limit" => $"Your selected area exceeds {MaximumArea} km². Zoom in and draw a smaller area.",
         "date_invalid" => "Enter a date as YYYY-MM-DD.",
         "end_before_start" => "The end date must not precede the start date.",
         "date_range_exceeds_limit" =>

@@ -1,0 +1,11 @@
+@model Guid
+<figure>
+    <img id="result-preview" width="256" height="256" src="/results/@Model/preview"
+         alt="Copernicus Sentinel-1 radar preview of the selected area" />
+    <figcaption>Contains modified Copernicus Sentinel data. Brightness represents radar backscatter.
+        No vessel detection was performed.</figcaption>
+</figure>
+<p>
+    <a href="/results/@Model/preview" target="_blank" rel="noopener">View full preview</a>
+    · <a href="/results/@Model/preview?download=true" download>Download PNG</a>
+</p>
