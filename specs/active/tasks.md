@@ -186,6 +186,10 @@ Require the existing PR restore to audit every project including transitives. Ve
 
 Local evidence passed for the [audit policy](../../docs/testing/ci-pipeline.md#sec-sca-01) and [fixture suite](../../docs/thesis/logbook.md#sec-sca-01). Scheduled execution awaits release to main.
 
+## SEC-PG-01 — PostgreSQL provider alignment (QR-16, QR-07)
+
+Resolve NU1605 in PR #81. Keep Npgsql, its EF provider and the spatial extension at 10.0.4 with the EF Core 10.0.16 changes from #80. Verify restore, build, migration snapshot and fixture tests. [Local evidence](../../docs/thesis/logbook.md#sec-pg-01) passed. Verify hosted PostGIS, container, dynamic analysis and Sonar checks before merge.
+
 ## SEC-SCA-02 — Dependabot version updates (QR-16, QR-07)
 
 Check NuGet projects, npm and GitHub Actions on develop every Monday at 09:00 Europe/Copenhagen. Group related updates, exclude semantic major upgrades and allow two open version PRs per ecosystem. Verify configuration and manifest coverage locally. After release to main, confirm the first bot PR targets develop and passes normal checks before merging. Keep automatic fixes and automatic merging off.

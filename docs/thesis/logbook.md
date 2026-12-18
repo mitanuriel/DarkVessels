@@ -3358,6 +3358,12 @@ PR #76 · [Hosted run 50304112098](https://github.com/mitanuriel/DarkVessels/act
 
 Sonar reported 0% new coverage because the initial tests lived outside its discovery directory. Moved them to `tests/python/test_dynamic_analysis.py` and added independent positive and rejection cases. The focused run passed 13 tests. With coverage 7.13.4, `python -B -m coverage run --branch -m unittest discover -s tests/python` passed 23 tests and measured 95% for the helper. No threshold or exclusions changed. Recheck hosted results at the PR head.
 
+## SEC-PG-01
+
+18 December 2026 · PR #81 · QR-16 and QR-07. The audited restore on d616d9a reproduced NU1605. The spatial extension required provider 10.0.4 while Infrastructure referenced 10.0.3. Updating the provider alone exposed an EF Core minimum of 10.0.15. Integrated #80 at 1804049 and retained both Web project updates.
+
+At a2e0d09, scripts/audit-nuget.sh audited 8/8. Tool restore, format verification, strict Release build and the default filtered tests passed (100 Domain, 277 Infrastructure, 144 Web). The DataSelectionDbContext migration check reported no model changes and noted dotnet-ef 10.0.13 was older than runtime 10.0.16. Docker was offline locally. Hosted PR checks cover PostGIS, container builds, passive fixtures and Sonar separately.
+
 ## SEC-SCA-02
 
 18 December 2026 · QR-16 and QR-07 · base bba01e2. The local policy assertion first failed because .github/dependabot.yml was missing. After configuration, Python YAML and jsonschema checks against SchemaStore dependabot-2.0 passed. Assertions covered all three ecosystems, Monday 09:00 Europe/Copenhagen, develop targets, two open PRs per ecosystem, minor/patch groups, major exclusions and glob coverage of all eight project directories.
