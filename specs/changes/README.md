@@ -8,3 +8,4 @@ Record the actual creation date as `Created: YYYY-MM-DD` in the new `specs.md`. 
 
 | Number | Feature | Created | Status |
 | --- | --- | --- | --- |
+| 001 | [Dynamic analysis with OWASP ZAP](001-dynamic-analysis/specs.md) | 2026-12-18 | Fixture pilot in review |
