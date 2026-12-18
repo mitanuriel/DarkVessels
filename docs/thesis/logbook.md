@@ -3343,3 +3343,11 @@ The other static findings remain separate decisions. For example, the client tes
 18 December 2026 · DA-T1 through DA-T5 · Implementation on top of `a36f157`
 
 The first run of `python3 -B scripts/dynamic-analysis/test_fixture.py` failed with the helper absent. A malformed report then exposed a missing version check. All nine offline tests passed after implementation. Checked the trigger block against CI and used independent synthetic responses for health, scope, redaction and missing-control cases. Bash syntax, YAML parsing, merged Compose JSON policy validation and whitespace checks passed. Docker Desktop was offline. Local tests do not establish hosted isolation, ZAP coverage, artifact expiry, cancellation or release event behaviour. Future deployment and active assessment remain out of scope.
+
+## SEC-SCA-01
+
+18 December 2026 · QR-16 and QR-07 · develop base 6924e68. GitHub confirmed alerts enabled (204), automated fixes off. Offline audit test first failed on the missing script. All nine cases then passed, including unavailable data and incomplete project counts. npm audit initially reported one critical and three moderate entries. Updating only cross-spawn in the lockfile from 7.0.6 to 7.1.2 cleared high/critical findings. Three moderate entries remain through glob, test-exclude and c8. No forced downgrade.
+
+Local verification used a git archive plus changed workflow, audit and lock files because cloud placeholders stalled worktree reads. Both workflows parsed. SDK 10.0.402 audited 8/8 via bash scripts/audit-nuget.sh. dotnet list DarkVessels.sln package --vulnerable --include-transitive --no-restore reported no vulnerable packages from NuGet.org. npm ci --ignore-scripts --no-audit, npm audit --include=dev --audit-level=high --ignore-scripts and npm run test:client:coverage passed. Solution format verification, strict Release build (zero warnings), and default filtered tests passed (100 Domain, 277 Infrastructure, 144 Web). No local PostGIS, deployment or provider test. Hosted PR evidence is separate. Monday and dispatch execution await release to main.
+
+Local verification for DA-01 through DA-06 on `4945e68` before integrating the dependency audit passed restore, format verification, strict Release build and all 521 default .NET tests. Hosted checks on the combined revision remain separate.

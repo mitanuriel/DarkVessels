@@ -179,3 +179,9 @@ Integration verification on `210fd99` (base `eb36357`) repeated the post-test pi
 From develop 900477e, trace US-15 and US-14 to FR-24..26, QR-17, AT-UX-01, AT-UX-03 and AT-MAP-02. Check named regions, status feedback, both read-only maps and marker keyboard operation. Exercise missing scripts, blocked tiles, fallback instructions and existing visibility guards. Run affected tests first, then client, format, strict build and default suites. Record browser scope and limitations separately from assistive technology testing.
 - AT-UX-04 follow-up. At 390 × 844 the header intercepted the alternative input summary and the request panel covered attribution. At desktop width the summary covered zoom. Separate these control areas and verify keyboard and pointer targets on the same fixtures.
 - Verified locally at 23ba252. All 23 focused and 521 default tests passed, along with client, audit, strict build, formatting and bounded Chrome checks. See [evidence and limits](../../docs/thesis/logbook.md#ux-05). Hosted checks remain with the PR. Full assistive-technology validation remains open.
+
+## SEC-SCA-01 — dependency verification (QR-16, QR-07)
+
+Require the existing PR restore to audit every project including transitives. Verify direct and transitive failures, incomplete project evidence, unavailable feeds and a clean run offline. On Mondays and manual dispatch, recheck both integration and release branches with current advisory data, including npm development dependencies at high severity and above. Keep fixes reviewed and exclude deployment and image scanning.
+
+Local evidence passed for the [audit policy](../../docs/testing/ci-pipeline.md#sec-sca-01) and [fixture suite](../../docs/thesis/logbook.md#sec-sca-01). Scheduled execution awaits release to main.

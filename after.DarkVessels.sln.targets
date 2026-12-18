@@ -1,0 +1,5 @@
+<Project>
+  <Target Name="ReportAuditCoverage" AfterTargets="Restore" Condition="'$(ReportAudit)' == 'true'">
+    <Message Importance="high" Text="Audited projects: $(RestoreProjectsAuditedCount)/$(RestoreProjectCount)" />
+  </Target>
+</Project>
