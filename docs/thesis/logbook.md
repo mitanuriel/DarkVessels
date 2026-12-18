@@ -5,6 +5,12 @@
 
 **Related documents:** [product specification](../../specs/active/specs.md) · [technical plan](../../specs/active/plan.md) · [task backlog](../../specs/active/tasks.md) · [evidence index](evidence-index.md)
 
+## 001 · Passive dynamic analysis proposal
+
+18 December 2026 · [Review scope and verification](../../specs/changes/001-dynamic-analysis/tasks.md)
+
+Reviewed the Containerize startup sequence, Compose network settings and anonymous health contract at develop `6924e68` for the AI-assisted proposal. The existing egress network needs isolation for this design. No CI change, application run or security assessment. Owner review remains open.
+
 ## SEC-ID-01
 
 **17 December 2026 — Identity dependency maintenance (QR-16, QR-07)**

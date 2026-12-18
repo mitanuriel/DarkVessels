@@ -1,0 +1,23 @@
+# 001 · Delivery tasks
+
+[Specification](specs.md) · [Plan](plan.md) · Awaiting owner review
+
+## Review boundary
+
+The current deliverable is the proposal and its index and logbook records. Confirm the two-probe scope, offline capture design, manual develop-only pilot, seven-day maximum retention and advisory finding policy before authorising CI or dependency changes. No DA acceptance result has been observed.
+
+## After approval
+
+Follow the [delivery routine](../../../docs/requirements/delivery-routine.md). For each slice, first record a failing assertion for the intended reason, then implement the minimum and rerun. Use independently authored synthetic examples. Keep all tasks below open until the corresponding evidence exists.
+
+- [ ] **DA-T1 · DA-01** Check workflow structure and permissions offline. Reject additional events, arbitrary inputs, unpinned tools, write permissions, secrets and shared concurrency. Exercise allowed and rejected refs. Compare existing workflow files and required checks with the baseline.
+- [ ] **DA-T2 · DA-02, DA-03** Compare expected probe results with [contract tests](../../../tests/DarkVessels.Web.IntegrationTests/Operations/OperationalHealthContractTests.cs) and [endpoint tests](../../../tests/DarkVessels.Web.IntegrationTests/Operations/HealthEndpointTests.cs). Test invalid fixture configuration, egress, failed migration, stale heartbeat, recovery on the last allowed attempt, deadline expiry and invalid JSON. Verify zero captures on rejection. Confirm the isolated stack on a disposable Linux runner.
+- [ ] **DA-T3 · DA-04** Test exact exchange counts with a stub transport. Reject duplicates, missing entries, wrong origin, method, query, path and redirects before any follow-up. Prove passive processing offline using synthetic HAR controls with independently expected rule results. Simulate empty input and a queue timeout. Require two processed messages for the real fixture.
+- [ ] **DA-T4 · DA-05, DA-06** Test zero and nonzero alerts, invalid reports, upload failure, cancellation and cleanup failure. Put dummy markers in headers, cookies, bodies, alert text and errors. Assert no marker reaches logs, summaries or artifacts. Inspect retention and project resource removal. Never treat a skipped check as passing.
+- [ ] **DA-T5 · DA-01 through DA-06** After the owner-led release, record three manual runs with SHA, tool pins, coverage, outcomes, timings, artifact expiry and alert decisions. Link safe evidence in the [logbook](../../../docs/thesis/logbook.md) and [evidence index](../../../docs/thesis/evidence-index.md). Review whether to continue the pilot. Leave existing gates intact.
+
+## Proposal verification
+
+Base develop at `6924e68e027a6ffe8c832bd63d9e5016c16340fa`. AI drafted the design. Reviewed the proposed sequence against CI, Compose, the operational contract and the change convention. The base Compose egress network requires the isolation check in DA-T2. Passed `git diff --cached --check` and a local Python check of 30 relative links in the proposal, index and logbook introduction, index date, six criterion IDs, five task IDs and both health paths against CI and OpenAPI.
+
+No executable changes. Build, application tests, Compose startup, ZAP, GitHub Actions and artifact handling were not run. Linux network behaviour and passive import coverage remain open verification items.

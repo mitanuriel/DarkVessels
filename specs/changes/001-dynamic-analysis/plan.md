@@ -1,0 +1,32 @@
+# 001 · Implementation plan
+
+[Specification](specs.md) · [Tasks](tasks.md) · Proposed design only
+
+## Invocation and trust
+
+After owner approval, define Dynamic Analysis in its own GitHub Actions YAML file at `.github/workflows/dynamic-analysis.yml`. Use manual dispatch only, no inputs, a job guard for `refs/heads/develop`, a fresh GitHub-hosted Ubuntu runner and a 25-minute job limit. Check out the event SHA with persisted credentials disabled. Use only `contents: read`, no environment or user secrets, no token passed to containers, and no privileged scanner or Docker socket mount. Pin reviewed actions to full commit SHAs and ZAP to a reviewed image digest. Record the scanner version and rule set. Fetch build dependencies and images before runtime isolation.
+
+Give the workflow its own concurrency group. Do not call or edit [CI](../../../.github/workflows/ci.yml) or [Sonar](../../../.github/workflows/sonarqube-cloud.yml), consume their artifacts or cancel their jobs. Follow GitHub’s [secure use guidance](https://docs.github.com/en/actions/reference/security/secure-use).
+
+## Fixture lifecycle
+
+Reuse the Containerize sequence from CI and [Compose services](../../../compose.yml) with a unique project per run and attempt. Use the checked-in `.env.example` placeholders for disposable PostGIS and seeded fixture identities only. Start from empty volumes, with no imported orders, user records or provider payloads. Keep the [fixture contract](../../verification/fixture-contract.md). Never sign in or queue work.
+
+1. Use `docker compose --env-file .env.example` with that project and a proposed CI-only override for every step. The base file connects Web and Worker to an egress network. Make that network internal too, keep data internal, and retain only the Web loopback publication. Check effective settings without printing them. Require `SourcePolicy__Mode=Fixture` and `SourcePolicy__LiveEnabled=false` on both services. Verify isolation and loopback reachability on Linux before accepting the design. If incompatible, stop for review without opening egress.
+2. Validate with `--profile maintenance config --quiet`, then `--profile maintenance build postgis web worker migrator`. Start `up -d --wait --wait-timeout 120 postgis`, require `--profile maintenance run --rm migrator` to succeed, then `up -d --no-build web worker`. Check all three long-running services.
+3. Poll `http://127.0.0.1:5055/health/live`, then `/health/ready` on the same origin. Allow 30 attempts per probe, two seconds between attempts, three seconds per request and a 90-second wall limit per probe. Bypass proxies and disable redirects. Retry connection startup failures and readiness 503 only. Validate 200 JSON against the [health contract](../../contracts/operational-health.openapi.json), including empty live components and healthy database and worker for ready. Recheck both during capture.
+4. Reserve time for unconditional cleanup. Run `--profile maintenance down -v --remove-orphans` on this project only, remove transient analysis files and verify removal. On forced termination the ephemeral runner is the final isolation boundary. Record unverified cleanup as unknown.
+
+## Passive processing
+
+Capture two fresh request/response pairs from the running Web service into a temporary HTTP Archive (HAR). Use fixed literals for origin and paths, no credentials, cookie store, query, redirects or link traversal. Validate the entire archive against DA-04 before import. Keep it private to the runner. This separates network access from analysis and makes the exact coverage count testable.
+
+Run a non-root ZAP container without networking, updates or shared state. Mount only read-only inputs and a private temporary output directory. Use the Automation Framework [HAR import](https://www.zaproxy.org/docs/desktop/addons/import-export/automation/), [passive scanner](https://www.zaproxy.org/docs/desktop/start/features/pscan/) and [passiveScan-wait](https://www.zaproxy.org/docs/desktop/addons/passive-scanner/job-pscanwait/) with a two-minute queue limit and five-minute process limit. No URL import, spider or active jobs. Require proof that both messages entered passive processing, enabled rules ran and the queue drained. Validate this with a known synthetic warning and a clean control before rollout. If the pinned version cannot supply that evidence, block the pilot.
+
+## Output and rollout
+
+Build a new allowlisted JSON summary from validated results. Include only SHA, run ID and attempt, pinned tool and ruleset identifiers, fixed route labels, coverage counts, numeric rule IDs, risk enums, counts and outcome. Reject invalid types and unknown labels. Discard evidence strings, URLs, headers, cookies, tokens, bodies, local paths and stack traces. Suppress raw stdout and stderr including Compose diagnostics. Keep raw HAR, logs and scanner reports out of Git, caches, artifacts and job summaries.
+
+Upload only the checked summary under a unique run/attempt name using [workflow artifacts](https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-what-your-workflow-does/storing-and-sharing-data-from-a-workflow) with seven-day retention or the lower repository maximum. Assume anyone with repository read access can see it. Print only validated totals or fixed failure codes. Treat tool errors, unexpected warnings, timeouts, missing evidence, publication errors and failed cleanup as job failures. Distinguish rule alerts from tool failures. A maintainer reviews alerts by rule and probe before recording a disposition.
+
+GitHub requires the workflow on the default branch for [manual dispatch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow). Here that is `main`. After approval, validate locally first. Wait for the normal owner-led release before hosted dispatch against develop. Review three complete pilot runs for coverage, false positives, duration and data exposure. Keep findings advisory and the workflow optional until a separate owner decision on triggers and thresholds. Suspend dispatch on scope or disclosure concerns.
