@@ -9,13 +9,14 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace DarkVessels.Web.Pages.Results;
 
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Authorize(Roles = nameof(PlatformRole.Buyer) + "," + nameof(PlatformRole.MaritimeAnalyst))]
 public sealed class PreviewModel(
     RequestingUserFactory requestingUserFactory,
     IPurchaseOrderReadService purchaseOrderReadService,
-    IResultPreviewProvider resultPreviewProvider) : PageModel
+    ResultPreviewReader previews) : PageModel
 {
-    public async Task<IActionResult> OnGetAsync(Guid orderId, CancellationToken cancellationToken)
+    public async Task<IActionResult> OnGetAsync(Guid orderId, bool download, CancellationToken cancellationToken)
     {
         if (orderId == Guid.Empty)
         {
@@ -34,9 +35,15 @@ public sealed class PreviewModel(
                 return NotFound();
             }
 
-            var preview = resultPreviewProvider.Find(result.PreviewReference);
-            return preview is null
-                ? NotFound()
+            var preview = await previews.ReadAsync(result, cancellationToken);
+            if (preview is null || (download && result.SourceMode != "live"))
+            {
+                return NotFound();
+            }
+
+            Response.Headers.XContentTypeOptions = "nosniff";
+            return download
+                ? File(preview.Content, preview.ContentType, "sentinel-1-preview.png")
                 : File(preview.Content, preview.ContentType);
         }
         catch (UnauthorizedAccessException)

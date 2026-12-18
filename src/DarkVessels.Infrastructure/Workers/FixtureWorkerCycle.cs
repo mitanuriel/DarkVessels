@@ -36,3 +36,16 @@ public sealed class WorkerExecutionPolicy
 
     public TimeSpan PollInterval { get; }
 }
+
+public sealed class LiveWorkerCycle(
+    IConfirmedLiveOrderWorkerTransaction transaction,
+    IWorkerHeartbeatStore heartbeatStore,
+    WorkerExecutionPolicy policy) : IFixtureWorkerCycle
+{
+    public async Task<bool> RunOnceAsync(CancellationToken cancellationToken = default)
+    {
+        var processed = await transaction.ProcessOneAsync(cancellationToken);
+        await heartbeatStore.RecordSuccessfulCycleAsync(policy.WorkerName, cancellationToken);
+        return processed;
+    }
+}

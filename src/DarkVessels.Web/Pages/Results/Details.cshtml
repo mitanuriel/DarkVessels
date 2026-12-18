@@ -7,7 +7,7 @@
 }
 
 @section Styles {
-    @if (Model.Result!.HasMarkers)
+    @if (Model.Result!.HasMarkers || Model.AoiGeoJson is not null)
     {
         <link rel="stylesheet"
               href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
@@ -26,6 +26,31 @@ else
     <p id="result-live-preview-notice">This is a live Sentinel-1 preview; no vessel-detection analysis has been performed.</p>
 }
 
+@if (!Model.Result.IsFixture && Model.PreviewBytes is int size)
+{
+    var box = Model.Result.AoiBounds;
+    var latitude = (box?.MinimumLatitude + box?.MaximumLatitude) / 2;
+    var longitude = (box?.MinimumLongitude + box?.MaximumLongitude) / 2;
+    var orderId = Guid.Parse(RouteData.Values["orderId"]!.ToString()!);
+    <partial name="_LivePreview" model="(orderId, Model.Result.AcquiredAtUtc, size, latitude, longitude)" />
+}
+else
+{
+    <section aria-labelledby="result-preview-heading">
+        <h2 id="result-preview-heading">@(Model.Result.IsFixture ? "Fixture preview" : "Live preview")</h2>
+        @if (Model.Result.HasPreview)
+        {
+            <img id="result-preview"
+                 src="/results/@RouteData.Values["orderId"]/preview"
+                 alt="@(Model.Result.IsFixture ? "Simulated fixture preview; not a vessel-detection result" : "Live Sentinel-1 preview; not a vessel-detection result")" />
+        }
+        else
+        {
+            <p id="result-preview-unavailable">No safe preview is available for this result.</p>
+        }
+    </section>
+}
+
 <dl>
     <dt>Fulfilment status</dt>
     <dd id="result-fulfilment-status">@Model.Result!.State</dd>
@@ -36,7 +61,7 @@ else
     <dt>Source identifier</dt>
     <dd id="result-source-identifier">@Model.Result.SourceIdentifier</dd>
     <dt>Acquired</dt>
-    <dd id="result-acquired-at">@Model.Result.AcquiredAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)</dd>
+    <dd id="result-acquired-at">@Model.Result.AcquiredAtUtc.ToUniversalTime().ToString(Model.Result.IsFixture ? "yyyy-MM-dd HH:mm 'UTC'" : "yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture)</dd>
     <dt>Selection start date</dt>
     <dd id="result-start-date">@Model.Result.StartDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</dd>
     <dt>Selection end date</dt>
@@ -56,19 +81,15 @@ else
     <dd id="result-elapsed-time">@Model.Result.ElapsedTime</dd>
 </dl>
 
-<section aria-labelledby="result-preview-heading">
-    <h2 id="result-preview-heading">@(Model.Result.IsFixture ? "Fixture preview" : "Live preview")</h2>
-    @if (Model.Result.HasPreview)
-    {
-        <img id="result-preview"
-             src="/results/@RouteData.Values["orderId"]/preview"
-             alt="@(Model.Result.IsFixture ? "Simulated fixture preview; not a vessel-detection result" : "Live Sentinel-1 preview; not a vessel-detection result")" />
-    }
-    else
-    {
-        <p id="result-preview-unavailable">No safe preview is available for this result.</p>
-    }
-</section>
+@if (Model.AoiGeoJson is not null)
+{
+    <section aria-labelledby="selection-review-map-heading">
+        <h2 id="selection-review-map-heading">Selected area</h2>
+        <figure id="selection-review-map" aria-label="Selected area of interest"
+                aria-describedby="selection-review-map-status" data-aoi-geojson="@Model.AoiGeoJson"></figure>
+        <p id="selection-review-map-status" aria-live="polite">Map unavailable. Coordinates are shown above.</p>
+    </section>
+}
 
 @if (Model.Result.IsFixture)
 {
@@ -109,12 +130,19 @@ else
 }
 
 @section Scripts {
-    @if (Model.Result!.HasMarkers)
+    @if (Model.Result!.HasMarkers || Model.AoiGeoJson is not null)
     {
         <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
                 integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
                 crossorigin="anonymous"></script>
         <script src="~/js/read-only-leaflet-map.js" asp-append-version="true"></script>
-        <script src="~/js/result-map.js" asp-append-version="true"></script>
+        @if (Model.AoiGeoJson is not null)
+        {
+            <script src="~/js/selection-review-map.js" asp-append-version="true"></script>
+        }
+        else
+        {
+            <script src="~/js/result-map.js" asp-append-version="true"></script>
+        }
     }
 }

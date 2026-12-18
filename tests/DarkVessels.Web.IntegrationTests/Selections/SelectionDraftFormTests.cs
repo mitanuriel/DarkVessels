@@ -38,6 +38,7 @@ public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
         Assert.Contains("id=\"selection-date-timeline\"", html, StringComparison.Ordinal);
         Assert.Contains("Observation window", html, StringComparison.Ordinal);
         Assert.Contains("data-maximum-inclusive-days=\"31\"", html, StringComparison.Ordinal);
+        Assert.Contains("Maximum area: 25 km", html, StringComparison.Ordinal);
         Assert.Contains("Maximum 31 days, including both dates.", html, StringComparison.Ordinal);
         Assert.Contains(
             "aria-describedby=\"selection-date-limit selection-start-date-validation\"",
@@ -51,6 +52,12 @@ public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
         Assert.Matches("<details[^>]*id=\"selection-area-actions\"[^>]*hidden", html);
         Assert.Contains("<summary>Area actions</summary>", html, StringComparison.Ordinal);
         Assert.Contains("id=\"selection-map-clear-area\"", html, StringComparison.Ordinal);
+        Assert.Contains("for=\"selection-tool\">Drawing tool", html, StringComparison.Ordinal);
+        Assert.Contains("<option value=\"polygon\">Polygon</option>", html, StringComparison.Ordinal);
+        Assert.Contains("<option value=\"rectangle\">Rectangle</option>", html, StringComparison.Ordinal);
+        Assert.Matches("<input[^>]*id=\"selection-square\"[^>]*type=\"checkbox\"[^>]*checked", html);
+        Assert.Contains("Keep square", html, StringComparison.Ordinal);
+        Assert.Matches("<button[^>]*id=\"selection-cancel\"[^>]*type=\"button\"", html);
         Assert.Contains("Remove area", html, StringComparison.Ordinal);
         Assert.Matches("<button[^>]*id=\"selection-map-review-draft\"[^>]*type=\"button\"", html);
         Assert.Matches("<section[^>]*id=\"selection-map-draft-confirmation\"[^>]*hidden", html);

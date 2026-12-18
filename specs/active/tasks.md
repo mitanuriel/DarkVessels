@@ -201,3 +201,15 @@ Local checks passed. See [policy](../../docs/testing/ci-pipeline.md#sec-sca-02) 
 Address Dependabot alert #4 in the development-only c8 dependency tree. Require a clean npm install with lifecycle scripts disabled, a clean audit including development dependencies, and identical LCOV records for the six client scripts before and after the change on the same Node version. Preserve the client tests, coverage commands and workflow gates. Verify hosted Sonar analysis and the quality gate on the PR head.
 
 Local checks passed on Node 20.20.2. See [SEC-SCA-03 evidence](../../docs/thesis/logbook.md#sec-sca-03) and [override removal criteria](../../docs/testing/ci-pipeline.md#sec-sca-03). Track hosted checks on the maintenance PR. Recheck alert #4 after release to main.
+
+## Change 002 — Live preview checkout
+
+Approved 18 December 2026. Follow the [change tasks](../changes/002-live-preview-checkout/tasks.md) for US-04/05/07/11/12. The order detail replaces the post-confirmation index redirect. Prior evidence describes the earlier release.
+
+## [Two-click selection](../changes/003-rectangle-selection/specs.md)
+
+Track US-01 AC5 and US-15 AC7–8 in [RECT-01..03](../changes/003-rectangle-selection/tasks.md), verified against AT-RECT-01..03.
+
+## Saved scene viewer
+
+See [change 004](../changes/004-scene-viewer/tasks.md) for US-07 AC5.

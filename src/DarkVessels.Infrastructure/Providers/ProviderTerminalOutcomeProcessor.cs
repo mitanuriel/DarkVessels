@@ -247,7 +247,7 @@ public sealed class ProviderTerminalOutcomeProcessor
         }
     }
 
-    private static bool TryCreateDateRange(
+    internal static bool TryCreateDateRange(
         PersistedDataSelection selection,
         out DateRange? dateRange)
     {
@@ -259,7 +259,7 @@ public sealed class ProviderTerminalOutcomeProcessor
         return result.IsValid;
     }
 
-    private static bool TryCreateAreaOfInterest(
+    internal static bool TryCreateAreaOfInterest(
         PersistedDataSelection selection,
         out Wgs84PolygonInput? areaOfInterest)
     {

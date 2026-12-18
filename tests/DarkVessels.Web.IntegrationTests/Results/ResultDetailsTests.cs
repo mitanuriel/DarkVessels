@@ -5,7 +5,10 @@ using DarkVessels.Domain.Checkout;
 using DarkVessels.Domain.Investigations;
 using DarkVessels.Domain.Offers;
 using DarkVessels.Web.IntegrationTests.Checkout;
+using DarkVessels.Infrastructure.Providers;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DarkVessels.Web.IntegrationTests.Results;
 
@@ -289,6 +292,75 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
             failureCategory: "timeout",
             safeMessageCode: "source_request_timed_out");
         return order;
+    }
+
+    [Fact]
+    public async Task Order_ExplainsMissingLiveFileAndNeverSubstitutesDemoImagery()
+    {
+        factory.ResetCheckoutServices();
+        factory.OrderReadService.Result = CreateSucceededLiveOrder();
+        using var client = CreateNoRedirectClient();
+        var path = $"/orders/{OrderId:D}";
+        await SignInAsync(client, "buyer-a", path);
+        var html = await client.GetStringAsync(path);
+        Assert.Contains("preview is unavailable", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Download PNG", html, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(PreviewPath() + "?download=true")).StatusCode);
+    }
+
+    [Fact]
+    public async Task LivePreview_ReopensSamePrivatePngAndDownloadsOnlyOnRequest()
+    {
+        factory.ResetCheckoutServices();
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var store = new FileSystemProviderPreviewStore(directory.FullName);
+            using var host = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(
+                services => services.AddSingleton<IProviderPreviewStore>(store)));
+            using var client = host.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+            await SignInAsync(client, "buyer-a", ResultPath());
+            factory.OrderReadService.Result = CreateQueuedOrder(CreateLiveSelectedOffer());
+            var queued = await client.GetStringAsync($"/orders/{OrderId:D}");
+            Assert.Contains("scene-viewer.js", queued);
+            Assert.Contains("order-progress.js", queued);
+            Assert.DoesNotContain("id=\"scene-frame\"", queued);
+            factory.OrderReadService.Result = CreateSucceededLiveOrder();
+            var png = TestRadarPreview.Bytes;
+            await File.WriteAllBytesAsync(Path.Combine(directory.FullName, new string('b', 64) + ".png"), png);
+            var expected = await store.ReadAsync($"preview://v1/{new string('b', 64)}.png", 2097152);
+            Assert.NotNull(expected);
+            var html = await client.GetStringAsync($"/orders/{OrderId:D}");
+            foreach (var page in new[] { html, await client.GetStringAsync(ResultPath()) })
+            {
+                Assert.Contains("Sentinel-1 GRD", page);
+                Assert.Contains("56.0050° N, 10.0050° E", page);
+                Assert.Contains("2024-09-19 10:15:00 UTC", page);
+                Assert.Contains("Zoom in", page);
+                Assert.Contains("Zoom out", page);
+                Assert.Contains("Recenter", page);
+                Assert.Contains("Contains modified Copernicus Sentinel data", page);
+                Assert.Contains("scene-viewer.js", page);
+            }
+            Assert.Contains("View full preview", html);
+            Assert.Contains("Download PNG", html);
+            Assert.DoesNotContain("preview://", html);
+            foreach (var download in new[] { false, true, true })
+            {
+                using var response = await client.GetAsync(PreviewPath() + (download ? "?download=true" : ""));
+                Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+                Assert.True(response.Headers.CacheControl?.NoStore);
+                Assert.Equal(download ? "attachment" : null, response.Content.Headers.ContentDisposition?.DispositionType);
+                Assert.Equal(expected.Content, await response.Content.ReadAsByteArrayAsync());
+            }
+
+            factory.OrderReadService.Result = null;
+            Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(PreviewPath() + "?download=true")).StatusCode);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
     }
 
     private static PurchaseOrder CreateSucceededLiveOrder()

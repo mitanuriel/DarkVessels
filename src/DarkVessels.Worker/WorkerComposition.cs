@@ -1,4 +1,4 @@
-using DarkVessels.Domain.Sources;
+using DarkVessels.Infrastructure.Operations;
 using DarkVessels.Infrastructure.Outcomes;
 using DarkVessels.Infrastructure.Persistence;
 using DarkVessels.Infrastructure.Providers;
@@ -9,11 +9,6 @@ using Microsoft.Extensions.Hosting;
 
 namespace DarkVessels.Worker;
 
-/// <summary>
-/// Configures the local worker composition. It deliberately retains the
-/// fixture-only source policy until a later, separately approved live adapter
-/// can replace the fixture worker flow.
-/// </summary>
 public static class WorkerComposition
 {
     public static void Configure(HostApplicationBuilder builder)
@@ -26,15 +21,12 @@ public static class WorkerComposition
         var sourcePolicyMode = sourcePolicySection["Mode"];
         var sourcePolicyLiveEnabled = sourcePolicySection.GetValue<bool?>("LiveEnabled")
             ?? throw new InvalidOperationException("SourcePolicy:LiveEnabled must be configured.");
-        var liveProviderPolicy = LiveProviderPolicy.Create(
+        var sourcePolicySnapshot = builder.Services.ConfigureCheckout(
             sourcePolicyMode,
             sourcePolicyLiveEnabled,
-            CopernicusCredentialPresence.IsComplete(
-                builder.Configuration["Copernicus:ClientId"],
-                builder.Configuration["Copernicus:ClientSecret"]));
-        var sourcePolicySnapshot = SourcePolicySnapshot.CreateFixtureOnly(
-            sourcePolicyMode,
-            sourcePolicyLiveEnabled);
+            builder.Configuration["Copernicus:ClientId"],
+            builder.Configuration["Copernicus:ClientSecret"],
+            builder.Configuration["Copernicus:PreviewRoot"]);
         var workerPollIntervalSeconds = builder.Configuration.GetValue<int?>("Worker:PollIntervalSeconds")
             ?? throw new InvalidOperationException("Worker:PollIntervalSeconds must be configured.");
         var workerExecutionPolicy = new WorkerExecutionPolicy(
@@ -43,14 +35,26 @@ public static class WorkerComposition
             TimeSpan.FromSeconds(workerPollIntervalSeconds));
 
         builder.Services.AddSingleton(sourcePolicySnapshot);
-        builder.Services.AddSingleton(liveProviderPolicy);
         builder.Services.AddSingleton(workerExecutionPolicy);
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton(DataSelectionDbContextOptions.CreateForPostgres(dataSelectionConnectionString));
-        builder.Services.AddSingleton<IFixtureOutcomeCatalog>(FixtureOutcomeCatalog.LoadEmbedded());
-        builder.Services.AddSingleton<IFixtureInvestigationProcessor, FixtureInvestigationProcessor>();
         builder.Services.AddSingleton<IWorkerHeartbeatStore, WorkerHeartbeatStore>();
-        builder.Services.AddSingleton<IFixtureWorkerCycle, FixtureWorkerCycle>();
+        if (sourcePolicySnapshot.Mode == "live")
+        {
+            builder.Services.AddSingleton<ISafeMessageCatalog>(FixtureSafeMessageCatalog.LoadEmbedded());
+            builder.Services.AddSingleton<ISafeOperationalDiagnosticRecorder, SafeOperationalDiagnosticRecorder>();
+            builder.Services.AddSingleton(new ProviderRetryPolicy(2, TimeSpan.FromSeconds(30)));
+            builder.Services.AddSingleton<ProviderTerminalOutcomeProcessor>();
+            builder.Services.AddSingleton<IConfirmedLiveOrderWorkerTransaction, ConfirmedLiveOrderWorkerTransaction>();
+            builder.Services.AddSingleton<IFixtureWorkerCycle, LiveWorkerCycle>();
+        }
+        else
+        {
+            builder.Services.AddSingleton<IFixtureOutcomeCatalog>(FixtureOutcomeCatalog.LoadEmbedded());
+            builder.Services.AddSingleton<IFixtureInvestigationProcessor, FixtureInvestigationProcessor>();
+            builder.Services.AddSingleton<IFixtureWorkerCycle, FixtureWorkerCycle>();
+        }
+
         builder.Services.AddHostedService<FixtureInvestigationWorker>();
     }
 }

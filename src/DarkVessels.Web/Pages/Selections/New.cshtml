@@ -32,8 +32,20 @@
                  aria-describedby="selection-map-instructions selection-map-status"></section>
             <div class="selection-map-scrim" aria-hidden="true"></div>
 
-            <p id="selection-map-instructions" class="visually-hidden">Use the map with a pointer to add at least three vertices. Open the alternative area input to enter a GeoJSON Polygon without a pointer.</p>
+            <p id="selection-map-instructions" class="visually-hidden">Add at least three vertices for Polygon or choose two opposite corners for Rectangle. Open the alternative area input to enter a GeoJSON Polygon without a pointer.</p>
             <p id="selection-map-status" class="selection-map-status visually-hidden" aria-live="polite">Use the map to add at least three points, or open the alternative area input.</p>
+
+            <div class="selection-tools" id="selection-tools" hidden>
+                <label class="visually-hidden" for="selection-tool">Drawing tool</label>
+                <select id="selection-tool">
+                    <option value="polygon">Polygon</option>
+                    <option value="rectangle">Rectangle</option>
+                </select>
+                <label class="square-option"><input id="selection-square" type="checkbox" checked /> Keep square</label>
+                <button id="selection-cancel" type="button" hidden>Cancel</button>
+                <span class="rectangle-help">Click one corner, then the opposite corner. Squares snap inward to the shorter side on the map.</span>
+                <strong id="selection-hint" aria-live="polite"></strong>
+            </div>
 
             <section id="selection-date-timeline" class="selection-date-timeline" aria-labelledby="selection-date-timeline-heading">
                 <div class="selection-date-timeline__header">
@@ -65,7 +77,7 @@
                         <span id="selection-end-date-validation" asp-validation-for="Input.EndDate"></span>
                     </label>
                     <p id="selection-date-limit" class="selection-date-timeline__limit">
-                        Maximum @Model.MaximumInclusiveDays days, including both dates.
+                        Maximum area: @Model.MaximumArea km². Maximum @Model.MaximumInclusiveDays days, including both dates.
                     </p>
                 </div>
 
@@ -92,10 +104,13 @@
                 <div class="selection-request-review">
                     <div>
                         <p id="selection-basemap-status" aria-live="polite">Map unavailable. Use Alternative area input.</p>
-                        <p id="selection-request-readiness" aria-live="polite">Select an area, dates, and a collection to purchase data. You can also load a known fixture example to explore the complete purchase flow.</p>
+                        <p id="selection-request-readiness" aria-live="polite">Select an area, dates, and a collection to purchase data.@(Model.IsLive ? "" : " You can also load a known fixture example to explore the complete purchase flow.")</p>
                     </div>
                     <button id="selection-request-review-draft" type="button" disabled>Purchase data</button>
-                    <button id="selection-load-demo-request" class="selection-request-review__sample" type="button" hidden>Load a demo request</button>
+                    @if (!Model.IsLive)
+                    {
+                        <button id="selection-load-demo-request" class="selection-request-review__sample" type="button" hidden>Load a demo request</button>
+                    }
                 </div>
             </section>
 

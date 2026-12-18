@@ -77,3 +77,11 @@ The final thesis/report will be drafted from the logbook and evidence index afte
 ## UX-05
 
 [Five map findings, keyboard checks and limits](logbook.md#ux-05)
+
+## Live checkout verification
+
+[Change 002, Aarhus checkout](logbook.md#change-002-live-aarhus-checkout) records the controlled provider tests, one authorised live result and the PostgreSQL 18 migration failures. [Open checks](../../specs/changes/002-live-preview-checkout/tasks.md) remain before a PR.
+
+## Selection and saved scene viewer
+
+[Changes 003 and 004](logbook.md#selection-and-saved-scene-verification) cover fixture browser selection and synthetic PNG review, including keyboard and touch emulation.

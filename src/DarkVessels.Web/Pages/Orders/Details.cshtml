@@ -2,12 +2,13 @@
 @model DarkVessels.Web.Pages.Orders.DetailsModel
 @using System.Globalization
 @using DarkVessels.Domain.Access
+@using DarkVessels.Domain.Investigations
 @using DarkVessels.Domain.Checkout
 @{
-    ViewData["Title"] = "Simulated order";
+    ViewData["Title"] = Model.Order!.SelectedOffer.SourceMode == "live" ? "Copernicus Sentinel-1 order" : "Simulated order";
 }
 
-<h1>Simulated order</h1>
+<h1>@ViewData["Title"]</h1>
 <p id="order-no-payment">No real payment was taken.</p>
 
 <dl>
@@ -16,7 +17,15 @@
     <dt>Collection</dt>
     <dd>@Model.Order.SelectedOffer.Collection</dd>
     <dt>Acquired</dt>
-    <dd>@Model.Order.SelectedOffer.AcquiredAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)</dd>
+    <dd>@Model.Order.SelectedOffer.AcquiredAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture)</dd>
+    @if (Model.Area is { } area)
+    {
+        <dt>Selected area (WGS84)</dt>
+        <dd>West @area.MinimumLongitude.ToString("F4", CultureInfo.InvariantCulture),
+            south @area.MinimumLatitude.ToString("F4", CultureInfo.InvariantCulture),
+            east @area.MaximumLongitude.ToString("F4", CultureInfo.InvariantCulture),
+            north @area.MaximumLatitude.ToString("F4", CultureInfo.InvariantCulture)</dd>
+    }
     <dt>Source identifier</dt>
     <dd>@Model.Order.SelectedOffer.SourceIdentifier</dd>
     <dt>Simulated quote</dt>
@@ -31,6 +40,46 @@
     </dd>
 </dl>
 
+<section id="order-progress" aria-live="polite">
+    @switch (Model.Order.Investigation.State)
+    {
+        case InvestigationState.Queued:
+        case InvestigationState.Acquiring:
+        case InvestigationState.Processing:
+            <p id="progress-message">Waiting for processing to finish. This page checks for updates automatically when JavaScript is enabled.</p>
+            @if (Model.Order.SelectedOffer.SourceMode == "live")
+            {
+                <script src="~/js/scene-viewer.js" asp-append-version="true" defer></script>
+            }
+            <script src="~/js/order-progress.js" asp-append-version="true" defer></script>
+            break;
+        case InvestigationState.NoData:
+            <p>@(Model.Order.SelectedOffer.SourceMode == "live"
+                ? "No usable imagery was available for this area and time. Try another date range or area."
+                : "This simulated order has no image. Load a demo request to see a sample preview.")</p>
+            <a href="/selections/new">Start another request</a>
+            break;
+        case InvestigationState.Failed:
+            <p>We could not complete processing. Contact support with order @Model.Order.Id before trying again.</p>
+            break;
+        case InvestigationState.Succeeded:
+            @if (Model.Order.SelectedOffer.SourceMode == "live")
+            {
+                @if (Model.PreviewBytes is int size)
+                {
+                    var latitude = (Model.Area?.MinimumLatitude + Model.Area?.MaximumLatitude) / 2;
+                    var longitude = (Model.Area?.MinimumLongitude + Model.Area?.MaximumLongitude) / 2;
+                    <partial name="_LivePreview" model="(Model.Order.Id, Model.Order.SelectedOffer.AcquiredAtUtc, size, latitude, longitude)" />
+                }
+                else
+                {
+                    <p>The stored preview is unavailable. Contact support with order @Model.Order.Id.</p>
+                }
+            }
+            <a href="/results/@Model.Order.Id">Review result and selected area</a>
+            break;
+    }
+
 @if (User.IsInRole(nameof(PlatformRole.MaritimeAnalyst)) &&
      Model.Order.Investigation.State is DarkVessels.Domain.Investigations.InvestigationState.Succeeded or
          DarkVessels.Domain.Investigations.InvestigationState.NoData or
@@ -38,3 +87,6 @@
 {
     <p><a id="order-operational-review" href="/orders/@Model.Order.Id/operational-review">View or record operational usability check</a></p>
 }
+
+</section>
+<p><a href="/orders/@Model.Order.Id">Refresh status</a> · <a href="/orders">My orders</a></p>

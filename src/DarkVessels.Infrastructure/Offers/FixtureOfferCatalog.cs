@@ -10,12 +10,14 @@ using static DarkVessels.Infrastructure.Fixtures.FixtureContractJson;
 namespace DarkVessels.Infrastructure.Offers;
 
 /// <summary>
-/// Discovers fixture catalogue offers only from an already-authorised persisted
-/// selection. It has no network or live-provider dependency.
+/// Discovers offers for an already-authorised persisted selection. Only fixtures support synchronous calls.
 /// </summary>
 public interface IDataSelectionOfferDiscoveryService
 {
-    FixtureOfferSearchResult Discover(PersistedDataSelection selection);
+    FixtureOfferSearchResult Discover(PersistedDataSelection selection) => FixtureOfferSearchResult.Unmatched;
+
+    Task<FixtureOfferSearchResult> DiscoverAsync(PersistedDataSelection selection, CancellationToken cancellationToken) =>
+        Task.FromResult(Discover(selection));
 }
 
 /// <summary>
@@ -26,6 +28,8 @@ public sealed record FixtureOfferSearchResult(
     bool MatchedFixtureCase,
     IReadOnlyList<FixtureOffer> Offers)
 {
+    public bool SearchFailed { get; init; }
+
     public bool HasOffers => Offers.Count > 0;
 
     public static FixtureOfferSearchResult Unmatched { get; } = new(false, Array.Empty<FixtureOffer>());

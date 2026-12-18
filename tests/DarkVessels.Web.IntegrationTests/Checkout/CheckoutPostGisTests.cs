@@ -2,7 +2,17 @@ using System.Net;
 using System.Text.RegularExpressions;
 using DarkVessels.Domain.Investigations;
 using DarkVessels.Web.IntegrationTests.Selections;
+using DarkVessels.Domain.Offers;
+using DarkVessels.Infrastructure.Operations;
+using DarkVessels.Infrastructure.Persistence;
+using DarkVessels.Infrastructure.Providers;
+using DarkVessels.Infrastructure.Workers;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using NetTopologySuite.Geometries;
 
 namespace DarkVessels.Web.IntegrationTests.Checkout;
 
@@ -34,7 +44,7 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
 
     [PostGisWebFact]
     [Trait("Category", "PostGIS")]
-    public async Task PostCheckout_WhenFixtureOfferIsVisible_PersistsOneOrderAndQueuedInvestigationThenRedirectsToMyOrders()
+    public async Task PostCheckout_WhenFixtureOfferIsVisible_PersistsOneOrderAndQueuedInvestigationThenRedirectsToConfirmedOrder()
     {
         await factory.ResetCheckoutSelectionsAsync();
         using var client = CreateNoRedirectClient();
@@ -54,7 +64,7 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
         Assert.Equal(HttpStatusCode.OK, checkoutPage.StatusCode);
         Assert.Equal(HttpStatusCode.Redirect, firstConfirmation.StatusCode);
         Assert.Equal(HttpStatusCode.Redirect, repeatedConfirmation.StatusCode);
-        Assert.Equal("/orders", firstConfirmation.Headers.Location?.OriginalString);
+        Assert.Equal($"/orders/{order.Id:D}", firstConfirmation.Headers.Location?.OriginalString);
         Assert.Equal(firstConfirmation.Headers.Location?.OriginalString, repeatedConfirmation.Headers.Location?.OriginalString);
         Assert.Equal(PostGisCheckoutWebFactory.CheckoutSelectionId, order.SelectionId);
         Assert.Equal("buyer-a", order.OwnerUserId);
@@ -124,12 +134,157 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
         Assert.DoesNotContain("org-alpha", body, StringComparison.Ordinal);
     }
 
+    [PostGisWebFact]
+    [Trait("Category", "PostGIS")]
+    public async Task LiveAarhus_OrderPersistsOnceAndProvidesTheWorkerPngWithoutReacquisition()
+    {
+        await factory.ResetCheckoutSelectionsAsync();
+        var options = DataSelectionDbContextOptions.CreateForPostgres(WebPostGisTestProfile.GetRequiredConnectionString());
+        var id = PostGisCheckoutWebFactory.CheckoutSelectionId;
+        await using (var database = new DataSelectionDbContext(options))
+        {
+            var selection = await database.DataSelections.SingleAsync(row => row.Id == id);
+            selection.SourceMode = "live";
+            selection.AreaOfInterest = new GeometryFactory(new PrecisionModel(), 4326).CreatePolygon(
+            [
+                new Coordinate(10.194777414112, 56.12554716659),
+                new Coordinate(10.275222585887999, 56.12554716659),
+                new Coordinate(10.275222585887999, 56.17045283341),
+                new Coordinate(10.194777414112, 56.17045283341),
+                new Coordinate(10.194777414112, 56.12554716659)
+            ]);
+            await database.SaveChangesAsync();
+        }
+
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var store = new FileSystemProviderPreviewStore(root.FullName);
+            var provider = new ControlledProvider(store);
+            using var live = new LiveHost(root.FullName);
+            using var host = live.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+            {
+                services.AddSingleton<IProviderPreviewStore>(store);
+                services.AddSingleton<IInvestigationDataProvider>(provider);
+            }));
+            using var client = host.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+            var path = CheckoutPath(id, "controlled-scene");
+            await SignInAsync(client, "buyer-a", path, live.FixturePassword);
+            var html = await client.GetStringAsync(path);
+            Assert.Contains("Copernicus Sentinel-1", html);
+            var envelope = ExtractHiddenInput(html, "ConfirmationEnvelope");
+            var token = ExtractHiddenInput(html, "__RequestVerificationToken");
+            var first = await PostConfirmationAsync(client, path, envelope, token);
+            var repeated = await PostConfirmationAsync(client, path, envelope, token);
+            var order = Assert.Single(await factory.GetPurchaseOrdersAsync());
+            Assert.Equal($"/orders/{order.Id:D}", first.Headers.Location?.OriginalString);
+            Assert.Equal(first.Headers.Location, repeated.Headers.Location);
+            Assert.Null(order.SelectedOffer.FixtureOutcomeId);
+            Assert.Equal(InvestigationState.Queued, order.Investigation.State);
+            var processor = new ProviderTerminalOutcomeProcessor(provider,
+                new SafeOperationalDiagnosticRecorder(FixtureSafeMessageCatalog.LoadEmbedded(),
+                    NullLogger<SafeOperationalDiagnosticRecorder>.Instance),
+                TimeProvider.System, host.Services.GetRequiredService<ProviderRequestBounds>());
+            var worker = new ConfirmedLiveOrderWorkerTransaction(options, processor, TimeProvider.System,
+                store, NullLogger<ConfirmedLiveOrderWorkerTransaction>.Instance);
+            Assert.True(await worker.ProcessOneAsync());
+            Assert.False(await worker.ProcessOneAsync());
+            var page = await client.GetStringAsync(first.Headers.Location);
+            Assert.Contains("Download PNG", page);
+            Assert.Contains("10.1948", page);
+            Assert.Contains("17:09:53 UTC", page);
+            var review = await client.GetStringAsync($"/results/{order.Id:D}");
+            Assert.Contains("View full preview", review);
+            Assert.DoesNotContain("marker-demo-", review);
+            Assert.Contains("selection-review-map", review);
+            Assert.DoesNotContain("order-progress.js", page);
+            var url = $"/results/{order.Id:D}/preview";
+            var completed = Assert.Single(await factory.GetPurchaseOrdersAsync());
+            var stored = await store.ReadAsync(completed.Investigation.Result!.PreviewReference, 2097152);
+            Assert.NotNull(stored);
+            Assert.Equal(stored.Content, await client.GetByteArrayAsync(url));
+            Assert.Equal(stored.Content, await client.GetByteArrayAsync(url + "?download=true"));
+            foreach (var user in new[] { null, "buyer-b", "buyer-c", "analyst-a", "operator-a" })
+            {
+                using var other = host.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+                if (user is not null)
+                {
+                    await SignInAsync(other, user, "/orders", live.FixturePassword);
+                }
+
+                foreach (var route in new[] { $"/orders/{order.Id:D}", url, url + "?download=true" })
+                {
+                    using var response = await other.GetAsync(route);
+                    if (user == "analyst-a")
+                    {
+                        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+                    }
+                    else
+                    {
+                        Assert.True(response.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.Forbidden or HttpStatusCode.NotFound);
+                        Assert.DoesNotContain("S1_TEST", await response.Content.ReadAsStringAsync());
+                    }
+                }
+            }
+
+            Assert.Equal(1, provider.Acquisitions);
+            Assert.Equal(2, provider.Searches);
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    private sealed class LiveHost(string root) : PostGisSelectionWebFactory
+    {
+        protected override IReadOnlyCollection<KeyValuePair<string, string?>> AdditionalConfiguration =>
+        [
+            new("SourcePolicy:Mode", "Live"),
+            new("SourcePolicy:LiveEnabled", "true"),
+            new("DemoRegistration:Enabled", "false"),
+            new("Copernicus:PreviewRoot", root),
+            new("Copernicus:ClientId", "test-client"),
+            new("Copernicus:ClientSecret", "test-secret")
+        ];
+    }
+
+    private sealed class ControlledProvider(IProviderPreviewStore store) : IInvestigationDataProvider
+    {
+        public int Searches { get; private set; }
+        public int Acquisitions { get; private set; }
+
+        public Task<ProviderOfferSearchOutcome> FindOffersAsync(ProviderOfferSearchRequest request, CancellationToken cancellationToken)
+        {
+            Searches++;
+            Assert.Equal(new DateOnly(2024, 9, 9), request.DateRange.Start);
+            Assert.Equal(new DateOnly(2024, 10, 9), request.DateRange.End);
+            Assert.Equal(10.194777414112, request.AreaOfInterest.Positions[0].Longitude);
+            return Task.FromResult<ProviderOfferSearchOutcome>(new ProviderOffersFound(
+                [new ProviderOffer("controlled-scene", "sentinel-1", "S1_TEST",
+                    new DateTimeOffset(2024, 10, 8, 17, 9, 53, TimeSpan.Zero), new OfferSpatialContext(10, 56, 11, 57))]));
+        }
+
+        public async Task<ProviderAcquisitionOutcome> AcquireAsync(ProviderAcquisitionRequest request, CancellationToken cancellationToken)
+        {
+            Acquisitions++;
+            Assert.Equal("controlled-scene", request.Offer.OfferId);
+            Assert.Equal(10.194777414112, request.AreaOfInterest.Positions[0].Longitude);
+            using var stream = new MemoryStream(TestRadarPreview.Bytes);
+            var stored = await store.StoreAsync(stream, new ProviderPreviewStorageRequest("image/png", 256, 256, 2097152), cancellationToken);
+            Assert.NotNull(stored);
+            return new ProviderAcquisitionSucceeded("cdse-preview-" + new string('a', 64),
+                request.Offer.SourceIdentifier, request.Offer.AcquiredAtUtc, stored.PreviewReference,
+                stored.ContentType, stored.ByteCount, ProviderAcquisitionSucceeded.SafeSentinelOneProcessingSummary);
+        }
+    }
+
     private HttpClient CreateNoRedirectClient() => factory.CreateClient(new WebApplicationFactoryClientOptions
     {
         AllowAutoRedirect = false
     });
 
-    private async Task SignInAsync(HttpClient client, string userId, string returnUrl)
+    private async Task SignInAsync(HttpClient client, string userId, string returnUrl, string? password = null)
     {
         var loginPage = await client.GetAsync($"/account/login?returnUrl={Uri.EscapeDataString(returnUrl)}");
         var antiForgeryToken = ExtractHiddenInput(await loginPage.Content.ReadAsStringAsync(), "__RequestVerificationToken");
@@ -139,7 +294,7 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
             new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["Input.UserId"] = userId,
-                ["Input.Password"] = factory.FixturePassword,
+                ["Input.Password"] = password ?? factory.FixturePassword,
                 ["__RequestVerificationToken"] = antiForgeryToken
             }));
 

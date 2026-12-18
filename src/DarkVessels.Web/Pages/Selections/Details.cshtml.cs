@@ -48,7 +48,7 @@ public sealed class DetailsModel(
             return NotFound();
         }
 
-        OfferSearch = offerDiscoveryService.Discover(Selection);
+        OfferSearch = await offerDiscoveryService.DiscoverAsync(Selection, cancellationToken);
 
         AoiGeoJson = selectionReviewAoiGeoJsonSerializer
             .TrySerialize(Selection.AreaOfInterest)

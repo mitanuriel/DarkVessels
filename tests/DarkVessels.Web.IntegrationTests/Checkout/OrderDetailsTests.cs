@@ -28,6 +28,8 @@ public sealed class OrderDetailsTests(CheckoutWebFactory factory) : IClassFixtur
         Assert.Equal(OrderId, request.OrderId);
         Assert.Equal("buyer-a", request.Requester.UserId);
         Assert.Contains("id=\"order-fulfilment-status\">Queued", html, StringComparison.Ordinal);
+        Assert.Contains("order-progress.js", html, StringComparison.Ordinal);
+        Assert.Contains("Refresh status", html, StringComparison.Ordinal);
         Assert.Contains("fixture-s1-dk-002", html, StringComparison.Ordinal);
         Assert.Contains("DKK 1250.00", html, StringComparison.Ordinal);
         Assert.Contains("No real payment was taken.", html, StringComparison.Ordinal);
@@ -67,6 +69,8 @@ public sealed class OrderDetailsTests(CheckoutWebFactory factory) : IClassFixtur
         Assert.Equal(["order-read"], factory.CallSequence);
         Assert.Contains("id=\"order-fulfilment-status\">Failed", html, StringComparison.Ordinal);
         Assert.DoesNotContain("id=\"order-fulfilment-status\">Queued", html, StringComparison.Ordinal);
+        Assert.Contains("could not complete", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("order-progress.js", html, StringComparison.Ordinal);
         Assert.DoesNotContain("source_request_timed_out", html, StringComparison.Ordinal);
         Assert.DoesNotContain("buyer-a", html, StringComparison.Ordinal);
         Assert.DoesNotContain("org-alpha", html, StringComparison.Ordinal);
