@@ -5,6 +5,16 @@
 
 **Related documents:** [product specification](../../specs/active/specs.md) · [technical plan](../../specs/active/plan.md) · [task backlog](../../specs/active/tasks.md) · [evidence index](evidence-index.md)
 
+## 001 · Passive dynamic analysis proposal
+
+18 December 2026 · [Review scope and verification](../../specs/changes/001-dynamic-analysis/tasks.md)
+
+Reviewed the Containerize startup sequence, Compose network settings and anonymous health contract at develop `6924e68` for the AI-assisted proposal. The existing egress network needs isolation for this design. No CI change, application run or security assessment. Owner review remains open.
+
+18 December 2026 · Expanded the proposal following owner feedback on the future Hetzner deployment. DA-07 through DA-09 separate post-deployment HTTPS verification from an independently approved active assessment of an isolated release candidate. No host was contacted or assessed.
+
+18 December 2026 · The owner selected automatic fixture analysis alongside CI. DA-01 supersedes the earlier manual-only proposal at `882501f`. PRs targeting develop or main and pushes to main trigger independent passive checks. Manual develop runs remain available in the design. Compared the event table with the CI filters. No workflow was added or executed.
+
 ## SEC-ID-01
 
 **17 December 2026 — Identity dependency maintenance (QR-16, QR-07)**
@@ -3328,8 +3338,22 @@ With external tiles blocked, the original drawing, review and result views lacke
 
 The other static findings remain separate decisions. For example, the client test files contain top-level Node assertions that execute through the repository runner even though the scanner flagged missing test cases. Rule matches alone do not measure user impact or the regression risk of changing existing contracts.
 
+## Automatic passive workflow verification
+
+18 December 2026 · DA-T1 through DA-T5 · Implementation on top of `a36f157`
+
+The first run of `python3 -B scripts/dynamic-analysis/test_fixture.py` failed with the helper absent. A malformed report then exposed a missing version check. All nine offline tests passed after implementation. Checked the trigger block against CI and used independent synthetic responses for health, scope, redaction and missing-control cases. Bash syntax, YAML parsing, merged Compose JSON policy validation and whitespace checks passed. Docker Desktop was offline. Local tests do not establish hosted isolation, ZAP coverage, artifact expiry, cancellation or release event behaviour. Future deployment and active assessment remain out of scope.
+
 ## SEC-SCA-01
 
 18 December 2026 · QR-16 and QR-07 · develop base 6924e68. GitHub confirmed alerts enabled (204), automated fixes off. Offline audit test first failed on the missing script. All nine cases then passed, including unavailable data and incomplete project counts. npm audit initially reported one critical and three moderate entries. Updating only cross-spawn in the lockfile from 7.0.6 to 7.1.2 cleared high/critical findings. Three moderate entries remain through glob, test-exclude and c8. No forced downgrade.
 
 Local verification used a git archive plus changed workflow, audit and lock files because cloud placeholders stalled worktree reads. Both workflows parsed. SDK 10.0.402 audited 8/8 via bash scripts/audit-nuget.sh. dotnet list DarkVessels.sln package --vulnerable --include-transitive --no-restore reported no vulnerable packages from NuGet.org. npm ci --ignore-scripts --no-audit, npm audit --include=dev --audit-level=high --ignore-scripts and npm run test:client:coverage passed. Solution format verification, strict Release build (zero warnings), and default filtered tests passed (100 Domain, 277 Infrastructure, 144 Web). No local PostGIS, deployment or provider test. Hosted PR evidence is separate. Monday and dispatch execution await release to main.
+
+Local verification for DA-01 through DA-06 on `4945e68` before integrating the dependency audit passed restore, format verification, strict Release build and all 521 default .NET tests. Hosted checks on the combined revision remain separate.
+
+PR #76 run 50303284702 at `c30f7e0` failed at readiness and capture. Cleanup passed and upload was skipped. The ordinary CI container check passed. Switched collection to Web namespace loopback to eliminate host forwarding on internal networks. The failure stage alone did not establish the underlying cause.
+
+PR #76 · [Hosted run 50304112098](https://github.com/mitanuriel/DarkVessels/actions/runs/50304112098) at `7d15638` passed in 2m49s with Web namespace loopback. ZAP 2.17.1 processed two fixture responses. Rule 10021 flagged the missing X-Content-Type-Options header on liveness at low risk. Readiness had no reported alert. Cleanup passed. Artifact 17229853614 contained only the sanitised JSON summary with a seven-day expiry. This is passive fixture evidence only.
+
+Sonar reported 0% new coverage because the initial tests lived outside its discovery directory. Moved them to `tests/python/test_dynamic_analysis.py` and added independent positive and rejection cases. The focused run passed 13 tests. With coverage 7.13.4, `python -B -m coverage run --branch -m unittest discover -s tests/python` passed 23 tests and measured 95% for the helper. No threshold or exclusions changed. Recheck hosted results at the PR head.

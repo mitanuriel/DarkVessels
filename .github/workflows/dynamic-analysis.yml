@@ -1,0 +1,46 @@
+name: Dynamic Analysis
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dynamic-analysis-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  passive:
+    name: Passive fixture checks
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Verify fixture and workflow policies
+        run: python3 -B tests/python/test_dynamic_analysis.py
+
+      - name: Capture local probes and analyse offline
+        timeout-minutes: 21
+        run: bash scripts/dynamic-analysis/run.sh
+
+      - name: Remove disposable stack and private evidence
+        if: always() && hashFiles('scripts/dynamic-analysis/run.sh') != ''
+        timeout-minutes: 2
+        run: bash scripts/dynamic-analysis/run.sh cleanup
+
+      - name: Publish sanitised counts
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: passive-fixture-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/passive-summary.json
+          if-no-files-found: error
+          retention-days: 7
