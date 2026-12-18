@@ -38,6 +38,7 @@ public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
         Assert.Contains("id=\"selection-date-timeline\"", html, StringComparison.Ordinal);
         Assert.Contains("Observation window", html, StringComparison.Ordinal);
         Assert.Contains("data-maximum-inclusive-days=\"31\"", html, StringComparison.Ordinal);
+        Assert.Contains("Maximum area: 25 km", html, StringComparison.Ordinal);
         Assert.Contains("Maximum 31 days, including both dates.", html, StringComparison.Ordinal);
         Assert.Contains(
             "aria-describedby=\"selection-date-limit selection-start-date-validation\"",

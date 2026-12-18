@@ -102,7 +102,7 @@ public sealed class SelectionCreationPostGisTests(PostGisSelectionWebFactory fac
         var selections = await factory.GetSelectionsAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("The selected area is too large for this request. Zoom in and draw a smaller area.", html, StringComparison.Ordinal);
+        Assert.Contains("Your selected area exceeds 25 km². Zoom in and draw a smaller area.", WebUtility.HtmlDecode(html), StringComparison.Ordinal);
         Assert.Equal(3, selections.Count);
     }
 

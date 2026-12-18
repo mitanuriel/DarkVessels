@@ -72,7 +72,7 @@ public sealed class SelectionCheckoutTests(CheckoutWebFactory factory) : IClassF
     }
 
     [Fact]
-    public async Task PostCheckout_WhenProtectedConfirmationIsValid_UsesTheDurableBoundaryAndRedirectsToMyOrders()
+    public async Task PostCheckout_WhenProtectedConfirmationIsValid_UsesTheDurableBoundaryAndRedirectsToConfirmedOrder()
     {
         factory.ResetCheckoutServices();
         factory.CheckoutService.Result = DarkVessels.Infrastructure.Checkout.CheckoutConfirmationResult.Confirmed(ConfirmedOrderId);
@@ -93,7 +93,7 @@ public sealed class SelectionCheckoutTests(CheckoutWebFactory factory) : IClassF
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.NotNull(response.Headers.Location);
-        Assert.Equal("/orders", response.Headers.Location.OriginalString);
+        Assert.Equal($"/orders/{ConfirmedOrderId:D}", response.Headers.Location.OriginalString);
         Assert.Equal(["read", "discover", "protect", "unprotect", "confirm"], factory.CallSequence);
         var confirmation = Assert.Single(factory.CheckoutService.Confirmations);
         Assert.Equal(FixtureSelectionId, confirmation.Confirmation.SelectionId);
