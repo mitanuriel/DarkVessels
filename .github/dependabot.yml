@@ -1,0 +1,60 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directories:
+      - /src/DarkVessels.*
+      - /tests/DarkVessels.*
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Europe/Copenhagen
+    open-pull-requests-limit: 2
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      microsoft-data:
+        patterns: ["Microsoft.EntityFrameworkCore*", "Microsoft.AspNetCore.Identity.*"]
+        update-types: ["minor", "patch"]
+      postgres:
+        patterns: ["Npgsql*", "NetTopologySuite*"]
+        update-types: ["minor", "patch"]
+      test-tools:
+        patterns: ["Microsoft.NET.Test.Sdk", "Microsoft.AspNetCore.Mvc.Testing", "xunit*", "coverlet.*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Europe/Copenhagen
+    open-pull-requests-limit: 2
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      client-tools:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Europe/Copenhagen
+    open-pull-requests-limit: 2
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      workflow-actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

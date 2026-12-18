@@ -1,0 +1,28 @@
+env:
+  contexts:
+    - name: fixture
+      urls: ["http://127.0.0.1:8080"]
+  parameters:
+    failOnError: true
+    failOnWarning: true
+    progressToStdout: true
+jobs:
+  - type: import
+    parameters:
+      type: har
+      fileName: /input/messages.har
+    tests:
+      - type: stats
+        statistic: stats.exim.import.automation.message
+        operator: "=="
+        value: 2
+        onFail: error
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 2
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /output
+      reportFile: result.json
+      displayReport: false

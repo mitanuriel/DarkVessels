@@ -1,0 +1,6 @@
+services:
+  web:
+    ports: !reset []
+networks:
+  egress:
+    internal: true

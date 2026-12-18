@@ -39,7 +39,10 @@ jobs:
         # The client contract test has no install-time build requirement.
         # Disabling lifecycle scripts keeps dependency installation hermetic and
         # satisfies the supply-chain safety check without weakening the test.
-        run: npm ci --ignore-scripts
+        run: npm ci --ignore-scripts --no-audit
+
+      - name: Audit client tooling
+        run: npm audit --include=dev --audit-level=high --ignore-scripts
 
       - name: Test safe result-map client contract
         run: npm run test:client
@@ -49,8 +52,11 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Restore
-        run: dotnet restore DarkVessels.sln
+      - name: Test audit policy offline
+        run: bash tests/dependency-audit.sh
+
+      - name: Restore and audit solution
+        run: bash scripts/audit-nuget.sh
 
       - name: Restore repository tools
         run: dotnet tool restore
