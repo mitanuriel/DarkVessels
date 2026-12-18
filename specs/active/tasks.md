@@ -205,3 +205,11 @@ Local checks passed on Node 20.20.2. See [SEC-SCA-03 evidence](../../docs/thesis
 ## Change 002 — Live preview checkout
 
 Approved 18 December 2026. Follow the [change tasks](../changes/002-live-preview-checkout/tasks.md) for US-04/05/07/11/12. The order detail replaces the post-confirmation index redirect. Prior evidence describes the earlier release.
+
+## [Two-click selection](../changes/003-rectangle-selection/specs.md)
+
+Track US-01 AC5 and US-15 AC7–8 in [RECT-01..03](../changes/003-rectangle-selection/tasks.md), verified against AT-RECT-01..03.
+
+## Saved scene viewer
+
+See [change 004](../changes/004-scene-viewer/tasks.md) for US-07 AC5.

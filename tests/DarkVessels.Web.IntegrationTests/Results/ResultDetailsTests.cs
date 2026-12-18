@@ -326,6 +326,17 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
             var expected = await store.ReadAsync($"preview://v1/{new string('b', 64)}.png", 2097152);
             Assert.NotNull(expected);
             var html = await client.GetStringAsync($"/orders/{OrderId:D}");
+            foreach (var page in new[] { html, await client.GetStringAsync(ResultPath()) })
+            {
+                Assert.Contains("Sentinel-1 GRD", page);
+                Assert.Contains("56.0050° N, 10.0050° E", page);
+                Assert.Contains("2024-09-19 10:15:00 UTC", page);
+                Assert.Contains("Zoom in", page);
+                Assert.Contains("Zoom out", page);
+                Assert.Contains("Recenter", page);
+                Assert.Contains("Contains modified Copernicus Sentinel data", page);
+                Assert.Contains("scene-viewer.js", page);
+            }
             Assert.Contains("View full preview", html);
             Assert.Contains("Download PNG", html);
             Assert.DoesNotContain("preview://", html);

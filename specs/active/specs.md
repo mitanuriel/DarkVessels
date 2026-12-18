@@ -145,6 +145,7 @@ As an organisation analyst/buyer, I want to define an AOI, time range, and reque
 2. Given an invalid AOI, an end date before the start date, or an input beyond configured bounds, when the user submits it, then the platform rejects it with a clear field-level reason and creates no selection, order, or job.
 3. Given a valid selection, when the user views it before checkout, then the map displays the AOI and the platform shows its date range and requested Sentinel-1 and/or Sentinel-2 collection.
 4. Given an oversized selection, when rejected, show the configured maximum in km² and retain the other inputs for correction. Show that limit before submission too.
+5. Given Polygon by default, a user can instead choose Rectangle, anchor one corner and preview and finish the opposite corner by click or tap. Apply [change 003](../changes/003-rectangle-selection/specs.md) including inward map-square snapping by default, exact unlocked bounds, explicit cancel/remove and unchanged review.
 
 #### US-12 — Review available data offers (P0)
 
@@ -225,6 +226,7 @@ As an organisation analyst/buyer, I want to review the fulfilled result and its 
 2. Given an image or preview is available, when the owner opens a successful investigation, then the platform displays it on or alongside the interactive map without exposing internal file-system paths or credentials.
 3. Given no real analytical model has run, when the result includes a processing summary, then it is explicitly identified as simulated rather than a vessel-detection conclusion.
 4. Given a validated live PNG, when an authorised user opens the order, then show the image with the selected area, UTC scene time, dimensions and size. View full preview opens the entire rendered image. Download PNG saves the same bytes on request. Neither repeats acquisition. If no file is available, explain why and what to do next.
+5. On order and result pages show the [saved scene viewer](../changes/004-scene-viewer/specs.md) with coordinate title, UTC context, attribution and accessible local zoom, pan and recenter. Preserve original bytes and access controls.
 
 #### US-08 — Compare acquisition performance (P1)
 

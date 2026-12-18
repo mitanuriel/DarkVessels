@@ -13,6 +13,11 @@
     const basemapStatus = document.getElementById("selection-basemap-status");
     const requestReadiness = document.getElementById("selection-request-readiness");
     const collectionPicker = document.getElementById("selection-collection-picker");
+    const tools = document.getElementById("selection-tools");
+    const tool = document.getElementById("selection-tool");
+    const square = document.getElementById("selection-square");
+    const cancel = document.getElementById("selection-cancel");
+    const hint = document.getElementById("selection-hint");
     const areaActions = document.getElementById("selection-area-actions");
     const mapReviewDraftButton = document.getElementById("selection-map-review-draft");
     const requestReviewDraftButton = document.getElementById("selection-request-review-draft");
@@ -30,7 +35,7 @@
     const collectionInputs = [...document.querySelectorAll('input[name="Input.Collections"]')];
 
     if (!mapElement || !stage || !form || !aoiInput || !startDateInput || !endDateInput || !status || !basemapStatus || !requestReadiness || !collectionPicker ||
-        !areaActions || !mapReviewDraftButton || !requestReviewDraftButton || !clearAreaButton ||
+        !tools || !tool || !square || !cancel || !hint || !areaActions || !mapReviewDraftButton || !requestReviewDraftButton || !clearAreaButton ||
         !confirmationCard || !confirmationDates || !confirmationCollections || !confirmDraftButton ||
         !editDraftButton || !alternativeInput || !alternativeConfirmDraftButton || !window.L) {
         return;
@@ -84,6 +89,18 @@
 
     const normaliseCoordinate = coordinate => Number(coordinate.toFixed(6));
     const hasArea = () => points.length >= 3;
+    const rectangle = () => tool.value === "rectangle";
+    const anchored = () => rectangle() && points.length === 1;
+    const updateTools = () => {
+        const started = points.length > 0;
+        tool.disabled = started;
+        square.disabled = started;
+        tools.classList.toggle("rectangle", rectangle());
+        stage.classList.toggle("rectangle-complete", rectangle() && hasArea());
+        cancel.hidden = !started || hasArea();
+        hint.textContent = anchored() ? "Choose the opposite corner." : "";
+    };
+
     const selectedCollections = () => collectionInputs
         .filter(input => input.checked)
         .map(input => input.value);
@@ -223,6 +240,11 @@
     };
 
     const updateRequestStatus = () => {
+        if (rectangle() && !hasArea()) {
+            status.textContent = anchored() ? "Choose the opposite corner." : "Click one corner, then the opposite corner.";
+            requestReadiness.textContent = status.textContent;
+            return;
+        }
         if (!hasArea()) {
             const remaining = 3 - points.length;
             const unit = remaining === 1 ? "point" : "points";
@@ -258,6 +280,11 @@
     };
 
     const positionAreaActions = () => {
+        if (rectangle()) {
+            areaActions.style.left = "";
+            areaActions.style.top = "";
+            return;
+        }
         if (areaActions.hidden || !hasArea() || !map.latLngToContainerPoint) {
             return;
         }
@@ -295,6 +322,7 @@
         closeDraftConfirmation();
         resetRenderedLayers();
 
+        updateTools();
         points.forEach((point, index) => {
             window.L.circleMarker([point.latitude, point.longitude], {
                 radius: 5,
@@ -409,6 +437,7 @@
     };
 
     const loadDemoSelection = () => {
+        tool.value = "polygon";
         clearRenderedAoiValidation();
         clearRenderedValidation(startDateInput, startDateValidation);
         clearRenderedValidation(endDateInput, endDateValidation);
@@ -434,8 +463,10 @@
             return;
         }
 
+        tool.value = "polygon";
         if (!loadExistingPolygon()) {
             points = [];
+            updateTools();
             resetRenderedLayers();
             setAreaActionsVisibility(false);
             updateReviewAvailability();
@@ -452,21 +483,88 @@
     if (demoSelectionButton) demoSelectionButton.hidden = false;
     alternativeConfirmDraftButton.type = "button";
     alternativeConfirmDraftButton.textContent = "Purchase data";
+    const coordinate = ({ lat, lng }) => ({
+        latitude: normaliseCoordinate(lat),
+        longitude: normaliseCoordinate(lng)
+    });
+
+    const oppositeCorner = (anchor, target) => {
+        if (!square.checked) return coordinate(target);
+
+        const origin = map.project([anchor.latitude, anchor.longitude]);
+        const end = map.project([target.lat, target.lng]);
+        const dx = end.x - origin.x;
+        const dy = end.y - origin.y;
+        const side = Math.min(Math.abs(dx), Math.abs(dy));
+        return coordinate(map.unproject([
+            origin.x + Math.sign(dx) * side,
+            origin.y + Math.sign(dy) * side
+        ]));
+    };
+
+    const corners = target => {
+        const first = points[0];
+        const raw = coordinate(target);
+        if (first.latitude === raw.latitude || first.longitude === raw.longitude) return [];
+        const last = oppositeCorner(first, target);
+        if (first.latitude === last.latitude || first.longitude === last.longitude) return [];
+        return [
+            first,
+            { latitude: first.latitude, longitude: last.longitude },
+            last,
+            { latitude: last.latitude, longitude: first.longitude }
+        ];
+    };
+
+    const clearPreview = () => {
+        if (anchored() && polygonLayer) {
+            map.removeLayer(polygonLayer);
+            polygonLayer = null;
+        }
+    };
+
+    tools.hidden = false;
+    tool.addEventListener("change", () => {
+        updateTools();
+        updateRequestStatus();
+    });
+    cancel.addEventListener("click", clearArea);
+    map.on("mousemove", event => {
+        if (!anchored() || event.originalEvent?.buttons) return;
+        clearPreview();
+        const outline = corners(event.latlng);
+        if (outline.length) {
+            polygonLayer = window.L.polygon(
+                outline.map(point => [point.latitude, point.longitude]),
+                { interactive: false, dashArray: "6 4", color: "#1f5a94" }).addTo(map);
+        }
+    });
     map.on("click", event => {
+        if (rectangle() && hasArea()) return;
+        if (anchored()) {
+            const outline = corners(event.latlng);
+            if (!outline.length) {
+                clearPreview();
+                hint.textContent = "Choose another corner with both width and height.";
+                return;
+            }
+            points = outline;
+        } else {
+            points.push(coordinate(event.latlng));
+        }
         clearRenderedAoiValidation();
-        points.push({
-            latitude: normaliseCoordinate(event.latlng.lat),
-            longitude: normaliseCoordinate(event.latlng.lng)
-        });
         render();
     });
-    map.on("move zoom", positionAreaActions);
+    map.on("move zoom", () => {
+        clearPreview();
+        positionAreaActions();
+    });
     clearAreaButton.addEventListener("click", clearArea);
     demoSelectionButton?.addEventListener("click", loadDemoSelection);
     mapReviewDraftButton.addEventListener("click", showDraftConfirmation);
     requestReviewDraftButton.addEventListener("click", showDraftConfirmation);
     alternativeConfirmDraftButton.addEventListener("click", () => {
-        synchroniseGeoJsonInput();
+        if (!rectangle()) synchroniseGeoJsonInput();
         showDraftConfirmation();
     });
     editDraftButton.addEventListener("click", () => {

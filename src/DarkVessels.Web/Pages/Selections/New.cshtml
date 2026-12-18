@@ -32,8 +32,20 @@
                  aria-describedby="selection-map-instructions selection-map-status"></section>
             <div class="selection-map-scrim" aria-hidden="true"></div>
 
-            <p id="selection-map-instructions" class="visually-hidden">Use the map with a pointer to add at least three vertices. Open the alternative area input to enter a GeoJSON Polygon without a pointer.</p>
+            <p id="selection-map-instructions" class="visually-hidden">Add at least three vertices for Polygon or choose two opposite corners for Rectangle. Open the alternative area input to enter a GeoJSON Polygon without a pointer.</p>
             <p id="selection-map-status" class="selection-map-status visually-hidden" aria-live="polite">Use the map to add at least three points, or open the alternative area input.</p>
+
+            <div class="selection-tools" id="selection-tools" hidden>
+                <label class="visually-hidden" for="selection-tool">Drawing tool</label>
+                <select id="selection-tool">
+                    <option value="polygon">Polygon</option>
+                    <option value="rectangle">Rectangle</option>
+                </select>
+                <label class="square-option"><input id="selection-square" type="checkbox" checked /> Keep square</label>
+                <button id="selection-cancel" type="button" hidden>Cancel</button>
+                <span class="rectangle-help">Click one corner, then the opposite corner. Squares snap inward to the shorter side on the map.</span>
+                <strong id="selection-hint" aria-live="polite"></strong>
+            </div>
 
             <section id="selection-date-timeline" class="selection-date-timeline" aria-labelledby="selection-date-timeline-heading">
                 <div class="selection-date-timeline__header">

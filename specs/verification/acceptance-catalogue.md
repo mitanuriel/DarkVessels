@@ -148,7 +148,7 @@ The named interactive map retains instructions and status. Tile failure leaves t
 **Trace:** `US-15` AC7 to AC8; `US-01` AC1 to AC2; `FR-02`, `FR-25`, `FR-26`; `QR-17`\
 **Source / planned layers:** Fixture/default Web and client contract; fixture browser
 
-**Given** an authorised Buyer or Maritime Analyst completes a three-or-more-point AOI through the map or a valid GeoJSON alternative.\
+**Given** an authorised Buyer or Maritime Analyst completes a polygon of at least three points or a two-click rectangle or square through the map or a valid GeoJSON alternative.\
 **When** the candidate becomes complete.\
 **Then** a map-contextual `Purchase data` action and Remove area action appear. `Purchase data` is enabled once an AOI exists; missing dates/collection, malformed or reversed dates, and a range above the displayed 31-inclusive-day maximum receive a concrete visible message, warning treatment, and focus on the first responsible control, while the bottom rail stays disabled. The enhanced-only demo prefill still uses the exact `selection-valid-s1` request without submitting. When all details are valid, `Review purchase details` requires explicit `Continue to purchase`; it saves only the selection. A single trusted option goes directly to Purchase data, whereas multiple/no options go to Available data. None of these actions creates an order or takes payment. Server-returned AOI errors keep the alternative input visible; changing the area clears that stale state. The bounded map and no-JavaScript alternative remain available.
 
@@ -542,7 +542,7 @@ The owner-created OAuth values exist only in the local Worker User Secrets store
 
 ## Catalogue review result
 
-The 42 scenarios above cover all 48 P0 story acceptance criteria, including authentication, map-first navigation, denial, invalid input, no offer, `no_data`, failure, and simulated-marker paths. They remain deliberately technology-neutral. Foundation tests now provide partial evidence for server-side GeoJSON shape, structural WGS84 rings, unambiguous dates, requested collections, the fixture-only source policy, authentication/session claims, and the fixture processor. They also provide real-PostGIS evidence for a fresh `text[]`/source-mode/AOI round trip, geographic topology/area validation, trusted authenticated selection creation, safe no-write paths, resource filtering, and persisted review-route map HTML.
+The original 42 scenarios and the additional scenarios for changes 002, 003 and 004 cover the P0 story acceptance criteria, including authentication, map-first navigation, denial, invalid input, no offer, `no_data`, failure, and simulated-marker paths. They remain deliberately technology-neutral. Foundation tests now provide partial evidence for server-side GeoJSON shape, structural WGS84 rings, unambiguous dates, requested collections, the fixture-only source policy, authentication/session claims, and the fixture processor. They also provide real-PostGIS evidence for a fresh `text[]`/source-mode/AOI round trip, geographic topology/area validation, trusted authenticated selection creation, safe no-write paths, resource filtering, and persisted review-route map HTML.
 
 The ordinary HTTP proof still complements—not replaces—the durable database result: malformed and over-limit posts make zero recording-service calls, valid Buyer/Analyst posts carry trusted identity, and the authorised review route renders a narrow read-only AOI-map contract or safe fallback. The input map retains a labelled GeoJSON keyboard alternative and now mirrors the configured 31-inclusive-day policy before opening review. `UX-02` adds the shared shell and safe navigation contracts. Those local contracts do not prove browser keyboard or assistive-technology execution, responsive visual layout, contrast, tile availability, or full `AT-UX-04`; the small end-to-end browser suite remains `DEV-10`. `DEV-04` keeps the exact embedded semantic matcher and adds a fixture-only demonstration wrapper whose deterministic selection-bound options are derived only after exact lookup misses; explicit no-offer and invalid/live cases remain closed. `DEV-05` retains the protected checkout path and rediscovery boundary: valid GET has no durable side effect, confirmation creates one queued order/investigation, and unavailable/invisible paths create neither record. `DEV-06` and `DEV-07` retain terminal/provenance and marker boundaries; generated arbitrary-AOI demonstration options intentionally use `outcome-no-data` and do not reuse the fixed Denmark success preview/markers. `DEV-09D`/`DEV-09E` prove bounded catalogue discovery and one rendered Sentinel-1 Process/storage path behind an unregistered adapter, including one 256×256 live preview whose temporary file was removed. `DEV-09F-A` adds only a synthetic-provider, persistence-only order/selection/lifecycle seam with safe live-result metadata. `DEV-09F-B` adds exact-baseline operational migration/adoption compatibility in a separate disposable database. Together they do not prove confirmed customer-order forwarding, Worker/Web composition, persistence of the real CDSE preview, live result presentation, automatic or production schema upgrade, deployment, native download, or Sentinel-2. Formal browser execution and the complete live-provider story remain incomplete.
 
@@ -562,9 +562,9 @@ Use controlled responses and a deterministic clock in automated tests. The [exis
 | AT-RES-05 · FR-04/09/10/21 | Exercise generated fixture NoData, live no-data, provider failure, cancellation where supported, and missing stored PNG separately. | Explain the actual cause and next step below. Show no broken image or unusable download. Refresh never starts a replacement acquisition. |
 | AT-CHK-05 · FR-02/05/10 | Set the area limit to 25 km² and test just below, exactly at and just above it with otherwise eligible inputs. Repeat with a different configured limit. | Accept up to and including the configured limit. Above it show the current maximum and correction guidance. No provider work on rejection. Fixtures remain offline. |
 
-## Proposed two-click selection — change 003
+## Two-click selection — change 003
 
-[Draft criteria](../changes/003-rectangle-selection/specs.md) for owner review, outside the approved P0 inventory. Trace to US-01 AC1–5 (AC5 proposed), US-15 AC7–8, FR-01, FR-02, FR-19, FR-26 and QR-17. Extend AT-UX-05 completion to include the generated four-corner area.
+[Approved criteria](../changes/003-rectangle-selection/specs.md). Trace to US-01 AC1–5, US-15 AC7–8, FR-01, FR-02, FR-19, FR-26 and QR-17. Extend AT-UX-05 completion to include the generated four-corner area.
 
 ### AT-RECT-01 — Choose a square in two clicks
 
@@ -577,3 +577,13 @@ Given an anchor at (100,100), try (100,100), (100,130) and (130,100). Each leave
 ### AT-RECT-03 — Review the same footprint
 
 In fixture mode use Rectangle unlocked with longitude/latitude pairs (4.0210,51.9760) and (4.0842,51.9371) in either order. Expect those corners plus (4.0210,51.9371) and (4.0842,51.9760), with the first repeated to close the ring. Review shows the same area. Only explicit Continue saves the selection. Verify the same footprint via keyboard and labelled GeoJSON with JavaScript disabled (AT-UX-03). Check narrow touch and desktop layouts for unobscured corners, visible focus and announced drawing state.
+
+## Saved scene viewer — change 004
+
+### AT-VIEW-01 — Show the saved observation
+
+Given an authorised stored live preview, both pages show bounds centre when available, Sentinel-1, UTC, size, attribution and unchanged view/download actions. Absent or inaccessible files expose no viewer. Fixture labels stay distinct.
+
+### AT-VIEW-02 — Inspect locally
+
+With the image loaded, zoom to 4×, pan, recenter at 4× and return to fit. Check limits, keyboard and touch. Observe no new request. Without scripts retain image and links.

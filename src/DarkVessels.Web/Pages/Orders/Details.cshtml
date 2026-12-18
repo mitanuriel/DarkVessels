@@ -63,8 +63,9 @@
             {
                 @if (Model.PreviewBytes is int size)
                 {
-                    <partial name="_LivePreview" model="Model.Order.Id" />
-                    <p>256 × 256 pixels · @size bytes</p>
+                    var latitude = (Model.Area?.MinimumLatitude + Model.Area?.MaximumLatitude) / 2;
+                    var longitude = (Model.Area?.MinimumLongitude + Model.Area?.MaximumLongitude) / 2;
+                    <partial name="_LivePreview" model="(Model.Order.Id, Model.Order.SelectedOffer.AcquiredAtUtc, size, latitude, longitude)" />
                 }
                 else
                 {

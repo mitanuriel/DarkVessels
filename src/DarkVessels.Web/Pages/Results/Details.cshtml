@@ -26,6 +26,31 @@ else
     <p id="result-live-preview-notice">This is a live Sentinel-1 preview; no vessel-detection analysis has been performed.</p>
 }
 
+@if (!Model.Result.IsFixture && Model.PreviewBytes is int size)
+{
+    var box = Model.Result.AoiBounds;
+    var latitude = (box?.MinimumLatitude + box?.MaximumLatitude) / 2;
+    var longitude = (box?.MinimumLongitude + box?.MaximumLongitude) / 2;
+    var orderId = Guid.Parse(RouteData.Values["orderId"]!.ToString()!);
+    <partial name="_LivePreview" model="(orderId, Model.Result.AcquiredAtUtc, size, latitude, longitude)" />
+}
+else
+{
+    <section aria-labelledby="result-preview-heading">
+        <h2 id="result-preview-heading">@(Model.Result.IsFixture ? "Fixture preview" : "Live preview")</h2>
+        @if (Model.Result.HasPreview)
+        {
+            <img id="result-preview"
+                 src="/results/@RouteData.Values["orderId"]/preview"
+                 alt="@(Model.Result.IsFixture ? "Simulated fixture preview; not a vessel-detection result" : "Live Sentinel-1 preview; not a vessel-detection result")" />
+        }
+        else
+        {
+            <p id="result-preview-unavailable">No safe preview is available for this result.</p>
+        }
+    </section>
+}
+
 <dl>
     <dt>Fulfilment status</dt>
     <dd id="result-fulfilment-status">@Model.Result!.State</dd>
@@ -65,25 +90,6 @@ else
         <p id="selection-review-map-status" aria-live="polite">Map unavailable. Coordinates are shown above.</p>
     </section>
 }
-
-<section aria-labelledby="result-preview-heading">
-    <h2 id="result-preview-heading">@(Model.Result.IsFixture ? "Fixture preview" : "Live preview")</h2>
-    @if (Model.Result.HasPreview && !Model.Result.IsFixture)
-    {
-        <partial name="_LivePreview" model='Guid.Parse(RouteData.Values["orderId"]!.ToString()!)' />
-        <p>256 × 256 pixels · @Model.PreviewBytes bytes</p>
-    }
-    else if (Model.Result.HasPreview)
-    {
-        <img id="result-preview"
-             src="/results/@RouteData.Values["orderId"]/preview"
-             alt="@(Model.Result.IsFixture ? "Simulated fixture preview; not a vessel-detection result" : "Live Sentinel-1 preview; not a vessel-detection result")" />
-    }
-    else
-    {
-        <p id="result-preview-unavailable">No safe preview is available for this result.</p>
-    }
-</section>
 
 @if (Model.Result.IsFixture)
 {

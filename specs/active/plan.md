@@ -357,3 +357,11 @@ Preserve the labelled region and status semantics on home and selection using na
 ## Change 002 — Live preview checkout
 
 Approved 18 December 2026. Follow the [change plan](../changes/002-live-preview-checkout/plan.md) for US-04/05/07/11/12. The order detail replaces the post-confirmation index redirect. Prior evidence describes the earlier release.
+
+## [Two-click selection](../changes/003-rectangle-selection/specs.md)
+
+Use geographic anchors and current Leaflet projection for inward snapping. Submit the same closed Polygon through existing validation.
+
+## Saved scene viewer
+
+See [change 004](../changes/004-scene-viewer/plan.md) for US-07 AC5.
