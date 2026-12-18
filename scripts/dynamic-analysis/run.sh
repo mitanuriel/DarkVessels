@@ -50,7 +50,12 @@ for network in data egress; do
     [[ "$(docker network inspect -f '{{.Internal}}' "${project}_$network")" == true ]]
 done
 stage=readiness-and-capture
-"${helper[@]}" capture "$private"
+# All networks are internal. Use only loopback within Web's network namespace.
+web=$("${compose[@]}" ps -q web)
+docker run --rm --name "$project" --network "container:$web" \
+    --user "$(id -u):$(id -g)" --read-only --cap-drop ALL --security-opt no-new-privileges \
+    --log-driver none -v "$base/fixture.py:/fixture.py:ro" -v "$private:/capture:rw" \
+    --entrypoint python3 "$image" -B /fixture.py capture /capture
 
 for sample in control fixture; do
     stage="passive-$sample"
@@ -65,6 +70,7 @@ for sample in control fixture; do
         -v "$base/plan.yaml:/input/plan.yaml:ro" \
         -v "$private/$sample:/output:rw" \
         "$image" zap.sh -cmd -silent -autorun /input/plan.yaml
+    stage="report-file-$sample"
     [[ -f "$private/$sample/result.json" && ! -L "$private/$sample/result.json" ]]
     mv "$private/$sample/result.json" "$private/$sample.json"
 done

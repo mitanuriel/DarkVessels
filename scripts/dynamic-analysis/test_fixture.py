@@ -37,7 +37,7 @@ class FixtureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             f.wait("/health/live")
         self.assertEqual(client.request.call_count, 1)
-        connection.assert_called_once_with("127.0.0.1", 5055, timeout=3)
+        connection.assert_called_once_with("127.0.0.1", 8080, timeout=3)
 
     def test_scope(self):
         entries = [f.entry(path, [], json.dumps(body)) for path, body in zip(f.PATHS, [self.live, self.ready])]
@@ -82,10 +82,8 @@ class FixtureTests(unittest.TestCase):
                 "networks": {"data": {}},
                 "environment": {"SourcePolicy__Mode": "Fixture", "SourcePolicy__LiveEnabled": "false"}}
         web = config["services"]["web"]
-        port = {"host_ip": "127.0.0.1", "target": 8080, "published": "5055"}
-        web["ports"] = [port]
         f.check_config(config)
-        for obj, change in [(port, {"host_ip": "0.0.0.0"}), (web["environment"], {"SourcePolicy__LiveEnabled": "true"}),
+        for obj, change in [(web, {"ports": [{"host_ip": "0.0.0.0"}]}), (web["environment"], {"SourcePolicy__LiveEnabled": "true"}),
                             (config["networks"]["egress"], {"internal": False})]:
             with self.assertRaises(ValueError), patch.dict(obj, change):
                 f.check_config(config)

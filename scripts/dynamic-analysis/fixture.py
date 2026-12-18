@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from http.client import HTTPConnection
 from pathlib import Path
 
-ORIGIN = "http://127.0.0.1:5055"
+ORIGIN = "http://127.0.0.1:8080"
 PATHS = ("/health/live", "/health/ready")
 RISKS = ("informational", "low", "medium", "high")
 IMAGE = "ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c"
@@ -27,7 +27,7 @@ def health(path, body):
 
 def fetch(path):
     require(path in PATHS)
-    client = HTTPConnection("127.0.0.1", 5055, timeout=3)
+    client = HTTPConnection("127.0.0.1", 8080, timeout=3)
     try:
         client.request("GET", path)
         response = client.getresponse()
@@ -66,7 +66,7 @@ def entry(path, headers, body):
         "startedDateTime": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
         "time": 0, "cache": {}, "timings": {"send": 0, "wait": 0, "receive": 0},
         "request": dict(base, method="GET", url=ORIGIN + path, queryString=[], bodySize=0,
-                        headers=fields([("Host", "127.0.0.1:5055"), ("Accept-Encoding", "identity")])),
+                        headers=fields([("Host", "127.0.0.1:8080"), ("Accept-Encoding", "identity")])),
         "response": dict(base, status=200, statusText="OK", headers=fields(headers),
                          content={"size": size, "mimeType": "application/json", "text": body},
                          redirectURL="", bodySize=size),
@@ -152,11 +152,7 @@ def check_config(config):
         if name in ("web", "worker"):
             env = service["environment"]
             require(env["SourcePolicy__Mode"] == "Fixture" and env["SourcePolicy__LiveEnabled"] == "false")
-        if name == "web":
-            port, = service["ports"]
-            require((port["host_ip"], str(port["published"]), port["target"]) == ("127.0.0.1", "5055", 8080))
-        else:
-            require(not service.get("ports"))
+        require(not service.get("ports"))
 
 
 if __name__ == "__main__":
