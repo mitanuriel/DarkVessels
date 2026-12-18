@@ -11,6 +11,8 @@
 
 Reviewed the Containerize startup sequence, Compose network settings and anonymous health contract at develop `6924e68` for the AI-assisted proposal. The existing egress network needs isolation for this design. No CI change, application run or security assessment. Owner review remains open.
 
+18 December 2026 · Expanded the proposal following owner feedback on the future Hetzner deployment. DA-07 through DA-09 separate post-deployment HTTPS verification from an independently approved active assessment of an isolated release candidate. No host was contacted or assessed.
+
 ## SEC-ID-01
 
 **17 December 2026 — Identity dependency maintenance (QR-16, QR-07)**

@@ -16,8 +16,14 @@ Follow the [delivery routine](../../../docs/requirements/delivery-routine.md). F
 - [ ] **DA-T4 · DA-05, DA-06** Test zero and nonzero alerts, invalid reports, upload failure, cancellation and cleanup failure. Put dummy markers in headers, cookies, bodies, alert text and errors. Assert no marker reaches logs, summaries or artifacts. Inspect retention and project resource removal. Never treat a skipped check as passing.
 - [ ] **DA-T5 · DA-01 through DA-06** After the owner-led release, record three manual runs with SHA, tool pins, coverage, outcomes, timings, artifact expiry and alert decisions. Link safe evidence in the [logbook](../../../docs/thesis/logbook.md) and [evidence index](../../../docs/thesis/evidence-index.md). Review whether to continue the pilot. Leave existing gates intact.
 
+## Future delivery and deployment work
+
+- [ ] **DA-T6 · DA-07** Agree the Hetzner domain and expected public IP after provisioning. Specify synthetic cases for valid HTTPS, expired or mismatched certificates, unexpected address, off-site redirect and unavailable server. Review public page coverage beyond health probes.
+- [ ] **DA-T7 · DA-08** Review the isolated active assessment scope, synthetic identities, permission record, stop and recovery criteria. Verify that missing approval or a production target prevents assessment. Keep the develop pilot independent.
+- [ ] **DA-T8 · DA-09** Check the proposed release decision table against failed deployment, powered-down host, stale evidence, skipped assessment, incomplete analysis and confirmed findings. Agree promotion and exception ownership before changing gates.
+
 ## Proposal verification
 
 Base develop at `6924e68e027a6ffe8c832bd63d9e5016c16340fa`. AI drafted the design. Reviewed the proposed sequence against CI, Compose, the operational contract and the change convention. The base Compose egress network requires the isolation check in DA-T2. Passed `git diff --cached --check` and a local Python check of 30 relative links in the proposal, index and logbook introduction, index date, six criterion IDs, five task IDs and both health paths against CI and OpenAPI.
 
-No executable changes. Build, application tests, Compose startup, ZAP, GitHub Actions and artifact handling were not run. Linux network behaviour and passive import coverage remain open verification items.
+The roadmap revision extends the same documentation checks to nine criteria and eight tasks. No executable changes. Build, application tests, Compose startup, ZAP, GitHub Actions and artifact handling were not run. Linux network behaviour and passive import coverage remain open verification items.

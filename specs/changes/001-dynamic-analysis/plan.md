@@ -2,7 +2,7 @@
 
 [Specification](specs.md) · [Tasks](tasks.md) · Proposed design only
 
-## Invocation and trust
+## Phase 1 · Invocation and trust
 
 After owner approval, define Dynamic Analysis in its own GitHub Actions YAML file at `.github/workflows/dynamic-analysis.yml`. Use manual dispatch only, no inputs, a job guard for `refs/heads/develop`, a fresh GitHub-hosted Ubuntu runner and a 25-minute job limit. Check out the event SHA with persisted credentials disabled. Use only `contents: read`, no environment or user secrets, no token passed to containers, and no privileged scanner or Docker socket mount. Pin reviewed actions to full commit SHAs and ZAP to a reviewed image digest. Record the scanner version and rule set. Fetch build dependencies and images before runtime isolation.
 
@@ -30,3 +30,11 @@ Build a new allowlisted JSON summary from validated results. Include only SHA, r
 Upload only the checked summary under a unique run/attempt name using [workflow artifacts](https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-what-your-workflow-does/storing-and-sharing-data-from-a-workflow) with seven-day retention or the lower repository maximum. Assume anyone with repository read access can see it. Print only validated totals or fixed failure codes. Treat tool errors, unexpected warnings, timeouts, missing evidence, publication errors and failed cleanup as job failures. Distinguish rule alerts from tool failures. A maintainer reviews alerts by rule and probe before recording a disposition.
 
 GitHub requires the workflow on the default branch for [manual dispatch](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow). Here that is `main`. After approval, validate locally first. Wait for the normal owner-led release before hosted dispatch against develop. Review three complete pilot runs for coverage, false positives, duration and data exposure. Keep findings advisory and the workflow optional until a separate owner decision on triggers and thresholds. Suspend dispatch on scope or disclosure concerns.
+
+## Future pipeline integration
+
+Keep the pilot manual. For DA-07 and DA-09, propose a separate deployment verification workflow requested by the delivery pipeline only after a successful, ready Hetzner deployment. Bind evidence to the release manifest. Validate the approved domain, public IP and HTTPS identity against controlled environment configuration. Leave actual addresses unset until provisioning. The deployment check may review normal public responses passively. Report certificate validation separately from ZAP findings. Never let a manual branch selection or free-form URL redirect the pilot to a server.
+
+For DA-08, reserve a separate pre-promotion review for an isolated HTTPS deployment of the candidate image. [ZAP describes active scanning](https://www.zaproxy.org/docs/desktop/start/features/ascan/) as an attack on the selected target. Require explicit permission, disposable synthetic state, a named reviewer and recovery evidence. Keep it outside routine production verification. No active payloads or attack procedures are specified here.
+
+The proposed order is candidate build, isolated assessment review, approved promotion, Hetzner deployment, readiness, then HTTPS verification. Keep each result independently visible. A redeployment invalidates prior deployment evidence.

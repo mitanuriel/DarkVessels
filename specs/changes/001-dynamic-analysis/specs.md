@@ -1,4 +1,4 @@
-# 001 · Passive dynamic analysis with OWASP ZAP
+# 001 · Dynamic analysis with OWASP ZAP
 
 Created: 2026-12-18
 
@@ -6,7 +6,11 @@ Created: 2026-12-18
 
 A maintainer needs a repeatable way to inspect the HTTP responses of a running DarkVessels fixture and distinguish a passive alert from an incomplete check. The first release covers only the two anonymous operational probes. A clean run says nothing about authenticated pages, access control, browser behaviour, provider integration or deployment security.
 
-## Acceptance criteria
+The roadmap extends the local demo to a Hetzner deployment with a real domain, public IP address and HTTPS. The planned continuous integration, delivery and deployment pipeline will need evidence tied to the deployed release. The pilot remains independently runnable. Future stages require their own approval and do not inherit permission from the pilot.
+
+## Phase 1 · On-demand fixture pilot
+
+Once the workflow is available on main, a maintainer with write access opens **Actions → Dynamic Analysis → Run workflow**, selects **develop** and confirms **Run workflow**. The selected Git commit identifies the code used to build a disposable copy on the runner. The choice of branch never selects a deployed host.
 
 | ID | Given and when | Required observation |
 | --- | --- | --- |
@@ -17,7 +21,15 @@ A maintainer needs a repeatable way to inspect the HTTP responses of a running D
 | DA-05 | A complete run has zero alerts or one or more alerts | Publish a sanitised summary for seven days at most. Show counts by risk and rule for each probe, including explicit zero totals. During the pilot, flag findings for review without failing on severity. A missing, unsafe or unpublishable report fails the run. |
 | DA-06 | Setup, collection, analysis or publishing fails, or the run is cancelled | Preserve failure or cancellation, never report a clean result. Show only a fixed safe stage and reason where possible. Attempt cleanup on every exit. Verify no project containers, networks, volumes or raw files remain on normal or handled exits. |
 
-No active scanning, attack reproduction, exploit development, spidering, form submission, login or discovery. No staging, production, live Copernicus, map tiles or external analysis targets. No change to HTTP contracts, application behaviour or the existing quality gate.
+Pilot exclusions include active scanning, attack reproduction, exploit development, spidering, form submission, login or discovery. No staging, production, live Copernicus, map tiles or external analysis targets. No change to HTTP contracts, application behaviour or the existing quality gate.
+
+## Future acceptance criteria · Planned expansion
+
+**DA-07 · Deployment verification.** After a successful Hetzner deployment and readiness confirmation, the delivery pipeline should request a separate HTTPS check for the approved release. Record the environment, deployed commit, image digest and deployment ID. Require the configured domain to match the approved deployment address and its certificate to be trusted, current and valid for that hostname. Verify HTTPS enforcement and review security headers on representative public pages using passive ZAP analysis. An unexpected address, invalid certificate, redirect outside scope or unavailable host yields no successful verification. Never substitute a raw IP for the hostname or disable certificate checks.
+
+**DA-08 · Active security assessment.** Plan for active ZAP testing as the application grows beyond the two health probes. Before a release candidate is promoted, require a separate owner-approved assessment in an isolated, production-like HTTPS environment with synthetic data. Review coverage of public pages, authenticated journeys and application APIs as they become available. Active tests can send modified requests and change state. Exclude production, live integrations and third-party services. Require a documented scope, monitoring, stop conditions, recovery and a reviewed outcome before claiming coverage. An absent approval leaves the assessment unrun.
+
+**DA-09 · Pipeline decisions.** Keep passive findings, failed checks and unassessed scope distinct in the release record. A failed deployment must never start a follow-up check. A powered-down server is unavailable, never a pass. Evidence from a different release cannot satisfy the current release. Define blocking thresholds and responsibility for exceptions before making any check mandatory. Until then, report results separately and preserve current CI gates.
 
 ## Traceability
 
@@ -29,3 +41,6 @@ Follow the [active requirements](../../active/specs.md), [matrix](../../../docs/
 | QR-03, QR-06, US-09 AC3, FR-16, AT-OPS-03 | DA-02, DA-03 | DA-T2 fixture and health tests |
 | QR-03, QR-07, QA-API-01 | DA-04 | DA-T3 capture and passive processing tests |
 | QR-06, QR-07, QR-16 | DA-05, DA-06 | DA-T4 evidence and failure tests, DA-T5 pilot review |
+| QR-13, DEV-11, QR-07 | DA-07 | DA-T6 deployment evidence |
+| QR-03, QR-06, QR-12, QR-14 | DA-08 | DA-T7 assessment approval and coverage review |
+| QR-07, QR-13, QR-16 | DA-09 | DA-T8 release decisions |
