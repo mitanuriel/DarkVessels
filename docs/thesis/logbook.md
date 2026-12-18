@@ -3394,3 +3394,9 @@ Starting specification 9f66d2a, active baseline 105d8d3, tests 9add979, applicat
 **Authorised live run** in a separate loopback database. A temporary Kestrel launcher hosted the branch Web assembly and ran the confirmed-order Worker transaction in process with no retry policy. It restricted calls to the approved Aarhus polygon and dates. This differs from launching the standalone production Worker service. Credentials stayed on the server.
 
 The Buyer used Alternative area input with the specified 24.999990 km² polygon and 2024-09-09 through 2024-10-09. Five offers were shown. The selected Sentinel-1 GRD scene was acquired on 2024-10-08 at 17:09:53 UTC. Confirmation showed Queued, then Succeeded without a manual refresh. The browser decoded the 256 × 256 radar PNG and the result showed the selected-area map, 62,784 bytes and both preview actions. Database counts were one order, one investigation and one result. Three catalogue searches and one acquisition succeeded, excluding authentication. The DKK 1,250 quote was simulated. No live download, quota balance, deployment or vessel detection claim is made.
+
+## 2026-12-18 — Two-click selection proposal
+
+At 3ba7c3e, reviewed US-01, US-15, AT-UX-05 and the selection map after observing the purchase action appear on a triangle. [Change 003](../../specs/changes/003-rectangle-selection/specs.md) proposes two clicks and an inward square constraint. Owner decision pending. Documentation only. No runtime tests, new browser checks or provider requests for this change. Earlier four-click examples describe the existing UI.
+
+Pass — verified change 003 relative file links with Python pathlib and ran `git diff --cached --check` across seven documentation files.

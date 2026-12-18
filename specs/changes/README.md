@@ -10,3 +10,4 @@ Record the actual creation date as `Created: YYYY-MM-DD` in the new `specs.md`. 
 | --- | --- | --- | --- |
 | 001 | [Dynamic analysis with OWASP ZAP](001-dynamic-analysis/specs.md) | 2026-12-18 | Fixture pilot in review |
 | 002 | [Live Sentinel-1 previews after simulated checkout](002-live-preview-checkout/specs.md) | 2026-12-18 | Approved, implementation in progress |
+| 003 | [Two-click rectangles and squares](003-rectangle-selection/specs.md) | 2026-12-18 | Proposed for review |

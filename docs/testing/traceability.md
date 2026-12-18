@@ -99,3 +99,7 @@ In the previous baseline, all 52 P0 user-story acceptance criteria are mapped to
 | US-07 AC4, US-00 | FR-04/09/10/15/18/21 | AT-RES-03..05 |
 
 [First local and live results](../thesis/logbook.md#change-002-live-aarhus-checkout) cover CheckoutPostGisTests, ResultDetailsTests, WorkerCompositionTests, LiveProviderConfigurationTests and the client order-progress tests. See the change tasks for outstanding cases.
+
+## Proposed change 003 — outside the approved baseline
+
+[Two-click selection](../../specs/changes/003-rectangle-selection/specs.md) links US-01 (proposed AC5), US-15, FR-01/02/19/26 and QR-17 to [AT-RECT-01 through AT-RECT-03](../../specs/verification/acceptance-catalogue.md#proposed-two-click-selection--change-003). [RECT-01 through RECT-03](../../specs/changes/003-rectangle-selection/tasks.md) plan client, Web and fixture-browser evidence. No pass claimed.

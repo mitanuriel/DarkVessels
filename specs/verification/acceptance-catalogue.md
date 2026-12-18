@@ -561,3 +561,19 @@ Use controlled responses and a deterministic clock in automated tests. The [exis
 | AT-RES-04 · FR-15/18 | Request each status and image URL directly as an anonymous visitor, another Buyer, a different organisation’s Analyst or an operator. Also test the owning Buyer and same-organisation Analyst. | Only the two authorised roles receive content. Denials disclose no record details, storage paths, credentials or provider references. |
 | AT-RES-05 · FR-04/09/10/21 | Exercise generated fixture NoData, live no-data, provider failure, cancellation where supported, and missing stored PNG separately. | Explain the actual cause and next step below. Show no broken image or unusable download. Refresh never starts a replacement acquisition. |
 | AT-CHK-05 · FR-02/05/10 | Set the area limit to 25 km² and test just below, exactly at and just above it with otherwise eligible inputs. Repeat with a different configured limit. | Accept up to and including the configured limit. Above it show the current maximum and correction guidance. No provider work on rejection. Fixtures remain offline. |
+
+## Proposed two-click selection — change 003
+
+[Draft criteria](../changes/003-rectangle-selection/specs.md) for owner review, outside the approved P0 inventory. Trace to US-01 AC1–5 (AC5 proposed), US-15 AC7–8, FR-01, FR-02, FR-19, FR-26 and QR-17. Extend AT-UX-05 completion to include the generated four-corner area.
+
+### AT-RECT-01 — Choose a square in two clicks
+
+Given Rectangle with Keep square on, click map pixel (100,100). No purchase action is available. Move to (190,160) and click. The preview and committed draft both have corners (100,100), (160,100), (160,160), (100,160). A third click changes nothing. Repeat towards the upper left with (10,40) and expect the opposite corner at (40,40). With Keep square off, (190,160) remains the opposite corner. No provider search or order occurs on drawing.
+
+### AT-RECT-02 — Recover without losing request details
+
+Given an anchor at (100,100), try (100,100), (100,130) and (130,100). Each leaves the first corner available, explains how to retry and creates no area. Cancel, switch to Polygon and verify the original three-point and fourth-point behaviour. Remove a completed rectangle and verify dates and collection survive. Apply AT-SEL-02/03 to a rectangle over the configured maximum. Show the maximum and preserve other fields with no selection, search, order or job.
+
+### AT-RECT-03 — Review the same footprint
+
+In fixture mode use Rectangle unlocked with longitude/latitude pairs (4.0210,51.9760) and (4.0842,51.9371) in either order. Expect those corners plus (4.0210,51.9371) and (4.0842,51.9760), with the first repeated to close the ring. Review shows the same area. Only explicit Continue saves the selection. Verify the same footprint via keyboard and labelled GeoJSON with JavaScript disabled (AT-UX-03). Check narrow touch and desktop layouts for unobscured corners, visible focus and announced drawing state.
