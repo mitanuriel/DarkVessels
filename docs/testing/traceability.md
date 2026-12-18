@@ -87,7 +87,7 @@ In the previous baseline, all 52 P0 user-story acceptance criteria are mapped to
 
 `DEV-09D` adds local offline evidence for the CDSE OAuth/Sentinel-1 catalogue adapter plus one authorised live OAuth/catalogue result. `DEV-09E` fixes catalogue discovery to IW/DV/HIGH and adds controlled Process/archive/exact-provenance/valid-pixel/canonical-PNG/store evidence plus one separately gated final live preview: 256×256, `28,668` bytes, `1,120 ms`, with its temporary store removed. `DEV-09F-A` adds a separate synthetic-provider persistence seam: it reconstructs the bounded request from one linked tracked order and selection, applies typed terminal outcomes, and persists only safe live metadata whose provenance is copied from the immutable selected offer. The disposable PostGIS proof does not persist a real CDSE result. `DEV-09F-B` proves local operational-schema migration compatibility for an empty database and the exact pre-live `EnsureCreated` baseline without changing the running demo. `DEV-09F-C` adds an unregistered atomic live-work claim and fresh aggregate reload; five controlled-provider/PostGIS tests prove the success, no-data, closed-failure, concurrent-claim, and no-implicit-replay paths. `DEV-09F-D` adds source-aware Buyer/Analyst presentation of the resulting persisted synthetic live shape, with no fixture map, opaque reference, or live preview-store composition. `P1-03` separately proves exact stale staging-file retention with a path-free audit and result preservation. This still does not add application customer-order forwarding, actual live preview delivery, automatic/production upgrade, deployment, native download, Sentinel-2, or an end-to-end `US-04` result.
 
-## Change 002 — approved additions, verification pending
+## Change 002 — first checkout slice, partial verification
 
 [Acceptance examples](../../specs/changes/002-live-preview-checkout/specs.md) and [test layers](../../specs/changes/002-live-preview-checkout/tasks.md) apply with QR-01..04, QR-08..12, QR-14 and QR-17.
 
@@ -97,3 +97,5 @@ In the previous baseline, all 52 P0 user-story acceptance criteria are mapped to
 | US-04 AC6 | FR-06..08/19/21 | AT-LIVE-06 |
 | US-05 AC4, US-15 | FR-09/25/26 | AT-LIFE-04 |
 | US-07 AC4, US-00 | FR-04/09/10/15/18/21 | AT-RES-03..05 |
+
+[First local and live results](../thesis/logbook.md#change-002-live-aarhus-checkout) cover CheckoutPostGisTests, ResultDetailsTests, WorkerCompositionTests, LiveProviderConfigurationTests and the client order-progress tests. See the change tasks for outstanding cases.

@@ -3377,3 +3377,20 @@ The solution audit covered 8/8. Format verification, strict Release build and de
 After the lockfile update, npm ci --ignore-scripts --engine-strict, npm run test:client and npm run test:client:coverage passed. npm audit --include=dev --audit-level=low found zero vulnerabilities. The fresh TestResults/javascript/lcov.info matched the saved baseline byte for byte with cmp. Six scripts covered 687/730 lines, 27/27 functions and 199/222 branches. No changes to application scripts, test assertions or CI configuration.
 
 Solution audit 8/8, format verification, strict Release build and default filtered tests passed (100 Domain, 277 Infrastructure, 144 Web). No local PostGIS or live-provider run. Hosted analysis and the published Sonar gate are separate PR evidence. Alert closure depends on release to main.
+
+## Change 002 live Aarhus checkout
+
+18 December 2026 · [Approved scenarios](../../specs/changes/002-live-preview-checkout/specs.md) · [Remaining work](../../specs/changes/002-live-preview-checkout/tasks.md)
+
+Starting specification 9f66d2a, active baseline 105d8d3, tests 9add979, application ce2105d424dafbae6f707a6f4ab6f0e864504de1. Initial failures covered the redirect, status, area guidance, missing PNG and live composition. The controlled Aarhus request returned 404 before live discovery was connected. A failed Razor generation left an intermediate build without pages. Recompiling with shared compilation disabled restored the pages and the Web and test assembly copies matched.
+
+**Local checks** on macOS with .NET SDK 10.0.402 and existing dependencies. No fresh restore or npm install. No hosted CI or deployment.
+
+- Pass — `dotnet format DarkVessels.sln --verify-no-changes --no-restore`, `dotnet build DarkVessels.sln -c Release --no-restore --warnaserror -p:UseSharedCompilation=false -m:1` with no warnings, and `npm run test:client`.
+- Pass — `dotnet test DarkVessels.sln -c Release --no-build --no-restore --filter 'Category!=PostGIS&Category!=LiveCopernicus&Category!=LiveCopernicusPreview'` ran 100 Domain, 278 Infrastructure and 147 Web checks.
+- Mixed — sequential `dotnet test` on Infrastructure then Web with `-c Release --no-build --no-restore --filter 'Category=PostGIS'` using disposable Homebrew PostgreSQL 18.1 clusters. Web passed 22/22. Infrastructure passed 57/59. The exact legacy-schema checks in OperationalSchemaMigrationTests and OperationalSchemaBaselineAdopterTests rejected additional named NOT NULL constraints. No migration or schema checks were changed. The Compose PostgreSQL 17 profile was unavailable because Docker was down. Both temporary test clusters were verified idle and removed.
+- Pass — focused Web filter `FullyQualifiedName~LiveAarhus` passed independently. The controlled provider supplied a synthetic PNG to the real Worker transaction. Duplicate confirmation created one order and one acquisition. Inline and download bytes matched the validated file. This test starts with a persisted selection.
+
+**Authorised live run** in a separate loopback database. A temporary Kestrel launcher hosted the branch Web assembly and ran the confirmed-order Worker transaction in process with no retry policy. It restricted calls to the approved Aarhus polygon and dates. This differs from launching the standalone production Worker service. Credentials stayed on the server.
+
+The Buyer used Alternative area input with the specified 24.999990 km² polygon and 2024-09-09 through 2024-10-09. Five offers were shown. The selected Sentinel-1 GRD scene was acquired on 2024-10-08 at 17:09:53 UTC. Confirmation showed Queued, then Succeeded without a manual refresh. The browser decoded the 256 × 256 radar PNG and the result showed the selected-area map, 62,784 bytes and both preview actions. Database counts were one order, one investigation and one result. Three catalogue searches and one acquisition succeeded, excluding authentication. The DKK 1,250 quote was simulated. No live download, quota balance, deployment or vessel detection claim is made.
