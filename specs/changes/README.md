@@ -14,3 +14,4 @@ Record the actual creation date as `Created: YYYY-MM-DD` in the new `specs.md`. 
 | 004 | [Saved Sentinel-1 scene viewer](004-scene-viewer/specs.md) | 2026-12-19 | Approved |
 | 005 | [Sentinel-2 true-colour previews](005-sentinel-2-preview/specs.md) | 2026-12-19 | Approved under TDD-05 |
 | 006 | [Saved image controls](006-scene-viewer-controls/specs.md) | 2026-12-19 | Approved |
+| 007 | [Reproducible deployment of Dark Vessels](007-deployment/specs.md) | 2026-12-19 | Approved |
