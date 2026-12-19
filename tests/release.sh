@@ -38,6 +38,28 @@ for filter in '.check_runs[0].conclusion="failure"' '.check_runs[1].status="queu
     jq "$filter" "$temp/good" >"$temp/bad"
     reject bash deploy/check-release.sh checks <"$temp/bad"
 done
+# Exercise the real main gate without network or credentials.
+mkdir "$temp/bin"
+cat >"$temp/bin/gh" <<'STUB'
+#!/usr/bin/env bash
+set -eu
+case "$2" in
+    "repos/mitanuriel/DarkVessels/commits/main") echo "$MAIN_TIP" ;;
+    "repos/mitanuriel/DarkVessels/commits/$GITHUB_SHA/check-runs?per_page=100") cat "$TEST_CHECKS" ;;
+    *) exit 2 ;;
+esac
+STUB
+chmod +x "$temp/bin/gh"
+(
+    export PATH="$temp/bin:$PATH" GITHUB_REPOSITORY=mitanuriel/DarkVessels
+    export GITHUB_REF=refs/heads/main GITHUB_SHA="$sha" MAIN_TIP="$sha" TEST_CHECKS="$temp/good"
+    bash deploy/check-release.sh main
+    reject env GITHUB_REPOSITORY=other/DarkVessels bash deploy/check-release.sh main
+    reject env GITHUB_SHA=bad MAIN_TIP=bad bash deploy/check-release.sh main
+    reject env GITHUB_REF=refs/heads/develop bash deploy/check-release.sh main
+    reject env MAIN_TIP="$(printf '%040d' 3)" bash deploy/check-release.sh main
+    reject env TEST_CHECKS="$temp/bad" bash deploy/check-release.sh main
+)
 ruby tests/cd-contract.rb
 bash tests/cd-publish.sh
 bash deploy/check-release.sh inputs "$sha" "$sha" false ""

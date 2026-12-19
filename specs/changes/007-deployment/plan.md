@@ -17,7 +17,9 @@ Extend [DEV-11](../../active/tasks.md) and [the technical plan](../../active/pla
 ## Open decisions
 
 Use one manually dispatched CD workflow with separate registry and production jobs.
-Require the approved main revision, six successful checks and immutable GHCR references.
+Read the main revision from the manual dispatch. Compare the checkout with that
+revision and recheck the tip of main and all six checks before publication and
+deployment. Keep immutable GHCR references.
 Default to delivery only. Enable the dependent deployment job only on explicit request
 with a backup receipt or INITIAL. A trusted operator may transfer the verified manifest
 from the Mac through the same restricted SSH gateway while hosted SSH is unavailable.

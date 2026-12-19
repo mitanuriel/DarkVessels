@@ -616,7 +616,7 @@ With the image loaded, zoom to 4×, pan, recenter at 4× and return to fit. Chec
 
 | Case | Exercise | Expected evidence |
 | --- | --- | --- |
-| DEP-01 | Use a single manual CD workflow. Test delivery alone, explicit deployment, a failed push, missing receipt and an invalid digest. | Exact images start without a host build. An invalid release never replaces the working stack. |
+| DEP-01 | Run CD on main with the defaults. Test a different branch, stale main, explicit deployment, a failed push, missing receipt and an invalid digest. | Delivery requires no typed input and verifies the dispatched revision. Only an explicit, verified deployment may start the exact images without a host build. |
 | DEP-02 | Migrate fresh databases, insert a synthetic account, role and order, repeat, then try an incompatible copy. | No automatic users. Data survives the repeat. Incompatible state stops safely. |
 | DEP-03 | Create an individual account privately with an explicit organization and role. Reject duplicate accounts, invalid roles and wrong passwords. Sign in after restart. Attempt public registration and anonymous and cross-organization reads. | Owner sees saved results. Unauthorized access and public registration fail. |
 | DEP-04 | Check HTTP, HTTPS, cookies, spoofed forwarding, ports and missing secrets. | HTTPS redirect, secure cookie, limited access, safe failure and redacted logs. |
