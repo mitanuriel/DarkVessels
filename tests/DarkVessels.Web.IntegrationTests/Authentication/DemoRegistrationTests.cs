@@ -360,7 +360,7 @@ public sealed class DemoRegistrationTests(DarkVesselsWebFactory factory) : IClas
             }));
     }
 
-    private static async Task<HttpResponseMessage> SignInAsync(
+    internal static async Task<HttpResponseMessage> SignInAsync(
         HttpClient client,
         string userId,
         string password)

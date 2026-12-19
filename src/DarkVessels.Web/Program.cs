@@ -22,7 +22,29 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
+if (args is ["--migrate-identity"])
+{
+    Environment.ExitCode = await IdentityMaintenance.RunAsync(
+        Environment.GetEnvironmentVariable("ConnectionStrings__Identity"), Console.Error);
+    return;
+}
+
+if (args is ["--create-account", var name, var organisation, var role] && Console.IsInputRedirected)
+{
+    Environment.ExitCode = await AccountProvisioning.RunAsync(
+        Environment.GetEnvironmentVariable("ConnectionStrings__Identity"), name, organisation, role, Console.In, Console.Error);
+    return;
+}
+
+if (args.Any(arg => arg is "--create-account" or "--migrate-identity"))
+{
+    await Console.Error.WriteLineAsync("Invalid maintenance arguments or missing private input.");
+    Environment.ExitCode = 2;
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
+var deployed = DarkVessels.Web.DeploymentProfile.Configure(builder);
 
 var identityConnectionString = builder.Configuration.GetConnectionString("Identity")
     ?? throw new InvalidOperationException("ConnectionStrings:Identity must be configured.");
@@ -97,7 +119,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
     options.Cookie.SameSite = SameSiteMode.Lax;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.Cookie.SecurePolicy = deployed ? CookieSecurePolicy.Always : CookieSecurePolicy.SameAsRequest;
 });
 builder.Services.AddSingleton<FixtureUserCatalog>();
 builder.Services.AddSingleton(TimeProvider.System);
@@ -173,6 +195,11 @@ if (builder.Configuration.GetValue<bool>("FixtureIdentity:SeedEnabled"))
     await using var scope = app.Services.CreateAsyncScope();
     var fixtureSeeder = scope.ServiceProvider.GetRequiredService<FixtureIdentitySeeder>();
     await fixtureSeeder.SeedAsync();
+}
+
+if (deployed)
+{
+    app.UseForwardedHeaders();
 }
 
 app.UseStaticFiles();

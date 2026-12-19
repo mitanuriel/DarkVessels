@@ -93,3 +93,9 @@ The final thesis/report will be drafted from the logbook and evidence index afte
 ## Saved image controls
 
 [Change 006](../../specs/changes/006-scene-viewer-controls/specs.md) · [Drag, resize, recenter and reset checks](logbook.md#saved-image-controls-verification) using two saved orders without new acquisitions.
+
+### DEV-11 · Local preparation, 19 December 2026
+
+[Deployment readiness and Identity baseline](../deployment/readiness.md) · [Local test results and limitations](logbook.md#19-december-2026--dev-11-local-deployment-preparation). Predeployment evidence only.
+
+[Production profile and Identity maintenance](../deployment/production.md) · [DEP-02/03/04 evidence and limits](logbook.md#dev-11--production-profile-and-identity-maintenance)

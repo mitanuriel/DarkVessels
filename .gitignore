@@ -24,3 +24,5 @@ data/
 tmp/
 artifacts/
 .dotnet-cli/
+
+!.env.production.example
