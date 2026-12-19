@@ -3455,3 +3455,5 @@ Baseline develop `42fbf34`. [Readiness and verification steps](../deployment/rea
 ### Change 007 · Draft review, 19 December 2026
 
 [Specification](../../specs/changes/007-exam-deployment/specs.md) · [Plan](../../specs/changes/007-exam-deployment/plan.md) · [Tasks](../../specs/changes/007-exam-deployment/tasks.md). The initial model test and migration draft preceded this specification. Owner review and production wiring are pending. The separate deployment branch integrated develop 38367ce. Release build, format and 549 offline tests passed again at c3c9b8c. No deployment claim.
+
+At 50a8df6 hosted CI and passive dynamic analysis passed. SonarCloud reported 0% new-code coverage against an 80% threshold. Added an offline PostgreSQL SQL-generation test for the seven Identity tables, required organization/display fields, absence of account insertion and reverse migration. Both focused Identity tests passed with OpenCover and targeted format verification. No rollback SQL was executed. Check [PR #86](https://github.com/mitanuriel/DarkVessels/pull/86/checks) for the current gate.
