@@ -89,3 +89,7 @@ The final thesis/report will be drafted from the logbook and evidence index afte
 ## Sentinel-2 optical previews
 
 [Change 005](../../specs/changes/005-sentinel-2-preview/specs.md) · [Offline verification, PostGIS limits and browser observations](logbook.md#sentinel-2-offline-verification). No live optical acquisition.
+
+## Saved image controls
+
+[Change 006](../../specs/changes/006-scene-viewer-controls/specs.md) · [Drag, resize, recenter and reset checks](logbook.md#saved-image-controls-verification) using two saved orders without new acquisitions.
