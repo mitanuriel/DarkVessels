@@ -607,3 +607,17 @@ With the image loaded, zoom to 4×, pan, recenter at 4× and return to fit. Chec
 
 - **AT-VIEW-03** · At fit, check that Recenter and Reset view are disabled. Zoom to 2×. Only Reset view becomes available of those two buttons. Drag left and up. Recenter becomes available. Release outside the frame and move back without dragging. Recenter restores the middle at 2× and disables itself. At 4× repeat with the arrow keys and a touch swipe. Reset view restores the complete 1× image.
 - **AT-VIEW-04** · Resize while centred and after panning. Verify the same image point remains at the centre to within one CSS pixel at the new size. Check narrow layouts, cancelled drags, keyboard controls, opening without scripts and automatic completion. All controls operate locally. Downloaded bytes match the saved PNG.
+
+## Exam deployment — change 007
+
+[Draft 007](../changes/007-exam-deployment/specs.md) expands DV-DEP-01 for QR-13 and QR-16. The numbered cases correspond to the seven criteria. Remote evidence remains open.
+
+| Case | Exercise | Expected evidence |
+| --- | --- | --- |
+| DEP-01 | Deploy a tested release on a clean host, then try a failed gate or missing digest. | Exact images start without a host build. An invalid release never replaces the working stack. |
+| DEP-02 | Migrate fresh databases, insert a synthetic account, role and order, repeat, then try an incompatible copy. | No automatic users. Data survives the repeat. Incompatible state stops safely. |
+| DEP-03 | Sign in as an approved user. Attempt registration and anonymous and cross-organization reads. | Owner sees saved results. Unauthorized access and public registration fail. |
+| DEP-04 | Check HTTP, HTTPS, cookies, spoofed forwarding, ports and missing secrets. | HTTPS redirect, secure cookie, limited access, safe failure and redacted logs. |
+| DEP-05 | Complete a fixture order. Stop the worker beyond the heartbeat limit, interrupt database access, recover and restart. | Readiness fails on each fault. Recovery restores readiness and access to the same order. |
+| DEP-06 | Restore isolated backups, simulate an unsuccessful upgrade and recover. | Compatible versions and keys, verified user access and saved result, measured recovery time. |
+| DEP-07 | Review the report evidence against the deployed release. | Each check names its environment, revision, outcome and limitations without secrets. |
