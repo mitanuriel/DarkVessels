@@ -5,6 +5,10 @@
 
 **Related documents:** [evidence logbook](logbook.md) · [product specification](../../specs/active/specs.md) · [technical plan](../../specs/active/plan.md) · [task backlog](../../specs/active/tasks.md)
 
+## Copernicus area of interest
+
+[Aarhus measurements and limitations](aarhus-aoi.md) · [Offline coordinate boundary tests](logbook.md#copernicus-coordinate-boundaries)
+
 ## Evidence map
 
 | Thesis/report theme | Working question | Evidence to collect | Current log/artifact references |
