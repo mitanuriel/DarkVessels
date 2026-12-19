@@ -1,7 +1,7 @@
 # 007 — Reproducible deployment of Dark Vessels
 
 Created: 2026-12-19
-Status: Draft
+Status: Approved
 Trace: DEV-11, QR-13, QR-16, DV-DEP-01
 
 ## Purpose

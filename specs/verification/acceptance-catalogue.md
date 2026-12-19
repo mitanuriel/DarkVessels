@@ -610,7 +610,7 @@ With the image loaded, zoom to 4×, pan, recenter at 4× and return to fit. Chec
 
 ## Deployment — change 007
 
-[Draft 007](../changes/007-deployment/specs.md) expands DV-DEP-01 for QR-13 and QR-16. The numbered cases correspond to the seven criteria. Remote evidence remains open.
+[Change 007](../changes/007-deployment/specs.md) expands DV-DEP-01 for QR-13 and QR-16. The numbered cases correspond to the seven criteria. Remote evidence remains open.
 
 | Case | Exercise | Expected evidence |
 | --- | --- | --- |
