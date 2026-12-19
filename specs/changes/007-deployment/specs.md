@@ -22,7 +22,9 @@ payments are outside this change.
 
 1. Reproducible release. A second operator can follow the documented steps on
    a clean host, identify the exact tested images and start the application
-   without building source on the VM. A failed check blocks release.
+   without building source on the VM. One manually triggered workflow handles
+   private delivery and optional deployment. Publishing alone never accesses
+   production credentials. A failed check or push blocks deployment.
 
 2. Database initialization. An explicit maintenance step prepares the
    operational and Identity schemas on fresh storage. Running it twice

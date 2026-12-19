@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 case "${1:-}" in
+    inputs)
+        [[ $# == 5 && $2 =~ ^[0-9a-f]{40}$ && $2 == "$3" ]] || exit 2
+        case "$4" in
+            true) [[ $5 =~ ^(INITIAL|[a-f0-9]{64})$ ]] || exit 2 ;;
+            false) [[ -z $5 ]] || exit 2 ;;
+            *) exit 2 ;;
+        esac
+        ;;
     manifest)
         [[ $# == 3 && $2 =~ ^[0-9a-f]{40}$ && -f $3 ]] || exit 2
         # Treat the artifact as data. Never source or eval a downloaded file.
