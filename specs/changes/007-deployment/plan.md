@@ -16,6 +16,12 @@ Extend [DEV-11](../../active/tasks.md) and [the technical plan](../../active/pla
 
 ## Open decisions
 
-Publish to private GHCR by explicit dispatch and deploy separately over restricted SSH. The operator pulls encrypted backups to a Mac before each update and on demand. No recurring schedule is configured. See the [operator runbook](../../../docs/deployment/release.md).
+Use one manually dispatched CD workflow with separate registry and production jobs.
+Require the approved main revision, six successful checks and immutable GHCR references.
+Default to delivery only. Enable the dependent deployment job only on explicit request
+with a backup receipt or INITIAL. A trusted operator may transfer the verified manifest
+from the Mac through the same restricted SSH gateway while hosted SSH is unavailable.
+For an IP-only preview, use the configured host as Caddy’s default TLS server name.
+Public DNS and trusted HTTPS verification remain independent acceptance steps. The operator pulls encrypted backups to a Mac before each update and on demand. No recurring schedule is configured. See the [operator runbook](../../../docs/deployment/release.md).
 
 Confirm the hostname, restricted runner route, retention period and acceptable recovery time. Verify availability and cost before provisioning. A separate live-provider approval and test plan are needed for live data. The [runtime guide](../../../docs/architecture/containerized-runtime.md) and [PostGIS runbook](../../../docs/testing/postgis-integration.md) remain the sources for current local procedures.

@@ -1,3 +1,8 @@
+{
+	# A client connecting by IP can omit the TLS server name.
+	default_sni {$DV_HOST}
+}
+
 {$DV_HOST} {
 	reverse_proxy web:8080
 }

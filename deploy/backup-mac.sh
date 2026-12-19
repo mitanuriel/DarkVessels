@@ -17,5 +17,5 @@ file="$3/darkvessels-$(date -u +%Y%m%dT%H%M%SZ)-$receipt.tar.gpg"
 mv "$work/data.gpg" "$file"
 printf 'Verified encrypted backup %s\nSHA-256 %s\n' "$file" "$receipt"
 if [[ $2 == prepare ]]; then
-    echo "Writes remain paused. Supply this checksum to Deploy approved release or run ssh $1 resume."
+    echo "Writes remain paused. Supply this checksum to the CD workflow or run ssh $1 resume."
 fi
