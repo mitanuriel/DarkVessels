@@ -11,10 +11,7 @@ using DarkVessels.Infrastructure.Operations;
 namespace DarkVessels.Infrastructure.Providers;
 
 /// <summary>
-/// Bounded Sentinel Hub OAuth, Sentinel-1 catalogue, and rendered-preview
-/// adapter. The adapter is intentionally not registered in Web or Worker
-/// composition yet: provenance persistence and the live customer flow remain
-/// a separate implementation boundary.
+/// Bounded Sentinel Hub catalogue and rendered previews for radar and optical orders.
 /// </summary>
 public sealed class CopernicusDataProvider : IInvestigationDataProvider
 {
@@ -26,6 +23,11 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
     private const int MaximumSourceIdentifierLength = 256;
     private const int PreviewDimensionPixels = 256;
     private const string SentinelOneCollection = "sentinel-1-grd";
+    private const string SentinelTwoCollection = "sentinel-2-l2a";
+
+    private static string CatalogCollection(string collection) =>
+        collection == "sentinel-2" ? SentinelTwoCollection : SentinelOneCollection;
+
     private const string PreviewContentType = "image/png";
     private const string ProcessArchiveContentType = "application/x-tar";
     private const string PreviewReferencePrefix = "preview://v1/";
@@ -37,7 +39,45 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
         "https://sh.dataspace.copernicus.eu/catalog/v1/search");
     private static readonly Uri ProcessEndpoint = new(
         "https://sh.dataspace.copernicus.eu/process/v1");
-    private static readonly JsonSerializerOptions RequestJsonOptions = new(JsonSerializerDefaults.Web);
+    private static readonly JsonSerializerOptions RequestJsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull
+    };
+    private const string OpticalEvalscript = """
+        //VERSION=3
+        const selected = __PRODUCT__;
+        function setup() {
+          return {
+            input: [{ bands: ["B04", "B03", "B02", "dataMask"] }],
+            mosaicking: Mosaicking.TILE,
+            output: { id: "default", bands: 4 }
+          };
+        }
+
+        let hasValidData = false;
+
+        function matches(tile) {
+          return (tile.sentinel2ProductId || "").replace(/\.SAFE$/, "") === selected;
+        }
+
+        function evaluatePixel(samples, scenes) {
+          const index = scenes.tiles.findIndex(matches);
+          const pixel = samples[index];
+          if (!pixel || pixel.dataMask !== 1) return [0, 0, 0, 0];
+          hasValidData = true;
+          return [pixel.B04 * 2.5, pixel.B03 * 2.5, pixel.B02 * 2.5, 1];
+        }
+
+        function updateOutputMetadata(scenes, inputMetadata, outputMetadata) {
+          const tiles = scenes.tiles.filter(matches);
+          const products = (tiles.length ? tiles : scenes.tiles).map(tile => ({
+            sourceIdentifier: tile.sentinel2ProductId,
+            acquiredAtUtc: tile.date
+          }));
+          outputMetadata.userData = { products, hasValidData };
+        }
+        """;
+
     private const string PreviewEvalscript = """
         //VERSION=3
         function setup() {
@@ -311,7 +351,7 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
                 stored.PreviewReference,
                 stored.ContentType,
                 stored.ByteCount,
-                ProviderAcquisitionSucceeded.SafeSentinelOneProcessingSummary);
+                ProviderAcquisitionSucceeded.SummaryFor(request.Offer.Collection));
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -399,7 +439,7 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
             .ToArray();
         var payload = new
         {
-            collections = new[] { SentinelOneCollection },
+            collections = new[] { CatalogCollection(request.Collection) },
             datetime = string.Create(
                 CultureInfo.InvariantCulture,
                 $"{request.DateRange.Start:yyyy-MM-dd}T00:00:00Z/{request.DateRange.End:yyyy-MM-dd}T23:59:59.9999999Z"),
@@ -408,11 +448,13 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
                 type = "Polygon",
                 coordinates = new[] { ring }
             },
-            filter = "sar:instrument_mode='IW' and s1:polarization='DV' and s1:resolution='HIGH'",
+            filter = request.Collection == "sentinel-2" ? null : "sar:instrument_mode='IW' and s1:polarization='DV' and s1:resolution='HIGH'",
             limit = request.Bounds.MaximumOffersPerSelection,
             fields = new
             {
-                include = new[]
+                include = request.Collection == "sentinel-2"
+                    ? new[] { "type", "id", "collection", "bbox", "properties.datetime", "properties.eo:cloud_cover" }
+                    : new[]
                 {
                     "type",
                     "id",
@@ -455,7 +497,9 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
         var ring = positions
             .Select(position => new[] { position.Longitude, position.Latitude })
             .ToArray();
-        var acquiredDate = DateOnly.FromDateTime(request.Offer.AcquiredAtUtc.UtcDateTime);
+        var optical = request.Offer.Collection == "sentinel-2";
+        var instant = request.Offer.AcquiredAtUtc;
+        var acquiredDate = DateOnly.FromDateTime(instant.UtcDateTime);
         var payload = new
         {
             input = new
@@ -479,9 +523,21 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
                         crs = "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
                     }
                 },
-                data = new[]
+                data = new object[]
                 {
-                    new
+                    optical ? new
+                    {
+                        type = SentinelTwoCollection,
+                        dataFilter = new
+                        {
+                            timeRange = new
+                            {
+                                from = instant.AddSeconds(-1).UtcDateTime,
+                                to = instant.AddSeconds(1).UtcDateTime
+                            },
+                            mosaickingOrder = "mostRecent"
+                        }
+                    } : new
                     {
                         type = SentinelOneCollection,
                         dataFilter = new
@@ -527,7 +583,10 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
                     }
                 }
             },
-            evalscript = PreviewEvalscript
+            evalscript = optical
+                ? OpticalEvalscript.Replace("__PRODUCT__", JsonSerializer.Serialize(
+                    OpticalProductKey(request.Offer.SourceIdentifier)), StringComparison.Ordinal)
+                : PreviewEvalscript
         };
 
         var payloadBytes = JsonSerializer.SerializeToUtf8Bytes(payload, RequestJsonOptions);
@@ -553,7 +612,8 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
         var sourceIdentifier = request.Offer.SourceIdentifier;
         var acquiredDate = DateOnly.FromDateTime(request.Offer.AcquiredAtUtc.UtcDateTime);
         var spatialContext = request.Offer.SpatialContext;
-        if (sourceIdentifier.Length > MaximumSourceIdentifierLength ||
+        if ((request.Offer.Collection == "sentinel-2" && !IsOpticalProduct(sourceIdentifier)) ||
+            sourceIdentifier.Length > MaximumSourceIdentifierLength ||
             !IsSafeSourceIdentifier(sourceIdentifier) ||
             acquiredDate < request.DateRange.Start ||
             acquiredDate > request.DateRange.End ||
@@ -707,10 +767,10 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
         offer = null;
         if (feature.ValueKind != JsonValueKind.Object ||
             !HasStringValue(feature, "type", "Feature") ||
-            !HasStringValue(feature, "collection", SentinelOneCollection) ||
+            !HasStringValue(feature, "collection", CatalogCollection(request.Collection)) ||
             !feature.TryGetProperty("id", out var idElement) ||
             idElement.ValueKind != JsonValueKind.String ||
-            !HasExpectedSentinelOneMode(feature))
+            (request.Collection == "sentinel-1" && !HasExpectedSentinelOneMode(feature)))
         {
             return false;
         }
@@ -731,12 +791,44 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
             return false;
         }
 
+        double? cloud = null;
+        if (request.Collection == "sentinel-2" &&
+            (!IsOpticalProduct(sourceIdentifier) || !TryReadCloud(feature.GetProperty("properties"), out cloud)))
+        {
+            return false;
+        }
+
         offer = new ProviderOffer(
-            CreateOfferId(sourceIdentifier),
-            "sentinel-1",
+            CreateOfferId(sourceIdentifier, request.Collection, acquiredAtUtc),
+            request.Collection,
             sourceIdentifier,
             acquiredAtUtc,
-            spatialContext!);
+            spatialContext!,
+            cloud);
+        return true;
+    }
+
+    internal static string OpticalProductKey(string id) =>
+        id.EndsWith(".SAFE", StringComparison.Ordinal) ? id[..^5] : id;
+
+    private static bool IsOpticalProduct(string id) =>
+        id.StartsWith("S2", StringComparison.Ordinal) && id.Contains("_MSIL2A_", StringComparison.Ordinal);
+
+    private static bool TryReadCloud(JsonElement properties, out double? cloud)
+    {
+        cloud = null;
+        if (!properties.TryGetProperty("eo:cloud_cover", out var value) || value.ValueKind == JsonValueKind.Null)
+        {
+            return true;
+        }
+
+        if (value.ValueKind != JsonValueKind.Number || !value.TryGetDouble(out var number) ||
+            !double.IsFinite(number) || number is < 0 or > 100)
+        {
+            return false;
+        }
+
+        cloud = number;
         return true;
     }
 
@@ -824,8 +916,14 @@ public sealed class CopernicusDataProvider : IInvestigationDataProvider
             acquiredAtUtc.Offset == TimeSpan.Zero;
     }
 
-    private static string CreateOfferId(string sourceIdentifier)
+    private static string CreateOfferId(string sourceIdentifier, string collection, DateTimeOffset acquiredAtUtc)
     {
+        if (collection == "sentinel-2")
+        {
+            var key = FormattableString.Invariant($"{sourceIdentifier}|{acquiredAtUtc:O}");
+            return "cdse-s2-" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
+        }
+
         var hash = SHA256.HashData(Encoding.UTF8.GetBytes(sourceIdentifier));
         return $"cdse-s1-{Convert.ToHexString(hash).ToLowerInvariant()}";
     }

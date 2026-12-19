@@ -220,14 +220,14 @@ public sealed class GuardedLiveDataProviderTests
     }
 
     [Fact]
-    public void CreateSearchRequest_WhenCollectionIsNotSentinelOne_RejectsTheDeferredLiveScope()
+    public void CreateSearchRequest_WhenCollectionIsUnsupported_RejectsBeforeSearch()
     {
         var dates = CreateDateRange();
 
         Assert.Throws<ArgumentException>(() => new ProviderOfferSearchRequest(
             CreateAreaOfInterest(),
             dates,
-            "sentinel-2",
+            "sentinel-3",
             CreateBounds()));
     }
 

@@ -69,6 +69,8 @@ public sealed class DataSelectionDbContext(DbContextOptions<DataSelectionDbConte
             .HasColumnName("selected_offer_id")
             .HasMaxLength(128)
             .IsRequired();
+        selectedOffer.Property(snapshot => snapshot.TileCloudPercent)
+            .HasColumnName("selected_offer_tile_cloud_percent");
         selectedOffer.Property(snapshot => snapshot.Collection)
             .HasColumnName("selected_offer_collection")
             .HasMaxLength(32)

@@ -1,10 +1,11 @@
 @using System.Globalization
-@model (Guid OrderId, DateTimeOffset Acquired, int Bytes, double? Latitude, double? Longitude)
+@model (Guid OrderId, DateTimeOffset Acquired, int Bytes, double? Latitude, double? Longitude, bool Optical, double? Cloud)
 @{
+    var sensor = Model.Optical ? "Sentinel-2 L2A · True colour" : "Sentinel-1 GRD";
     var utc = Model.Acquired.ToUniversalTime();
 }
 <figure class="scene">
-    <p class="scene-source">DarkVessels / Sentinel-1 GRD · Saved preview</p>
+    <p class="scene-source">DarkVessels / @sensor · Saved preview</p>
     <h2>
         @if (Model.Latitude is double lat && Model.Longitude is double lon)
         {
@@ -12,13 +13,17 @@
         }
         else
         {
-            @:Selected radar scene
+            @:Selected scene
         }
     </h2>
-    <p>One radar scene · @utc.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture) · 256 × 256 pixels · @Model.Bytes bytes</p>
-    <div id="scene-frame" tabindex="0" role="region" aria-label="Radar preview. When enlarged, pan with arrow keys or scroll.">
+    @if (Model.Optical)
+    {
+        <partial name="_TileCloud" model="Model.Cloud" />
+    }
+    <p>One @(Model.Optical ? "optical" : "radar") scene · @utc.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture) · 256 × 256 pixels · @Model.Bytes bytes</p>
+    <div id="scene-frame" tabindex="0" role="region" aria-label="Scene preview. When enlarged, pan with arrow keys or scroll.">
         <img id="result-preview" width="256" height="256" src="/results/@Model.OrderId/preview"
-             alt="Copernicus Sentinel-1 radar preview of the selected area" />
+             alt="Copernicus @(Model.Optical ? "Sentinel-2 true-colour" : "Sentinel-1 radar") preview of the selected area" />
     </div>
     <div id="scene-controls" hidden>
         <button type="button" id="scene-out">Zoom out</button>
@@ -27,7 +32,7 @@
         <button type="button" id="scene-center">Recenter</button>
         <small>Scroll, swipe or use arrow keys to pan. Zoom enlarges the saved pixels.</small>
     </div>
-    <figcaption>Contains modified Copernicus Sentinel data (@utc.Year). Brightness represents radar backscatter.
+    <figcaption>Contains modified Copernicus Sentinel data (@utc.Year). @(Model.Optical ? "Visible red, green and blue bands." : "Brightness represents radar backscatter.")
         No vessel detection was performed.</figcaption>
     <p>
         <a href="/results/@Model.OrderId/preview" target="_blank" rel="noopener">View full preview</a>

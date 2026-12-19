@@ -2,7 +2,7 @@
 
 **Repository name:** `DarkVessels`\
 **Project description:** Maritime data-ordering and acquisition demonstration platform\
-**Status:** Validated baseline v1.4 — live preview checkout approved 18 December 2026\
+**Status:** Validated baseline v1.5 — optical previews approved 19 December 2026\
 **Purpose:** Define the validated product behaviour, scope, user stories, functional requirements, and acceptance criteria.
 
 **Related documents:** [technical plan](plan.md) · [task backlog](tasks.md) · [map-first web experience](map-first-web-experience.md)
@@ -25,7 +25,7 @@ It recreates the **technical principles** of a distributed maritime monitoring w
 The platform has two data modes. The enabled mode is an environment/operator policy, not a normal end-user security control:
 
 1. **Fixture mode** provides deterministic local data for development, TDD, CI, and reproducible demonstrations.
-2. **Live Copernicus mode** searches Sentinel-1 GRD scenes through a bounded server-side integration. After simulated checkout, the Worker requests a rendered PNG for the confirmed scene and stored selection. Live Sentinel-2 acquisition remains outside the approved scope.
+2. **Live Copernicus mode** searches one enabled collection per selection (Sentinel-1 GRD radar by default or Sentinel-2 L2A true colour) through a bounded server-side integration. After simulated checkout, the Worker requests a rendered PNG for the confirmed scene and stored selection. Apply [change 005](../changes/005-sentinel-2-preview/specs.md) for optical selection, tile cloud context, provenance and download behaviour.
 
 ## 2. Scope and boundaries
 
@@ -131,7 +131,7 @@ As an end user, I want to buy available satellite data for a place I marked on t
 4. Given no eligible offer exists, when the user enters the Available data fallback, then the platform clearly explains that no data is available and does not create an order or job.
 5. Given the user abandons or leaves Purchase data before confirmation, when the user returns to the new request map, then no order is placed and no fulfilment job is queued.
 6. Given an order has been placed, when the owner views it, then the platform shows the associated investigation's fulfilment status and final outcome.
-7. Given a live offer, show the selected Sentinel-1 scene and the expected PNG preview before confirmation. Payment remains simulated. No image downloads automatically.
+7. Given a live offer, show the selected radar or optical scene and the expected PNG preview before confirmation. Payment remains simulated. No image downloads automatically.
 
 ### Epic A — Create an investigation
 
@@ -191,7 +191,7 @@ As an organisation analyst/buyer, I want a confirmed order to retrieve real Cope
 3. Given the source returns no matching product, when the job ends, then the investigation reaches `no_data` and makes clear that no matching result was found.
 4. Given the source is unavailable, rejects a request, or times out, when the job ends, then the investigation reaches a meaningful terminal failure state with a safe, actionable explanation; credentials and tokens are not exposed.
 5. Given live mode is disabled by the active source policy, when a live request is attempted, then the platform does not contact Copernicus and reports that live acquisition is unavailable.
-6. Given a confirmed live Sentinel-1 order, when the Worker runs, use the stored geometry, dates and selected product. Publish only validated imagery with matching provenance and usable pixels. Never substitute fixture data.
+6. Given a confirmed live Sentinel-1 or Sentinel-2 order, when the Worker runs, use the stored geometry, dates and selected product. Publish only validated imagery with matching provenance and usable pixels. Never substitute fixture data.
 
 #### US-05 — Track investigation progress (P0)
 
@@ -380,3 +380,5 @@ On 13 November 2026, the project owner authorised one bounded Sentinel-1 rendere
 Technical decisions are maintained in [plan.md](plan.md); delivery work is maintained in [tasks.md](tasks.md). Neither document may expand this validated scope without an explicit change here.
 
 On 18 December 2026 the owner approved [change 002](../changes/002-live-preview-checkout/specs.md). This extends the November decision to customer live Sentinel-1 orders and on-demand download of the rendered PNG only. The remaining exclusions stand. The acceptance examples in change 002 apply to this baseline.
+
+On 19 December 2026 the owner approved [change 005](../changes/005-sentinel-2-preview/specs.md). Its seven criteria extend US-00/01/02/03/04/05/07/11/12/15 and supersede the live Sentinel-2 exclusion. Fixture multi-selection remains available.

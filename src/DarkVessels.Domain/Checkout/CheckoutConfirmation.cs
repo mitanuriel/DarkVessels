@@ -95,7 +95,8 @@ public sealed record SelectedOfferSnapshot
         string SourceIdentifier,
         OfferSpatialContext SpatialContext,
         SimulatedQuote SimulatedQuote,
-        string? FixtureOutcomeId)
+        string? FixtureOutcomeId,
+        double? TileCloudPercent = null)
     {
         if (!string.Equals(SourceMode, FixtureSourceMode, StringComparison.Ordinal) &&
             !string.Equals(SourceMode, LiveSourceMode, StringComparison.Ordinal))
@@ -129,6 +130,7 @@ public sealed record SelectedOfferSnapshot
         this.SpatialContext = SpatialContext;
         this.SimulatedQuote = SimulatedQuote;
         this.FixtureOutcomeId = FixtureOutcomeId;
+        this.TileCloudPercent = TileCloudPercent;
     }
 
     public string SourceMode { get; private set; } = string.Empty;
@@ -146,6 +148,8 @@ public sealed record SelectedOfferSnapshot
     public SimulatedQuote SimulatedQuote { get; private set; } = null!;
 
     public string? FixtureOutcomeId { get; private set; }
+
+    public double? TileCloudPercent { get; private set; }
 }
 
 /// <summary>

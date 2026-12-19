@@ -11,7 +11,16 @@
     <h2 id="purchase-data-heading">Confirm purchase</h2>
     @if (Model.Selection!.SourceMode == "live")
     {
-        <p>Copernicus Sentinel-1 radar imagery · Simulated purchase. No real payment is taken.
+        @if (Model.Offer!.Collection == "sentinel-2")
+        {
+            <p>Copernicus Sentinel-2 L2A · True colour</p>
+            <partial name="_TileCloud" model="Model.Offer.TileCloudPercent" />
+        }
+        else
+        {
+            <p>Copernicus Sentinel-1 radar imagery</p>
+        }
+        <p>Simulated purchase. No real payment is taken.
             When processing succeeds, you can view and download a 256 × 256 PNG on your order page.</p>
     }
     else

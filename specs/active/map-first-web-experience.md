@@ -171,3 +171,7 @@ The following scenarios now have partial local contract evidence; fixture-browse
 ## [Two-click selection](../changes/003-rectangle-selection/specs.md)
 
 Start in Polygon. Rectangle offers Keep square by default. Show a fixed first corner, pointer preview and visible second-tap instructions. Dock completed rectangle actions away from the outline. Require cancel or removal before switching tools. Preserve the labelled alternative and explicit review.
+
+## Live collection choice
+
+[Change 005](../changes/005-sentinel-2-preview/specs.md) adds one keyboard-operable live choice, radar by default or true colour when enabled. Switching preserves the map draft and dates. Show cloud context on optical offers, checkout and saved previews.

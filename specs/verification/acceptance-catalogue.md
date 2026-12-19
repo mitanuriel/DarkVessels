@@ -587,3 +587,16 @@ Given an authorised stored live preview, both pages show bounds centre when avai
 ### AT-VIEW-02 — Inspect locally
 
 With the image loaded, zoom to 4×, pan, recenter at 4× and return to fit. Check limits, keyboard and touch. Observe no new request. Without scripts retain image and links.
+
+## Sentinel-2 preview scenarios — change 005
+
+[Approved specification](../changes/005-sentinel-2-preview/specs.md). Use deterministic synthetic inputs for all scenarios.
+
+| ID | Given and action | Observable outcome |
+| --- | --- | --- |
+| AT-S2-01 | In a controlled live-mode test host, switch from Radar to True colour after drawing a rectangle. Repeat with keyboard GeoJSON. Submit both collections, a disabled collection or an oversized area. | Area and dates survive switching. No search until explicit submission. Invalid posts create no selection, search, order or job. Existing two-collection fixture case still works offline. |
+| AT-S2-02 | Request optical offers for 9 September through 9 October 2024. Return five synthetic tiles with cloud estimates 0%, 15%, 100%, unknown and 52%. Repeat with empty results and a timeout. | Bounded optical-only request. Preserve order and unknown values. Explain tile uncertainty. Five offers, then no checkout for empty results, then a distinct safe error. No fallback search. |
+| AT-S2-03 | Alter the collection or scene between review and confirmation. Then confirm a fresh valid offer twice. | Reject the changed offer without writes. Valid replay returns one order, one investigation and immutable scene details including cloud context. |
+| AT-S2-04 | Give the Worker a known RGB patch, one uncovered pixel and an opaque cloudy pixel. Repeat with an entirely empty mask, wrong ID, wrong acquisition time, mixed contributors, invalid PNG or excessive bytes. | Red and blue remain distinct and in the right order. Gaps are transparent. Cloud alone does not erase pixels. Empty coverage yields NoData. Invalid cases fail with no published image. |
+| AT-S2-05 | Follow a synthetic optical order through automatic completion. Restart and reopen it. Inspect the result, zoom, recenter and download twice. Repeat with scripts disabled and a historical radar order. | Sensor labels and UTC survive reopening. Original PNG bytes match on every read. No provider traffic during review. Control checks apply with scripts, image and links work without them. Radar retains its own wording. |
+| AT-S2-06 | Request each protected route as owner, another Buyer, same-organisation Analyst, outside Analyst, Operator and anonymous visitor. | Only owner and same-organisation Analyst receive customer content. Denials disclose no image, metadata or storage location. |

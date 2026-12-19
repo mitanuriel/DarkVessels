@@ -251,7 +251,7 @@
             status.textContent = points.length === 0
                 ? "Use the map to add at least three points, or open the alternative area input."
                 : `Add ${remaining} more ${unit} to draw an area.`;
-            requestReadiness.textContent = demoSelectionButton ? "Select an area, dates, and a collection to purchase data. You can also load a known fixture example to explore the complete purchase flow." : "Select an area, dates, and Sentinel-1 to purchase data.";
+            requestReadiness.textContent = demoSelectionButton ? "Select an area, dates, and a collection to purchase data. You can also load a known fixture example to explore the complete purchase flow." : "Select an area, dates, and a collection to purchase data.";
             return;
         }
 

@@ -23,16 +23,17 @@
 }
 else
 {
-    <p id="result-live-preview-notice">This is a live Sentinel-1 preview; no vessel-detection analysis has been performed.</p>
+    <p id="result-live-preview-notice">This is a live Copernicus preview. No vessel-detection analysis has been performed.</p>
 }
 
 @if (!Model.Result.IsFixture && Model.PreviewBytes is int size)
 {
+    var optical = Model.Result.Collection == "sentinel-2";
     var box = Model.Result.AoiBounds;
     var latitude = (box?.MinimumLatitude + box?.MaximumLatitude) / 2;
     var longitude = (box?.MinimumLongitude + box?.MaximumLongitude) / 2;
     var orderId = Guid.Parse(RouteData.Values["orderId"]!.ToString()!);
-    <partial name="_LivePreview" model="(orderId, Model.Result.AcquiredAtUtc, size, latitude, longitude)" />
+    <partial name="_LivePreview" model="(orderId, Model.Result.AcquiredAtUtc, size, latitude, longitude, optical, Model.Result.TileCloudPercent)" />
 }
 else
 {
@@ -42,7 +43,7 @@ else
         {
             <img id="result-preview"
                  src="/results/@RouteData.Values["orderId"]/preview"
-                 alt="@(Model.Result.IsFixture ? "Simulated fixture preview; not a vessel-detection result" : "Live Sentinel-1 preview; not a vessel-detection result")" />
+                 alt="Simulated fixture preview; not a vessel-detection result" />
         }
         else
         {

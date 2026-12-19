@@ -42,7 +42,7 @@ These values are deliberately small and configurable. They were approved at Gate
 - User-facing dates are inclusive `DateOnly` values. A valid range has `end >= start`; its inclusive length must be no more than `MaxDateRangeDays`.
 - The provider adapter later converts that range to the precise source-query interval required by the provider. Domain tests never depend on a provider-specific date format.
 - A selection may request Sentinel-1, Sentinel-2, or both. Each offer and each resulting order represents one source collection and one selected offer.
-- Fixture mode supports both collections. The controlled live implementation begins with Sentinel-1; Sentinel-2 live work remains conditional on schedule.
+- Fixture mode supports both collections. The live flow accepts one enabled collection per search under change 005.
 
 ## Fixture identities and ownership
 

@@ -26,6 +26,7 @@ public sealed class OperationalSchemaMigrationTests
         "20261117111536_AddOperationalLifecycleMeasurements";
     private const string BoundedLiveRetriesMigration =
         "20261117171130_AddBoundedLiveRetries";
+    private const string TileCloudMigration = "20261219114215_AddSelectedTileCloud";
     private const string PreviewTemporaryFileCleanupAuditsMigration =
         "20261117173505_AddPreviewTemporaryFileCleanupAudits";
 
@@ -40,7 +41,7 @@ public sealed class OperationalSchemaMigrationTests
             await database.Database.MigrateAsync();
 
             Assert.Equal(
-                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration, BoundedLiveRetriesMigration, PreviewTemporaryFileCleanupAuditsMigration],
+                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration, BoundedLiveRetriesMigration, PreviewTemporaryFileCleanupAuditsMigration, TileCloudMigration],
                 await database.Database.GetAppliedMigrationsAsync());
             Assert.Empty(await database.Database.GetPendingMigrationsAsync());
 
@@ -124,7 +125,7 @@ public sealed class OperationalSchemaMigrationTests
 
             Assert.Equal(OperationalSchemaBaselineAdoptionStatus.Adopted, adoptionStatus);
             Assert.Equal(
-                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration, BoundedLiveRetriesMigration, PreviewTemporaryFileCleanupAuditsMigration],
+                [BaselineMigration, NullableSourceFieldsMigration, PerformanceEvidenceMigration, OperationalReviewsMigration, OperationalLifecycleMeasurementsMigration, BoundedLiveRetriesMigration, PreviewTemporaryFileCleanupAuditsMigration, TileCloudMigration],
                 await database.Database.GetAppliedMigrationsAsync());
 
             database.DataSelections.Add(CreateLiveSelection());
@@ -346,6 +347,25 @@ public sealed class OperationalSchemaMigrationTests
         var investigation = await verificationDatabase.Investigations.SingleAsync();
         Assert.Equal(1, investigation.RetryCount);
         Assert.NotNull(investigation.NextAttemptAtUtc);
+    }
+
+    [OperationalMigrationPostGisFact]
+    [Trait("Category", "PostGIS")]
+    public async Task MigrateAsync_DownWhenTileCloudIsRecorded_PreservesEvenZeroPercent()
+    {
+        var options = CreateOptions();
+        await using var database = new DataSelectionDbContext(options);
+        await database.Database.EnsureDeletedAsync();
+        await database.Database.MigrateAsync();
+        database.DataSelections.Add(CreateLiveSelection());
+        database.PurchaseOrders.Add(CreateSucceededLiveOrder());
+        await database.SaveChangesAsync();
+        await database.Database.ExecuteSqlRawAsync("UPDATE purchase_orders SET selected_offer_tile_cloud_percent = 0");
+
+        var exception = await Assert.ThrowsAsync<PostgresException>(() =>
+            database.GetService<IMigrator>().MigrateAsync(PreviewTemporaryFileCleanupAuditsMigration));
+        Assert.Contains("Cannot remove recorded tile cloud", exception.MessageText, StringComparison.Ordinal);
+        Assert.Equal(0d, await database.PurchaseOrders.Select(order => order.SelectedOffer.TileCloudPercent).SingleAsync());
     }
 
     [OperationalMigrationPostGisFact]

@@ -21,6 +21,65 @@ public sealed class CopernicusProcessAcquisitionTests
     private static readonly DateTimeOffset ReferenceTime =
         new(2026, 11, 13, 10, 0, 0, TimeSpan.Zero);
 
+    [Theory]
+    [InlineData("S2B_MSIL2A_TEST.SAFE", true)]
+    [InlineData("S2B_MSIL2A_TEST", true)]
+    [InlineData("S2B_MSIL2A_OTHER.SAFE", false)]
+    public async Task OpticalPreview_RequiresSelectedProductAndUsesRgb(string returnedId, bool matches)
+    {
+        var requests = new List<CapturedRequest>();
+        var store = new RecordingPreviewStore();
+        var handler = TokenThenProcessHandler(requests,
+            _ => TarResponse(CreateProcessArchive(CreateMetadata(returnedId, AcquiredAtUtc))));
+        var offer = new ProviderOffer("test", "sentinel-2", "S2B_MSIL2A_TEST.SAFE", AcquiredAtUtc,
+            new OfferSpatialContext(10, 56, 10.01, 56.01));
+        var outcome = await CreateProvider(handler, store).AcquireAsync(CreateAcquisitionRequest(offer));
+        var body = requests[1].Body!;
+        Assert.Contains("sentinel-2-l2a", body);
+        Assert.Contains("sentinel2ProductId", body);
+        Assert.Contains("B04", body);
+        Assert.DoesNotContain("polarization", body);
+        Assert.DoesNotContain("backCoeff", body);
+        if (matches)
+        {
+            Assert.Contains("Sentinel-2", Assert.IsType<ProviderAcquisitionSucceeded>(outcome).ProcessingSummary);
+            Assert.Equal(1, store.StoreCalls);
+        }
+        else
+        {
+            Assert.Equal(DiagnosticKind.MalformedResponse, Assert.IsType<ProviderAcquisitionFailure>(outcome).Kind);
+            Assert.Equal(0, store.StoreCalls);
+        }
+    }
+
+    [Theory]
+    [InlineData("mixed")]
+    [InlineData("wrong-time")]
+    [InlineData("no-coverage")]
+    public async Task OpticalPreview_UnverifiedOrEmptyScenePublishesNothing(string scenario)
+    {
+        const string product = "S2B_MSIL2A_TEST";
+        var metadata = scenario switch
+        {
+            "mixed" => """
+                {"products":[{"sourceIdentifier":"S2B_MSIL2A_TEST","acquiredAtUtc":"2024-09-17T05:43:21Z"},
+                {"sourceIdentifier":"S2B_MSIL2A_OTHER","acquiredAtUtc":"2024-09-17T05:43:21Z"}],"hasValidData":true}
+                """,
+            "wrong-time" => CreateMetadata(product, AcquiredAtUtc.AddSeconds(1)),
+            _ => CreateMetadata(product, AcquiredAtUtc, hasValidData: false)
+        };
+        var store = new RecordingPreviewStore();
+        var provider = CreateProvider(TokenThenProcessHandler([], _ => TarResponse(CreateProcessArchive(metadata))), store);
+        var offer = new ProviderOffer("test", "sentinel-2", product, AcquiredAtUtc,
+            new OfferSpatialContext(10, 56, 10.01, 56.01));
+        var outcome = await provider.AcquireAsync(CreateAcquisitionRequest(offer));
+        if (scenario == "no-coverage")
+            Assert.IsType<ProviderAcquisitionNoData>(outcome);
+        else
+            Assert.Equal(DiagnosticKind.MalformedResponse, Assert.IsType<ProviderAcquisitionFailure>(outcome).Kind);
+        Assert.Equal(0, store.StoreCalls);
+    }
+
     [Fact]
     public async Task AcquireAsync_UsesBoundedProcessRequestAndStoresOnlyTheValidatedPng()
     {
