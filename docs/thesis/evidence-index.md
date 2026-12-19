@@ -97,3 +97,5 @@ The final thesis/report will be drafted from the logbook and evidence index afte
 ### DEV-11 · Local preparation, 19 December 2026
 
 [Deployment readiness and Identity baseline](../deployment/readiness.md) · [Local test results and limitations](logbook.md#19-december-2026--dev-11-local-deployment-preparation). Predeployment evidence only.
+
+[Production profile and Identity maintenance](../deployment/production.md) · [DEP-02/03/04 evidence and limits](logbook.md#dev-11--production-profile-and-identity-maintenance)

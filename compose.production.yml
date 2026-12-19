@@ -1,0 +1,146 @@
+name: darkvessels-production
+
+x-app: &app
+  platform: linux/amd64
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  init: true
+  tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=64m"]
+  depends_on:
+    postgis:
+      condition: service_healthy
+  networks: [data]
+  logging: &logs
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+
+x-runtime: &runtime
+  DOTNET_ENVIRONMENT: Production
+  PGPASSWORD: ${DV_DB_RUNTIME:?Missing runtime password}
+  ConnectionStrings__DarkVessels: Host=postgis;Database=darkvessels;Username=dv_runtime;GSS Encryption Mode=Disable
+  SourcePolicy__Mode: Fixture
+  SourcePolicy__LiveEnabled: "false"
+  Worker__Name: fixture-investigation-worker
+
+x-maintenance: &maintenance
+  <<: *app
+  profiles: [maintenance]
+  restart: "no"
+  mem_limit: 256m
+  cpus: 0.5
+  pids_limit: 96
+
+services:
+  postgis:
+    image: ${DV_POSTGIS_IMAGE:?Missing PostGIS wrapper image}
+    platform: linux/amd64
+    environment:
+      POSTGRES_DB: darkvessels
+      POSTGRES_USER: darkvessels
+      POSTGRES_PASSWORD: ${DV_DB_ADMIN:?Missing bootstrap password}
+      DV_DB_RUNTIME: ${DV_DB_RUNTIME:?Missing runtime password}
+      DV_DB_MIGRATION: ${DV_DB_MIGRATION:?Missing maintenance password}
+    volumes:
+      - postgis-data:/var/lib/postgresql/data
+      - ./deploy/30-roles.sql:/docker-entrypoint-initdb.d/30-roles.sql:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U darkvessels -d darkvessels"]
+      interval: 5s
+      timeout: 5s
+      retries: 18
+    restart: unless-stopped
+    stop_grace_period: 30s
+    shm_size: 128m
+    mem_limit: 768m
+    cpus: 1.5
+    pids_limit: 256
+    security_opt: [no-new-privileges:true]
+    logging: *logs
+
+  migrator:
+    <<: *maintenance
+    image: ${DV_MIGRATOR_IMAGE:?Missing operational migrator image}
+    environment:
+      ConnectionStrings__DarkVessels: Host=postgis;Database=darkvessels;Username=dv_migration;GSS Encryption Mode=Disable
+      PGPASSWORD: ${DV_DB_MIGRATION:?Missing maintenance password}
+
+  identity:
+    <<: *maintenance
+    image: ${DV_WEB_IMAGE:?Missing web image}
+    command: ["--migrate-identity"]
+    environment:
+      ConnectionStrings__Identity: Host=postgis;Database=darkvessels_identity;Username=dv_migration;GSS Encryption Mode=Disable
+      PGPASSWORD: ${DV_DB_MIGRATION:?Missing maintenance password}
+
+  worker:
+    <<: *app
+    image: ${DV_WORKER_IMAGE:?Missing worker image}
+    environment:
+      <<: *runtime
+      Worker__PollIntervalSeconds: "2"
+    restart: unless-stopped
+    stop_grace_period: 20s
+    mem_limit: 384m
+    cpus: 1.0
+    pids_limit: 128
+
+  web:
+    <<: *app
+    image: ${DV_WEB_IMAGE:?Missing web image}
+    environment:
+      <<: *runtime
+      ConnectionStrings__Identity: Host=postgis;Database=darkvessels_identity;Username=dv_runtime;GSS Encryption Mode=Disable
+      IdentityDatabase__Provider: postgresql
+      AllowedHosts: ${DV_HOST:?Missing public hostname}
+      Deployment__Enabled: "true"
+      Deployment__TrustedProxy: 172.30.71.2
+      DemoRegistration__Enabled: "false"
+      FixtureIdentity__SeedEnabled: "false"
+      Authentication__PersistentLoginDays: "30"
+      SelectionValidation__MaximumInclusiveDays: "31"
+      SelectionValidation__AllowedCollections__0: sentinel-1
+      SelectionValidation__AllowedCollections__1: sentinel-2
+      RequestBounds__MaxAoiAreaKm2: "25"
+      Readiness__WorkerHeartbeatMaximumAgeSeconds: "60"
+      Readiness__DatabaseProbeTimeoutSeconds: "2"
+      Logging__LogLevel__Microsoft.EntityFrameworkCore.Database.Command: Warning
+    volumes:
+      - web-data-protection:/home/app/.aspnet/DataProtection-Keys
+    networks: [data, edge]
+    restart: unless-stopped
+    stop_grace_period: 20s
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      DV_HOST: ${DV_HOST:?Missing public hostname}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      edge:
+        ipv4_address: 172.30.71.2
+    ports: ["80:80", "443:443"]
+    depends_on: [web]
+    restart: unless-stopped
+    logging: *logs
+
+networks:
+  data:
+    internal: true
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.71.0/28
+
+volumes:
+  postgis-data:
+  web-data-protection:
+  caddy-data:
+  caddy-config:

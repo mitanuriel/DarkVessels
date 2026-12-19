@@ -2,6 +2,8 @@
 
 DEV-11 / QR-13 / DV-DEP-01. Starting point `42fbf34` on develop. This review covers local preparation for a fixture deployment.
 
+Current implementation and verification limits are in the [production runbook](production.md). The original review below describes the starting point.
+
 ## Architecture and boundaries
 
 ```text

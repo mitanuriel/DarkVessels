@@ -8,12 +8,13 @@ For each implementation task, write the failing scenario first, record the failu
 
 - [x] Review Compose, Dockerfiles, CI, startup, migrations, tool versions and isolation. Document [findings and gaps](../../../docs/deployment/readiness.md).
 - [x] Draft specification, plan, acceptance scenarios and backlog on the feature branch.
-- [ ] Review open decisions with the owner before changing runtime behavior.
+- [x] Confirm fresh storage and individual accounts through a private command with an explicit organization and role.
 
 ## Local preparation
 
-- [ ] DEP-02/03. Test clean, repeat and incompatible schemas, failed migration, disabled registration, sign-in and denied access. Implement explicit Identity maintenance and the approved account strategy.
-- [ ] DEP-04. Test missing configuration, public port exposure and proxy trust. Prepare isolated production Compose settings, placeholders and TLS configuration.
+- [x] DEP-02/03. Test clean, repeat and incompatible schemas, failed migration, disabled registration, sign-in and denied access. Implement explicit Identity maintenance and the approved account strategy.
+- [x] DEP-04. Verify the static port contract, missing configuration, trusted peer and cookie policy. Prepare [production settings and runbook](../../../docs/deployment/production.md).
+- [ ] DEP-04. Verify the containerized proxy, DNS, external port exposure and real TLS on the target network.
 - [ ] DEP-01/06. Test failed gates and unavailable images. Prepare approved image delivery, provisioning instructions, backup, restore and rollback procedures.
 - [ ] DEP-01–07. Rehearse on isolated storage with PostgreSQL 17. Test worker loss, database failure, restart, browser flow and restore. Capture evidence and decide whether to proceed.
 

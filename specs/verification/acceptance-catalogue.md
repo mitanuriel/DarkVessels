@@ -616,7 +616,7 @@ With the image loaded, zoom to 4×, pan, recenter at 4× and return to fit. Chec
 | --- | --- | --- |
 | DEP-01 | Deploy a tested release on a clean host, then try a failed gate or missing digest. | Exact images start without a host build. An invalid release never replaces the working stack. |
 | DEP-02 | Migrate fresh databases, insert a synthetic account, role and order, repeat, then try an incompatible copy. | No automatic users. Data survives the repeat. Incompatible state stops safely. |
-| DEP-03 | Sign in as an approved user. Attempt registration and anonymous and cross-organization reads. | Owner sees saved results. Unauthorized access and public registration fail. |
+| DEP-03 | Create an individual account privately with an explicit organization and role. Reject duplicate accounts, invalid roles and wrong passwords. Sign in after restart. Attempt public registration and anonymous and cross-organization reads. | Owner sees saved results. Unauthorized access and public registration fail. |
 | DEP-04 | Check HTTP, HTTPS, cookies, spoofed forwarding, ports and missing secrets. | HTTPS redirect, secure cookie, limited access, safe failure and redacted logs. |
 | DEP-05 | Complete a fixture order. Stop the worker beyond the heartbeat limit, interrupt database access, recover and restart. | Readiness fails on each fault. Recovery restores readiness and access to the same order. |
 | DEP-06 | Restore isolated backups, simulate an unsuccessful upgrade and recover. | Compatible versions and keys, verified user access and saved result, measured recovery time. |
