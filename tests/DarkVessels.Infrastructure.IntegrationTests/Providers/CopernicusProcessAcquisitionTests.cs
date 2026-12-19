@@ -81,6 +81,46 @@ public sealed class CopernicusProcessAcquisitionTests
     }
 
     [Fact]
+    public async Task AcquireAsync_AtAoiPositionLimit_SendsTheCompleteRing()
+    {
+        var area = CopernicusAoiFixture.CreateRing(distinctPositions: 511);
+        var requests = new List<CapturedRequest>();
+        var provider = CreateProvider(
+            TokenThenProcessHandler(
+                requests,
+                _ => TarResponse(CreateProcessArchive(CreateMetadata(SourceIdentifier, AcquiredAtUtc)))),
+            new RecordingPreviewStore());
+
+        var outcome = await provider.AcquireAsync(CreateAcquisitionRequest(area: area));
+
+        Assert.IsType<ProviderAcquisitionSucceeded>(outcome);
+        var process = Assert.Single(requests, request => request.Uri.AbsolutePath == "/process/v1");
+        using var body = JsonDocument.Parse(process.Body!);
+        var bounds = body.RootElement.GetProperty("input").GetProperty("bounds");
+        CopernicusAoiFixture.AssertAtLimit(area, bounds.GetProperty("geometry"));
+    }
+
+    [Fact]
+    public async Task AcquireAsync_AboveAoiPositionLimit_RejectsBeforeHttpOrStorage()
+    {
+        var area = CopernicusAoiFixture.CreateRing(distinctPositions: 512);
+        var requests = new List<CapturedRequest>();
+        var store = new RecordingPreviewStore();
+        var provider = CreateProvider(
+            new RecordingHandler(requests, _ =>
+                throw new InvalidOperationException("No HTTP request was expected.")),
+            store);
+
+        var outcome = await provider.AcquireAsync(CreateAcquisitionRequest(area: area));
+
+        Assert.Equal(
+            DiagnosticKind.RequestRejected,
+            Assert.IsType<ProviderAcquisitionFailure>(outcome).Kind);
+        Assert.Empty(requests);
+        Assert.Equal(0, store.StoreCalls);
+    }
+
+    [Fact]
     public async Task AcquireAsync_UsesBoundedProcessRequestAndStoresOnlyTheValidatedPng()
     {
         var requests = new List<CapturedRequest>();
@@ -583,10 +623,11 @@ public sealed class CopernicusProcessAcquisitionTests
 
     private static ProviderAcquisitionRequest CreateAcquisitionRequest(
         ProviderOffer? offer = null,
-        TimeSpan? acquisitionTimeout = null) =>
+        TimeSpan? acquisitionTimeout = null,
+        Wgs84PolygonInput? area = null) =>
         new(
             offer ?? CreateOffer(),
-            CreateAreaOfInterest(),
+            area ?? CreateAreaOfInterest(),
             CreateDateRange(),
             new ProviderRequestBounds(
                 maximumOffersPerSelection: 1,

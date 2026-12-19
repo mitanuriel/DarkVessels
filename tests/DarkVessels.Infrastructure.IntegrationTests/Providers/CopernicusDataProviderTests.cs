@@ -337,23 +337,13 @@ public sealed class CopernicusDataProviderTests
     }
 
     [Theory]
+    [InlineData("sentinel-1", 512)]
     [InlineData("sentinel-1", 513)]
     [InlineData("sentinel-2", 513)]
     [InlineData("sentinel-2", 512)]
     public async Task FindOffersAsync_EnforcesPositionLimitIncludingClosingPoint(string collection, int count)
     {
-        var positions = Enumerable.Range(0, count - 1)
-            .Select(index =>
-            {
-                var angle = index * 2 * Math.PI / (count - 1);
-                return new Wgs84Position(
-                    10 + (0.001 * Math.Cos(angle)),
-                    56 + (0.001 * Math.Sin(angle)));
-            })
-            .ToList();
-        positions.Add(positions[0]);
-        var area = Wgs84PolygonInput.TryCreate(positions).Value ??
-            throw new InvalidOperationException("The complexity fixture must be structurally valid.");
+        var area = CopernicusAoiFixture.CreateRing(distinctPositions: count - 1);
         var requests = new List<CapturedRequest>();
         var provider = CreateProvider(new RecordingHandler(requests, (r, _) => Task.FromResult(
             r.Uri.AbsolutePath.EndsWith("/token", StringComparison.Ordinal)
@@ -370,6 +360,8 @@ public sealed class CopernicusDataProviderTests
             Assert.IsType<ProviderNoOffers>(outcome);
             Assert.Equal(2, requests.Count);
             Assert.InRange(Encoding.UTF8.GetByteCount(requests[1].Body!), 1, 65536);
+            using var body = JsonDocument.Parse(requests[1].Body!);
+            CopernicusAoiFixture.AssertAtLimit(area, body.RootElement.GetProperty("intersects"));
             return;
         }
 

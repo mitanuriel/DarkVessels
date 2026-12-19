@@ -3479,6 +3479,18 @@ Change 007, DEP-02–05. The application images were built from 70a95a5 for linu
 - **Pass on repeat.** Recreated all four services and both networks while retaining named volumes. The original persistent cookie still opened the selection page and a fresh sign-in succeeded. The database contained one user. Captured service logs did not contain the synthetic passwords.
 - **Limits.** This exercised local images and an HTTP client. Public DNS, public certificate issuance, remote firewall behavior, a real VM restart, full browser checkout and backup restoration remain separate checks.
 
+## Copernicus coordinate boundaries
+
+19 December 2026 · US-04, FR-08, AT-LIVE-01 · baseline `50c02c8`, .NET SDK 10.0.402.
+
+The [Aarhus study](aarhus-aoi.md) records the separately authorised 18 December lookup and five previews. Chrome replay covered all five area buttons and the central footprint overlay. The study varied geographic area. The offline checks below vary the number of coordinates in a small polygon.
+
+Adapted the pilot from `ae65bc1` to the current Sentinel-1 and Sentinel-2 catalogue tests. Both check each outgoing coordinate at the 512-position limit including closure. The Sentinel-1 Process test verifies the transmitted ring and successful acquisition. A 513-position ring must fail before token acquisition or preview storage.
+
+- Pass. Ran `dotnet test tests/DarkVessels.Infrastructure.IntegrationTests -c Release --no-restore -warnaserror --filter 'FullyQualifiedName~CopernicusDataProviderTests|FullyQualifiedName~CopernicusProcessAcquisitionTests'` with 107 passing tests.
+- Detection check. Used a temporary MSBuild import to compile a copy of CopernicusDataProvider with one guard changed per run. Rejecting 512 or admitting 513 failed both corresponding catalogue cases. Each equivalent Process change failed its corresponding acquisition test. All four temporary variants were detected.
+- Pass. Rebuilt the unchanged adapter with the Release solution rebuild and warnings as errors. The AGENTS.md offline filter passed 569 tests (100 Domain, 301 Infrastructure, 168 Web). Format verification passed. No new live requests, browser session or local database test.
+
 ### Release and recovery rehearsal
 
 DEV-11 / QR-13 / QR-16 / DEP-01, DEP-06, DEP-07. Application baseline `50c02c8edd899896ddcf65faa1021a938bef1021` on macOS, separate Colima engine, linux/amd64, PostgreSQL 17/PostGIS 3.6, fixture-only. The feature PR identifies the accompanying scripts. No production data was used.
