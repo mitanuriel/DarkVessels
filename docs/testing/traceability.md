@@ -105,3 +105,13 @@ In the previous baseline, all 52 P0 user-story acceptance criteria are mapped to
 [Two-click selection](../../specs/changes/003-rectangle-selection/specs.md) links US-01 (AC5), US-15, FR-01/02/19/26 and QR-17 to [AT-RECT-01 through AT-RECT-03](../../specs/verification/acceptance-catalogue.md#two-click-selection--change-003). [RECT-01 through RECT-03](../../specs/changes/003-rectangle-selection/tasks.md) record client, Web and fixture-browser evidence.
 
 US-07 AC5, FR-08 and QR-17 → AT-VIEW-01/02 → [VIEW-01/02](../../specs/changes/004-scene-viewer/tasks.md) → ResultDetailsTests and client viewer checks.
+
+## Proposed change 005 — pending TDD-05
+
+[Sentinel-2 requirements](../../specs/changes/005-sentinel-2-preview/specs.md) → [scenario catalogue](../../specs/verification/acceptance-catalogue.md#proposed-sentinel-2-preview-scenarios--change-005) → [tasks](../../specs/changes/005-sentinel-2-preview/tasks.md). These rows describe planned verification only.
+
+| Stories | Requirements | Examples | Tasks |
+| --- | --- | --- | --- |
+| US-01/02/03/12/15 | FR-01/02/07/10/22/26, QR-03/04/05 | AT-S2-01/02 | S2-01/02 |
+| US-04/05/11 | FR-03/04/06/08/09/12/15/20/21, QR-08/09 | AT-S2-03/04 | S2-03 |
+| US-00/07/15 | FR-18/19/21/25/26, QR-14/17 | AT-S2-05/06 | S2-04/05 |

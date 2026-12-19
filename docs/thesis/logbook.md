@@ -3415,3 +3415,9 @@ Pass — `npm run test:client`, `dotnet format DarkVessels.sln --verify-no-chang
 At 27b0d6c [CI](https://github.com/mitanuriel/DarkVessels/actions/runs/50407584165) passed Verify, Hadolint and Containerize including 59 Infrastructure and 22 Web PostGIS tests on PostgreSQL 17. [Sonar](https://github.com/mitanuriel/DarkVessels/actions/runs/50407588436) reported 79.1% new coverage against 80% required. LCOV omitted both order progress and viewer scripts. Include both with named VM inputs. Chromium replay of a queued shell receiving a synthetic successful order showed hidden controls because inserted scripts were inert. A failed deferred-init test led to initialising on the terminal panel update. The 390 px replay then passed zoom, pan, recenter and fit without reload. Added queued Web checks and a 120-poll stop test.
 
 After the polling fix, formatting, Release build and all 525 offline tests passed again. `npm run test:client:coverage` passed and LCOV recorded 39/39 order progress lines and 40/40 viewer lines.
+
+## 2026-12-19 — Sentinel-2 scope review
+
+Compared the initial MVP, plan and TDD-05 at be1d656 with develop 9fbd186, changes 002–004, fixture rules, outbound contract and Web/Worker collection checks. The MVP allowed both missions. Live checkout was later limited to Sentinel-1. [Change 005](../../specs/changes/005-sentinel-2-preview/specs.md) proposes a separately enabled optical option, one collection per live search and advisory tile cloud information. AI-assisted proposal pending owner decision. No baseline approval, runtime changes, live calls or image acquisition. Follow the [technical plan](../../specs/changes/005-sentinel-2-preview/plan.md) for evidence limits.
+
+Pass — Python pathlib and regular-expression checks verified 20 local links including fragments, change dates, story references and six unique AT-S2 scenarios. `git diff --cached --check` passed. No runtime tests ran for this Markdown-only proposal.

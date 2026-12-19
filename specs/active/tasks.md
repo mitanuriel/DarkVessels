@@ -49,7 +49,7 @@
 | TDD-02 | Turn every P0 acceptance criterion into a technology-neutral acceptance-test catalogue, including failure and access-denial cases. | US-00, US-01 to US-05, US-07, US-09, US-11, US-12, US-14 to US-16; QR-01, QR-12, QR-14, QR-15, QR-17 | TDD-01 | Done | Scenarios have stable IDs, clear inputs/outcomes, fixture/live classification, and no hidden implementation assumptions. |
 | TDD-03 | Define versioned fixtures: users/roles, organisations, GeoJSON AOIs, dates, offers, previews, markers, statuses, and safe errors. | US-00 to US-05, US-07, US-11, US-12, US-14, US-16; QR-02 to QR-05 | TDD-02 | Done | The fixture contract supports the first end-to-end P0 slice without a network call. |
 | TDD-04 | Define the test layers and source policy: domain, real PostGIS integration, browser, and opt-in live checks; document request/performance bounds. | All P0; QR-02 to QR-10 | TDD-02 | Done | Each scenario has a test layer and the live/fixture boundary, limits, and evidence strategy are documented. |
-| TDD-05 | Decide whether Sentinel-2 remains after the conservative Sentinel-1 live path is working. | US-01, US-04, US-12 | TDD-04 | Blocked | A documented decision notes the impact on fixtures, live integration, and performance evidence. |
+| TDD-05 | Decide whether Sentinel-2 remains after the conservative Sentinel-1 live path is working. | US-01, US-04, US-12 | TDD-04 | Blocked | A documented decision notes the impact on fixtures, live integration, and performance evidence. [Change 005](../changes/005-sentinel-2-preview/specs.md) awaits owner review. |
 
 ## Phase 1 — Technical planning and architecture
 
