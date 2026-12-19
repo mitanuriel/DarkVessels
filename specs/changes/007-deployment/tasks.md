@@ -27,3 +27,8 @@ For each implementation task, write the failing scenario first, record the failu
 - [ ] Deploy approved digests, migrate, verify domain, TLS, access and the complete fixture journey.
 - [ ] Rehearse recovery and remote stop/start. Verify all seven criteria and record gaps before freezing functionality.
 - [ ] DEP-07. Review redacted verification records against the release.
+
+## Unified delivery
+
+- [x] DEP-01/04/06. Combine publication and optional deployment, preserve the two permission boundaries and test fail-closed delivery and IP-only TLS.
+- [ ] Verify private publication and promotion on the next approved main revision. [Checks and remaining limits](../../../docs/thesis/logbook.md#unified-cd-workflow-verification).

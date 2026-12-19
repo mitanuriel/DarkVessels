@@ -1,0 +1,135 @@
+name: Continuous Delivery and Deployment
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Full approved main commit SHA
+        required: true
+        type: string
+      deploy:
+        description: Deploy the tested release over SSH after publishing
+        required: true
+        type: boolean
+        default: false
+      receipt:
+        description: For deployment only, enter INITIAL for a clean VM or the prepared backup SHA-256
+        required: false
+        type: string
+        default: ''
+
+permissions: {}
+concurrency:
+  group: darkvessels-cd
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish verified images
+    if: github.ref == 'refs/heads/main' && inputs.revision == github.sha
+    permissions:
+      contents: read
+      checks: read
+      packages: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: registry
+    outputs:
+      artifact: release-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - name: Require operator confirmation of private package settings
+        env:
+          CONFIRMED: ${{ vars.GHCR_PRIVATE_CONFIRMED }}
+        run: test "$CONFIRMED" = true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Validate release authorization and main checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ inputs.revision }}
+          DEPLOY: ${{ inputs.deploy }}
+          RECEIPT: ${{ inputs.receipt }}
+        run: |
+          set -euo pipefail
+          bash deploy/check-release.sh inputs "$GITHUB_SHA" "$REVISION" "$DEPLOY" "$RECEIPT"
+          bash deploy/check-release.sh main
+          gh api "repos/$GITHUB_REPOSITORY" --jq .private | grep -Fx true
+      - name: Build once and test the four candidate images
+        run: |
+          set -euo pipefail
+          labels=(--label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+                  --label "org.opencontainers.image.revision=$GITHUB_SHA")
+          for app in web worker migrator; do
+            docker build "${labels[@]}" --platform linux/amd64 --target "$app" -t "dv/$app:candidate" .
+          done
+          docker build "${labels[@]}" --platform linux/amd64 -t dv/postgis:candidate docker/postgis
+          docker pull --platform linux/amd64 "$(docker compose -f compose.production.yml --env-file .env.production.example config --no-interpolate --format json | jq -r .services.proxy.image)"
+          images=(dv/web:candidate dv/worker:candidate dv/migrator:candidate dv/postgis:candidate)
+          bash scripts/verify-container-images.sh "${images[@]}"
+          bash deploy/smoke.sh "${images[@]}"
+      - name: Publish tested AMD64 images to private GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          bash deploy/check-release.sh main
+          gh api "repos/$GITHUB_REPOSITORY" --jq .private | grep -Fx true
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          bash deploy/publish.sh > images.env
+          bash deploy/check-release.sh manifest "$GITHUB_SHA" images.env
+          cat images.env >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: images.env
+          if-no-files-found: error
+          retention-days: 30
+
+  deploy:
+    name: Deploy approved release
+    needs: publish
+    environment: production
+    if: github.ref == 'refs/heads/main' && inputs.deploy && needs.publish.result == 'success'
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Require configured production environment
+        env:
+          ENABLED: ${{ vars.DEPLOY_ENABLED }}
+        run: test "$ENABLED" = true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Verify the manifest from the successful publishing job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ needs.publish.outputs.artifact }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --name "$ARTIFACT" --dir "$RUNNER_TEMP/approved"
+          bash deploy/check-release.sh manifest "$GITHUB_SHA" "$RUNNER_TEMP/approved/images.env"
+          bash deploy/check-release.sh main
+      - name: Send only the verified manifest over pinned SSH
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          RECEIPT: ${{ inputs.receipt }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ $HOST =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
+          [[ $RECEIPT =~ ^(INITIAL|[a-f0-9]{64})$ ]]
+          key=$(mktemp)
+          hosts=$(mktemp)
+          trap 'rm -f "$key" "$hosts"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$hosts"
+          ssh -T -i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$hosts" -o ConnectTimeout=15 "dvdeploy@$HOST" \
+            "deploy $GITHUB_SHA $RECEIPT" < "$RUNNER_TEMP/approved/images.env"

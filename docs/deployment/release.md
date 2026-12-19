@@ -37,10 +37,10 @@ The installer requires a new account without authorized_keys. It installs a fixe
 
 ## Release procedure
 
-1. The owner releases through develop to main. Wait for Verify, Containerize, Hadolint, Analyze, Passive fixture checks and the SonarCloud quality gate on the exact main commit. Run [Publish verified images](../../.github/workflows/publish-images.yml) manually from main with that full SHA. It tests the exact AMD64 images before pushing SHA/run/attempt tags and recording repository digests. The PostgreSQL wrapper and Caddy are required. No VM build is needed.
-2. Save the successful run ID and its images.env artifact with the release record before its 30-day expiry. Verify the four digests and visibility. Keep current and previous image versions available for recovery, including older versions required by retained backups.
-3. For an empty host only, use INITIAL. Otherwise take a fresh backup using the prepare command below. This starts a maintenance window. No account maintenance, concurrent releases or direct database writes are allowed until completion. The previous application remains stopped until deployment or explicit recovery.
-4. Run [Deploy approved release](../../.github/workflows/deploy.yml) manually from main with the publication run ID and the exact encrypted backup checksum or INITIAL. The workflow rechecks CI, source, artifact and SSH identity. The gateway serializes operations, checks the revision against origin/main, pulls before migrations, applies both schemas and grants, starts services and requires HTTPS 200 on liveness, readiness and login. Release directories and current/previous links live under ~/dv. A failed gate does not promote a release.
+1. The owner promotes develop to main. Wait for Verify, Containerize, Hadolint, Analyze, Passive fixture checks and the SonarCloud quality gate on the exact revision. A push never releases anything. Open [Continuous Delivery and Deployment](../../.github/workflows/cd.yml) and select Run workflow on main. Enter the full SHA in `revision`.
+2. Leave `deploy` off and `receipt` blank for delivery only. The registry job builds and tests the Web, Worker, Migrator and PostGIS images. It publishes only the linux/amd64 manifests and checks each private package and remote image configuration. This single-platform [Docker push](https://docs.docker.com/reference/cli/docker/image/push/) excludes the multi-platform index and its attestations. Keep the revision, run ID and attempt, `images.env` artifact and previous digests outside Git before the artifact expires after 30 days. Keep the corresponding packages available while retained backups depend on them.
+3. For a combined hosted run, first verify the runner route, pinned SSH key and enabled production environment. Check `deploy`. Use `INITIAL` only for an empty host. For an update, prepare the encrypted backup first and enter its 64-character lowercase SHA-256 in `receipt`. This pauses writes during the build. If publication fails during that window, verify the existing release is compatible and resume with the operator key. Never reuse an earlier receipt.
+4. Production runs only after successful delivery. It downloads the manifest from its own publishing job, rechecks main, CI and all five entries, and sends it through the restricted release key. Registry write permission and production credentials belong to separate jobs. A missing digest, failed push or invalid receipt stops the run. The server verifies origin/main, pulls before migrations, applies both schemas and grants, and requires HTTPS 200 on liveness, readiness and login before promoting a release. For a trusted operator network use the alternative below with a delivery-only run.
 5. For the first account use the [private account procedure](production.md#create-an-individual-account) from an administrator-controlled terminal as dvdeploy inside ~/dv/current. Combine the two files temporarily as follows.
 
 ```bash
@@ -56,6 +56,36 @@ The installer requires a new account without authorized_keys. It installs a fixe
 ```
 
 6. From a different network verify DNS, HTTP redirect, certificate, restricted ports, login, organization isolation, fixture checkout and saved result after restart. Record the release SHA, image references, checks, operator, elapsed time, downtime and redacted results. Never record cookies or secrets.
+
+## Delivery through the operator Mac
+
+When hosted runners lack a trusted SSH route, leave `DEPLOY_ENABLED` unset. Keep the firewall restricted. Configure `dv-release` on the Mac with the verified host key, user `dvdeploy`, IdentitiesOnly, StrictHostKeyChecking and the dedicated release key. Never substitute the administrator or backup key.
+
+Run from the root of the approved main checkout. Supply the numeric delivery-only run ID, the full approved SHA and the appropriate receipt. Keep the artifact in a private directory. For an update, download and verify the release before pausing writes, then repeat the checks with the fresh receipt. This alternative uses the same server gateway.
+
+```bash
+set -euo pipefail
+umask 077
+export GITHUB_REPOSITORY=mitanuriel/DarkVessels GITHUB_REF=refs/heads/main
+export GITHUB_SHA="${REVISION:?}"
+[[ ${RUN:?} =~ ^[0-9]+$ ]]
+bash deploy/check-release.sh inputs "$GITHUB_SHA" "$(git rev-parse HEAD)" true "${RECEIPT:?}"
+attempt=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" |
+  jq -er --arg sha "$GITHUB_SHA" 'select(.head_sha==$sha and .head_branch=="main" and
+    .event=="workflow_dispatch" and .path==".github/workflows/cd.yml" and
+    .conclusion=="success") | .run_attempt')
+artifact="release-$RUN-$attempt"
+folder=$(mktemp -d "$HOME/$artifact.XXXXXXXX")
+gh run download "$RUN" -R "$GITHUB_REPOSITORY" --name "$artifact" --dir "$folder"
+bash deploy/check-release.sh manifest "$GITHUB_SHA" "$folder/images.env"
+bash deploy/check-release.sh main
+ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes dv-release \
+  "deploy $GITHUB_SHA $RECEIPT" < "$folder/images.env"
+```
+
+## Temporary IP-only HTTPS
+
+For a private preview before DNS, use the approved IPv4 address as `DV_HOST` and restrict TCP 443 to a trusted source at the provider. Keep the database and application ports closed. Clients using a literal IP may omit SNI. Caddy uses the configured host as the fallback TLS server name. Its [local certificate authority](https://caddyserver.com/docs/automatic-https#local-https) is private. Export only the public root certificate through verified administrative SSH when Caddy starts and pin it for the operator and deployment health checks. Never skip certificate checks. For the public release configure DNS, switch to the registered hostname, remove the preview-specific curl CA setting and recheck public TLS, redirects and firewall access.
 
 ## Encrypted backups to the operator Mac
 

@@ -38,10 +38,15 @@ for filter in '.check_runs[0].conclusion="failure"' '.check_runs[1].status="queu
     jq "$filter" "$temp/good" >"$temp/bad"
     reject bash deploy/check-release.sh checks <"$temp/bad"
 done
-for workflow in publish-images deploy; do
-    file=".github/workflows/$workflow.yml"
-    grep -q '^  workflow_dispatch:' "$file"
-    grep -q "refs/heads/main" "$file"
-    if grep -Eq '^  (push|pull_request|schedule|workflow_run):' "$file"; then exit 1; fi
-done
+ruby tests/cd-contract.rb
+bash tests/cd-publish.sh
+bash deploy/check-release.sh inputs "$sha" "$sha" false ""
+bash deploy/check-release.sh inputs "$sha" "$sha" true INITIAL
+bash deploy/check-release.sh inputs "$sha" "$sha" true "$digest"
+reject bash deploy/check-release.sh inputs "$sha" "$sha" true ""
+reject bash deploy/check-release.sh inputs "$sha" "$sha" false INITIAL
+reject bash deploy/check-release.sh inputs "$sha" "$sha" true "$sha"
+reject bash deploy/check-release.sh inputs "$sha" "$sha" yes INITIAL
+reject bash deploy/check-release.sh inputs "$sha" "$(printf '%040d' 3)" false ""
+reject bash deploy/check-release.sh inputs bad bad true INITIAL
 echo 'Release contract passed'

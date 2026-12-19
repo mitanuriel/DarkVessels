@@ -26,3 +26,7 @@ For ML data or optical quality work, use the experiment branch’s own versioned
 - Share the baseline commit, scenario IDs, intended files and evidence owner. Coordinate overlapping edits to contracts, composition roots, migrations and shared logs before parallel work.
 - Follow the [PostGIS runbook](testing/postgis-integration.md) for database checks. Record actual results, skips and limits in the task and [logbook](thesis/logbook.md). Update the [evidence index](thesis/evidence-index.md) when relevant. Listed tests are starting points, not proof of acceptance.
 - When a change moves a linked source, replaces a focused test or changes runtime wiring, update the affected route in the same PR. During review, follow that route against the branch head.
+
+## Delivery and deployment
+
+[Change 007](../specs/changes/007-deployment/specs.md) · [Single manual CD workflow](../.github/workflows/cd.yml) · [Release guide](deployment/release.md) · [Release tests](../tests/release.sh)
