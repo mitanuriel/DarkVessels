@@ -3,6 +3,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace DarkVessels.Infrastructure.Providers;
 
+public sealed record LiveCollections(bool Sentinel2Enabled)
+{
+    public bool Allows(string collection) =>
+        collection == "sentinel-1" || (Sentinel2Enabled && collection == "sentinel-2");
+}
+
 public static class LiveCheckoutComposition
 {
     public static SourcePolicySnapshot ConfigureCheckout(
@@ -11,11 +17,13 @@ public static class LiveCheckoutComposition
         bool enabled,
         string? clientId,
         string? clientSecret,
-        string? previewRoot)
+        string? previewRoot,
+        bool sentinel2Enabled = false)
     {
         var policy = LiveProviderPolicy.Create(mode, enabled,
             CopernicusCredentialPresence.IsComplete(clientId, clientSecret));
         services.AddSingleton(policy);
+        services.AddSingleton(new LiveCollections(policy.CanContactProvider && sentinel2Enabled));
         if (!policy.CanContactProvider)
         {
             return SourcePolicySnapshot.CreateFixtureOnly(mode, enabled);

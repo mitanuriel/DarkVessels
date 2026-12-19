@@ -15,6 +15,9 @@ public sealed class InvestigationResult
     private const int LiveOpaqueTokenLength = 64;
     private const int MaximumLiveSourceIdentifierLength = 256;
 
+    public const string SafeOpticalProcessingSummary =
+        "Rendered Sentinel-2 L2A true-colour preview. No vessel-detection analysis was performed.";
+
     public const string SafeLiveProcessingSummary =
         "Rendered Sentinel-1 GRD preview. No vessel-detection analysis was performed.";
 
@@ -126,7 +129,7 @@ public sealed class InvestigationResult
     }
 
     /// <summary>
-    /// Creates safe persisted metadata for a live Sentinel-1 preview. Provider
+    /// Creates safe persisted metadata for a live Sentinel preview. Provider
     /// output cannot supply a path, URI, free-text summary, or fixture marker
     /// through this boundary.
     /// </summary>
@@ -134,7 +137,8 @@ public sealed class InvestigationResult
         string resultId,
         string sourceIdentifier,
         DateTimeOffset acquiredAtUtc,
-        string previewReference)
+        string previewReference,
+        bool optical = false)
     {
         if (!IsOpaqueValue(resultId, LiveResultIdPrefix, suffix: string.Empty))
         {
@@ -166,7 +170,7 @@ public sealed class InvestigationResult
             sourceIdentifier,
             acquiredAtUtc,
             previewReference,
-            SafeLiveProcessingSummary,
+            optical ? SafeOpticalProcessingSummary : SafeLiveProcessingSummary,
             markerSetId: null);
     }
 

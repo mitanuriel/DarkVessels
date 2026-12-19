@@ -2,13 +2,13 @@
 
 Created: 2026-12-19
 
-Status: Proposed for owner review under TDD-05. The approved v1.4 baseline remains in force. This proposal authorises no live requests.
+Status: Approved by the owner on 2026-12-19 under TDD-05. Incorporated into v1.5. Live verification requires separate approval.
 
 ## Purpose
 
 As a Buyer or Maritime Analyst, I want to choose a natural-colour image of a harbour so I can recognise water, land, quays and nearby infrastructure. I can still choose radar when cloud or darkness makes optical imagery less useful.
 
-## Proposed change to live Copernicus mode
+## Change to live Copernicus mode
 
 Offer two ways to view the selected area.
 
@@ -57,6 +57,6 @@ Buyers can view their own results and Maritime Analysts can view their organisat
 
 Combined live searches, automatic cloud removal, multi-date mosaics, higher-resolution products, native data downloads, automatic acquisition retries, real payment and vessel detection remain out of scope.
 
-## Decision requested
+## Approved decision
 
 Approve Sentinel-2 Level-2A as a second live option, with one collection per search, Radar as the default and tile cloud information shown without an automatic cutoff. Implementation and any quota-consuming verification are separate steps.

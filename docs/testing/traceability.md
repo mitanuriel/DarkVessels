@@ -106,9 +106,9 @@ In the previous baseline, all 52 P0 user-story acceptance criteria are mapped to
 
 US-07 AC5, FR-08 and QR-17 → AT-VIEW-01/02 → [VIEW-01/02](../../specs/changes/004-scene-viewer/tasks.md) → ResultDetailsTests and client viewer checks.
 
-## Proposed change 005 — pending TDD-05
+## Change 005 — approved under TDD-05
 
-[Sentinel-2 requirements](../../specs/changes/005-sentinel-2-preview/specs.md) → [scenario catalogue](../../specs/verification/acceptance-catalogue.md#proposed-sentinel-2-preview-scenarios--change-005) → [tasks](../../specs/changes/005-sentinel-2-preview/tasks.md). These rows describe planned verification only.
+[Sentinel-2 requirements](../../specs/changes/005-sentinel-2-preview/specs.md) → [scenario catalogue](../../specs/verification/acceptance-catalogue.md#sentinel-2-preview-scenarios--change-005) → [tasks](../../specs/changes/005-sentinel-2-preview/tasks.md). See the [offline verification record](../thesis/logbook.md#sentinel-2-offline-verification) for results and limits.
 
 | Stories | Requirements | Examples | Tasks |
 | --- | --- | --- | --- |

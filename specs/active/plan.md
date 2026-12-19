@@ -365,3 +365,7 @@ Use geographic anchors and current Leaflet projection for inward snapping. Submi
 ## Saved scene viewer
 
 See [change 004](../changes/004-scene-viewer/plan.md) for US-07 AC5.
+
+## Optical previews
+
+Follow [change 005](../changes/005-sentinel-2-preview/plan.md). Enable optical explicitly on Web and Worker using SourcePolicy:Sentinel2Enabled in live mode only. Persist nullable tile cloud percentage with the selected offer.

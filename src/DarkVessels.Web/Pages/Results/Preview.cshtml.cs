@@ -43,7 +43,7 @@ public sealed class PreviewModel(
 
             Response.Headers.XContentTypeOptions = "nosniff";
             return download
-                ? File(preview.Content, preview.ContentType, "sentinel-1-preview.png")
+                ? File(preview.Content, preview.ContentType, order!.SelectedOffer.Collection == "sentinel-2" ? "sentinel-2-true-colour.png" : "sentinel-1-preview.png")
                 : File(preview.Content, preview.ContentType);
         }
         catch (UnauthorizedAccessException)

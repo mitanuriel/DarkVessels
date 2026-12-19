@@ -85,3 +85,7 @@ The final thesis/report will be drafted from the logbook and evidence index afte
 ## Selection and saved scene viewer
 
 [Changes 003 and 004](logbook.md#selection-and-saved-scene-verification) cover fixture browser selection and synthetic PNG review, including keyboard and touch emulation.
+
+## Sentinel-2 optical previews
+
+[Change 005](../../specs/changes/005-sentinel-2-preview/specs.md) · [Offline verification, PostGIS limits and browser observations](logbook.md#sentinel-2-offline-verification). No live optical acquisition.

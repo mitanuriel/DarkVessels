@@ -160,7 +160,8 @@ public sealed class CheckoutConfirmationService(
             offer.SimulatedQuote.Currency,
             offer.SimulatedQuote.Amount,
             offer.SimulatedQuote.Label),
-        FixtureOutcomeId: sourceMode == "live" ? null : offer.FixtureOutcomeId);
+        FixtureOutcomeId: sourceMode == "live" ? null : offer.FixtureOutcomeId,
+        TileCloudPercent: offer.TileCloudPercent);
 
     private static bool IsCheckoutConfirmationUniqueViolation(DbUpdateException exception) =>
         exception.InnerException is PostgresException

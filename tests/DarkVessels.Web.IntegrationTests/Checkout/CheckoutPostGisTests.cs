@@ -136,8 +136,17 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
 
     [PostGisWebFact]
     [Trait("Category", "PostGIS")]
-    public async Task LiveAarhus_OrderPersistsOnceAndProvidesTheWorkerPngWithoutReacquisition()
+    public Task LiveAarhus_OrderPersistsOnceAndProvidesTheWorkerPngWithoutReacquisition() =>
+        VerifyOrderAsync("sentinel-1");
+
+    [PostGisWebFact]
+    [Trait("Category", "PostGIS")]
+    public Task OpticalOrder_RetainsCloudAndTrueColourContextAcrossProtectedReads() =>
+        VerifyOrderAsync("sentinel-2");
+
+    private async Task VerifyOrderAsync(string collection)
     {
+        var optical = collection == "sentinel-2";
         await factory.ResetCheckoutSelectionsAsync();
         var options = DataSelectionDbContextOptions.CreateForPostgres(WebPostGisTestProfile.GetRequiredConnectionString());
         var id = PostGisCheckoutWebFactory.CheckoutSelectionId;
@@ -145,6 +154,7 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
         {
             var selection = await database.DataSelections.SingleAsync(row => row.Id == id);
             selection.SourceMode = "live";
+            selection.RequestedCollections = [collection];
             selection.AreaOfInterest = new GeometryFactory(new PrecisionModel(), 4326).CreatePolygon(
             [
                 new Coordinate(10.194777414112, 56.12554716659),
@@ -160,7 +170,7 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
         try
         {
             var store = new FileSystemProviderPreviewStore(root.FullName);
-            var provider = new ControlledProvider(store);
+            var provider = new ControlledProvider(store, collection);
             using var live = new LiveHost(root.FullName);
             using var host = live.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
             {
@@ -171,7 +181,7 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
             var path = CheckoutPath(id, "controlled-scene");
             await SignInAsync(client, "buyer-a", path, live.FixturePassword);
             var html = await client.GetStringAsync(path);
-            Assert.Contains("Copernicus Sentinel-1", html);
+            Assert.Contains(optical ? "Sentinel-2" : "Copernicus Sentinel-1", html);
             var envelope = ExtractHiddenInput(html, "ConfirmationEnvelope");
             var token = ExtractHiddenInput(html, "__RequestVerificationToken");
             var first = await PostConfirmationAsync(client, path, envelope, token);
@@ -184,7 +194,8 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
             var processor = new ProviderTerminalOutcomeProcessor(provider,
                 new SafeOperationalDiagnosticRecorder(FixtureSafeMessageCatalog.LoadEmbedded(),
                     NullLogger<SafeOperationalDiagnosticRecorder>.Instance),
-                TimeProvider.System, host.Services.GetRequiredService<ProviderRequestBounds>());
+                TimeProvider.System, host.Services.GetRequiredService<ProviderRequestBounds>(),
+                collections: host.Services.GetRequiredService<LiveCollections>());
             var worker = new ConfirmedLiveOrderWorkerTransaction(options, processor, TimeProvider.System,
                 store, NullLogger<ConfirmedLiveOrderWorkerTransaction>.Instance);
             Assert.True(await worker.ProcessOneAsync());
@@ -195,10 +206,23 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
             Assert.Contains("17:09:53 UTC", page);
             var review = await client.GetStringAsync($"/results/{order.Id:D}");
             Assert.Contains("View full preview", review);
+            if (optical)
+            {
+                foreach (var content in new[] { html, page, review })
+                {
+                    Assert.Contains("True colour", content);
+                    Assert.Contains("12.5%", content);
+                    Assert.DoesNotContain("backscatter", content);
+                    Assert.DoesNotContain("Sentinel-1", content);
+                }
+            }
             Assert.DoesNotContain("marker-demo-", review);
             Assert.Contains("selection-review-map", review);
             Assert.DoesNotContain("order-progress.js", page);
             var url = $"/results/{order.Id:D}/preview";
+            using var download = await client.GetAsync(url + "?download=true");
+            Assert.Equal(optical ? "sentinel-2-true-colour.png" : "sentinel-1-preview.png",
+                download.Content.Headers.ContentDisposition?.FileName);
             var completed = Assert.Single(await factory.GetPurchaseOrdersAsync());
             var stored = await store.ReadAsync(completed.Investigation.Result!.PreviewReference, 2097152);
             Assert.NotNull(stored);
@@ -212,7 +236,7 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
                     await SignInAsync(other, user, "/orders", live.FixturePassword);
                 }
 
-                foreach (var route in new[] { $"/orders/{order.Id:D}", url, url + "?download=true" })
+                foreach (var route in new[] { $"/orders/{order.Id:D}", $"/results/{order.Id:D}", url, url + "?download=true" })
                 {
                     using var response = await other.GetAsync(route);
                     if (user == "analyst-a")
@@ -222,7 +246,7 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
                     else
                     {
                         Assert.True(response.StatusCode is HttpStatusCode.Redirect or HttpStatusCode.Forbidden or HttpStatusCode.NotFound);
-                        Assert.DoesNotContain("S1_TEST", await response.Content.ReadAsStringAsync());
+                        Assert.DoesNotContain(optical ? "S2B_MSIL2A_TEST" : "S1_TEST", await response.Content.ReadAsStringAsync());
                     }
                 }
             }
@@ -241,6 +265,7 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
         protected override IReadOnlyCollection<KeyValuePair<string, string?>> AdditionalConfiguration =>
         [
             new("SourcePolicy:Mode", "Live"),
+            new("SourcePolicy:Sentinel2Enabled", "true"),
             new("SourcePolicy:LiveEnabled", "true"),
             new("DemoRegistration:Enabled", "false"),
             new("Copernicus:PreviewRoot", root),
@@ -249,7 +274,7 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
         ];
     }
 
-    private sealed class ControlledProvider(IProviderPreviewStore store) : IInvestigationDataProvider
+    private sealed class ControlledProvider(IProviderPreviewStore store, string collection) : IInvestigationDataProvider
     {
         public int Searches { get; private set; }
         public int Acquisitions { get; private set; }
@@ -257,12 +282,14 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
         public Task<ProviderOfferSearchOutcome> FindOffersAsync(ProviderOfferSearchRequest request, CancellationToken cancellationToken)
         {
             Searches++;
+            Assert.Equal(collection, request.Collection);
             Assert.Equal(new DateOnly(2024, 9, 9), request.DateRange.Start);
             Assert.Equal(new DateOnly(2024, 10, 9), request.DateRange.End);
             Assert.Equal(10.194777414112, request.AreaOfInterest.Positions[0].Longitude);
             return Task.FromResult<ProviderOfferSearchOutcome>(new ProviderOffersFound(
-                [new ProviderOffer("controlled-scene", "sentinel-1", "S1_TEST",
-                    new DateTimeOffset(2024, 10, 8, 17, 9, 53, TimeSpan.Zero), new OfferSpatialContext(10, 56, 11, 57))]));
+                [new ProviderOffer("controlled-scene", collection, collection == "sentinel-2" ? "S2B_MSIL2A_TEST" : "S1_TEST",
+                    new DateTimeOffset(2024, 10, 8, 17, 9, 53, TimeSpan.Zero), new OfferSpatialContext(10, 56, 11, 57),
+                    collection == "sentinel-2" ? 12.5 : null)]));
         }
 
         public async Task<ProviderAcquisitionOutcome> AcquireAsync(ProviderAcquisitionRequest request, CancellationToken cancellationToken)
@@ -275,7 +302,7 @@ public sealed class CheckoutPostGisTests(PostGisCheckoutWebFactory factory)
             Assert.NotNull(stored);
             return new ProviderAcquisitionSucceeded("cdse-preview-" + new string('a', 64),
                 request.Offer.SourceIdentifier, request.Offer.AcquiredAtUtc, stored.PreviewReference,
-                stored.ContentType, stored.ByteCount, ProviderAcquisitionSucceeded.SafeSentinelOneProcessingSummary);
+                stored.ContentType, stored.ByteCount, ProviderAcquisitionSucceeded.SummaryFor(collection));
         }
     }
 

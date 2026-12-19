@@ -10,7 +10,8 @@ public sealed record FixtureOffer(
     string SourceIdentifier,
     OfferSpatialContext SpatialContext,
     SimulatedQuote SimulatedQuote,
-    string FixtureOutcomeId);
+    string FixtureOutcomeId,
+    double? TileCloudPercent = null);
 
 /// <summary>
 /// A bounded, safe geographical context for a catalogue offer. It is not a

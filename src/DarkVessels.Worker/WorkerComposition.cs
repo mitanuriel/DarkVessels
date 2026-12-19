@@ -26,7 +26,8 @@ public static class WorkerComposition
             sourcePolicyLiveEnabled,
             builder.Configuration["Copernicus:ClientId"],
             builder.Configuration["Copernicus:ClientSecret"],
-            builder.Configuration["Copernicus:PreviewRoot"]);
+            builder.Configuration["Copernicus:PreviewRoot"],
+    sourcePolicySection.GetValue<bool>("Sentinel2Enabled"));
         var workerPollIntervalSeconds = builder.Configuration.GetValue<int?>("Worker:PollIntervalSeconds")
             ?? throw new InvalidOperationException("Worker:PollIntervalSeconds must be configured.");
         var workerExecutionPolicy = new WorkerExecutionPolicy(

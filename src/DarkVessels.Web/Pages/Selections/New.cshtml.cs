@@ -36,6 +36,11 @@ public sealed class NewModel(
     public IActionResult OnGet()
     {
         var userContextResult = PopulateUserContext(out _);
+        if (IsLive && AllowedCollections.Contains("sentinel-1"))
+        {
+            Input.Collections = ["sentinel-1"];
+        }
+
         return userContextResult ?? Page();
     }
 
@@ -47,6 +52,12 @@ public sealed class NewModel(
             return userContextResult;
         }
 
+        if (IsLive && Input.Collections.Count != 1)
+        {
+            ModelState.AddModelError("Input.Collections", "Choose one enabled collection for a live search.");
+            return Page();
+        }
+
         var validationResult = selectionDraftValidator.Validate(new SelectionDraftInput(
             Input.AoiGeoJson,
             Input.StartDate,
@@ -55,6 +66,12 @@ public sealed class NewModel(
         if (!validationResult.IsValid)
         {
             AddErrors(validationResult.Errors);
+            return Page();
+        }
+
+        if (IsLive && validationResult.Value!.AreaOfInterest.Positions.Count > 512)
+        {
+            ModelState.AddModelError("Input.AoiGeoJson", "Use at most 512 positions including polygon closure.");
             return Page();
         }
 

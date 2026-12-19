@@ -588,9 +588,9 @@ Given an authorised stored live preview, both pages show bounds centre when avai
 
 With the image loaded, zoom to 4×, pan, recenter at 4× and return to fit. Check limits, keyboard and touch. Observe no new request. Without scripts retain image and links.
 
-## Proposed Sentinel-2 preview scenarios — change 005
+## Sentinel-2 preview scenarios — change 005
 
-[Proposal](../changes/005-sentinel-2-preview/specs.md) awaiting owner review. Outside the approved P0 inventory. Use deterministic synthetic inputs for all scenarios.
+[Approved specification](../changes/005-sentinel-2-preview/specs.md). Use deterministic synthetic inputs for all scenarios.
 
 | ID | Given and action | Observable outcome |
 | --- | --- | --- |

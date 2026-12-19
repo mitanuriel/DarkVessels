@@ -15,6 +15,83 @@ public sealed class CopernicusDataProviderTests
     private static readonly DateTimeOffset ReferenceTime =
         new(2026, 11, 13, 10, 0, 0, TimeSpan.Zero);
 
+    [Theory]
+    [InlineData("0")]
+    [InlineData("100")]
+    [InlineData("null")]
+    [InlineData("12.5")]
+    [InlineData("-1")]
+    [InlineData("101")]
+    [InlineData("\"bad\"")]
+    public async Task OpticalSearch_UsesOnlyOpticalFieldsAndValidatesCloudPercentage(string cloud)
+    {
+        var requests = new List<CapturedRequest>();
+        var body = """
+            {"type":"FeatureCollection","features":[{"type":"Feature","collection":"sentinel-2-l2a",
+            "id":"S2B_MSIL2A_TEST.SAFE","bbox":[10,56,10.01,56.01],
+            "properties":{"datetime":"2024-09-17T05:43:21Z","eo:cloud_cover":CLOUD}}]}
+            """.Replace("CLOUD", cloud, StringComparison.Ordinal);
+        var handler = new RecordingHandler(requests, (r, _) => Task.FromResult(
+            r.Uri.AbsolutePath.EndsWith("/token", StringComparison.Ordinal)
+                ? JsonResponse("""{"access_token":"test","expires_in":3600}""")
+                : JsonResponse(body)));
+        var request = new ProviderOfferSearchRequest(CreateAreaOfInterest(), CreateDateRange(), "sentinel-2", CreateBounds());
+        var outcome = await CreateProvider(handler).FindOffersAsync(request);
+        var payload = requests[1].Body!;
+        Assert.Contains("sentinel-2-l2a", payload);
+        Assert.Contains("properties.eo:cloud_cover", payload);
+        Assert.DoesNotContain("filter", payload);
+        Assert.DoesNotContain("sar:", payload);
+        if (cloud is "-1" or "101" or "\"bad\"")
+        {
+            Assert.Equal(DiagnosticKind.MalformedResponse, Assert.IsType<ProviderOfferSearchFailure>(outcome).Kind);
+            return;
+        }
+
+        var offer = Assert.Single(Assert.IsType<ProviderOffersFound>(outcome).Offers);
+        Assert.Equal("sentinel-2", offer.Collection);
+        Assert.StartsWith("cdse-s2-", offer.OfferId);
+        Assert.Equal(JsonSerializer.Deserialize<double?>(cloud), offer.TileCloudPercent);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.OK, 5)]
+    [InlineData(HttpStatusCode.OK, 0)]
+    [InlineData(HttpStatusCode.RequestTimeout, 0)]
+    public async Task OpticalSearch_OrdersAllCloudLevelsAndNeverFallsBack(HttpStatusCode status, int count)
+    {
+        double?[] cloud = [0, 15, 100, null, 52];
+        var features = Enumerable.Range(0, count).Reverse().Select(index =>
+        {
+            var properties = new Dictionary<string, object> { ["datetime"] = "2024-09-17T05:43:21Z" };
+            if (cloud[index] is double percent) properties["eo:cloud_cover"] = percent;
+            return new
+            {
+                type = "Feature",
+                collection = "sentinel-2-l2a",
+                id = $"S2B_MSIL2A_TEST_{index}",
+                bbox = new[] { 10, 56, 10.01, 56.01 },
+                properties
+            };
+        });
+        var requests = new List<CapturedRequest>();
+        var handler = new RecordingHandler(requests, (r, _) => Task.FromResult(
+            r.Uri.AbsolutePath.EndsWith("/token", StringComparison.Ordinal)
+                ? JsonResponse("""{"access_token":"test","expires_in":3600}""")
+                : status == HttpStatusCode.OK
+                    ? JsonResponse(JsonSerializer.Serialize(new { type = "FeatureCollection", features }))
+                    : new HttpResponseMessage(status)));
+        var request = new ProviderOfferSearchRequest(CreateAreaOfInterest(), CreateDateRange(), "sentinel-2", CreateBounds());
+        var outcome = await CreateProvider(handler).FindOffersAsync(request);
+        Assert.Equal(2, requests.Count);
+        if (status == HttpStatusCode.RequestTimeout)
+            Assert.Equal(DiagnosticKind.RequestTimedOut, Assert.IsType<ProviderOfferSearchFailure>(outcome).Kind);
+        else if (count == 0)
+            Assert.IsType<ProviderNoOffers>(outcome);
+        else
+            Assert.Equal(cloud, Assert.IsType<ProviderOffersFound>(outcome).Offers.Select(o => o.TileCloudPercent));
+    }
+
     [Fact]
     public async Task FindOffersAsync_UsesTheBoundedCatalogContractAndCachesTheAccessToken()
     {
@@ -259,13 +336,16 @@ public sealed class CopernicusDataProviderTests
             Assert.IsType<ProviderOfferSearchFailure>(outcome).Kind);
     }
 
-    [Fact]
-    public async Task FindOffersAsync_WhenAoiComplexityExceedsTheProviderCap_RejectsBeforeHttp()
+    [Theory]
+    [InlineData("sentinel-1", 513)]
+    [InlineData("sentinel-2", 513)]
+    [InlineData("sentinel-2", 512)]
+    public async Task FindOffersAsync_EnforcesPositionLimitIncludingClosingPoint(string collection, int count)
     {
-        var positions = Enumerable.Range(0, 512)
+        var positions = Enumerable.Range(0, count - 1)
             .Select(index =>
             {
-                var angle = index * 2 * Math.PI / 512;
+                var angle = index * 2 * Math.PI / (count - 1);
                 return new Wgs84Position(
                     10 + (0.001 * Math.Cos(angle)),
                     56 + (0.001 * Math.Sin(angle)));
@@ -275,14 +355,23 @@ public sealed class CopernicusDataProviderTests
         var area = Wgs84PolygonInput.TryCreate(positions).Value ??
             throw new InvalidOperationException("The complexity fixture must be structurally valid.");
         var requests = new List<CapturedRequest>();
-        var provider = CreateProvider(new RecordingHandler(requests, (_, _) =>
-            throw new InvalidOperationException("No HTTP request was expected.")));
+        var provider = CreateProvider(new RecordingHandler(requests, (r, _) => Task.FromResult(
+            r.Uri.AbsolutePath.EndsWith("/token", StringComparison.Ordinal)
+                ? JsonResponse("""{"access_token":"test","expires_in":3600}""")
+                : JsonResponse("""{"type":"FeatureCollection","features":[]}"""))));
 
         var outcome = await provider.FindOffersAsync(new ProviderOfferSearchRequest(
             area,
             CreateDateRange(),
-            "sentinel-1",
+            collection,
             CreateBounds()));
+        if (count == 512)
+        {
+            Assert.IsType<ProviderNoOffers>(outcome);
+            Assert.Equal(2, requests.Count);
+            Assert.InRange(Encoding.UTF8.GetByteCount(requests[1].Body!), 1, 65536);
+            return;
+        }
 
         Assert.Equal(
             DiagnosticKind.RequestRejected,

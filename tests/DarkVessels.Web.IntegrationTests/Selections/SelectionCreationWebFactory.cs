@@ -10,7 +10,7 @@ namespace DarkVessels.Web.IntegrationTests.Selections;
 /// Replaces only the durable-write boundary so HTTP tests can prove form and
 /// identity behaviour without opening the opt-in PostGIS profile.
 /// </summary>
-public sealed class SelectionCreationWebFactory : Authentication.DarkVesselsWebFactory
+public class SelectionCreationWebFactory : Authentication.DarkVesselsWebFactory
 {
     public RecordingSelectionCreationService CreationService { get; } = new();
 

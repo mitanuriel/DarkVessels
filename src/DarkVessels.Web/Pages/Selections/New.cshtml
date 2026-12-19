@@ -85,19 +85,23 @@
                           class="selection-collection-picker"
                           aria-describedby="selection-collections-validation"
                           aria-invalid="@(hasCollectionValidationError ? "true" : "false")">
-                    <legend>Collections</legend>
+                    <legend>@(Model.IsLive ? "Choose one collection" : "Collections")</legend>
                     <div class="selection-collection-picker__choices">
                         @foreach (var collectionId in Model.AllowedCollections)
                         {
                             <label>
-                                <input type="checkbox"
+                                <input type="@(Model.IsLive ? "radio" : "checkbox")"
                                        name="Input.Collections"
                                        value="@collectionId"
                                        checked="@Model.Input.Collections.Contains(collectionId, StringComparer.Ordinal)" />
-                                @collectionId
+                                @(Model.IsLive ? (collectionId == "sentinel-2" ? "True colour · Sentinel-2" : "Radar · Sentinel-1") : collectionId)
                             </label>
                         }
                     </div>
+                    @if (Model.IsLive && Model.AllowedCollections.Contains("sentinel-2"))
+                    {
+                        <small>Radar works through cloud and at night. True colour needs daylight. Cloud, haze and shadow may obscure the view.</small>
+                    }
                     <span id="selection-collections-validation" asp-validation-for="Input.Collections"></span>
                 </fieldset>
 

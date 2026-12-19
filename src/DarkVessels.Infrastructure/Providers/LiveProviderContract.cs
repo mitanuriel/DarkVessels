@@ -131,8 +131,7 @@ public sealed class ProviderRequestBounds
 }
 
 /// <summary>
-/// A complete source-side search input. The first live scope intentionally
-/// supports Sentinel-1 only; Sentinel-2 remains a separately approved task.
+/// One bounded live collection per server-authorised search.
 /// </summary>
 public sealed class ProviderOfferSearchRequest
 {
@@ -144,7 +143,7 @@ public sealed class ProviderOfferSearchRequest
     {
         ArgumentNullException.ThrowIfNull(areaOfInterest);
         ArgumentNullException.ThrowIfNull(dateRange);
-        RequireSentinelOne(collection);
+        RequireSupportedCollection(collection);
         ArgumentNullException.ThrowIfNull(bounds);
 
         AreaOfInterest = areaOfInterest;
@@ -161,12 +160,12 @@ public sealed class ProviderOfferSearchRequest
 
     public ProviderRequestBounds Bounds { get; }
 
-    internal static void RequireSentinelOne(string collection)
+    internal static void RequireSupportedCollection(string collection)
     {
-        if (!string.Equals(collection, "sentinel-1", StringComparison.Ordinal))
+        if (collection is not ("sentinel-1" or "sentinel-2"))
         {
             throw new ArgumentException(
-                "The initial live-provider scope supports only sentinel-1.",
+                "Unsupported Sentinel collection.",
                 nameof(collection));
         }
     }
@@ -183,10 +182,11 @@ public sealed class ProviderOffer
         string collection,
         string sourceIdentifier,
         DateTimeOffset acquiredAtUtc,
-        OfferSpatialContext spatialContext)
+        OfferSpatialContext spatialContext,
+        double? tileCloudPercent = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(offerId);
-        ProviderOfferSearchRequest.RequireSentinelOne(collection);
+        ProviderOfferSearchRequest.RequireSupportedCollection(collection);
         ArgumentException.ThrowIfNullOrWhiteSpace(sourceIdentifier);
         ArgumentNullException.ThrowIfNull(spatialContext);
 
@@ -200,6 +200,12 @@ public sealed class ProviderOffer
         SourceIdentifier = sourceIdentifier;
         AcquiredAtUtc = acquiredAtUtc;
         SpatialContext = spatialContext;
+        if (tileCloudPercent is double cloud &&
+            (collection != "sentinel-2" || !double.IsFinite(cloud) || cloud is < 0 or > 100))
+        {
+            throw new ArgumentOutOfRangeException(nameof(tileCloudPercent));
+        }
+        TileCloudPercent = tileCloudPercent;
     }
 
     public string OfferId { get; }
@@ -211,6 +217,8 @@ public sealed class ProviderOffer
     public DateTimeOffset AcquiredAtUtc { get; }
 
     public OfferSpatialContext SpatialContext { get; }
+
+    public double? TileCloudPercent { get; }
 }
 
 /// <summary>
@@ -270,6 +278,10 @@ public sealed record ProviderAcquisitionSucceeded(
     long PreviewByteCount,
     string ProcessingSummary) : ProviderAcquisitionOutcome
 {
+    public static string SummaryFor(string collection) => collection == "sentinel-2"
+        ? DarkVessels.Domain.Investigations.InvestigationResult.SafeOpticalProcessingSummary
+        : SafeSentinelOneProcessingSummary;
+
     public const string SafeSentinelOneProcessingSummary =
         DarkVessels.Domain.Investigations.InvestigationResult.SafeLiveProcessingSummary;
 }

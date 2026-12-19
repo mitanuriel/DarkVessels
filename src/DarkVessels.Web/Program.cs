@@ -51,7 +51,8 @@ var sourcePolicySnapshot = builder.Services.ConfigureCheckout(
     sourcePolicyLiveEnabled,
     builder.Configuration["Copernicus:ClientId"],
     builder.Configuration["Copernicus:ClientSecret"],
-    builder.Configuration["Copernicus:PreviewRoot"]);
+    builder.Configuration["Copernicus:PreviewRoot"],
+    sourcePolicySection.GetValue<bool>("Sentinel2Enabled"));
 var demoRegistrationPolicy = DemoRegistrationPolicy.Create(
     builder.Configuration.GetValue<bool>("DemoRegistration:Enabled"),
     builder.Configuration.GetValue<bool>("FixtureIdentity:SeedEnabled"),
@@ -109,7 +110,7 @@ builder.Services.AddScoped<RequestingUserFactory>();
 var selectionValidationPolicy = new SelectionValidationPolicy(
     new DateRangeLimit(maximumInclusiveDays),
     new AllowedCollections(sourcePolicySnapshot.Mode == "live"
-        ? allowedCollectionIds.Where(id => id == "sentinel-1").ToArray()
+        ? allowedCollectionIds.Where(new LiveCollections(sourcePolicySection.GetValue<bool>("Sentinel2Enabled")).Allows).ToArray()
         : allowedCollectionIds));
 builder.Services.AddSingleton(selectionValidationPolicy);
 builder.Services.AddSingleton(new AoiAreaLimit(maximumAoiAreaSquareKilometres));
