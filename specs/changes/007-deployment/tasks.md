@@ -14,7 +14,8 @@ For each implementation task, write the failing scenario first, record the failu
 
 - [x] DEP-02/03. Test clean, repeat and incompatible schemas, failed migration, disabled registration, sign-in and denied access. Implement explicit Identity maintenance and the approved account strategy.
 - [x] DEP-04. Verify the static port contract, missing configuration, trusted peer and cookie policy. Prepare [production settings and runbook](../../../docs/deployment/production.md).
-- [ ] DEP-04. Verify the containerized proxy, DNS, external port exposure and real TLS on the target network.
+- [x] DEP-04. Verify the production containers on loopback with Caddy, a local certificate and a disposable PostgreSQL 17 volume. Repeat after recreating all containers. See [local verification](../../../docs/thesis/logbook.md#production-compose-rehearsal).
+- [ ] DEP-04. Verify public DNS, firewall, external port exposure and public TLS on the target network.
 - [ ] DEP-01/06. Test failed gates and unavailable images. Prepare approved image delivery, provisioning instructions, backup, restore and rollback procedures.
 - [ ] DEP-01–07. Rehearse on isolated storage with PostgreSQL 17. Test worker loss, database failure, restart, browser flow and restore. Capture evidence and decide whether to proceed.
 

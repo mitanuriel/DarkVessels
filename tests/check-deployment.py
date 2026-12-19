@@ -1,4 +1,5 @@
 """Validate the standalone Compose contract without starting Docker or reading .env."""
+from ipaddress import ip_address, ip_network
 import json
 import os
 from pathlib import Path
@@ -37,6 +38,15 @@ web = services["web"]["environment"]
 assert web["Deployment__Enabled"] == "true"
 assert web["DemoRegistration__Enabled"] == web["FixtureIdentity__SeedEnabled"] == "false"
 assert web["Deployment__TrustedProxy"] == services["proxy"]["networks"]["edge"]["ipv4_address"]
+# Web starts before Caddy. Neither endpoint may take the other's address.
+edge = ip_network(config["networks"]["edge"]["ipam"]["config"][0]["subnet"])
+endpoints = set()
+for name in ("web", "proxy"):
+    address = (services[name]["networks"]["edge"] or {}).get("ipv4_address")
+    assert address, f"{name} must have a reserved edge address"
+    assert ip_address(address) in edge.hosts()
+    assert address not in endpoints, "duplicate edge address"
+    endpoints.add(address)
 assert services["identity"]["image"] == services["web"]["image"]
 assert services["identity"]["command"] == ["--migrate-identity"]
 assert config["networks"]["data"]["internal"]

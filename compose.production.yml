@@ -109,7 +109,11 @@ services:
       Logging__LogLevel__Microsoft.EntityFrameworkCore.Database.Command: Warning
     volumes:
       - web-data-protection:/home/app/.aspnet/DataProtection-Keys
-    networks: [data, edge]
+    networks:
+      data: {}
+      edge:
+        # Keep the trusted proxy address free when Web starts first.
+        ipv4_address: 172.30.71.3
     restart: unless-stopped
     stop_grace_period: 20s
     mem_limit: 512m
