@@ -9,6 +9,41 @@ namespace DarkVessels.Web.IntegrationTests.Selections;
 public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
     : IClassFixture<SelectionCreationWebFactory>
 {
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    public async Task LiveForm_RequiresOneEnabledCollectionBeforeCreatingSelection(bool enabled, bool both)
+    {
+        using var host = new LiveSelectionFactory(enabled);
+        host.CreationService.Reset(SelectionCreationResult.Created(Guid.NewGuid()));
+        using var client = host.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        await SignInAsync(client, "buyer-a", host.FixturePassword);
+        var html = await client.GetStringAsync("/selections/new");
+        Assert.Contains("type=\"radio\"", html);
+        Assert.Equal(enabled, html.Contains("True colour", StringComparison.Ordinal));
+        var fields = new List<KeyValuePair<string, string>>
+        {
+            new("Input.AoiGeoJson", WebSelectionFixtureLoader.LoadGeometry("selection-valid-s1")),
+            new("Input.StartDate", "2024-09-09"),
+            new("Input.EndDate", "2024-10-09"),
+            new("Input.Collections", "sentinel-2"),
+            new("__RequestVerificationToken", await GetAntiForgeryTokenAsync(client))
+        };
+        if (both) fields.Add(new("Input.Collections", "sentinel-1"));
+        var response = await client.PostAsync("/selections/new?handler=create", new FormUrlEncodedContent(fields));
+        if (enabled && !both)
+        {
+            Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+            Assert.Single(host.CreationService.Requests);
+        }
+        else
+        {
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Empty(host.CreationService.Requests);
+        }
+    }
+
     [Fact]
     public async Task GetNewSelection_WhenBuyerIsAuthenticated_RendersTheFullMapSelectionContract()
     {
@@ -38,6 +73,7 @@ public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
         Assert.Contains("id=\"selection-date-timeline\"", html, StringComparison.Ordinal);
         Assert.Contains("Observation window", html, StringComparison.Ordinal);
         Assert.Contains("data-maximum-inclusive-days=\"31\"", html, StringComparison.Ordinal);
+        Assert.Contains("Maximum area: 25 km", html, StringComparison.Ordinal);
         Assert.Contains("Maximum 31 days, including both dates.", html, StringComparison.Ordinal);
         Assert.Contains(
             "aria-describedby=\"selection-date-limit selection-start-date-validation\"",
@@ -51,6 +87,12 @@ public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
         Assert.Matches("<details[^>]*id=\"selection-area-actions\"[^>]*hidden", html);
         Assert.Contains("<summary>Area actions</summary>", html, StringComparison.Ordinal);
         Assert.Contains("id=\"selection-map-clear-area\"", html, StringComparison.Ordinal);
+        Assert.Contains("for=\"selection-tool\">Drawing tool", html, StringComparison.Ordinal);
+        Assert.Contains("<option value=\"polygon\">Polygon</option>", html, StringComparison.Ordinal);
+        Assert.Contains("<option value=\"rectangle\">Rectangle</option>", html, StringComparison.Ordinal);
+        Assert.Matches("<input[^>]*id=\"selection-square\"[^>]*type=\"checkbox\"[^>]*checked", html);
+        Assert.Contains("Keep square", html, StringComparison.Ordinal);
+        Assert.Matches("<button[^>]*id=\"selection-cancel\"[^>]*type=\"button\"", html);
         Assert.Contains("Remove area", html, StringComparison.Ordinal);
         Assert.Matches("<button[^>]*id=\"selection-map-review-draft\"[^>]*type=\"button\"", html);
         Assert.Matches("<section[^>]*id=\"selection-map-draft-confirmation\"[^>]*hidden", html);
@@ -262,7 +304,21 @@ public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
         AllowAutoRedirect = false
     });
 
-    private async Task SignInAsync(HttpClient client, string userId)
+    private sealed class LiveSelectionFactory(bool enabled) : SelectionCreationWebFactory
+    {
+        protected override IReadOnlyCollection<KeyValuePair<string, string?>> AdditionalConfiguration =>
+        [
+            new("SourcePolicy:Mode", "Live"),
+            new("SourcePolicy:LiveEnabled", "true"),
+            new("SourcePolicy:Sentinel2Enabled", enabled.ToString()),
+            new("DemoRegistration:Enabled", "false"),
+            new("Copernicus:ClientId", "test"),
+            new("Copernicus:ClientSecret", "test"),
+            new("Copernicus:PreviewRoot", Path.GetTempPath())
+        ];
+    }
+
+    private async Task SignInAsync(HttpClient client, string userId, string? password = null)
     {
         var antiForgeryToken = await GetAntiForgeryTokenAsync(client, "/account/login?returnUrl=%2Fselections%2Fnew");
 
@@ -271,7 +327,7 @@ public sealed class SelectionDraftFormTests(SelectionCreationWebFactory factory)
             new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["Input.UserId"] = userId,
-                ["Input.Password"] = factory.FixturePassword,
+                ["Input.Password"] = password ?? factory.FixturePassword,
                 ["__RequestVerificationToken"] = antiForgeryToken
             }));
 

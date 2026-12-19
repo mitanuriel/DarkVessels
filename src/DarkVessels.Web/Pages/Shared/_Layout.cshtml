@@ -1,3 +1,4 @@
+@inject DarkVessels.Domain.Sources.SourcePolicySnapshot SourcePolicy
 @using DarkVessels.Domain.Access
 @using DarkVessels.Web.Identity
 @using DarkVessels.Web.Navigation
@@ -36,9 +37,16 @@
             <span class="site-brand__name">DarkVessels</span>
             <span class="site-brand__context">Maritime data requests</span>
         </a>
+        @if (SourcePolicy.Mode == "live")
+        {
+            <span class="mode-badge">Live Copernicus · simulated payment</span>
+        }
+        else
+        {
         <span id="fixture-mode-badge" class="mode-badge" aria-label="Fixture demonstration using simulated data">
             Fixture demonstration <span aria-hidden="true">·</span> simulated data
         </span>
+        }
         @if (hierarchyBackLink is not null)
         {
             <a id="site-hierarchy-back" class="site-hierarchy-back" href="@hierarchyBackLink.Href">@hierarchyBackLink.Label</a>

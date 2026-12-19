@@ -60,8 +60,7 @@ public sealed class CheckoutModel(
             return NotFound();
         }
 
-        var offer = offerDiscoveryService
-            .Discover(selection)
+        var offer = (await offerDiscoveryService.DiscoverAsync(selection, cancellationToken))
             .Offers
             .SingleOrDefault(candidate => string.Equals(candidate.OfferId, offerId, StringComparison.Ordinal));
         if (offer is null)
@@ -104,7 +103,7 @@ public sealed class CheckoutModel(
 
         var result = await checkoutConfirmationService.ConfirmAsync(requester, confirmation, cancellationToken);
         return result.IsConfirmed
-            ? RedirectToPage("/Orders/Index")
+            ? RedirectToPage("/Orders/Details", new { orderId = result.OrderId })
             : NotFound();
     }
 }

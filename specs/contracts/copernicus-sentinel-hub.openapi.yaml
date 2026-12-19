@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
   title: CDSE Sentinel Hub subset consumed by DarkVessels
-  version: 1.0.0
+  version: 1.1.0
   description: >-
-    Consumer contract for the optional, unregistered Sentinel-1 GRD adapter.
+    Consumer contract for the opt-in Sentinel-1 GRD and Sentinel-2 L2A adapter.
     This is not an API served by DarkVessels or a replacement for the vendor
     specification. Fixture mode remains the default. Only adapter-used
     operations and consumed fields are represented.
@@ -60,7 +60,7 @@ paths:
     post:
       tags: [Catalog]
       operationId: searchSentinel1Grd
-      summary: Search the first page of bounded Sentinel-1 GRD metadata
+      summary: Search the first page of bounded radar or optical metadata
       description: >-
         The adapter requests application/geo+json and does not paginate. Empty
         features mean no offers. The adapter checks unique identifiers, the
@@ -136,20 +136,35 @@ components:
             maxItems: 512
             items: {type: array, minItems: 2, maxItems: 2, items: {type: number}}
     CatalogSearch:
-      type: object
-      required: [collections, datetime, intersects, filter, limit, fields]
-      properties:
-        collections: {type: array, minItems: 1, maxItems: 1, items: {type: string, enum: [sentinel-1-grd]}}
-        datetime: {type: string, description: Inclusive UTC interval as start/end.}
-        intersects: {$ref: '#/components/schemas/Polygon'}
-        filter: {type: string, example: "sar:instrument_mode='IW' and s1:polarization='DV' and s1:resolution='HIGH'"}
-        limit: {type: integer, minimum: 1, description: Configured maximum offers for one selection.}
-        fields:
-          type: object
-          required: [include, exclude]
+      oneOf:
+        - type: object
+          required: [collections, datetime, intersects, filter, limit, fields]
           properties:
-            include: {type: array, items: {type: string}, example: [type, id, collection, bbox, properties.datetime, 'properties.sar:instrument_mode', 'properties.s1:polarization', 'properties.s1:resolution']}
-            exclude: {type: array, items: {type: string}, example: [geometry, links, assets]}
+            collections: {type: array, minItems: 1, maxItems: 1, items: {type: string, enum: [sentinel-1-grd]}}
+            datetime: {type: string, description: Inclusive UTC interval as start/end.}
+            intersects: {$ref: '#/components/schemas/Polygon'}
+            filter: {type: string, example: "sar:instrument_mode='IW' and s1:polarization='DV' and s1:resolution='HIGH'"}
+            limit: {type: integer, minimum: 1, description: Configured maximum offers for one selection.}
+            fields:
+              type: object
+              required: [include, exclude]
+              properties:
+                include: {type: array, items: {type: string}, example: [type, id, collection, bbox, properties.datetime, 'properties.sar:instrument_mode', 'properties.s1:polarization', 'properties.s1:resolution']}
+                exclude: {type: array, items: {type: string}, example: [geometry, links, assets]}
+        - type: object
+          required: [collections, datetime, intersects, limit, fields]
+          properties:
+            collections: {type: array, minItems: 1, maxItems: 1, items: {type: string, enum: [sentinel-2-l2a]}}
+            datetime: {type: string, description: Inclusive UTC interval as start/end.}
+            intersects: {$ref: '#/components/schemas/Polygon'}
+            not: {required: [filter]}
+            limit: {type: integer, minimum: 1, description: Configured maximum offers for one selection.}
+            fields:
+              type: object
+              required: [include, exclude]
+              properties:
+                include: {type: array, items: {type: string}, example: [type, id, collection, bbox, properties.datetime, 'properties.eo:cloud_cover']}
+                exclude: {type: array, items: {type: string}, example: [geometry, links, assets]}
     CatalogResults:
       type: object
       required: [type, features]
@@ -158,26 +173,45 @@ components:
         features:
           type: array
           items:
-            type: object
-            required: [type, id, collection, bbox, properties]
-            properties:
-              type: {type: string, enum: [Feature]}
-              id: {type: string, minLength: 1, maxLength: 256, pattern: '^[A-Za-z0-9_.-]+$'}
-              collection: {type: string, enum: [sentinel-1-grd]}
-              bbox:
-                type: array
-                items: {type: number}
-                oneOf:
-                  - {minItems: 4, maxItems: 4}
-                  - {minItems: 6, maxItems: 6}
-              properties:
-                type: object
-                required: [datetime, 'sar:instrument_mode', 's1:polarization', 's1:resolution']
+            oneOf:
+              - type: object
+                required: [type, id, collection, bbox, properties]
                 properties:
-                  datetime: {type: string, format: date-time}
-                  'sar:instrument_mode': {type: string, enum: [IW]}
-                  's1:polarization': {type: string, enum: [DV]}
-                  's1:resolution': {type: string, enum: [HIGH]}
+                  type: {type: string, enum: [Feature]}
+                  id: {type: string, minLength: 1, maxLength: 256, pattern: '^[A-Za-z0-9_.-]+$'}
+                  collection: {type: string, enum: [sentinel-1-grd]}
+                  bbox:
+                    type: array
+                    items: {type: number}
+                    oneOf:
+                      - {minItems: 4, maxItems: 4}
+                      - {minItems: 6, maxItems: 6}
+                  properties:
+                    type: object
+                    required: [datetime, 'sar:instrument_mode', 's1:polarization', 's1:resolution']
+                    properties:
+                      datetime: {type: string, format: date-time}
+                      'sar:instrument_mode': {type: string, enum: [IW]}
+                      's1:polarization': {type: string, enum: [DV]}
+                      's1:resolution': {type: string, enum: [HIGH]}
+              - type: object
+                required: [type, id, collection, bbox, properties]
+                properties:
+                  type: {type: string, enum: [Feature]}
+                  id: {type: string, minLength: 1, maxLength: 256, pattern: '^[A-Za-z0-9_.-]+$'}
+                  collection: {type: string, enum: [sentinel-2-l2a]}
+                  bbox:
+                    type: array
+                    items: {type: number}
+                    oneOf:
+                      - {minItems: 4, maxItems: 4}
+                      - {minItems: 6, maxItems: 6}
+                  properties:
+                    type: object
+                    required: [datetime]
+                    properties:
+                      datetime: {type: string, format: date-time}
+                      'eo:cloud_cover': {type: number, minimum: 0, maximum: 100, nullable: true}
     ProcessPreview:
       type: object
       required: [input, output, evalscript]
@@ -202,32 +236,51 @@ components:
               minItems: 1
               maxItems: 1
               items:
-                type: object
-                required: [type, dataFilter, processing]
-                properties:
-                  type: {type: string, enum: [sentinel-1-grd]}
-                  dataFilter:
-                    type: object
-                    required: [timeRange, mosaickingOrder, resolution, acquisitionMode, polarization]
+                oneOf:
+                  - type: object
+                    required: [type, dataFilter, processing]
                     properties:
-                      timeRange:
+                      type: {type: string, enum: [sentinel-1-grd]}
+                      dataFilter:
                         type: object
-                        description: Inclusive UTC day containing the selected offer acquisition time.
-                        required: [from, to]
+                        required: [timeRange, mosaickingOrder, resolution, acquisitionMode, polarization]
                         properties:
-                          from: {type: string, format: date-time}
-                          to: {type: string, format: date-time}
-                      mosaickingOrder: {type: string, enum: [mostRecent]}
-                      resolution: {type: string, enum: [HIGH]}
-                      acquisitionMode: {type: string, enum: [IW]}
-                      polarization: {type: string, enum: [DV]}
-                  processing:
-                    type: object
-                    required: [backCoeff, orthorectify, demInstance]
+                          timeRange:
+                            type: object
+                            description: Inclusive UTC day containing the selected offer acquisition time.
+                            required: [from, to]
+                            properties:
+                              from: {type: string, format: date-time}
+                              to: {type: string, format: date-time}
+                          mosaickingOrder: {type: string, enum: [mostRecent]}
+                          resolution: {type: string, enum: [HIGH]}
+                          acquisitionMode: {type: string, enum: [IW]}
+                          polarization: {type: string, enum: [DV]}
+                      processing:
+                        type: object
+                        required: [backCoeff, orthorectify, demInstance]
+                        properties:
+                          backCoeff: {type: string, enum: [GAMMA0_ELLIPSOID]}
+                          orthorectify: {type: boolean, enum: [true]}
+                          demInstance: {type: string, enum: [COPERNICUS_30]}
+                  - type: object
+                    additionalProperties: false
+                    required: [type, dataFilter]
                     properties:
-                      backCoeff: {type: string, enum: [GAMMA0_ELLIPSOID]}
-                      orthorectify: {type: boolean, enum: [true]}
-                      demInstance: {type: string, enum: [COPERNICUS_30]}
+                      type: {type: string, enum: [sentinel-2-l2a]}
+                      dataFilter:
+                        type: object
+                        additionalProperties: false
+                        required: [timeRange, mosaickingOrder]
+                        properties:
+                          timeRange:
+                            type: object
+                            description: Short UTC interval around the selected optical observation.
+                            required: [from, to]
+                            properties:
+                              from: {type: string, format: date-time}
+                              to: {type: string, format: date-time}
+                          mosaickingOrder: {type: string, enum: [mostRecent]}
         output:
           type: object
           required: [width, height, responses]
@@ -249,4 +302,4 @@ components:
                     required: [type]
                     properties:
                       type: {type: string, enum: [image/png, application/json]}
-        evalscript: {type: string, description: Fixed application-owned preview evalscript.}
+        evalscript: {type: string, description: Application-owned radar or RGB preview script with a server-selected optical product key.}

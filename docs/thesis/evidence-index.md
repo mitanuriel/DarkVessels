@@ -77,3 +77,25 @@ The final thesis/report will be drafted from the logbook and evidence index afte
 ## UX-05
 
 [Five map findings, keyboard checks and limits](logbook.md#ux-05)
+
+## Live checkout verification
+
+[Change 002, Aarhus checkout](logbook.md#change-002-live-aarhus-checkout) records the controlled provider tests, one authorised live result and the PostgreSQL 18 migration failures. [Open checks](../../specs/changes/002-live-preview-checkout/tasks.md) remain before a PR.
+
+## Selection and saved scene viewer
+
+[Changes 003 and 004](logbook.md#selection-and-saved-scene-verification) cover fixture browser selection and synthetic PNG review, including keyboard and touch emulation.
+
+## Sentinel-2 optical previews
+
+[Change 005](../../specs/changes/005-sentinel-2-preview/specs.md) · [Offline verification, PostGIS limits and browser observations](logbook.md#sentinel-2-offline-verification). No live optical acquisition.
+
+## Saved image controls
+
+[Change 006](../../specs/changes/006-scene-viewer-controls/specs.md) · [Drag, resize, recenter and reset checks](logbook.md#saved-image-controls-verification) using two saved orders without new acquisitions.
+
+### DEV-11 · Local preparation, 19 December 2026
+
+[Deployment readiness and Identity baseline](../deployment/readiness.md) · [Local test results and limitations](logbook.md#19-december-2026--dev-11-local-deployment-preparation). Predeployment evidence only.
+
+[Production profile and Identity maintenance](../deployment/production.md) · [DEP-02/03/04 evidence and limits](logbook.md#dev-11--production-profile-and-identity-maintenance)

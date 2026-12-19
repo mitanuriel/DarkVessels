@@ -14,6 +14,28 @@ public sealed class ProviderTerminalOutcomeProcessorTests
 {
     private static readonly Guid SelectionId = Guid.Parse("28c62cc9-fe0a-459a-a7ee-11aac3be7ecb");
 
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public async Task OpticalOrder_DisabledOrTimedOut_DoesNotRetryOrSubstituteRadar(bool enabled, int calls)
+    {
+        var now = new DateTimeOffset(2026, 11, 12, 12, 29, 59, TimeSpan.Zero);
+        var order = CreateOrder(now, optical: true);
+        var selection = CreateSelection();
+        selection.RequestedCollections = ["sentinel-2"];
+        var provider = new RecordingDataProvider(new ProviderAcquisitionFailure(DiagnosticKind.RequestTimedOut));
+        var processor = CreateProcessor(provider, now.AddSeconds(1),
+            retryPolicy: new ProviderRetryPolicy(2, TimeSpan.FromSeconds(30)),
+            collections: new LiveCollections(enabled));
+
+        Assert.True(await processor.ProcessAsync(order, selection));
+        Assert.False(await processor.ProcessAsync(order, selection));
+        Assert.Equal(calls, provider.AcquisitionCalls);
+        Assert.Equal(InvestigationState.Failed, order.Investigation.State);
+        Assert.Equal(0, order.Investigation.RetryCount);
+        Assert.Null(order.Investigation.Result);
+    }
+
     [Fact]
     public async Task ProcessAsync_WhenProviderReturnsNoData_MarksTheActiveInvestigationNoData()
     {
@@ -374,21 +396,22 @@ public sealed class ProviderTerminalOutcomeProcessorTests
         IInvestigationDataProvider provider,
         DateTimeOffset terminalAtUtc,
         ProviderRequestBounds? bounds = null,
-        ProviderRetryPolicy? retryPolicy = null) => new(
+        ProviderRetryPolicy? retryPolicy = null,
+        LiveCollections? collections = null) => new(
             provider,
             new SafeOperationalDiagnosticRecorder(
                 FixtureSafeMessageCatalog.LoadEmbedded(),
                 NullLogger<SafeOperationalDiagnosticRecorder>.Instance),
             new FixedTimeProvider(terminalAtUtc),
             bounds ?? CreateBounds(),
-            retryPolicy);
+            retryPolicy, collections);
 
     private static PurchaseOrder CreateOrder(
         DateTimeOffset acquiringAtUtc,
         bool startAcquiring = true,
-        string ownerUserId = "buyer-a")
+        string ownerUserId = "buyer-a", bool optical = false)
     {
-        var selectedOffer = CreateSelectedOfferSnapshot();
+        var selectedOffer = CreateSelectedOfferSnapshot(optical);
         var order = PurchaseOrder.Create(
             id: Guid.Parse("08e2eb5e-7d60-42bb-bb5c-4d97d3c71ea3"),
             confirmation: new CheckoutConfirmation(
@@ -475,12 +498,12 @@ public sealed class ProviderTerminalOutcomeProcessorTests
             ]);
     }
 
-    private static SelectedOfferSnapshot CreateSelectedOfferSnapshot() => new(
+    private static SelectedOfferSnapshot CreateSelectedOfferSnapshot(bool optical = false) => new(
             SourceMode: "live",
-            OfferId: "s1-offer-001",
-            Collection: "sentinel-1",
+            OfferId: optical ? "s2-offer-001" : "s1-offer-001",
+            Collection: optical ? "sentinel-2" : "sentinel-1",
             AcquiredAtUtc: new DateTimeOffset(2024, 9, 17, 5, 43, 21, TimeSpan.Zero),
-            SourceIdentifier: "S1A_IW_GRDH_1SDV_20240917T054321",
+            SourceIdentifier: optical ? "S2B_MSIL2A_TEST" : "S1A_IW_GRDH_1SDV_20240917T054321",
             SpatialContext: new OfferSpatialContext(10, 56, 10.01, 56.01),
             SimulatedQuote: CreateQuote(),
             FixtureOutcomeId: null);

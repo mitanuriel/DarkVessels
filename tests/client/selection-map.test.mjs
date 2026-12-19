@@ -108,7 +108,13 @@ function renderSelectionMap({
     const form = createElement();
     form.dataset.maximumInclusiveDays = "31";
     const stage = createElement();
+    const tool = createElement({ value: "polygon" });
+    const square = createElement({ checked: true });
+    const cancel = createElement();
+    const hint = createElement();
     const map = {
+        project([lat, lng]) { return { x: lng * 10, y: -lat * 20 }; },
+        unproject([x, y]) { return { lat: -y / 20, lng: x / 10 }; },
         removeLayer() {},
         on(eventName, callback) {
             eventName.split(" ").forEach(name => calls.mapEvents.set(name, callback));
@@ -159,7 +165,8 @@ function renderSelectionMap({
                 }
             };
         },
-        polygon() {
+        polygon(coords) {
+            calls.outline = JSON.parse(JSON.stringify(coords));
             calls.polygonCount++;
             return {
                 addTo() {
@@ -169,6 +176,11 @@ function renderSelectionMap({
         }
     };
     const elements = {
+        "selection-tool": tool,
+        "selection-square": square,
+        "selection-cancel": cancel,
+        "selection-hint": hint,
+        "selection-tools": createElement(),
         "selection-map": mapElement,
         "selection-draft-form": form,
         Input_AoiGeoJson: aoiInput,
@@ -211,6 +223,7 @@ function renderSelectionMap({
     }, { filename: selectionMapPath });
 
     return {
+        tool, square, cancel, hint,
         aoiInput,
         basemapStatus,
         alternativeInput,
@@ -495,4 +508,79 @@ assert.doesNotMatch(selectionMapScript, /selection-map-undo/);
     view.calls.tileError();
     assert.match(view.basemapStatus.textContent, /tiles are unavailable/);
     assert.match(view.status.textContent, /at least three points/);
+}
+
+// AT-RECT-01..03. Unequal projection scales catch snapping in degrees.
+function rectangleView(locked = true) {
+    const view = renderSelectionMap({
+        initialStartDate: "2024-09-09", initialEndDate: "2024-10-09", initialCollections: ["sentinel-1"]
+    });
+    view.tool.value = "rectangle";
+    view.tool.dispatch("change");
+    view.square.checked = locked;
+    view.point = (lng, lat, name = "click") => view.calls.mapEvents.get(name)({ latlng: { lng, lat } });
+    return view;
+}
+
+for (const [x, y, expectedX, expectedY] of [
+    [19, -8, 16, -8], [1, -2, 4, -2], [13, -1, 13, -3.5], [7, -9, 7, -6.5]
+]) {
+    const v = rectangleView();
+    v.point(10, -5);
+    assert.equal(v.tool.disabled, true);
+    assert.equal(v.square.disabled, true);
+    assert.match(v.hint.textContent, /Choose the opposite corner/);
+    v.point(x, y, "mousemove");
+    assert.deepEqual(v.calls.outline, [[-5, 10], [-5, expectedX], [expectedY, expectedX], [expectedY, 10]]);
+    assert.equal(v.aoiInput.value, "");
+    assert.equal(v.areaActions.hidden, true);
+    v.calls.mapEvents.get("move")();
+    v.point(x, y);
+    v.calls.mapEvents.get("zoom")();
+    v.point(11, -7);
+    assert.deepEqual(JSON.parse(v.aoiInput.value).coordinates, [
+        [[10, -5], [expectedX, -5], [expectedX, expectedY], [10, expectedY], [10, -5]]
+    ]);
+    assert.equal(v.confirmationCard.hidden, true);
+    v.clearAreaButton.dispatch("click");
+    assert.equal(v.aoiInput.value, "");
+    assert.equal(v.startDateInput.value, "2024-09-09");
+    assert.equal(v.collectionInputs[0].checked, true);
+}
+
+{
+    const v = rectangleView(false);
+    v.point(4.021, 51.976);
+    for (const [x, y] of [[4.021, 51.976], [4.021, 52], [5, 51.976]]) {
+        v.point(x, y);
+        assert.match(v.hint.textContent, /width and height/);
+        assert.equal(v.requestReviewDraftButton.disabled, true);
+    }
+    v.point(4.0842, 51.9371);
+    assert.deepEqual(JSON.parse(v.aoiInput.value).coordinates[0], [
+        [4.021, 51.976], [4.0842, 51.976], [4.0842, 51.9371], [4.021, 51.9371], [4.021, 51.976]
+    ]);
+    v.mapReviewDraftButton.dispatch("click");
+    assert.equal(v.confirmationCard.hidden, false);
+    v.clearAreaButton.dispatch("click");
+    v.point(4, 51);
+    v.cancel.dispatch("click");
+    assert.equal(v.tool.disabled, false);
+    assert.equal(v.aoiInput.value, "");
+    v.tool.value = "polygon";
+    v.tool.dispatch("change");
+    for (const point of [[0, 0], [1, 0], [1, 1], [0, 1]]) v.point(...point);
+    assert.equal(JSON.parse(v.aoiInput.value).coordinates[0].length, 5);
+}
+
+{
+    const v = rectangleView();
+    v.demoSelectionButton.dispatch("click");
+    v.clearAreaButton.dispatch("click");
+    v.tool.value = "rectangle";
+    v.tool.dispatch("change");
+    v.point(10, 56);
+    v.point(10.01, 56.01);
+    assert.equal(v.areaActions.style.left, "");
+    assert.equal(v.areaActions.style.top, "");
 }

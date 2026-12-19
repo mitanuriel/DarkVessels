@@ -27,7 +27,7 @@ public sealed class WorkerCompositionTests
     }
 
     [Fact]
-    public void Configure_WhenLiveModeIsConfiguredEvenWithCredentials_FailsBeforeAProviderCanBeConstructed()
+    public void Configure_WhenLiveModeLacksPrivateStorage_FailsBeforeAProviderCanBeConstructed()
     {
         var builder = CreateBuilder(
         [
@@ -38,6 +38,22 @@ public sealed class WorkerCompositionTests
         ]);
 
         Assert.Throws<ArgumentException>(() => WorkerComposition.Configure(builder));
+    }
+
+    [Fact]
+    public void LiveWorker_ComposesConfirmedOrderTransactionOnlyWithExplicitConfiguration()
+    {
+        var builder = CreateBuilder(
+        [
+            new("SourcePolicy:Mode", "Live"),
+            new("SourcePolicy:LiveEnabled", "true"),
+            new("Copernicus:PreviewRoot", Path.Combine(Path.GetTempPath(), "dv-preview-test")),
+            new("Copernicus:ClientId", "test-client-id"),
+            new("Copernicus:ClientSecret", "test-client-secret")
+        ]);
+        WorkerComposition.Configure(builder);
+        using var host = builder.Build();
+        Assert.NotNull(host.Services.GetRequiredService<DarkVessels.Infrastructure.Workers.IConfirmedLiveOrderWorkerTransaction>());
     }
 
     private static HostApplicationBuilder CreateBuilder(

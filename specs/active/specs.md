@@ -2,7 +2,7 @@
 
 **Repository name:** `DarkVessels`\
 **Project description:** Maritime data-ordering and acquisition demonstration platform\
-**Status:** Validated baseline v1.3 — persistent fixture-session refinement approved 16 November 2026\
+**Status:** Validated baseline v1.5 — optical previews approved 19 December 2026\
 **Purpose:** Define the validated product behaviour, scope, user stories, functional requirements, and acceptance criteria.
 
 **Related documents:** [technical plan](plan.md) · [task backlog](tasks.md) · [map-first web experience](map-first-web-experience.md)
@@ -25,7 +25,7 @@ It recreates the **technical principles** of a distributed maritime monitoring w
 The platform has two data modes. The enabled mode is an environment/operator policy, not a normal end-user security control:
 
 1. **Fixture mode** provides deterministic local data for development, TDD, CI, and reproducible demonstrations.
-2. **Live Copernicus mode** retrieves a deliberately bounded set of real Sentinel-1 GRD and Sentinel-2 data metadata and/or rendered imagery on demand through a server-side integration. The scope may later be reduced to Sentinel-1 only if needed.
+2. **Live Copernicus mode** searches one enabled collection per selection (Sentinel-1 GRD radar by default or Sentinel-2 L2A true colour) through a bounded server-side integration. After simulated checkout, the Worker requests a rendered PNG for the confirmed scene and stored selection. Apply [change 005](../changes/005-sentinel-2-preview/specs.md) for optical selection, tile cloud context, provenance and download behaviour.
 
 ## 2. Scope and boundaries
 
@@ -117,7 +117,7 @@ As a visitor or authorised organisation user, I want a map-first application she
 5. Given a platform operator opens navigation, when actions are shown, then no customer selection, order, result, AOI, preview, or broad customer-record browse route is exposed; server-side authorisation remains decisive for every direct URL.
 6. Given an authorised user enters selection, offer review, simulated checkout, order, or result workflow, when the page renders, then the map remains the principal visual context while a responsive panel presents safe step context, validation, and the next action.
 7. Given JavaScript, map tiles, or pointer interaction are unavailable, when a supported workflow renders, then the user can still understand page state and complete supported form actions through labelled HTML controls and text alternatives.
-8. Given an authorised user completes a candidate AOI through the map or the labelled alternative input, when it is ready for request details, then the full-map selection route exposes compact date/collection controls and contextual non-hover-only `Purchase data`/remove-area actions. Once an AOI exists the contextual action remains available; missing, malformed, reversed, or over-limit dates and a missing collection are explained visibly, the responsible control is highlighted, and the first problem receives focus while the bottom rail remains disabled. The configured limit is shown as 31 inclusive days. After area, dates, and collection are valid, a non-modal `Review purchase details` summary shows the chosen values and requires explicit `Continue to purchase` submission. That action saves only the selection and, for exactly one trusted option, opens the dedicated Purchase data page; multiple or no options open the Available data fallback. Neither completion nor opening that summary purchases or creates an order.
+8. Given an authorised user completes a candidate AOI through the map or the labelled alternative input, when it is ready for request details, then the full-map selection route exposes compact date/collection controls and contextual non-hover-only `Purchase data`/remove-area actions. Once an AOI exists the contextual action remains available; missing, malformed, reversed, or over-limit dates and a missing collection are explained visibly, the responsible control is highlighted, and the first problem receives focus while the bottom rail remains disabled. Show the configured limits for inclusive days and area in km² before submission. The current defaults are 31 days and 25 km². After area, dates, and collection are valid, a non-modal `Review purchase details` summary shows the chosen values and requires explicit `Continue to purchase` submission. That action saves only the selection. A single fixture offer opens Purchase data directly. Live selections and other fixture outcomes open Available data. Neither completion nor opening that summary purchases or creates an order.
 
 #### US-11 — Purchase data for a marked place and time (P0)
 
@@ -126,11 +126,12 @@ As an end user, I want to buy available satellite data for a place I marked on t
 **Acceptance criteria**
 
 1. Given an authenticated end user marks a valid AOI on the map, chooses no more than 31 inclusive days, and requests one collection in fixture mode, when no exact named fixture case matches, then the platform creates one deterministic server-trusted demonstration option and continues directly to the separate Purchase data page. Exact named fixtures remain authoritative; two requested collections produce multiple options and an explicit named no-offer fixture produces none, so those outcomes use Available data. The platform stores dates unambiguously; for example, 9 September to 9 October 2024 is recorded as `2024-09-09` through `2024-10-09`.
-2. Given a valid selection with an available data option, when the user opens Purchase data, then the platform shows the selected AOI, time range, selected option, quote, and the clear notice: `This is a fixture demonstration. No real payment is taken. Confirming creates a demonstration order.`
-3. Given an authenticated user confirms purchase, when the order is placed, then the platform creates an order linked to the selection and queues its fulfilment investigation exactly once before returning the owner to the protected appropriate order index.
+2. Given a valid fixture selection with an available data option, when the user opens Purchase data, then the platform shows the selected AOI, time range, selected option, quote, and the clear notice: `This is a fixture demonstration. No real payment is taken. Confirming creates a demonstration order.`
+3. Given an authenticated user confirms purchase, when the order is placed, then the platform creates an order linked to the selection and queues its fulfilment investigation exactly once before opening the protected detail page of that order. Repeat submissions lead to the same order. My orders remains available for later access.
 4. Given no eligible offer exists, when the user enters the Available data fallback, then the platform clearly explains that no data is available and does not create an order or job.
 5. Given the user abandons or leaves Purchase data before confirmation, when the user returns to the new request map, then no order is placed and no fulfilment job is queued.
 6. Given an order has been placed, when the owner views it, then the platform shows the associated investigation's fulfilment status and final outcome.
+7. Given a live offer, show the selected radar or optical scene and the expected PNG preview before confirmation. Payment remains simulated. No image downloads automatically.
 
 ### Epic A — Create an investigation
 
@@ -143,6 +144,8 @@ As an organisation analyst/buyer, I want to define an AOI, time range, and reque
 1. Given an authenticated user, when the user draws or edits a valid AOI and selects a valid date range and data collection, then the platform creates a reviewable data selection owned by that user.
 2. Given an invalid AOI, an end date before the start date, or an input beyond configured bounds, when the user submits it, then the platform rejects it with a clear field-level reason and creates no selection, order, or job.
 3. Given a valid selection, when the user views it before checkout, then the map displays the AOI and the platform shows its date range and requested Sentinel-1 and/or Sentinel-2 collection.
+4. Given an oversized selection, when rejected, show the configured maximum in km² and retain the other inputs for correction. Show that limit before submission too.
+5. Given Polygon by default, a user can instead choose Rectangle, anchor one corner and preview and finish the opposite corner by click or tap. Apply [change 003](../changes/003-rectangle-selection/specs.md) including inward map-square snapping by default, exact unlocked bounds, explicit cancel/remove and unchanged review.
 
 #### US-12 — Review available data offers (P0)
 
@@ -188,6 +191,7 @@ As an organisation analyst/buyer, I want a confirmed order to retrieve real Cope
 3. Given the source returns no matching product, when the job ends, then the investigation reaches `no_data` and makes clear that no matching result was found.
 4. Given the source is unavailable, rejects a request, or times out, when the job ends, then the investigation reaches a meaningful terminal failure state with a safe, actionable explanation; credentials and tokens are not exposed.
 5. Given live mode is disabled by the active source policy, when a live request is attempted, then the platform does not contact Copernicus and reports that live acquisition is unavailable.
+6. Given a confirmed live Sentinel-1 or Sentinel-2 order, when the Worker runs, use the stored geometry, dates and selected product. Publish only validated imagery with matching provenance and usable pixels. Never substitute fixture data.
 
 #### US-05 — Track investigation progress (P0)
 
@@ -198,6 +202,7 @@ As an organisation analyst/buyer, I want to see an order's fulfilment status and
 1. Given an investigation exists, when its worker changes lifecycle state, then the persisted order and investigation status, timestamps, and latest safe message are updated.
 2. Given an investigation completes, has no data, fails, or is cancelled, when its owner views the order, then the platform shows a terminal state and does not imply that it is still running.
 3. Given an unknown or unowned investigation/order identifier, when it is requested, then the platform returns a safe not-found response without disclosing unrelated data.
+4. Given an active order, when its status changes, then the open page updates automatically without losing focus, stops at a terminal state and offers manual refresh if interrupted. An authorised user can reopen the order after leaving.
 
 #### US-06 — Recover safely from transient failure (P1)
 
@@ -220,6 +225,8 @@ As an organisation analyst/buyer, I want to review the fulfilled result and its 
 1. Given a successful investigation, when its owner opens it, then the platform shows its AOI, date range, source mode, selected source-product information, final status, and elapsed processing time.
 2. Given an image or preview is available, when the owner opens a successful investigation, then the platform displays it on or alongside the interactive map without exposing internal file-system paths or credentials.
 3. Given no real analytical model has run, when the result includes a processing summary, then it is explicitly identified as simulated rather than a vessel-detection conclusion.
+4. Given a validated live PNG, when an authorised user opens the order, then show the image with the selected area, UTC scene time, dimensions and size. View full preview opens the entire rendered image. Download PNG saves the same bytes on request. Neither repeats acquisition. If no file is available, explain why and what to do next.
+5. On order and result pages show the [saved scene viewer](../changes/004-scene-viewer/specs.md) with coordinate title, UTC context, attribution and accessible local zoom, pan and recenter. Apply [change 006](../changes/006-scene-viewer-controls/specs.md) for mouse dragging, resize behaviour, Recenter availability and Reset view. Preserve original bytes and access controls.
 
 #### US-08 — Compare acquisition performance (P1)
 
@@ -280,15 +287,15 @@ As a maritime analyst, I want to review a completed organisation order and recor
 | ID | Requirement | Traced stories |
 | --- | --- | --- |
 | FR-01 | The system shall create and persist an owned data selection from a valid AOI, date range, requested collection, and active source policy. | US-01 |
-| FR-02 | The system shall validate geometry, date ordering, collection selection, and configurable request bounds before an offer search, order placement, or work queueing. | US-01, US-02, US-11, US-12 |
-| FR-03 | The system shall create a simulated order from a confirmed available offer and queue its fulfilment investigation exactly once. | US-11, US-05, US-12 |
+| FR-02 | The system shall show the configured area limit before submission and validate geometry, dates, collections and request bounds before searching for offers, placing orders or queuing work. | US-01, US-02, US-11, US-12 |
+| FR-03 | The system shall create one simulated order for a confirmed offer, queue its investigation exactly once and open the protected order detail. | US-11, US-05, US-12 |
 | FR-04 | The system shall maintain an explicit, persisted investigation lifecycle and terminal outcome, including a distinct `no_data` outcome. | US-04, US-05, US-06, US-11 |
 | FR-05 | The system shall support deterministic fixture acquisition without external network calls. | US-03 |
-| FR-06 | The system shall support controlled on-demand Copernicus acquisition through a server-side integration. | US-04 |
+| FR-06 | The system shall support controlled on-demand Copernicus acquisition through a server-side integration bound to the confirmed offer and stored selection for fulfilment. | US-04 |
 | FR-07 | The live source query shall apply the request AOI and date range before selecting products. | US-02, US-04 |
-| FR-08 | The system shall record source provenance and result metadata for every completed investigation. | US-02, US-04, US-07 |
-| FR-09 | The system shall display an order/investigation's current state, safe status message, and final result summary to its owner. | US-05, US-07, US-11 |
-| FR-10 | The system shall distinguish and label live, fixture, and simulated results. | US-03, US-07 |
+| FR-08 | The system shall verify and record source provenance and result metadata for every completed investigation. | US-02, US-04, US-07 |
+| FR-09 | The system shall show authorised viewers the current state, safe status message and final result summary. It shall update active order progress in place and display the terminal result or an actionable explanation without requiring a second purchase. | US-05, US-07, US-11 |
+| FR-10 | The system shall distinguish live, fixture and simulated results and label demo data separately from Copernicus imagery, including when a demo produces no image. | US-03, US-07 |
 | FR-11 | The system shall classify failures and apply bounded retry only to configured transient failures. | US-04, US-06 |
 | FR-12 | The system shall prevent duplicate final effects when a job is delivered or retried more than once. | US-06 |
 | FR-13 | The system shall collect and expose agreed performance measurements for completed runs. | US-08 |
@@ -298,8 +305,8 @@ As a maritime analyst, I want to review a completed organisation order and recor
 | FR-17 | The system shall clean temporary acquisition data according to a configurable retention rule. | US-10 |
 | FR-18 | The system shall authenticate users and enforce ownership boundaries: buyers see only their own selections, orders, and results; maritime analysts see all records in their organisation. | US-00 |
 | FR-19 | The system shall provide an interactive map that supports AOI selection and result/preview context. | US-01, US-07 |
-| FR-20 | The system shall present an explicitly simulated data offer and purchase confirmation without invoking a real payment provider. | US-11 |
-| FR-21 | The MVP live-data result shall be a human-readable clipped/rendered image preview with source provenance; native product download is not required. | US-04, US-07 |
+| FR-20 | The system shall present the actual source of the offer and a simulated purchase confirmation without invoking a payment provider. | US-11 |
+| FR-21 | The system shall display the validated rendered PNG with source provenance on successful live fulfilment and provide user-initiated viewing and downloading of the same stored bytes under FR-18. Confirmation shall never automatically download a file. Viewing or downloading shall never repeat acquisition. | US-04, US-07 |
 | FR-22 | The system shall return a bounded, owner-visible set of available live or fixture data offers for a valid selection; fixture mode may derive deterministic server-trusted demonstration options after exact fixture lookup, and checkout remains prevented where no offer is available. | US-12 |
 | FR-23 | The system shall enforce role-based access for organisation buyers, maritime analysts, and platform operators, including an operational review record that does not alter source results. | US-00, US-13 |
 | FR-24 | The system shall display deterministic, explicitly simulated vessel-like markers for eligible fixture/demonstration results and shall not present them as real detections. | US-14 |
@@ -371,3 +378,7 @@ Later on 12 November 2026, the project owner refined the authorised new-selectio
 On 13 November 2026, the project owner authorised one bounded Sentinel-1 rendered-preview implementation under the existing `US-04`/`FR-21` scope. That implementation may use the server-side CDSE Process API only through the controlled adapter and may store only a small app-managed preview behind an opaque reference. This does not expand the validated product scope to native-product download, Sentinel-2 acquisition, customer live-order wiring, deployment, scientific vessel detection, or browser-supplied provider configuration.
 
 Technical decisions are maintained in [plan.md](plan.md); delivery work is maintained in [tasks.md](tasks.md). Neither document may expand this validated scope without an explicit change here.
+
+On 18 December 2026 the owner approved [change 002](../changes/002-live-preview-checkout/specs.md). This extends the November decision to customer live Sentinel-1 orders and on-demand download of the rendered PNG only. The remaining exclusions stand. The acceptance examples in change 002 apply to this baseline.
+
+On 19 December 2026 the owner approved [change 005](../changes/005-sentinel-2-preview/specs.md). Its seven criteria extend US-00/01/02/03/04/05/07/11/12/15 and supersede the live Sentinel-2 exclusion. Fixture multi-selection remains available.

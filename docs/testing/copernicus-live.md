@@ -81,3 +81,7 @@ dotnet user-secrets remove --project src/DarkVessels.Worker "Copernicus:ClientSe
 ```
 
 Official protocol references: [CDSE authentication](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Overview/Authentication.html), [Catalog API](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Catalog.html), [Process API reference](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/ApiReference.html), [Sentinel-1 Process examples](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Process/Examples/S1GRD.html), [Process metadata](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/UserGuides/Metadata.html), and [Sentinel-1 GRD](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/S1GRD.html).
+
+## Change 005 and the optical option
+
+The earlier Sentinel-1 checks do not exercise Sentinel-2. The [optical profile](../../specs/changes/005-sentinel-2-preview/plan.md) defaults to off. It requires the AddSelectedTileCloud migration and matching `SourcePolicy__Sentinel2Enabled=true` on Web and Worker in an otherwise configured live environment. Leave it off for existing radar installations. Fixture mode uses no provider. See [offline evidence](../thesis/logbook.md#sentinel-2-offline-verification). Enabling real calls requires a separate scope and quota decision.

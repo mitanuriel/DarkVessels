@@ -14,14 +14,20 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace DarkVessels.Web.Pages.Results;
 
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Authorize(Roles = nameof(PlatformRole.Buyer) + "," + nameof(PlatformRole.MaritimeAnalyst))]
 public sealed class DetailsModel(
     RequestingUserFactory requestingUserFactory,
     IPurchaseOrderReadService purchaseOrderReadService,
     IDataSelectionReadService dataSelectionReadService,
-    IResultPreviewProvider resultPreviewProvider,
+    DarkVessels.Web.Selections.SelectionReviewAoiGeoJsonSerializer serializer,
+    ResultPreviewReader previews,
     IFixtureResultMarkerCatalog resultMarkerCatalog) : PageModel
 {
+    public string? AoiGeoJson { get; private set; }
+
+    public int? PreviewBytes { get; private set; }
+
     public ResultReviewView? Result { get; private set; }
 
     public async Task<IActionResult> OnGetAsync(Guid orderId, CancellationToken cancellationToken)
@@ -49,11 +55,17 @@ public sealed class DetailsModel(
                 return NotFound();
             }
 
+            PreviewBytes = (await previews.ReadAsync(investigationResult, cancellationToken))?.Content.Length;
+            if (PreviewBytes.HasValue && investigationResult.SourceMode == "live" && selection.AreaOfInterest is { } area)
+            {
+                AoiGeoJson = serializer.TrySerialize(area).GeoJson;
+            }
+
             Result = ResultReviewView.Create(
                 order,
                 selection,
                 investigationResult,
-                resultPreviewProvider.Find(investigationResult.PreviewReference) is not null,
+                PreviewBytes.HasValue,
                 resultMarkerCatalog.FindFor(investigationResult));
         }
         catch (UnauthorizedAccessException)
@@ -84,6 +96,7 @@ public sealed record ResultReviewView(
     InvestigationState State,
     string SourceMode,
     string Collection,
+    double? TileCloudPercent,
     string SourceIdentifier,
     DateTimeOffset AcquiredAtUtc,
     DateOnly StartDate,
@@ -104,7 +117,7 @@ public sealed record ResultReviewView(
 
     public string PageTitle => IsFixture
         ? "Fixture investigation result"
-        : "Live Sentinel-1 preview result";
+        : Collection == "sentinel-2" ? "Live Sentinel-2 preview result" : "Live Sentinel-1 preview result";
 
     public static ResultReviewView Create(
         PurchaseOrder order,
@@ -122,6 +135,7 @@ public sealed record ResultReviewView(
             order.Investigation.State,
             result.SourceMode,
             order.SelectedOffer.Collection,
+            order.SelectedOffer.TileCloudPercent,
             result.SourceIdentifier,
             result.AcquiredAtUtc,
             selection.StartDate,

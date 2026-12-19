@@ -8,9 +8,7 @@ namespace DarkVessels.Infrastructure.Providers;
 
 /// <summary>
 /// Applies a bounded provider outcome to an already-active live investigation.
-/// It is deliberately not registered in application composition: a later
-/// worker boundary must load the immutable order/selection context, invoke this
-/// processor, and durably save the tracked aggregate.
+/// The Worker loads the immutable offer and saves the tracked outcome.
 /// </summary>
 public sealed class ProviderTerminalOutcomeProcessor
 {
@@ -27,13 +25,15 @@ public sealed class ProviderTerminalOutcomeProcessor
     private readonly TimeProvider _timeProvider;
     private readonly ProviderRequestBounds _bounds;
     private readonly ProviderRetryPolicy? _retryPolicy;
+    private readonly LiveCollections _collections;
 
     public ProviderTerminalOutcomeProcessor(
         IInvestigationDataProvider provider,
         ISafeOperationalDiagnosticRecorder diagnosticRecorder,
         TimeProvider timeProvider,
         ProviderRequestBounds bounds,
-        ProviderRetryPolicy? retryPolicy = null)
+        ProviderRetryPolicy? retryPolicy = null,
+        LiveCollections? collections = null)
     {
         ArgumentNullException.ThrowIfNull(provider);
         ArgumentNullException.ThrowIfNull(diagnosticRecorder);
@@ -45,6 +45,7 @@ public sealed class ProviderTerminalOutcomeProcessor
         _timeProvider = timeProvider;
         _bounds = bounds;
         _retryPolicy = retryPolicy;
+        _collections = collections ?? new LiveCollections(false);
     }
 
     public async Task<bool> ProcessAsync(
@@ -81,6 +82,13 @@ public sealed class ProviderTerminalOutcomeProcessor
                 "The live provider context must match one persisted order and selection.");
         }
 
+        if (!_collections.Allows(selectedOffer.Collection))
+        {
+            _diagnosticRecorder.RecordFailure(investigation, _timeProvider,
+                new RawDiagnosticInput(DiagnosticKind.RequestRejected, string.Empty, string.Empty));
+            return true;
+        }
+
         var acquisitionStarted = _timeProvider.GetTimestamp();
         var outcome = await _provider.AcquireAsync(request!, cancellationToken);
         var acquisitionDuration = TryGetElapsed(acquisitionStarted);
@@ -92,7 +100,7 @@ public sealed class ProviderTerminalOutcomeProcessor
                 RecordPerformanceEvidence(investigation, request!.Bounds, acquisitionDuration);
                 return true;
 
-            case ProviderAcquisitionFailure failure when TryScheduleRetry(investigation, failure.Kind):
+            case ProviderAcquisitionFailure failure when selectedOffer.Collection == "sentinel-1" && TryScheduleRetry(investigation, failure.Kind):
                 return true;
 
             case ProviderAcquisitionFailure failure:
@@ -119,7 +127,8 @@ public sealed class ProviderTerminalOutcomeProcessor
                         resultId: success.ResultId,
                         sourceIdentifier: selectedOffer.SourceIdentifier,
                         acquiredAtUtc: selectedOffer.AcquiredAtUtc,
-                        previewReference: success.PreviewReference));
+                        previewReference: success.PreviewReference,
+                        optical: selectedOffer.Collection == "sentinel-2"));
                 RecordPerformanceEvidence(
                     investigation,
                     request!.Bounds,
@@ -214,7 +223,7 @@ public sealed class ProviderTerminalOutcomeProcessor
             !string.Equals(selectedOffer.SourceMode, LiveSourceMode, StringComparison.Ordinal) ||
             !string.Equals(selection.SourceMode, LiveSourceMode, StringComparison.Ordinal) ||
             selectedOffer.FixtureOutcomeId is not null ||
-            !string.Equals(selectedOffer.Collection, "sentinel-1", StringComparison.Ordinal) ||
+            selectedOffer.Collection is not ("sentinel-1" or "sentinel-2") ||
             selection.RequestedCollections is not [var requestedCollection] ||
             !string.Equals(requestedCollection, selectedOffer.Collection, StringComparison.Ordinal) ||
             !IsSafeSourceIdentifier(selectedOffer.SourceIdentifier) ||
@@ -235,7 +244,8 @@ public sealed class ProviderTerminalOutcomeProcessor
                     selectedOffer.Collection,
                     selectedOffer.SourceIdentifier,
                     selectedOffer.AcquiredAtUtc,
-                    selectedOffer.SpatialContext),
+                    selectedOffer.SpatialContext,
+                    selectedOffer.TileCloudPercent),
                 areaOfInterest!,
                 dateRange!,
                 _bounds);
@@ -247,7 +257,7 @@ public sealed class ProviderTerminalOutcomeProcessor
         }
     }
 
-    private static bool TryCreateDateRange(
+    internal static bool TryCreateDateRange(
         PersistedDataSelection selection,
         out DateRange? dateRange)
     {
@@ -259,7 +269,7 @@ public sealed class ProviderTerminalOutcomeProcessor
         return result.IsValid;
     }
 
-    private static bool TryCreateAreaOfInterest(
+    internal static bool TryCreateAreaOfInterest(
         PersistedDataSelection selection,
         out Wgs84PolygonInput? areaOfInterest)
     {
@@ -299,7 +309,7 @@ public sealed class ProviderTerminalOutcomeProcessor
         success.PreviewByteCount <= bounds.MaximumPreviewBytes &&
         string.Equals(
             success.ProcessingSummary,
-            ProviderAcquisitionSucceeded.SafeSentinelOneProcessingSummary,
+            ProviderAcquisitionSucceeded.SummaryFor(selectedOffer.Collection),
             StringComparison.Ordinal);
 
     private static bool IsOpaqueValue(string? value, string prefix, string suffix)

@@ -145,7 +145,6 @@ internal static class CopernicusProcessArchive
 
         hasValidData = hasValidDataElement.GetBoolean();
 
-        var distinctSourceIdentifiers = new HashSet<string>(StringComparer.Ordinal);
         foreach (var product in products.EnumerateArray())
         {
             if (product.ValueKind != JsonValueKind.Object ||
@@ -162,10 +161,7 @@ internal static class CopernicusProcessArchive
             if (string.IsNullOrWhiteSpace(sourceIdentifier) ||
                 sourceIdentifier.Length > MaximumSourceIdentifierLength ||
                 !IsSafeSourceIdentifier(sourceIdentifier) ||
-                !string.Equals(
-                    sourceIdentifier,
-                    request.Offer.SourceIdentifier,
-                    StringComparison.Ordinal) ||
+                !MatchesSelectedProduct(request.Offer, sourceIdentifier) ||
                 string.IsNullOrWhiteSpace(acquiredAtText) ||
                 !acquiredAtText.EndsWith('Z') ||
                 !DateTimeOffset.TryParse(
@@ -186,14 +182,17 @@ internal static class CopernicusProcessArchive
                 return false;
             }
 
-            distinctSourceIdentifiers.Add(sourceIdentifier);
             productCount++;
         }
 
-        return productCount == 0 ||
-            (distinctSourceIdentifiers.Count == 1 &&
-             distinctSourceIdentifiers.Contains(request.Offer.SourceIdentifier));
+        // Every reported contributor has passed the exact product and instant checks above.
+        return true;
     }
+
+    private static bool MatchesSelectedProduct(ProviderOffer offer, string id) =>
+        offer.Collection == "sentinel-2"
+            ? CopernicusDataProvider.OpticalProductKey(offer.SourceIdentifier) == CopernicusDataProvider.OpticalProductKey(id)
+            : offer.SourceIdentifier == id;
 
     private static bool IsSafeSourceIdentifier(string sourceIdentifier) =>
         sourceIdentifier.All(character =>

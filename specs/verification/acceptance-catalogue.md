@@ -148,7 +148,7 @@ The named interactive map retains instructions and status. Tile failure leaves t
 **Trace:** `US-15` AC7 to AC8; `US-01` AC1 to AC2; `FR-02`, `FR-25`, `FR-26`; `QR-17`\
 **Source / planned layers:** Fixture/default Web and client contract; fixture browser
 
-**Given** an authorised Buyer or Maritime Analyst completes a three-or-more-point AOI through the map or a valid GeoJSON alternative.\
+**Given** an authorised Buyer or Maritime Analyst completes a polygon of at least three points or a two-click rectangle or square through the map or a valid GeoJSON alternative.\
 **When** the candidate becomes complete.\
 **Then** a map-contextual `Purchase data` action and Remove area action appear. `Purchase data` is enabled once an AOI exists; missing dates/collection, malformed or reversed dates, and a range above the displayed 31-inclusive-day maximum receive a concrete visible message, warning treatment, and focus on the first responsible control, while the bottom rail stays disabled. The enhanced-only demo prefill still uses the exact `selection-valid-s1` request without submitting. When all details are valid, `Review purchase details` requires explicit `Continue to purchase`; it saves only the selection. A single trusted option goes directly to Purchase data, whereas multiple/no options go to Available data. None of these actions creates an order or takes payment. Server-returned AOI errors keep the alternative input visible; changing the area clears that stale state. The bounded map and no-JavaScript alternative remain available.
 
@@ -255,7 +255,7 @@ The named interactive map retains instructions and status. Tile failure leaves t
 
 **Given** a valid selection and selected available offer.\
 **When** the owner confirms purchase, including a repeated submission attempt.\
-**Then** one linked order and one investigation in `queued` exist with the rediscovered immutable offer snapshot; no duplicate logical order or job is created; and the confirmation response lands at the protected `/orders` index, where only authorised safe summaries are shown.
+**Then** one linked order and one investigation in `queued` exist with the rediscovered immutable offer snapshot; no duplicate logical order or job is created; and the confirmation response opens the protected detail of the same order. The scoped index remains available.
 
 ### AT-CHK-03 — Leave Purchase data without creating work
 
@@ -542,6 +542,82 @@ The owner-created OAuth values exist only in the local Worker User Secrets store
 
 ## Catalogue review result
 
-The 42 scenarios above cover all 48 P0 story acceptance criteria, including authentication, map-first navigation, denial, invalid input, no offer, `no_data`, failure, and simulated-marker paths. They remain deliberately technology-neutral. Foundation tests now provide partial evidence for server-side GeoJSON shape, structural WGS84 rings, unambiguous dates, requested collections, the fixture-only source policy, authentication/session claims, and the fixture processor. They also provide real-PostGIS evidence for a fresh `text[]`/source-mode/AOI round trip, geographic topology/area validation, trusted authenticated selection creation, safe no-write paths, resource filtering, and persisted review-route map HTML.
+The original 42 scenarios and the additional scenarios for changes 002, 003 and 004 cover the P0 story acceptance criteria, including authentication, map-first navigation, denial, invalid input, no offer, `no_data`, failure, and simulated-marker paths. They remain deliberately technology-neutral. Foundation tests now provide partial evidence for server-side GeoJSON shape, structural WGS84 rings, unambiguous dates, requested collections, the fixture-only source policy, authentication/session claims, and the fixture processor. They also provide real-PostGIS evidence for a fresh `text[]`/source-mode/AOI round trip, geographic topology/area validation, trusted authenticated selection creation, safe no-write paths, resource filtering, and persisted review-route map HTML.
 
 The ordinary HTTP proof still complements—not replaces—the durable database result: malformed and over-limit posts make zero recording-service calls, valid Buyer/Analyst posts carry trusted identity, and the authorised review route renders a narrow read-only AOI-map contract or safe fallback. The input map retains a labelled GeoJSON keyboard alternative and now mirrors the configured 31-inclusive-day policy before opening review. `UX-02` adds the shared shell and safe navigation contracts. Those local contracts do not prove browser keyboard or assistive-technology execution, responsive visual layout, contrast, tile availability, or full `AT-UX-04`; the small end-to-end browser suite remains `DEV-10`. `DEV-04` keeps the exact embedded semantic matcher and adds a fixture-only demonstration wrapper whose deterministic selection-bound options are derived only after exact lookup misses; explicit no-offer and invalid/live cases remain closed. `DEV-05` retains the protected checkout path and rediscovery boundary: valid GET has no durable side effect, confirmation creates one queued order/investigation, and unavailable/invisible paths create neither record. `DEV-06` and `DEV-07` retain terminal/provenance and marker boundaries; generated arbitrary-AOI demonstration options intentionally use `outcome-no-data` and do not reuse the fixed Denmark success preview/markers. `DEV-09D`/`DEV-09E` prove bounded catalogue discovery and one rendered Sentinel-1 Process/storage path behind an unregistered adapter, including one 256×256 live preview whose temporary file was removed. `DEV-09F-A` adds only a synthetic-provider, persistence-only order/selection/lifecycle seam with safe live-result metadata. `DEV-09F-B` adds exact-baseline operational migration/adoption compatibility in a separate disposable database. Together they do not prove confirmed customer-order forwarding, Worker/Web composition, persistence of the real CDSE preview, live result presentation, automatic or production schema upgrade, deployment, native download, or Sentinel-2. Formal browser execution and the complete live-provider story remain incomplete.
+
+## Live preview checkout — change 002
+
+[Approved acceptance examples and test input](../changes/002-live-preview-checkout/specs.md#acceptance-examples)
+
+Use controlled responses and a deterministic clock in automated tests. The [existing scenarios](../../verification/acceptance-catalogue.md) remain applicable except for the explicit checkout destination change. These examples specify expected outcomes, with no passing implementation claimed.
+
+| Scenario | Given and action | Observable result |
+| --- | --- | --- |
+| AT-CHK-04 · FR-02/03/20/22 | Use the linked [Aarhus example](../changes/002-live-preview-checkout/specs.md#aarhus-acceptance-input). Review a trusted live offer and confirm twice. | The offer identifies real imagery and simulated payment. One order and one investigation exist. Both responses lead to the same protected order. My orders can reopen it. Update AT-CHK-02 to match. |
+| AT-LIFE-04 · FR-09/25/26 | Keep the order open while its worker advances. Interrupt status retrieval, reconnect, then complete. | Show the latest recorded stage without fabricated percentages. Explain interrupted updates, allow manual refresh and preserve keyboard focus. Completion shows the result and ends refresh. With scripts disabled, a normal reload works. |
+| AT-LIVE-06 · FR-06..08/19/21 | Return a matching Sentinel-1 scene with a valid 256 × 256 PNG for the confirmed area. | The open order shows the correct image, AOI, observation time, source, dimensions and byte count. A mismatched identifier or time fails safely. Zero valid pixels yields no usable image. |
+| AT-RES-03 · FR-18/21 | An authorised user opens the full preview, downloads it twice and reopens the order. | The inline, full and downloaded PNG bytes match. Only Download PNG requests a file save. No additional provider request, job or order occurs. |
+| AT-RES-04 · FR-15/18 | Request each status and image URL directly as an anonymous visitor, another Buyer, a different organisation’s Analyst or an operator. Also test the owning Buyer and same-organisation Analyst. | Only the two authorised roles receive content. Denials disclose no record details, storage paths, credentials or provider references. |
+| AT-RES-05 · FR-04/09/10/21 | Exercise generated fixture NoData, live no-data, provider failure, cancellation where supported, and missing stored PNG separately. | Explain the actual cause and next step below. Show no broken image or unusable download. Refresh never starts a replacement acquisition. |
+| AT-CHK-05 · FR-02/05/10 | Set the area limit to 25 km² and test just below, exactly at and just above it with otherwise eligible inputs. Repeat with a different configured limit. | Accept up to and including the configured limit. Above it show the current maximum and correction guidance. No provider work on rejection. Fixtures remain offline. |
+
+## Two-click selection — change 003
+
+[Approved criteria](../changes/003-rectangle-selection/specs.md). Trace to US-01 AC1–5, US-15 AC7–8, FR-01, FR-02, FR-19, FR-26 and QR-17. Extend AT-UX-05 completion to include the generated four-corner area.
+
+### AT-RECT-01 — Choose a square in two clicks
+
+Given Rectangle with Keep square on, click map pixel (100,100). No purchase action is available. Move to (190,160) and click. The preview and committed draft both have corners (100,100), (160,100), (160,160), (100,160). A third click changes nothing. Repeat towards the upper left with (10,40) and expect the opposite corner at (40,40). With Keep square off, (190,160) remains the opposite corner. No provider search or order occurs on drawing.
+
+### AT-RECT-02 — Recover without losing request details
+
+Given an anchor at (100,100), try (100,100), (100,130) and (130,100). Each leaves the first corner available, explains how to retry and creates no area. Cancel, switch to Polygon and verify the original three-point and fourth-point behaviour. Remove a completed rectangle and verify dates and collection survive. Apply AT-SEL-02/03 to a rectangle over the configured maximum. Show the maximum and preserve other fields with no selection, search, order or job.
+
+### AT-RECT-03 — Review the same footprint
+
+In fixture mode use Rectangle unlocked with longitude/latitude pairs (4.0210,51.9760) and (4.0842,51.9371) in either order. Expect those corners plus (4.0210,51.9371) and (4.0842,51.9760), with the first repeated to close the ring. Review shows the same area. Only explicit Continue saves the selection. Verify the same footprint via keyboard and labelled GeoJSON with JavaScript disabled (AT-UX-03). Check narrow touch and desktop layouts for unobscured corners, visible focus and announced drawing state.
+
+## Saved scene viewer — change 004
+
+### AT-VIEW-01 — Show the saved observation
+
+Given an authorised stored live preview, both pages show bounds centre when available, Sentinel-1, UTC, size, attribution and unchanged view/download actions. Absent or inaccessible files expose no viewer. Fixture labels stay distinct.
+
+### AT-VIEW-02 — Inspect locally
+
+With the image loaded, zoom to 4×, pan, recenter at 4× and return to fit. Check limits, keyboard and touch. Observe no new request. Without scripts retain image and links.
+
+## Sentinel-2 preview scenarios — change 005
+
+[Approved specification](../changes/005-sentinel-2-preview/specs.md). Use deterministic synthetic inputs for all scenarios.
+
+| ID | Given and action | Observable outcome |
+| --- | --- | --- |
+| AT-S2-01 | In a controlled live-mode test host, switch from Radar to True colour after drawing a rectangle. Repeat with keyboard GeoJSON. Submit both collections, a disabled collection or an oversized area. | Area and dates survive switching. No search until explicit submission. Invalid posts create no selection, search, order or job. Existing two-collection fixture case still works offline. |
+| AT-S2-02 | Request optical offers for 9 September through 9 October 2024. Return five synthetic tiles with cloud estimates 0%, 15%, 100%, unknown and 52%. Repeat with empty results and a timeout. | Bounded optical-only request. Preserve order and unknown values. Explain tile uncertainty. Five offers, then no checkout for empty results, then a distinct safe error. No fallback search. |
+| AT-S2-03 | Alter the collection or scene between review and confirmation. Then confirm a fresh valid offer twice. | Reject the changed offer without writes. Valid replay returns one order, one investigation and immutable scene details including cloud context. |
+| AT-S2-04 | Give the Worker a known RGB patch, one uncovered pixel and an opaque cloudy pixel. Repeat with an entirely empty mask, wrong ID, wrong acquisition time, mixed contributors, invalid PNG or excessive bytes. | Red and blue remain distinct and in the right order. Gaps are transparent. Cloud alone does not erase pixels. Empty coverage yields NoData. Invalid cases fail with no published image. |
+| AT-S2-05 | Follow a synthetic optical order through automatic completion. Restart and reopen it. Inspect the result, zoom, recenter and download twice. Repeat with scripts disabled and a historical radar order. | Sensor labels and UTC survive reopening. Original PNG bytes match on every read. No provider traffic during review. Control checks apply with scripts, image and links work without them. Radar retains its own wording. |
+| AT-S2-06 | Request each protected route as owner, another Buyer, same-organisation Analyst, outside Analyst, Operator and anonymous visitor. | Only owner and same-organisation Analyst receive customer content. Denials disclose no image, metadata or storage location. |
+
+## Saved image controls — change 006
+
+[Saved image controls](../changes/006-scene-viewer-controls/specs.md) extend AT-VIEW-02 on order and result pages.
+
+- **AT-VIEW-03** · At fit, check that Recenter and Reset view are disabled. Zoom to 2×. Only Reset view becomes available of those two buttons. Drag left and up. Recenter becomes available. Release outside the frame and move back without dragging. Recenter restores the middle at 2× and disables itself. At 4× repeat with the arrow keys and a touch swipe. Reset view restores the complete 1× image.
+- **AT-VIEW-04** · Resize while centred and after panning. Verify the same image point remains at the centre to within one CSS pixel at the new size. Check narrow layouts, cancelled drags, keyboard controls, opening without scripts and automatic completion. All controls operate locally. Downloaded bytes match the saved PNG.
+
+## Deployment — change 007
+
+[Change 007](../changes/007-deployment/specs.md) expands DV-DEP-01 for QR-13 and QR-16. The numbered cases correspond to the seven criteria. Remote evidence remains open.
+
+| Case | Exercise | Expected evidence |
+| --- | --- | --- |
+| DEP-01 | Deploy a tested release on a clean host, then try a failed gate or missing digest. | Exact images start without a host build. An invalid release never replaces the working stack. |
+| DEP-02 | Migrate fresh databases, insert a synthetic account, role and order, repeat, then try an incompatible copy. | No automatic users. Data survives the repeat. Incompatible state stops safely. |
+| DEP-03 | Create an individual account privately with an explicit organization and role. Reject duplicate accounts, invalid roles and wrong passwords. Sign in after restart. Attempt public registration and anonymous and cross-organization reads. | Owner sees saved results. Unauthorized access and public registration fail. |
+| DEP-04 | Check HTTP, HTTPS, cookies, spoofed forwarding, ports and missing secrets. | HTTPS redirect, secure cookie, limited access, safe failure and redacted logs. |
+| DEP-05 | Complete a fixture order. Stop the worker beyond the heartbeat limit, interrupt database access, recover and restart. | Readiness fails on each fault. Recovery restores readiness and access to the same order. |
+| DEP-06 | Restore isolated backups, simulate an unsuccessful upgrade and recover. | Compatible versions and keys, verified user access and saved result, measured recovery time. |
+| DEP-07 | Review verification records against the deployed release. | Each check names its environment, revision, outcome and limitations without secrets. |

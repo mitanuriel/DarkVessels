@@ -54,12 +54,20 @@ else
             @foreach (var offer in Model.OfferSearch.Offers)
             {
                 <li class="fixture-offer">
-                    <h3>Data option</h3>
+                    @if (Model.Selection.SourceMode == "live" && offer.Collection == "sentinel-2")
+                    {
+                        <h3>Sentinel-2 L2A · True colour</h3>
+                        <partial name="_TileCloud" model="offer.TileCloudPercent" />
+                    }
+                    else
+                    {
+                        <h3>@(Model.Selection.SourceMode == "live" ? "Sentinel-1 GRD · Radar" : "Data option")</h3>
+                    }
                     <dl>
                         <dt>Collection</dt>
                         <dd>@offer.Collection</dd>
                         <dt>Acquired</dt>
-                        <dd>@offer.AcquiredAtUtc.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)</dd>
+                        <dd>@offer.AcquiredAtUtc.ToUniversalTime().ToString(Model.Selection!.SourceMode == "live" ? "yyyy-MM-dd HH:mm:ss 'UTC'" : "yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture)</dd>
                         <dt>Source identifier</dt>
                         <dd>@offer.SourceIdentifier</dd>
                         <dt>Spatial context</dt>
@@ -78,12 +86,16 @@ else
         </ul>
     </section>
 }
+else if (Model.OfferSearch?.SearchFailed == true)
+{
+    <p>Copernicus search is unavailable. Try again later. No order has been created.</p>
+}
 else
 {
     <section id="selection-no-offers" aria-labelledby="selection-no-offers-heading">
         <h2 id="selection-no-offers-heading">No data available</h2>
         <p>No data matches this selection. No order has been created.</p>
-        <p><a id="selection-no-offers-new-request" asp-page="/Selections/New">Change the request</a></p>
+        <p><a id="selection-no-offers-new-request" asp-page="/Selections/New">Change the request</a> · Try another area, date range or collection.</p>
     </section>
 }
 

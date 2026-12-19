@@ -1,0 +1,6 @@
+@using System.Globalization
+@model double?
+<p class="tile-cloud">
+    <strong>@(Model is double cloud ? $"Tile cloud cover {cloud.ToString("0.##", CultureInfo.InvariantCulture)}%" : "Cloud cover unknown")</strong>
+    · Clouds may obscure the view. Your area may be clearer or cloudier than the whole tile.
+</p>

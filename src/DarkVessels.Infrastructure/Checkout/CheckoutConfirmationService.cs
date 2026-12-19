@@ -90,8 +90,7 @@ public sealed class CheckoutConfirmationService(
             return CheckoutConfirmationResult.Unavailable;
         }
 
-        var selectedOffer = offerDiscoveryService
-            .Discover(selection)
+        var selectedOffer = (await offerDiscoveryService.DiscoverAsync(selection, cancellationToken))
             .Offers
             .SingleOrDefault(offer => string.Equals(
                 offer.OfferId,
@@ -161,7 +160,8 @@ public sealed class CheckoutConfirmationService(
             offer.SimulatedQuote.Currency,
             offer.SimulatedQuote.Amount,
             offer.SimulatedQuote.Label),
-        FixtureOutcomeId: offer.FixtureOutcomeId);
+        FixtureOutcomeId: sourceMode == "live" ? null : offer.FixtureOutcomeId,
+        TileCloudPercent: offer.TileCloudPercent);
 
     private static bool IsCheckoutConfirmationUniqueViolation(DbUpdateException exception) =>
         exception.InnerException is PostgresException

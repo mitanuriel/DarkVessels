@@ -1,8 +1,7 @@
 namespace DarkVessels.Domain.Sources;
 
 /// <summary>
-/// The active source-policy value stored with a selection. This fixture-only
-/// slice rejects live enablement until a bounded live-provider flow exists.
+/// The active source policy stored with a selection.
 /// </summary>
 public sealed class SourcePolicySnapshot
 {
@@ -14,6 +13,8 @@ public sealed class SourcePolicySnapshot
     }
 
     public string Mode { get; }
+
+    public static SourcePolicySnapshot CreateLive() => new("live");
 
     public static SourcePolicySnapshot CreateFixtureOnly(string? configuredMode, bool liveEnabled)
     {

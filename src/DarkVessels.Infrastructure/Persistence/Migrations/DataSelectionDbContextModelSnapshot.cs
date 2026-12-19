@@ -18,7 +18,7 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "postgis");
@@ -417,6 +417,10 @@ namespace DarkVessels.Infrastructure.Persistence.Migrations
                                 .HasMaxLength(32)
                                 .HasColumnType("character varying(32)")
                                 .HasColumnName("selected_offer_source_mode");
+
+                            b1.Property<double?>("TileCloudPercent")
+                                .HasColumnType("double precision")
+                                .HasColumnName("selected_offer_tile_cloud_percent");
 
                             b1.HasKey("PurchaseOrderId");
 

@@ -26,7 +26,8 @@ The functional workflow remains deliberately bounded:
 home map → create fixture-demo account or sign in → new data request
          → full-map candidate AOI + request controls → Purchase data
          → review purchase details → Purchase data → Confirm purchase
-         → My orders → authorised order status → result map
+         → confirmed order status → result and selected area
+         → view full preview or download PNG when available
 ```
 
 “Purchase” in navigation is therefore named **New data request**. A saved selection with exactly one trusted fixture option proceeds directly to Purchase data; Available data remains the review/fallback page for multiple or no options. In fixture mode, exact named cases remain authoritative and another valid request receives one deterministic server-generated demonstration option per requested collection, so an unmatched single-collection request also has a complete purchase path without a provider call.
@@ -83,9 +84,9 @@ The page uses dynamic viewport height (`100dvh`) rather than fixed pixel map hei
 | Sign in | Optional quiet geographic backdrop; no interactive selection required. | Existing safe sign-in form and error message. | Sign in. |
 | New selection | Full-viewport interactive bounded AOI map at a non-wrapping, no-zoom-out North Atlantic/European operating overview. | Compact native date controls with a 31-inclusive-day maximum, collection chooser, exact single-offer demo loader, non-modal `Review purchase details`, contextual Purchase data/Remove area actions, and an explicit labelled GeoJSON alternative. | Load a demo request or draw an area, then Purchase data; missing/invalid details receive visible focusable guidance and valid single-collection fixture requests can continue to the separate purchase page. |
 | Available data | Read-only AOI context. | Dates, collection, multiple matching options or a clear no-data state. | Choose an option to purchase data. |
-| Purchase data | Read-only selected AOI context where useful. | Quote, the one fixture/no-payment notice, final confirmation, and safe map return. | Confirm purchase, then return to the protected order index. |
+| Purchase data | Read-only selected AOI context where useful. | Source, quote, simulated payment and safe map return. | Confirm purchase, then open the protected order detail. |
 | Orders index | No customer-wide map or cataloguing context. | Only the current Buyer’s own, or Analyst’s same-organisation, safe order summaries, including a newly simulated order after confirmation. | View an authorised order detail. |
-| Order status | Contextual AOI/result state only when authorised. | Persisted safe lifecycle state, timestamps, and next safe status. | View result only when a successful result exists. |
+| Order status | Contextual AOI/result state only when authorised. | Persisted safe lifecycle state, timestamps, and next safe status. | Refresh active status automatically or manually. Show the validated live preview, View full preview and Download PNG on success, or a clear explanation when unavailable. |
 | Result | Read-only preview/marker context only when authorised. | Safe provenance, source/fixture label, marker legend, and no-detection wording. | Return to order or start a new request. |
 | Operator route | No customer AOI, preview, order, or result map. | Existing redacted opaque operations detail only. | Return to safe operator/account context. |
 
@@ -166,3 +167,11 @@ The following scenarios now have partial local contract evidence; fixture-browse
 | `AT-UX-05` | A completed candidate AOI exposes contextual Purchase data/Remove area controls; missing, reversed, malformed, over-31-day, and server-returned AOI errors receive visible focusable guidance, then a valid selected-value review safely enters direct Purchase data or Available data without automatic order creation. | Implemented Web/client contract; fixture browser pending. |
 
 `UX-01` is a completed specification task. `UX-02` provides the shared shell and `UX-03` the scoped order index. `UX-04` makes only the authorised selection page a full-map workspace, with an exact known demo request, policy-derived date guidance, a selected-value review, and a trusted server decision between direct Purchase data and Available data. Exact fixture cases remain unchanged; a valid exact miss receives one selection-bound `no_data` demonstration option per requested collection, never a live lookup or the fixed success preview. Purchase data retains the sole payment notice and fixed New data request parent. `DEV-09E` adds an unregistered server-side Process/preview-storage boundary and `DEV-09F-A` adds an equally unregistered synthetic-provider persistence seam. Neither exposes a browser toggle, customer route, source-aware live result, or local storage path. Source-aware live result presentation remains a separately authorised later slice. Formal browser/viewport/assistive-technology evidence remains `DEV-10`.
+
+## [Two-click selection](../changes/003-rectangle-selection/specs.md)
+
+Start in Polygon. Rectangle offers Keep square by default. Show a fixed first corner, pointer preview and visible second-tap instructions. Dock completed rectangle actions away from the outline. Require cancel or removal before switching tools. Preserve the labelled alternative and explicit review.
+
+## Live collection choice
+
+[Change 005](../changes/005-sentinel-2-preview/specs.md) adds one keyboard-operable live choice, radar by default or true colour when enabled. Switching preserves the map draft and dates. Show cloud context on optical offers, checkout and saved previews.

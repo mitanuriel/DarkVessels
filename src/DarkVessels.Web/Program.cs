@@ -22,7 +22,29 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
+if (args is ["--migrate-identity"])
+{
+    Environment.ExitCode = await IdentityMaintenance.RunAsync(
+        Environment.GetEnvironmentVariable("ConnectionStrings__Identity"), Console.Error);
+    return;
+}
+
+if (args is ["--create-account", var name, var organisation, var role] && Console.IsInputRedirected)
+{
+    Environment.ExitCode = await AccountProvisioning.RunAsync(
+        Environment.GetEnvironmentVariable("ConnectionStrings__Identity"), name, organisation, role, Console.In, Console.Error);
+    return;
+}
+
+if (args.Any(arg => arg is "--create-account" or "--migrate-identity"))
+{
+    await Console.Error.WriteLineAsync("Invalid maintenance arguments or missing private input.");
+    Environment.ExitCode = 2;
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
+var deployed = DarkVessels.Web.DeploymentProfile.Configure(builder);
 
 var identityConnectionString = builder.Configuration.GetConnectionString("Identity")
     ?? throw new InvalidOperationException("ConnectionStrings:Identity must be configured.");
@@ -46,15 +68,13 @@ var sourcePolicySection = builder.Configuration.GetSection("SourcePolicy");
 var sourcePolicyMode = sourcePolicySection["Mode"];
 var sourcePolicyLiveEnabled = sourcePolicySection.GetValue<bool?>("LiveEnabled")
     ?? throw new InvalidOperationException("SourcePolicy:LiveEnabled must be configured.");
-var liveProviderPolicy = LiveProviderPolicy.Create(
+var sourcePolicySnapshot = builder.Services.ConfigureCheckout(
     sourcePolicyMode,
     sourcePolicyLiveEnabled,
-    CopernicusCredentialPresence.IsComplete(
-        builder.Configuration["Copernicus:ClientId"],
-        builder.Configuration["Copernicus:ClientSecret"]));
-var sourcePolicySnapshot = SourcePolicySnapshot.CreateFixtureOnly(
-    sourcePolicyMode,
-    sourcePolicyLiveEnabled);
+    builder.Configuration["Copernicus:ClientId"],
+    builder.Configuration["Copernicus:ClientSecret"],
+    builder.Configuration["Copernicus:PreviewRoot"],
+    sourcePolicySection.GetValue<bool>("Sentinel2Enabled"));
 var demoRegistrationPolicy = DemoRegistrationPolicy.Create(
     builder.Configuration.GetValue<bool>("DemoRegistration:Enabled"),
     builder.Configuration.GetValue<bool>("FixtureIdentity:SeedEnabled"),
@@ -99,7 +119,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
     options.Cookie.SameSite = SameSiteMode.Lax;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+    options.Cookie.SecurePolicy = deployed ? CookieSecurePolicy.Always : CookieSecurePolicy.SameAsRequest;
 });
 builder.Services.AddSingleton<FixtureUserCatalog>();
 builder.Services.AddSingleton(TimeProvider.System);
@@ -111,11 +131,12 @@ builder.Services.AddScoped<IUserClaimsPrincipalFactory<ApplicationUser>, Applica
 builder.Services.AddScoped<RequestingUserFactory>();
 var selectionValidationPolicy = new SelectionValidationPolicy(
     new DateRangeLimit(maximumInclusiveDays),
-    new AllowedCollections(allowedCollectionIds));
+    new AllowedCollections(sourcePolicySnapshot.Mode == "live"
+        ? allowedCollectionIds.Where(new LiveCollections(sourcePolicySection.GetValue<bool>("Sentinel2Enabled")).Allows).ToArray()
+        : allowedCollectionIds));
 builder.Services.AddSingleton(selectionValidationPolicy);
 builder.Services.AddSingleton(new AoiAreaLimit(maximumAoiAreaSquareKilometres));
 builder.Services.AddSingleton(sourcePolicySnapshot);
-builder.Services.AddSingleton(liveProviderPolicy);
 builder.Services.AddSingleton(workerHeartbeatPolicy);
 builder.Services.AddSingleton(databaseReadinessPolicy);
 builder.Services.AddSingleton<GeoJsonPolygonInputParser>();
@@ -135,11 +156,19 @@ builder.Services
 builder.Services.AddScoped<IDataSelectionReadService, DataSelectionReadService>();
 var exactFixtureOfferCatalog = FixtureOfferCatalog.LoadEmbedded();
 builder.Services.AddSingleton(exactFixtureOfferCatalog);
-builder.Services.AddSingleton<IDataSelectionOfferDiscoveryService>(
-    new FixtureDemonstrationOfferDiscoveryService(
-        exactFixtureOfferCatalog,
-        selectionValidationPolicy.DateRangeLimit,
-        selectionValidationPolicy.AllowedCollections));
+if (sourcePolicySnapshot.Mode == "live")
+{
+    builder.Services.AddSingleton<IDataSelectionOfferDiscoveryService, LiveOfferDiscoveryService>();
+}
+else
+{
+    builder.Services.AddSingleton<IDataSelectionOfferDiscoveryService>(
+        new FixtureDemonstrationOfferDiscoveryService(
+            exactFixtureOfferCatalog,
+            selectionValidationPolicy.DateRangeLimit,
+            selectionValidationPolicy.AllowedCollections));
+}
+
 builder.Services.AddSingleton<ICheckoutConfirmationEnvelopeProtector, CheckoutConfirmationEnvelopeProtector>();
 builder.Services.AddScoped<ICheckoutConfirmationService>(serviceProvider => new CheckoutConfirmationService(
     serviceProvider.GetRequiredService<DbContextOptions<DataSelectionDbContext>>(),
@@ -151,6 +180,7 @@ builder.Services.AddScoped<IOperationalReviewService, OperationalReviewService>(
 builder.Services.AddScoped<IPerformanceEvidenceReadService, PerformanceEvidenceReadService>();
 builder.Services.AddSingleton<ISafeMessageCatalog>(FixtureSafeMessageCatalog.LoadEmbedded());
 builder.Services.AddScoped<IOperationalRecordReadService, OperationalRecordReadService>();
+builder.Services.AddSingleton<ResultPreviewReader>();
 builder.Services.AddSingleton<IResultPreviewProvider, FixtureResultPreviewProvider>();
 builder.Services.AddSingleton<IFixtureResultMarkerCatalog>(FixtureResultMarkerCatalog.LoadEmbedded());
 builder.Services.AddSingleton(new PostGisAoiValidator(dataSelectionConnectionString));
@@ -165,6 +195,11 @@ if (builder.Configuration.GetValue<bool>("FixtureIdentity:SeedEnabled"))
     await using var scope = app.Services.CreateAsyncScope();
     var fixtureSeeder = scope.ServiceProvider.GetRequiredService<FixtureIdentitySeeder>();
     await fixtureSeeder.SeedAsync();
+}
+
+if (deployed)
+{
+    app.UseForwardedHeaders();
 }
 
 app.UseStaticFiles();

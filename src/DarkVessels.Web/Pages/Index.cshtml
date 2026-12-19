@@ -1,4 +1,5 @@
 @page "/"
+@inject DarkVessels.Domain.Sources.SourcePolicySnapshot SourcePolicy
 @using DarkVessels.Domain.Access
 @inject DarkVessels.Web.Identity.DemoRegistrationPolicy DemoRegistrationPolicy
 @{
@@ -23,7 +24,14 @@
     <div class="home-intro-panel">
         <p class="eyebrow">Maritime data-request demonstration</p>
         <h1 id="home-heading">A bounded view of maritime data ordering.</h1>
-        <p>DarkVessels is a fixture-first demonstration platform for selecting an area, reviewing a bounded offer, placing a simulated request, and following its safe fulfilment state.</p>
+        @if (SourcePolicy.Mode == "live")
+        {
+            <p>Choose an area, dates and collection to search Copernicus scenes. Confirm a simulated purchase to request a preview. No money changes hands.</p>
+        }
+        else
+        {
+            <p>DarkVessels is a fixture-first demonstration platform for selecting an area, reviewing a bounded offer, placing a simulated request, and following its safe fulfilment state.</p>
+        }
         <p><output id="home-map-fallback">The global map is illustrative; navigation and the supported workflow remain available if it cannot load.</output></p>
         @if (canStartDataRequest)
         {

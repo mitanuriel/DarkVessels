@@ -1,0 +1,43 @@
+@using System.Globalization
+@model (Guid OrderId, DateTimeOffset Acquired, int Bytes, double? Latitude, double? Longitude, bool Optical, double? Cloud)
+@{
+    var sensor = Model.Optical ? "Sentinel-2 L2A · True colour" : "Sentinel-1 GRD";
+    var utc = Model.Acquired.ToUniversalTime();
+}
+<figure class="scene">
+    <p class="scene-source">DarkVessels / @sensor · Saved preview</p>
+    <h2>
+        @if (Model.Latitude is double lat && Model.Longitude is double lon)
+        {
+            @:Bounds centre · @Math.Abs(lat).ToString("F4", CultureInfo.InvariantCulture)° @(lat < 0 ? "S" : "N"), @Math.Abs(lon).ToString("F4", CultureInfo.InvariantCulture)° @(lon < 0 ? "W" : "E")
+        }
+        else
+        {
+            @:Selected scene
+        }
+    </h2>
+    @if (Model.Optical)
+    {
+        <partial name="_TileCloud" model="Model.Cloud" />
+    }
+    <p>One @(Model.Optical ? "optical" : "radar") scene · @utc.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture) · 256 × 256 pixels · @Model.Bytes bytes</p>
+    <div id="scene-frame" tabindex="0" role="region" aria-label="Scene preview. When enlarged, drag, scroll, swipe or use arrow keys to pan.">
+        <img id="result-preview" width="256" height="256" src="/results/@Model.OrderId/preview"
+             alt="Copernicus @(Model.Optical ? "Sentinel-2 true-colour" : "Sentinel-1 radar") preview of the selected area" />
+    </div>
+    <div id="scene-controls" hidden>
+        <button type="button" id="scene-out">Zoom out</button>
+        <output id="scene-scale">1×</output>
+        <button type="button" id="scene-in">Zoom in</button>
+        <button type="button" id="scene-center" disabled>Recenter</button>
+        <button type="button" id="scene-reset" disabled>Reset view</button>
+        <small>Drag, scroll, swipe or use arrow keys to pan. Recenter keeps the zoom. Reset view shows the whole image at 1×. Zoom enlarges the saved pixels.</small>
+    </div>
+    <figcaption>Contains modified Copernicus Sentinel data (@utc.Year). @(Model.Optical ? "Visible red, green and blue bands." : "Brightness represents radar backscatter.")
+        No vessel detection was performed.</figcaption>
+    <p>
+        <a href="/results/@Model.OrderId/preview" target="_blank" rel="noopener">View full preview</a>
+        · <a href="/results/@Model.OrderId/preview?download=true" download>Download PNG</a>
+    </p>
+</figure>
+<script src="~/js/scene-viewer.js" asp-append-version="true" defer></script>
