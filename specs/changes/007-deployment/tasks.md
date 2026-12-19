@@ -16,7 +16,8 @@ For each implementation task, write the failing scenario first, record the failu
 - [x] DEP-04. Verify the static port contract, missing configuration, trusted peer and cookie policy. Prepare [production settings and runbook](../../../docs/deployment/production.md).
 - [x] DEP-04. Verify the production containers on loopback with Caddy, a local certificate and a disposable PostgreSQL 17 volume. Repeat after recreating all containers. See [local verification](../../../docs/thesis/logbook.md#production-compose-rehearsal).
 - [ ] DEP-04. Verify public DNS, firewall, external port exposure and public TLS on the target network.
-- [ ] DEP-01/06. Test failed gates and unavailable images. Prepare approved image delivery, provisioning instructions, backup, restore and rollback procedures.
+- [x] DEP-01/06. Prepare [manual delivery, provisioning, encrypted backup, restore and rollback](../../../docs/deployment/release.md). Pass offline gateway failure tests and isolated database and key recovery. See [local evidence and limitations](../../../docs/thesis/logbook.md#release-and-recovery-rehearsal).
+- [ ] DEP-01/06. Verify actual private publication, restricted SSH, missing remote image, saved result and rollback with two genuine releases on the approved host.
 - [ ] DEP-01–07. Rehearse on isolated storage with PostgreSQL 17. Test worker loss, database failure, restart, browser flow and restore. Capture evidence and decide whether to proceed.
 
 ## Deployment verification
