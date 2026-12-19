@@ -52,6 +52,13 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Test release and recovery safeguards offline
+        run: |
+          for file in deploy/*.sh; do bash -n "$file"; done
+          bash tests/release.sh
+          bash tests/release-gateway.sh
+          python3 tests/check-deployment.py
+
       - name: Test audit policy offline
         run: bash tests/dependency-audit.sh
 
@@ -200,7 +207,7 @@ jobs:
 
       - name: Verify liveness and readiness through the published Web port
         run: |
-          for attempt in {1..30}; do
+          for _ in {1..30}; do
             if curl --fail --silent --show-error http://127.0.0.1:5055/health/live; then
               break
             fi
@@ -208,7 +215,7 @@ jobs:
           done
           curl --fail --silent --show-error http://127.0.0.1:5055/health/live
 
-          for attempt in {1..30}; do
+          for _ in {1..30}; do
             if curl --fail --silent --show-error http://127.0.0.1:5055/health/ready; then
               break
             fi

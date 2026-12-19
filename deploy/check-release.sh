@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+case "${1:-}" in
+    manifest)
+        [[ $# == 3 && $2 =~ ^[0-9a-f]{40}$ && -f $3 ]] || exit 2
+        # Treat the artifact as data. Never source or eval a downloaded file.
+        {
+            IFS= read -r line && [[ "$line" == "DV_REVISION=$2" ]] || exit 1
+            for name in web worker migrator postgis; do
+                key=$(echo "$name" | tr '[:lower:]' '[:upper:]')
+                IFS= read -r line || exit 1
+                prefix="DV_${key}_IMAGE=ghcr.io/mitanuriel/darkvessels-$name@sha256:"
+                [[ "$line" == "$prefix"* && ${line#"$prefix"} =~ ^[a-f0-9]{64}$ ]] || exit 1
+            done
+            if IFS= read -r line || [[ -n $line ]]; then exit 1; fi
+        } < "$3"
+        ;;
+    checks)
+        jq -e '
+          .check_runs as $runs |
+          ["Verify","Containerize","Hadolint","Analyze","Passive fixture checks","SonarCloud Code Analysis"] |
+          all(.[]; . as $name |
+            (if $name == "SonarCloud Code Analysis" then "sonarqubecloud" else "github-actions" end) as $app |
+            [$runs[] | select(.name == $name and .app.slug == $app)] |
+            length > 0 and all(.[]; .status == "completed" and .conclusion == "success"))
+        ' >/dev/null
+        ;;
+    main)
+        [[ $GITHUB_REF == refs/heads/main && $GITHUB_REPOSITORY == mitanuriel/DarkVessels ]]
+        [[ $(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha) == "$GITHUB_SHA" ]]
+        gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?per_page=100" |
+            bash "$0" checks
+        ;;
+    *) exit 2 ;;
+esac
