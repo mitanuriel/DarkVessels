@@ -339,6 +339,8 @@ public sealed class ResultDetailsTests(CheckoutWebFactory factory) : IClassFixtu
                 Assert.Contains("Zoom in", page);
                 Assert.Contains("Zoom out", page);
                 Assert.Contains("Recenter", page);
+                Assert.Contains("Reset view", page);
+                Assert.Contains("Drag", page);
                 Assert.Contains("Contains modified Copernicus Sentinel data", page);
                 Assert.Contains("scene-viewer.js", page);
             }

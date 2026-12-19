@@ -226,7 +226,7 @@ As an organisation analyst/buyer, I want to review the fulfilled result and its 
 2. Given an image or preview is available, when the owner opens a successful investigation, then the platform displays it on or alongside the interactive map without exposing internal file-system paths or credentials.
 3. Given no real analytical model has run, when the result includes a processing summary, then it is explicitly identified as simulated rather than a vessel-detection conclusion.
 4. Given a validated live PNG, when an authorised user opens the order, then show the image with the selected area, UTC scene time, dimensions and size. View full preview opens the entire rendered image. Download PNG saves the same bytes on request. Neither repeats acquisition. If no file is available, explain why and what to do next.
-5. On order and result pages show the [saved scene viewer](../changes/004-scene-viewer/specs.md) with coordinate title, UTC context, attribution and accessible local zoom, pan and recenter. Preserve original bytes and access controls.
+5. On order and result pages show the [saved scene viewer](../changes/004-scene-viewer/specs.md) with coordinate title, UTC context, attribution and accessible local zoom, pan and recenter. Apply [change 006](../changes/006-scene-viewer-controls/specs.md) for mouse dragging, resize behaviour, Recenter availability and Reset view. Preserve original bytes and access controls.
 
 #### US-08 — Compare acquisition performance (P1)
 

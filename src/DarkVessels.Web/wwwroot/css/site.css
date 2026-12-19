@@ -1198,6 +1198,19 @@ button:hover,
     border-radius: 0;
 }
 
+#scene-frame[data-enlarged="true"] {
+    cursor: grab;
+    user-select: none;
+}
+
+#scene-frame[data-dragging] {
+    cursor: grabbing;
+}
+
+#scene-controls small {
+    flex-basis: 100%;
+}
+
 #scene-controls:not([hidden]) {
     display: flex;
     flex-wrap: wrap;

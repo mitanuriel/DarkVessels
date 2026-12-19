@@ -600,3 +600,10 @@ With the image loaded, zoom to 4×, pan, recenter at 4× and return to fit. Chec
 | AT-S2-04 | Give the Worker a known RGB patch, one uncovered pixel and an opaque cloudy pixel. Repeat with an entirely empty mask, wrong ID, wrong acquisition time, mixed contributors, invalid PNG or excessive bytes. | Red and blue remain distinct and in the right order. Gaps are transparent. Cloud alone does not erase pixels. Empty coverage yields NoData. Invalid cases fail with no published image. |
 | AT-S2-05 | Follow a synthetic optical order through automatic completion. Restart and reopen it. Inspect the result, zoom, recenter and download twice. Repeat with scripts disabled and a historical radar order. | Sensor labels and UTC survive reopening. Original PNG bytes match on every read. No provider traffic during review. Control checks apply with scripts, image and links work without them. Radar retains its own wording. |
 | AT-S2-06 | Request each protected route as owner, another Buyer, same-organisation Analyst, outside Analyst, Operator and anonymous visitor. | Only owner and same-organisation Analyst receive customer content. Denials disclose no image, metadata or storage location. |
+
+## Saved image controls — change 006
+
+[Saved image controls](../changes/006-scene-viewer-controls/specs.md) extend AT-VIEW-02 on order and result pages.
+
+- **AT-VIEW-03** · At fit, check that Recenter and Reset view are disabled. Zoom to 2×. Only Reset view becomes available of those two buttons. Drag left and up. Recenter becomes available. Release outside the frame and move back without dragging. Recenter restores the middle at 2× and disables itself. At 4× repeat with the arrow keys and a touch swipe. Reset view restores the complete 1× image.
+- **AT-VIEW-04** · Resize while centred and after panning. Verify the same image point remains at the centre to within one CSS pixel at the new size. Check narrow layouts, cancelled drags, keyboard controls, opening without scripts and automatic completion. All controls operate locally. Downloaded bytes match the saved PNG.

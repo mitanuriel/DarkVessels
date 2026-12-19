@@ -364,7 +364,7 @@ Use geographic anchors and current Leaflet projection for inward snapping. Submi
 
 ## Saved scene viewer
 
-See [change 004](../changes/004-scene-viewer/plan.md) for US-07 AC5.
+See [change 004](../changes/004-scene-viewer/plan.md) for US-07 AC5. See [change 006](../changes/006-scene-viewer-controls/plan.md) for dragging, resize and reset.
 
 ## Optical previews
 

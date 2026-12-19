@@ -90,6 +90,10 @@ The final thesis/report will be drafted from the logbook and evidence index afte
 
 [Change 005](../../specs/changes/005-sentinel-2-preview/specs.md) · [Offline verification, PostGIS limits and browser observations](logbook.md#sentinel-2-offline-verification). No live optical acquisition.
 
+## Saved image controls
+
+[Change 006](../../specs/changes/006-scene-viewer-controls/specs.md) · [Drag, resize, recenter and reset checks](logbook.md#saved-image-controls-verification) using two saved orders without new acquisitions.
+
 ### DEV-11 · Local preparation, 19 December 2026
 
 [Deployment readiness and Identity baseline](../deployment/readiness.md) · [Local test results and limitations](logbook.md#19-december-2026--dev-11-local-deployment-preparation). Predeployment evidence only.
