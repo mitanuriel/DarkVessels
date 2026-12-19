@@ -3503,7 +3503,7 @@ DEV-11 / QR-13 / QR-16 / DEP-01, DEP-06, DEP-07. Application baseline `50c02c8ed
 
 ### Clean VM delivery and recovery
 
-DEV-11 / QR-13 / QR-16 / DEP-01–07. Automated local rehearsal of merged application revision `26535ce9796c159a448b5c4c95077baa23625afa`. The [repeatable procedure](../deployment/rehearsal.md) and [browser checks](../../tests/deployment-browser.cjs) accompany this record. Two separate Colima profiles on one Mac simulated a builder and an empty Linux host. The target had two virtual CPUs, 4 GiB configured memory and a 24 GiB virtual disk. AMD64 containers ran under emulation. All accounts, organizations, orders and encryption keys were synthetic.
+DEV-11 / QR-13 / QR-16 / DEP-01–07. Automated local rehearsal of merged application revision `26535ce9796c159a448b5c4c95077baa23625afa`. The [repeatable procedure](../deployment/rehearsal.md) and [browser checks](../../tests/DarkVessels.Web.IntegrationTests/Deployment/deployment-browser.cjs) accompany this record. Two separate Colima profiles on one Mac simulated a builder and an empty Linux host. The target had two virtual CPUs, 4 GiB configured memory and a 24 GiB virtual disk. AMD64 containers ran under emulation. All accounts, organizations, orders and encryption keys were synthetic.
 
 | Case | Local evidence | Outcome |
 | --- | --- | --- |
@@ -3521,3 +3521,5 @@ DEV-11 / QR-13 / QR-16 / DEP-01–07. Automated local rehearsal of merged applic
 - After the first database restart, readiness returned 200 and the saved order opened, but submitting another selection timed out in the browser. The Web logs showed PostgreSQL 57P01 connection termination. A subsequent run passed. Repeated the outage and restarted Web and Worker after PostgreSQL was healthy. The full browser verification then passed on the first attempt. The [operator procedure](../deployment/release.md#database-interruption) records this mitigation. Automatic recovery without intervention remains a risk.
 
 **Decision.** Proceed with preparation of the approved host. Hold public release until the real GHCR and restricted SSH path, public network and certificate, host restart, independent backup transfer and compatible rollback between two distinct releases have been verified. This rehearsal did not publish packages, deploy to a public VM, use an external data provider or change application behavior.
+
+**Hosted verification follow-up.** [PR #91](https://github.com/mitanuriel/DarkVessels/pull/91) at `ad0decf` passed the hosted jobs but the separate SonarCloud gate reported 0% new-code coverage against the 80% threshold. The only new executable file was the opt-in Playwright test outside the Web integration test project. Moved the identical browser test into that project so its test ownership is explicit. No coverage exclusions, thresholds or workflow settings were changed.

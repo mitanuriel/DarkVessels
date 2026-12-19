@@ -71,7 +71,7 @@ local_health
 
 ## Browser and fault checks
 
-The [optional browser probe](../../tests/deployment-browser.cjs) uses an existing Playwright installation and its matching Chromium. Set DV_PLAYWRIGHT to the absolute package directory that exports chromium. Use Node 20 or newer. These are operator tools outside the application. Cache the exact two public assets referenced by the selection page in advance. Verify the asset-specific hashes against the reviewed Razor file. The browser validates the page's integrity attributes, pins the loopback certificate after validating it against the disposable CA, and blocks outgoing requests including map tiles. Keep the synthetic password files and saved browser session private.
+The [optional browser probe](../../tests/DarkVessels.Web.IntegrationTests/Deployment/deployment-browser.cjs) uses an existing Playwright installation and its matching Chromium. Set DV_PLAYWRIGHT to the absolute package directory that exports chromium. Use Node 20 or newer. These are operator tools outside the application. Cache the exact two public assets referenced by the selection page in advance. Verify the asset-specific hashes against the reviewed Razor file. The browser validates the page's integrity attributes, pins the loopback certificate after validating it against the disposable CA, and blocks outgoing requests including map tiles. Keep the synthetic password files and saved browser session private.
 
 ```bash
 for ext in js css; do
@@ -79,8 +79,8 @@ for ext in js css; do
     digest=$(openssl dgst -sha256 -binary "$work/leaflet.$ext" | openssl base64 -A)
     grep -F "sha256-$digest" src/DarkVessels.Web/Pages/Selections/New.cshtml
 done
-node tests/deployment-browser.cjs create
-node tests/deployment-browser.cjs verify
+node tests/DarkVessels.Web.IntegrationTests/Deployment/deployment-browser.cjs create
+node tests/DarkVessels.Web.IntegrationTests/Deployment/deployment-browser.cjs verify
 ```
 
 Run create once on empty accounts. Verify reopens the existing result with a fresh login and the original cookie. The second Buyer tests alternative GeoJSON input as far as the purchase page without confirming another order. If the CDN is unavailable, the demo button needs Leaflet. Use Alternative area input with the fixture polygon, Sentinel-1 and the inclusive dates 2024-09-09 to 2024-10-09. Map tiles require a separate online check.
@@ -118,13 +118,13 @@ dc down
 db_start
 start_app
 local_health
-node tests/deployment-browser.cjs verify
+node tests/DarkVessels.Web.IntegrationTests/Deployment/deployment-browser.cjs verify
 dc down
 export DV_PROJECT="dv-test-restore-$(openssl rand -hex 6)"
 bash deploy/restore.sh "$work/backup.gpg" "$receipt"
 start_app
 local_health
-node tests/deployment-browser.cjs verify
+node tests/DarkVessels.Web.IntegrationTests/Deployment/deployment-browser.cjs verify
 snapshot >"$work/restored"
 cmp "$work/before" "$work/restored"
 ```
