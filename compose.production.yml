@@ -44,6 +44,7 @@ services:
     volumes:
       - postgis-data:/var/lib/postgresql/data
       - ./deploy/30-roles.sql:/docker-entrypoint-initdb.d/30-roles.sql:ro
+      - ./deploy/31-role-passwords.sh:/docker-entrypoint-initdb.d/31-role-passwords.sh:ro
     networks: [data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U darkvessels -d darkvessels"]

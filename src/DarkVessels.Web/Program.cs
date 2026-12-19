@@ -38,7 +38,7 @@ if (args is ["--create-account", var name, var organisation, var role] && Consol
 
 if (args.Any(arg => arg is "--create-account" or "--migrate-identity"))
 {
-    Console.Error.WriteLine("Invalid maintenance arguments or missing private input.");
+    await Console.Error.WriteLineAsync("Invalid maintenance arguments or missing private input.");
     Environment.ExitCode = 2;
     return;
 }
