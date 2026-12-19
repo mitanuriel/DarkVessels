@@ -1,6 +1,6 @@
-# Dark Vessels deployment readiness · 19 December 2026
+# Dark Vessels deployment readiness
 
-DEV-11 / QR-13 / DV-DEP-01. Starting point `42fbf34` on develop. This is the local preparation record for the academic demo. Target VM date 23 December. No release or remote deployment is implied.
+DEV-11 / QR-13 / DV-DEP-01. Starting point `42fbf34` on develop. This review covers local preparation for a fixture deployment.
 
 ## Architecture and boundaries
 
@@ -26,14 +26,12 @@ The draft [initial migration](../../src/DarkVessels.Web/Identity/Migrations/) an
 
 ## Readiness checklist
 
-- [x] 19 Dec · Inspect [application startup](../../src/DarkVessels.Web/Program.cs), local tools, Compose, branch differences and CI. Record the deployment topology, migration gap and test boundaries. Include the develop operational migration AddSelectedTileCloud in release review.
-- [ ] 20 Dec · Prepare a separate production profile, secret-free example and explicit one-shot Identity maintenance step. Fail closed on missing configuration. Separate migration and runtime database privileges. Keep demo registration and shared fixture credentials out of public access. Agree how exam users receive access. Test a fresh start, repeat, invalid connection, login and denial. Keep Copernicus disabled.
-- [ ] 20 Dec · Prepare TLS, trusted proxy settings and secure cookies. Validate the public hostname, forwarded scheme and redirects. Keep the web port loopback-only.
-- [ ] 21 Dec · Prepare versioned amd64 publication, approval-controlled deployment, host setup, encrypted off-host backups and rollback. Record previous image digests and recovery steps for incompatible schema changes.
-- [ ] 22 Dec · Rehearse on isolated storage with PostgreSQL 17 and verified images. Migrate both databases, confirm login, a fixture order, worker heartbeat and both health endpoints. Replace containers and verify account, key and order retention. Restore into new storage and repeat. Record timings and screenshots. Stop if these checks fail.
-- [ ] 23 Dec · After owner approval and capacity check, provision the VM, restrict administrative access, configure DNS and TLS and repeat the rehearsal checks remotely. Capture evidence without secrets.
-
-Aim to freeze functionality on 27 December and submit by 29 December. Reserve 30 December through 2 January for holidays. Keep the demo available for the 21 January exam.
+- [x] Inspect [application startup](../../src/DarkVessels.Web/Program.cs), local tools, Compose, branch differences and CI. Record the deployment topology, migration gap and test boundaries. Include the develop operational migration AddSelectedTileCloud in release review.
+- [ ] Prepare a separate production profile, secret-free example and explicit one-shot Identity maintenance step. Fail closed on missing configuration. Separate migration and runtime database privileges. Keep demo registration and shared fixture credentials out of public access. Agree how authorized users receive access. Test a fresh start, repeat, invalid connection, login and denial. Keep Copernicus disabled.
+- [ ] Prepare TLS, trusted proxy settings and secure cookies. Validate the public hostname, forwarded scheme and redirects. Keep the web port loopback-only.
+- [ ] Prepare versioned amd64 publication, approval-controlled deployment, host setup, encrypted off-host backups and rollback. Record previous image digests and recovery steps for incompatible schema changes.
+- [ ] Rehearse on isolated storage with PostgreSQL 17 and verified images. Migrate both databases, confirm login, a fixture order, worker heartbeat and both health endpoints. Replace containers and verify account, key and order retention. Restore into new storage and repeat. Record timings and screenshots. Stop if these checks fail.
+- [ ] After owner approval and capacity check, provision the VM, restrict administrative access, configure DNS and TLS and repeat the rehearsal checks remotely. Capture evidence without secrets.
 
 ## References
 
