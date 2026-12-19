@@ -5,6 +5,10 @@
 
 **Related documents:** [evidence logbook](logbook.md) · [product specification](../../specs/active/specs.md) · [technical plan](../../specs/active/plan.md) · [task backlog](../../specs/active/tasks.md)
 
+## Copernicus area of interest
+
+[Aarhus measurements and limitations](aarhus-aoi.md) · [Offline coordinate boundary tests](logbook.md#copernicus-coordinate-boundaries)
+
 ## Evidence map
 
 | Thesis/report theme | Working question | Evidence to collect | Current log/artifact references |
@@ -99,3 +103,7 @@ The final thesis/report will be drafted from the logbook and evidence index afte
 [Deployment readiness and Identity baseline](../deployment/readiness.md) · [Local test results and limitations](logbook.md#19-december-2026--dev-11-local-deployment-preparation). Predeployment evidence only.
 
 [Production profile and Identity maintenance](../deployment/production.md) · [DEP-02/03/04 evidence and limits](logbook.md#dev-11--production-profile-and-identity-maintenance)
+
+[Release and recovery](../deployment/release.md) · [DEP-01/06 local rehearsal and limitations](logbook.md#release-and-recovery-rehearsal)
+
+[Clean VM delivery and recovery](logbook.md#clean-vm-delivery-and-recovery) · [DEP-01–07 local procedure](../deployment/rehearsal.md) · [Database interruption](../deployment/release.md#database-interruption)

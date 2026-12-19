@@ -16,4 +16,6 @@ Extend [DEV-11](../../active/tasks.md) and [the technical plan](../../active/pla
 
 ## Open decisions
 
-Confirm the hostname, off-host destination, retention period and recovery objectives. Verify availability and cost before provisioning. A separate live-provider approval and test plan are needed for live data. The [runtime guide](../../../docs/architecture/containerized-runtime.md) and [PostGIS runbook](../../../docs/testing/postgis-integration.md) remain the sources for current local procedures.
+Publish to private GHCR by explicit dispatch and deploy separately over restricted SSH. The operator pulls encrypted backups to a Mac before each update and on demand. No recurring schedule is configured. See the [operator runbook](../../../docs/deployment/release.md).
+
+Confirm the hostname, restricted runner route, retention period and acceptable recovery time. Verify availability and cost before provisioning. A separate live-provider approval and test plan are needed for live data. The [runtime guide](../../../docs/architecture/containerized-runtime.md) and [PostGIS runbook](../../../docs/testing/postgis-integration.md) remain the sources for current local procedures.

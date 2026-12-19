@@ -213,3 +213,7 @@ Track US-01 AC5 and US-15 AC7–8 in [RECT-01..03](../changes/003-rectangle-sele
 ## Saved scene viewer
 
 See [change 004](../changes/004-scene-viewer/tasks.md) for US-07 AC5. See [change 006](../changes/006-scene-viewer-controls/tasks.md) for dragging, resize and reset.
+
+## Copernicus coordinate boundary verification
+
+US-04 · FR-08 · AT-LIVE-01. Verified locally on 19 December 2026. Preserve the [five-area measurements](../../docs/thesis/aarhus-aoi.md) and check 512 and 513 positions through catalogue and Process requests. All 569 offline tests passed and the focused tests detected four temporary boundary errors. See the [verification record](../../docs/thesis/logbook.md#copernicus-coordinate-boundaries).
