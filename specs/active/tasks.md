@@ -212,4 +212,4 @@ Track US-01 AC5 and US-15 AC7–8 in [RECT-01..03](../changes/003-rectangle-sele
 
 ## Saved scene viewer
 
-See [change 004](../changes/004-scene-viewer/tasks.md) for US-07 AC5.
+See [change 004](../changes/004-scene-viewer/tasks.md) for US-07 AC5. See [change 006](../changes/006-scene-viewer-controls/tasks.md) for dragging, resize and reset.
