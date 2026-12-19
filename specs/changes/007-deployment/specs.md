@@ -23,7 +23,10 @@ payments are outside this change.
 1. Reproducible release. A second operator can follow the documented steps on
    a clean host, identify the exact tested images and start the application
    without building source on the VM. One manually triggered workflow handles
-   private delivery and optional deployment. Publishing alone never accesses
+   private delivery and optional deployment. The operator can start delivery on
+   main without typing a revision or any other value. The workflow verifies the
+   checked-out commit against the dispatch and current main. A later push makes
+   the earlier revision ineligible. Publishing alone never accesses
    production credentials. A failed check or push blocks deployment.
 
 2. Database initialization. An explicit maintenance step prepares the
