@@ -18,7 +18,8 @@ For each implementation task, write the failing scenario first, record the failu
 - [ ] DEP-04. Verify public DNS, firewall, external port exposure and public TLS on the target network.
 - [x] DEP-01/06. Prepare [manual delivery, provisioning, encrypted backup, restore and rollback](../../../docs/deployment/release.md). Pass offline gateway failure tests and isolated database and key recovery. See [local evidence and limitations](../../../docs/thesis/logbook.md#release-and-recovery-rehearsal).
 - [ ] DEP-01/06. Verify actual private publication, restricted SSH, missing remote image, saved result and rollback with two genuine releases on the approved host.
-- [ ] DEP-01–07. Rehearse on isolated storage with PostgreSQL 17. Test worker loss, database failure, restart, browser flow and restore. Capture evidence and decide whether to proceed.
+- [x] DEP-01–07. Complete the [isolated rehearsal](../../../docs/deployment/rehearsal.md) with PostgreSQL 17. [Evidence and decision](../../../docs/thesis/logbook.md#clean-vm-delivery-and-recovery) cover the clean VM, Chromium order, service failures, restart, repeated migrations and encrypted restoration. Proceed to host preparation only.
+- [ ] Verify recovery after a database interruption on the target, including an actual new selection after Web and Worker restart. Verify external map assets and the alternative input. Keep public release pending remote checks.
 
 ## Deployment verification
 

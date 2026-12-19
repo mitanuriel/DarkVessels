@@ -72,6 +72,22 @@ The [archive](../../deploy/archive.sh) contains two PostgreSQL custom dumps, the
 
 If transfer or verification fails, do not deploy. Check status and use `ssh dv-backup resume` if a preparation is pending and the old release is compatible. Take a new verified backup before retrying. Keep known-good copies until an owner-approved retention rule exists. A lost Mac or key can make recovery impossible. Changes since the last successful backup may be lost, with no bounded time interval.
 
+## Database interruption
+
+The [isolated rehearsal](rehearsal.md) observed a stale PostgreSQL connection after readiness had recovered. During an outage, pause user traffic. Confirm database health, then restart Web and Worker to discard failed connections before reopening access. On the managed host, use a trusted administrator session as dvdeploy. Confirm there is no pending release or backup, then load the current release.
+
+```bash
+cd ~/dv/current
+export DV_PROJECT=darkvessels-production DV_CONFIG="$HOME/dv/production.env" DV_IMAGES="$PWD/images.env"
+source deploy/stack.sh
+dc ps
+# Once the database reports healthy and traffic is paused
+dc restart web worker
+health
+```
+
+Check login, open a known saved result and confirm a new fixture selection reaches checkout. Check My orders before retrying an interrupted purchase. If any check fails, keep traffic paused and investigate. The endpoint probes alone cannot verify all pooled connections.
+
 ## Recovery
 
 - For failed pulls or upgrades, check current, pending and failed under ~/dv. If schema and application data remain compatible, use `ssh dv-backup resume` to restart the last healthy release. For a bad but promoted release, first verify backward compatibility and run prepare again. Then run `ssh dv-backup "rollback $RECEIPT"` using the new checksum. Rollback requires the previous schema fingerprint and unchanged PostGIS digest. A matching schema cannot establish data compatibility. Review migration effects first. Do not retry INITIAL against partially initialized volumes.
