@@ -115,3 +115,5 @@ US-07 AC5, FR-08 and QR-17 → AT-VIEW-01/02 → [VIEW-01/02](../../specs/change
 | US-01/02/03/12/15 | FR-01/02/07/10/22/26, QR-03/04/05 | AT-S2-01/02 | S2-01/02 |
 | US-04/05/11 | FR-03/04/06/08/09/12/15/20/21, QR-08/09 | AT-S2-03/04 | S2-03 |
 | US-00/07/15 | FR-18/19/21/25/26, QR-14/17 | AT-S2-05/06 | S2-04/05 |
+
+US-07 AC5, FR-08, QR-17 → AT-VIEW-03/04 → [VIEW-03/04](../../specs/changes/006-scene-viewer-controls/tasks.md) → ResultDetailsTests, scene-viewer.test.mjs and saved-order browser checks.
