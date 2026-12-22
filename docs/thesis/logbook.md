@@ -3540,3 +3540,27 @@ DEP-01 · QR-13 · QR-16. On main `ab51ee9`, [delivery 50529557889](https://gith
 On develop baseline `0c5685d`, the new workflow contract rejected the required SHA field. A simulated develop dispatch also exposed a missing explicit exit in the main guard on macOS Bash 3.2. The workflow now compares the checked-out revision with the dispatch SHA, and the script explicitly rejects a wrong repository, ref, invalid revision or moved main. The deployment job still requires an explicit request and a receipt.
 
 Local verification passed with `bash tests/release.sh`, `bash tests/release-gateway.sh`, `python3 tests/check-deployment.py`, shell syntax checks, actionlint 1.7.9 and `git diff --check`. .NET 10.0.402 restore, formatting, Release build and all 569 default tests passed. The local suite excluded PostGIS and live provider tests. Verification of a manual dispatch with default inputs awaits promotion to main. The gateway simulation does not establish VM health.
+
+### Automatic main deployment
+
+22 December 2026 · DEV-11 · QR-13 · QR-16 · DEP-01/04/06
+
+**Baseline.** [Delivery 50961123274](https://github.com/mitanuriel/DarkVessels/actions/runs/50961123274) published the four AMD64 images for main `369a16c`. A separate trusted Mac upgrade used a fresh verified encrypted backup. Private HTTPS probes passed. Both saved orders, the investigations and the result matched their previous checksums. The live upgrade used the existing gateway. This evidence predates the automatic trigger.
+
+**Red.** On develop `9ea725c`, the new contract rejected the manual-only workflow. The first polling simulation then exposed a failed checksum comparison that continued on macOS Bash 3.2. Explicit exits prevent an unverified artifact reaching the upgrade step.
+
+**Green.** Offline tests cover the CI trigger, job permissions, attempt-specific confirmation, wrong sender, missing or tampered artifacts, stale main, failed backup, uncertain handoff and failed health checks. The Mac service was registered and checked the idle queue. Its independent verifier passed on the existing VM.
+
+**Open.** Confirm the complete automated path after owner promotion. The isolated test restored both database dumps into the candidate PostgreSQL image. It did not restore the full encrypted archive or prove a two-version rollback. A clean host still needs separate verification of role initialization file permissions.
+
+**Review.** The first PR analysis passed with 16 shell maintainability findings. Named parameters and explicit assertions address them. The updated simulation first failed against the old run directory variable. Both deployment suites, the Compose contract, actionlint 1.7.9 and the whitespace check then passed with the matching service interface. The setup instructions now reflect the private route.
+
+### Private fixture upgrade
+
+22 December 2026 · DEV-11 · QR-13 · QR-16 · DEP-01/04/06/07
+
+**Delivery.** After [PR 99](https://github.com/mitanuriel/DarkVessels/pull/99), [CI](https://github.com/mitanuriel/DarkVessels/actions/runs/50959954154), [passive checks](https://github.com/mitanuriel/DarkVessels/actions/runs/50959954128), [analysis](https://github.com/mitanuriel/DarkVessels/actions/runs/50959954278) and the [quality gate](https://github.com/mitanuriel/DarkVessels/runs/157321918725) passed on main `369a16c`. [Delivery](https://github.com/mitanuriel/DarkVessels/actions/runs/50961123274) published four digest-pinned images. The hosted deployment job was skipped. The private service replay later verified the real artifact and main checks with a simulated job and status response.
+
+**Installation.** The trusted Mac verified an encrypted backup and submitted its receipt and the matching image manifest separately through the existing gateway. The VM moved from `ab51ee9` to `369a16c`. The installed manifest matched the delivery artifact. Web, Worker, PostGIS and the proxy ran the expected images. Liveness, readiness and login returned HTTP 200 over private HTTPS. The schema and checksums for two orders, two investigations and one saved result matched after the upgrade. The VM remained fixture-only.
+
+**Limits.** Both database dumps restored in isolation using the candidate PostGIS image. The changed image digest blocks one-command rollback to the prior release. A full encrypted archive restore, cross-version rollback, public TLS and the first end-to-end automated deployment remain unverified. [PR 100](https://github.com/mitanuriel/DarkVessels/pull/100) introduced the automatic path after this upgrade. Documentation checks cover the main trigger, evidence links and deployment contracts.

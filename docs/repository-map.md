@@ -29,4 +29,4 @@ For ML data or optical quality work, use the experiment branch’s own versioned
 
 ## Delivery and deployment
 
-[Change 007](../specs/changes/007-deployment/specs.md) · [Single manual CD workflow](../.github/workflows/cd.yml) · [Release guide](deployment/release.md) · [Release tests](../tests/release.sh)
+[Change 007](../specs/changes/007-deployment/specs.md) · [Automatic main CD workflow](../.github/workflows/cd.yml) · [Release guide](deployment/release.md) · [Release tests](../tests/release.sh)

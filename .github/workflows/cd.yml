@@ -1,17 +1,10 @@
 name: Continuous Delivery and Deployment
+run-name: Deploy after CI ${{ github.event.workflow_run.id }} attempt ${{ github.event.workflow_run.run_attempt }}
 on:
-  workflow_dispatch:
-    inputs:
-      deploy:
-        description: Deploy the tested release over SSH after publishing
-        required: false
-        type: boolean
-        default: false
-      receipt:
-        description: Leave blank for delivery. Hosted deployment requires INITIAL or a verified backup receipt
-        required: false
-        type: string
-        default: ''
+  workflow_run:
+    workflows: ["Continuous Integration"]
+    branches: [main]
+    types: [completed]
 
 permissions: {}
 concurrency:
@@ -21,13 +14,20 @@ concurrency:
 jobs:
   publish:
     name: Publish verified images
-    if: github.ref == 'refs/heads/main'
+    # workflow_run has elevated permissions. Only consume CI for this repository's current main.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_sha == github.sha &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
     permissions:
       contents: read
       checks: read
       packages: write
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     environment: registry
     outputs:
       artifact: release-${{ github.run_id }}-${{ github.run_attempt }}
@@ -42,12 +42,10 @@ jobs:
       - name: Validate release authorization and main checks
         env:
           GH_TOKEN: ${{ github.token }}
-          DEPLOY: ${{ inputs.deploy }}
-          RECEIPT: ${{ inputs.receipt }}
         run: |
           set -euo pipefail
-          bash deploy/check-release.sh inputs "$GITHUB_SHA" "$(git rev-parse HEAD)" "$DEPLOY" "$RECEIPT"
-          bash deploy/check-release.sh main
+          test "$GITHUB_SHA" = "$(git rev-parse HEAD)"
+          bash deploy/check-release.sh wait-main
           gh api "repos/$GITHUB_REPOSITORY" --jq .private | grep -Fx true
       - name: Build once and test the four candidate images
         run: |
@@ -82,49 +80,31 @@ jobs:
           retention-days: 30
 
   deploy:
-    name: Deploy approved release
+    name: Deploy to private Hetzner VM
     needs: publish
     environment: production
-    if: github.ref == 'refs/heads/main' && inputs.deploy && needs.publish.result == 'success'
     permissions:
       actions: read
       checks: read
       contents: read
+      statuses: read
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Require configured production environment
-        env:
-          ENABLED: ${{ vars.DEPLOY_ENABLED }}
-        run: test "$ENABLED" = true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Verify the manifest from the successful publishing job
+      - name: Verify the published manifest and current main
         env:
           GH_TOKEN: ${{ github.token }}
           ARTIFACT: ${{ needs.publish.outputs.artifact }}
         run: |
           set -euo pipefail
+          test "$ARTIFACT" = "release-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           gh run download "$GITHUB_RUN_ID" --name "$ARTIFACT" --dir "$RUNNER_TEMP/approved"
           bash deploy/check-release.sh manifest "$GITHUB_SHA" "$RUNNER_TEMP/approved/images.env"
           bash deploy/check-release.sh main
-      - name: Send only the verified manifest over pinned SSH
+      - name: Wait for verified private deployment
         env:
-          HOST: ${{ vars.DEPLOY_HOST }}
-          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          RECEIPT: ${{ inputs.receipt }}
-        run: |
-          set -euo pipefail
-          umask 077
-          [[ $HOST =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
-          [[ $RECEIPT =~ ^(INITIAL|[a-f0-9]{64})$ ]]
-          key=$(mktemp)
-          hosts=$(mktemp)
-          trap 'rm -f "$key" "$hosts"' EXIT
-          printf '%s\n' "$DEPLOY_KEY" > "$key"
-          printf '%s\n' "$KNOWN_HOSTS" > "$hosts"
-          ssh -T -i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
-            -o UserKnownHostsFile="$hosts" -o ConnectTimeout=15 "dvdeploy@$HOST" \
-            "deploy $GITHUB_SHA $RECEIPT" < "$RUNNER_TEMP/approved/images.env"
+          GH_TOKEN: ${{ github.token }}
+        run: bash deploy/wait-hetzner.sh
