@@ -2,17 +2,13 @@ name: Continuous Delivery and Deployment
 on:
   workflow_dispatch:
     inputs:
-      revision:
-        description: Full approved main commit SHA
-        required: true
-        type: string
       deploy:
         description: Deploy the tested release over SSH after publishing
-        required: true
+        required: false
         type: boolean
         default: false
       receipt:
-        description: For deployment only, enter INITIAL for a clean VM or the prepared backup SHA-256
+        description: Leave blank for delivery. Hosted deployment requires INITIAL or a verified backup receipt
         required: false
         type: string
         default: ''
@@ -25,7 +21,7 @@ concurrency:
 jobs:
   publish:
     name: Publish verified images
-    if: github.ref == 'refs/heads/main' && inputs.revision == github.sha
+    if: github.ref == 'refs/heads/main'
     permissions:
       contents: read
       checks: read
@@ -46,12 +42,11 @@ jobs:
       - name: Validate release authorization and main checks
         env:
           GH_TOKEN: ${{ github.token }}
-          REVISION: ${{ inputs.revision }}
           DEPLOY: ${{ inputs.deploy }}
           RECEIPT: ${{ inputs.receipt }}
         run: |
           set -euo pipefail
-          bash deploy/check-release.sh inputs "$GITHUB_SHA" "$REVISION" "$DEPLOY" "$RECEIPT"
+          bash deploy/check-release.sh inputs "$GITHUB_SHA" "$(git rev-parse HEAD)" "$DEPLOY" "$RECEIPT"
           bash deploy/check-release.sh main
           gh api "repos/$GITHUB_REPOSITORY" --jq .private | grep -Fx true
       - name: Build once and test the four candidate images

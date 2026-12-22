@@ -34,8 +34,10 @@ case "${1:-}" in
         ' >/dev/null
         ;;
     main)
-        [[ $GITHUB_REF == refs/heads/main && $GITHUB_REPOSITORY == mitanuriel/DarkVessels ]]
-        [[ $(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha) == "$GITHUB_SHA" ]]
+        [[ $GITHUB_REF == refs/heads/main && $GITHUB_REPOSITORY == mitanuriel/DarkVessels ]] || exit 2
+        [[ $GITHUB_SHA =~ ^[a-f0-9]{40}$ ]] || exit 2
+        tip=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha) || exit 1
+        [[ $tip == "$GITHUB_SHA" ]] || exit 1
         gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?per_page=100" |
             bash "$0" checks
         ;;

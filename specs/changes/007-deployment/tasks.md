@@ -32,3 +32,5 @@ For each implementation task, write the failing scenario first, record the failu
 
 - [x] DEP-01/04/06. Combine publication and optional deployment, preserve the two permission boundaries and test fail-closed delivery and IP-only TLS.
 - [ ] Verify private publication and promotion on the next approved main revision. [Checks and remaining limits](../../../docs/thesis/logbook.md#unified-cd-workflow-verification).
+- [x] DEP-01. Remove typed revision input and test stale dispatch rejection, explicit deployment and backup checks [locally](../../../docs/thesis/logbook.md#manual-delivery-from-main).
+- [ ] Run delivery with the defaults after promotion to main. Verify that the published manifest matches the dispatch.
