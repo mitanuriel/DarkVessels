@@ -33,7 +33,8 @@ docker image inspect "$old" "$4" | jq -e '
   (.[0].RootFS.Layers[:-1]==.[1].RootFS.Layers[:-1]) and
   ((.[0].Config|del(.Labels))==(.[1].Config|del(.Labels)))' >/dev/null
 init_hash() {
-    docker run --rm --network none --read-only --entrypoint sha256sum "$1" \
+    local reference=$1
+    docker run --rm --network none --read-only --entrypoint sha256sum "$reference" \
       /docker-entrypoint-initdb.d/20-identity-database.sql
 }
 old_init=$(init_hash "$old")

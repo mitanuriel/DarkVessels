@@ -5,9 +5,9 @@ set -euo pipefail
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 export HOME="$work" PATH="$work/bin:/usr/bin:/bin" GITHUB_SHA="$(printf '%040d' 1)"
-export run_dir="$work/request"
-mkdir -p "$run_dir" "$work/bin" "$work/.darkvessels-prod" "$work/DarkVessels-backups"
-cp "$1/valid" "$run_dir/images.env"
+export DV_RUN_DIR="$work/request"
+mkdir -p "$DV_RUN_DIR" "$work/bin" "$work/.darkvessels-prod" "$work/DarkVessels-backups"
+cp "$1/valid" "$DV_RUN_DIR/images.env"
 cp deploy/check-release.sh deploy/mac/{upgrade,registry,verify-vm}.sh "$work/"
 cd "$work"
 cat >poll.sh <<'STUB'
@@ -28,7 +28,7 @@ case "$*" in
     *"dv-backup resume") echo resume >>"$HOME/events" ;;
     *"dv-release deploy "*)
         test "${!#}" = "deploy $GITHUB_SHA $(shasum -a 256 "$HOME/data" | cut -d' ' -f1)"
-        cmp -s - "$run_dir/images.env"
+        cmp -s - "$DV_RUN_DIR/images.env"
         echo gateway >>"$HOME/events"
         test "$MODE" != uncertain
         echo "Healthy release DV_REVISION=$GITHUB_SHA" ;;
@@ -61,7 +61,7 @@ printf '#!/bin/sh\necho dummy\n' >bin/security
 printf '#!/bin/sh\ncat "$HOME/data"\n' >bin/gpg
 printf '#!/bin/sh\ncat\n' >bin/pg_restore
 chmod +x bin/* .darkvessels-prod/verified-backup
-cp "$run_dir/images.env" .
+cp "$DV_RUN_DIR/images.env" .
 mkdir keys
 touch keys/key-aaa.xml
 tar -cf keys.tar -C keys .
@@ -71,13 +71,18 @@ tar -cf data images.env keys.tar darkvessels.dump darkvessels_identity.dump
 export MODE
 for MODE in broad pull-failed stale tampered uncertain unhealthy ok; do
     : > events
-    rm -f prepared "$run_dir/registry.log"
-    if bash upgrade.sh; then test "$MODE" = ok; else test "$MODE" != ok; fi
+    rm -f prepared "$DV_RUN_DIR/registry.log"
+    if bash upgrade.sh; then
+        [[ $MODE == ok ]] || exit 1
+    else
+        [[ $MODE != ok ]] || exit 1
+    fi
     case "$MODE" in
-        broad|pull-failed) test ! -f prepared; test ! -s events ;;
-        stale|tampered) test "$(cat events)" = resume ;;
-        unhealthy|uncertain) test "$(cat events)" = gateway ;;
-        ok) test "$(tr '\n' ' ' <events)" = "gateway verified " ;;
+        broad|pull-failed) [[ ! -f prepared && ! -s events ]] || exit 1 ;;
+        stale|tampered) [[ $(cat events) == resume ]] || exit 1 ;;
+        unhealthy|uncertain) [[ $(cat events) == gateway ]] || exit 1 ;;
+        ok) [[ $(tr '\n' ' ' <events) == "gateway verified " ]] || exit 1 ;;
+        *) exit 1 ;;
     esac
     sleep 0.2
 done

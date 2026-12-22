@@ -80,7 +80,7 @@ for MODE in pr cancelled stale corrupt backup-failed moved ok; do
         if [[ $MODE == moved || $MODE == backup-failed ]]; then
             grep -q 'state=failure' "$HOME/reports"
         else
-            test ! -e "$HOME/trace"
+            [[ ! -e "$HOME/trace" ]] || exit 1
         fi
     fi
 done

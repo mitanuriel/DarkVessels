@@ -3,7 +3,7 @@
 set -euo pipefail
 umask 077
 state="$HOME/.darkvessels-prod"
-manifest="$run_dir/images.env"
+manifest="$DV_RUN_DIR/images.env"
 ssh_opts=(-T -o BatchMode=yes -o StrictHostKeyChecking=yes -o UpdateHostKeys=no
           -o ConnectTimeout=10 -o ServerAliveInterval=20 -o ServerAliveCountMax=5)
 admin() {
@@ -34,14 +34,14 @@ registry_key() {
 registry_key | awk 'NF==1 {print "Authorization: Bearer " $0}' |
     curl -q --header @- -fsS --max-time 20 --dump-header - --output /dev/null https://api.github.com/user |
     awk 'tolower($1)=="x-oauth-scopes:" {sub(/\r$/,""); if ($0 ~ /: read:packages$/) ok=1} END{exit !ok}'
-registry_key | admin "$command" >"$run_dir/registry.log" &
+registry_key | admin "$command" >"$DV_RUN_DIR/registry.log" &
 login_pid=$!
 for n in {1..150}; do
-    if grep -Fxq 'Registry ready' "$run_dir/registry.log"; then break; fi
+    if grep -Fxq 'Registry ready' "$DV_RUN_DIR/registry.log"; then break; fi
     kill -0 "$login_pid" 2>/dev/null || exit 1
     sleep 1
 done
-grep -Fxq 'Registry ready' "$run_dir/registry.log"
+grep -Fxq 'Registry ready' "$DV_RUN_DIR/registry.log"
 bash poll.sh recheck
 # A pre-deployment abort resumes only the compatible prior release. An uncertain
 # submission needs inspection, never a blind second deployment or data restore.
@@ -64,14 +64,15 @@ archive=$(printf '%s\n' "$result" | sed -n 's/^Verified encrypted backup //p')
 [[ $(shasum -a 256 "$archive" | cut -d' ' -f1) == "$receipt" ]] || exit 1
 export GNUPGHOME="$state/gnupg"
 part() {
-    gpg --quiet --batch --pinentry-mode error --decrypt "$archive" 2>/dev/null | tar -xOf - "$1"
+    local member=$1
+    gpg --quiet --batch --pinentry-mode error --decrypt "$archive" 2>/dev/null | tar -xOf - "$member"
 }
-part images.env >"$run_dir/before.env"
-bash check-release.sh manifest "$previous" "$run_dir/before.env"
+part images.env >"$DV_RUN_DIR/before.env"
+bash check-release.sh manifest "$previous" "$DV_RUN_DIR/before.env"
 part darkvessels.dump | pg_restore -l | grep -F 'TABLE DATA public purchase_orders ' >/dev/null
 part darkvessels_identity.dump | pg_restore -l | grep -F 'TABLE DATA public AspNetUsers ' >/dev/null
 part keys.tar | tar -tf - | grep -E '^\./key-[a-f0-9-]+\.xml$' >/dev/null
-printf '%s\n' "$receipt" >"$run_dir/backup-receipt.sha256"
+printf '%s\n' "$receipt" >"$DV_RUN_DIR/backup-receipt.sha256"
 bash check-release.sh inputs "$GITHUB_SHA" "$(head -1 "$manifest" | cut -d= -f2)" true "$receipt"
 bash poll.sh recheck
 kill -0 "$login_pid"
@@ -82,7 +83,7 @@ if ! ssh "${ssh_opts[@]}" dv-release "deploy $GITHUB_SHA $receipt" <"$manifest" 
     exit 1
 fi
 wait "$login_pid"
-grep -Fxq 'Registry cleared' "$run_dir/registry.log"
+grep -Fxq 'Registry cleared' "$DV_RUN_DIR/registry.log"
 digest=$(shasum -a 256 "$manifest" | cut -d' ' -f1)
 [[ $digest =~ ^[0-9a-f]{64}$ ]] || exit 1
 admin "sudo -n -Hu dvdeploy bash -s -- $digest" <verify-vm.sh

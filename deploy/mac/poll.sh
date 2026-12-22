@@ -8,8 +8,9 @@ api="repos/$GITHUB_REPOSITORY"
 export GH_HOST=github.com GH_PROMPT_DISABLED=1
 unset GH_TOKEN GITHUB_TOKEN
 active_step() {
+    local max_age=$1
     gh api "$api/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" |
-        jq -e --argjson limit "$1" '
+        jq -e --argjson limit "$max_age" '
           any(.jobs[]; .name=="Publish verified images" and .conclusion=="success") and
           any(.jobs[]; .name=="Deploy to private Hetzner VM" and .status=="in_progress" and
             any(.steps[]; .name=="Wait for verified private deployment" and .status=="in_progress" and
@@ -33,8 +34,8 @@ for num in "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ci" "$attempt"; do [[ $num =
 [[ $GITHUB_SHA =~ ^[0-9a-f]{40}$ ]] || exit 1
 export GITHUB_RUN_ID GITHUB_RUN_ATTEMPT GITHUB_SHA
 root="$HOME/.darkvessels-prod"
-run_dir="$root/release-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-[[ -d $root && ! -e $run_dir ]] || exit 0
+DV_RUN_DIR="$root/release-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+[[ -d $root && ! -e $DV_RUN_DIR ]] || exit 0
 active_step 300 || exit 0
 gh api "$api" | jq -e '.private==true' >/dev/null
 gh api "$api/actions/runs/$ci/attempts/$attempt" |
@@ -44,10 +45,11 @@ gh api "$api/actions/runs/$ci/attempts/$attempt" |
     (.event=="push" or .event=="workflow_dispatch")' >/dev/null
 bash check-release.sh main
 # An interrupted or uncertain attempt must never automatically run twice.
-mkdir "$run_dir"
+mkdir "$DV_RUN_DIR"
 context="darkvessels/hetzner/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
 report() {
-    gh api "$api/statuses/$GITHUB_SHA" -f context="$context" -f state="$1" -f description="$2" \
+    local status=$1 description=$2
+    gh api "$api/statuses/$GITHUB_SHA" -f context="$context" -f state="$status" -f description="$description" \
       -f target_url="https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --silent
 }
 failed() {
@@ -57,17 +59,17 @@ failed() {
 trap failed EXIT
 report pending 'Checking the release and preparing a verified backup'
 artifact=$(gh api "$api/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" |
-    jq -er --arg name "${run_dir##*/}" '
+    jq -er --arg name "${DV_RUN_DIR##*/}" '
     [.artifacts[] | select(.name==$name and .expired==false and .size_in_bytes<65536)] |
     select(length==1) | .[0] | [.id,.digest] | @tsv')
 read -r id digest <<<"$artifact"
 [[ $id =~ ^[0-9]+$ && $digest =~ ^sha256:[0-9a-f]{64}$ ]] || exit 1
-gh api "$api/actions/artifacts/$id/zip" >"$run_dir/data.zip"
-[[ "sha256:$(shasum -a 256 "$run_dir/data.zip" | cut -d' ' -f1)" == "$digest" ]] || exit 1
-unzip -p "$run_dir/data.zip" images.env | head -c 1025 >"$run_dir/images.env"
-[[ $(wc -c <"$run_dir/images.env") -le 1024 ]] || exit 1
-bash check-release.sh manifest "$GITHUB_SHA" "$run_dir/images.env"
-export run_dir
+gh api "$api/actions/artifacts/$id/zip" >"$DV_RUN_DIR/data.zip"
+[[ "sha256:$(shasum -a 256 "$DV_RUN_DIR/data.zip" | cut -d' ' -f1)" == "$digest" ]] || exit 1
+unzip -p "$DV_RUN_DIR/data.zip" images.env | head -c 1025 >"$DV_RUN_DIR/images.env"
+[[ $(wc -c <"$DV_RUN_DIR/images.env") -le 1024 ]] || exit 1
+bash check-release.sh manifest "$GITHUB_SHA" "$DV_RUN_DIR/images.env"
+export DV_RUN_DIR
 bash upgrade.sh
 trap - EXIT
 report success 'Hetzner verified the release, running images and service health'

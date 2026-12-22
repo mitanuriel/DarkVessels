@@ -3552,3 +3552,5 @@ Local verification passed with `bash tests/release.sh`, `bash tests/release-gate
 **Green.** Offline tests cover the CI trigger, job permissions, attempt-specific confirmation, wrong sender, missing or tampered artifacts, stale main, failed backup, uncertain handoff and failed health checks. The Mac service was registered and checked the idle queue. Its independent verifier passed on the existing VM.
 
 **Open.** Confirm the complete automated path after owner promotion. The isolated test restored both database dumps into the candidate PostgreSQL image. It did not restore the full encrypted archive or prove a two-version rollback. A clean host still needs separate verification of role initialization file permissions.
+
+**Review.** The first PR analysis passed with 16 shell maintainability findings. Named parameters and explicit assertions address them. The updated simulation first failed against the old run directory variable. Both deployment suites, the Compose contract, actionlint 1.7.9 and the whitespace check then passed with the matching service interface. The setup instructions now reflect the private route.
