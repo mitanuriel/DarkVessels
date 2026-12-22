@@ -33,6 +33,16 @@ case "${1:-}" in
             length > 0 and all(.[]; .status == "completed" and .conclusion == "success"))
         ' >/dev/null
         ;;
+    wait-main)
+        # SonarCloud and passive checks run independently of CI.
+        for attempt in {1..60}; do
+            [[ $(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha) == "$GITHUB_SHA" ]] || exit 1
+            if bash "$0" main; then exit 0; fi
+            sleep 15
+        done
+        echo 'All six checks must pass on current main before publication.' >&2
+        exit 1
+        ;;
     main)
         [[ $GITHUB_REF == refs/heads/main && $GITHUB_REPOSITORY == mitanuriel/DarkVessels ]] || exit 2
         [[ $GITHUB_SHA =~ ^[a-f0-9]{40}$ ]] || exit 2

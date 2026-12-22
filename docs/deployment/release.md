@@ -2,7 +2,7 @@
 
 [Production settings](production.md) · [Change 007](../../specs/changes/007-deployment/plan.md) · [Evidence](../thesis/logbook.md#release-and-recovery-rehearsal)
 
-Use these instructions only after the owner approves the target and release. A PR runs offline verification. A merge to main does not publish or deploy. Keep the fixture profile and never load local development volumes on the server.
+Use these instructions only after the owner approves the target and release. A PR runs offline verification. Merging to main or starting CI manually on main requests an automatic deployment. Only the owner promotes develop to main. Keep the fixture profile and never load local development volumes on the server.
 
 ## One-time preparation
 
@@ -33,14 +33,14 @@ The installer requires a new account without authorized_keys. It installs a fixe
 
 - Configure [environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) named `registry` and `production` for main only. Require review where supported. Verify plan support for a private repository before enabling anything. Keep credentials unset until restrictions are verified. Protect main and review changes to workflows, Dockerfiles and deployment scripts.
 - For registry, check that each ghcr.io/mitanuriel/darkvessels-{web,worker,migrator,postgis} package is absent or private with appropriate repository access. Newly published GHCR packages default to private. Confirm package creation and Actions write access, then set the environment variable GHCR_PRIVATE_CONFIRMED to true. A private repository alone does not guarantee visibility of existing packages. Verify privacy again after publication.
-- For production set variable DEPLOY_HOST to the SSH hostname, secret DEPLOY_KNOWN_HOSTS to the independently verified host record and secret DEPLOY_SSH_KEY to the dedicated release private key. Set DEPLOY_ENABLED to true only once the network route, restrictions and recovery prerequisites have been verified. GitHub never receives a database password or a private decryption key.
+- Keep SSH and backup credentials off GitHub. The production job uses a read-only token and waits for the private service to confirm this commit, run and attempt. Any required environment approval still applies.
 
 ## Release procedure
 
-1. The owner promotes develop to main. Wait for Verify, Containerize, Hadolint, Analyze, Passive fixture checks and the SonarCloud quality gate on the exact revision. A push never releases anything. Open [Continuous Delivery and Deployment](../../.github/workflows/cd.yml) and select Run workflow on main. The default run needs no typed input. GitHub supplies the commit at dispatch. The workflow compares the checkout with that commit and checks that main still points to it. If main moves, wait for the newer checks and start a fresh run.
-2. Leave `deploy` off and `receipt` blank for delivery only. The registry job builds and tests the Web, Worker, Migrator and PostGIS images. It publishes only the linux/amd64 manifests and checks each private package and remote image configuration. This single-platform [Docker push](https://docs.docker.com/reference/cli/docker/image/push/) excludes the multi-platform index and its attestations. Keep the revision, run ID and attempt, `images.env` artifact and previous digests outside Git before the artifact expires after 30 days. Keep the corresponding packages available while retained backups depend on them.
-3. For a combined hosted run, first verify the runner route, pinned SSH key and enabled production environment. Check `deploy`. Use `INITIAL` only for an empty host. For an update, prepare the encrypted backup first and enter its 64-character lowercase SHA-256 in `receipt`. This pauses writes during the build. If publication fails during that window, verify the existing release is compatible and resume with the operator key. Never reuse an earlier receipt.
-4. Production runs only after successful delivery. It downloads the manifest from its own publishing job, rechecks main, CI and all five entries, and sends it through the restricted release key. Registry write permission and production credentials belong to separate jobs. A missing digest, failed push or invalid receipt stops the run. The server verifies origin/main, pulls before migrations, applies both schemas and grants, and requires HTTPS 200 on liveness, readiness and login before promoting a release. For a trusted operator network use the alternative below with a delivery-only run.
+1. The owner merges into main or manually runs [Continuous Integration](../../.github/workflows/ci.yml) on main. Both actions can update the VM. Pull requests and develop pushes cannot. The [CD workflow](../../.github/workflows/cd.yml) accepts a successful run of that CI file from this repository and verifies the exact current main revision. It waits up to 15 minutes for the independent checks. Verify, Containerize, Hadolint, Analyze, passive fixture checks and the SonarCloud gate must all pass.
+2. The registry job builds and tests four AMD64 images, rechecks main, publishes by digest and archives images.env. Keep the corresponding packages available while retained backups depend on them. Publication alone does not establish a healthy deployment.
+3. The production job checks the manifest and waits up to 15 minutes for the Mac to report the result. The Mac must pick up the request within five minutes and begin the gateway handoff within ten. Keep the computer awake, signed in and connected to the approved private route. The service verifies the CI attempt, publication, current main, artifact checksum and all four references. It authenticates to GHCR through the pinned private route, preloads the images and checks the PostgreSQL base and initialization SQL. A changed base or runtime configuration requires compatibility review.
+4. The Mac prepares and verifies a fresh encrypted backup while writes are paused. It rechecks the request and main before sending the manifest and receipt through the restricted release gateway. The gateway checks compatibility, migrates, starts services and requires successful HTTPS responses. The service verifies the installed manifest, fixture policy and running images before posting success. The GitHub release and version tag remain separate owner decisions.
 5. For the first account use the [private account procedure](production.md#create-an-individual-account) from an administrator-controlled terminal as dvdeploy inside ~/dv/current. Combine the two files temporarily as follows.
 
 ```bash
@@ -57,31 +57,28 @@ The installer requires a new account without authorized_keys. It installs a fixe
 
 6. From a different network verify DNS, HTTP redirect, certificate, restricted ports, login, organization isolation, fixture checkout and saved result after restart. Record the release SHA, image references, checks, operator, elapsed time, downtime and redacted results. Never record cookies or secrets.
 
-## Delivery through the operator Mac
+## Private deployment service on the operator Mac
 
-When hosted runners lack a trusted SSH route, leave `DEPLOY_ENABLED` unset. Keep the firewall restricted. Configure `dv-release` on the Mac with the verified host key, user `dvdeploy`, IdentitiesOnly, StrictHostKeyChecking and the dedicated release key. Never substitute the administrator or backup key.
+This service supports an existing installation. Treat the ability to merge into main as production access. Review all scripts, migrations, image definitions and workflows before promotion. The Mac runs a locally reviewed copy of its scripts. It never checks out a workflow's source, executes a downloaded job or registers as a general GitHub runner. The VM still executes release scripts from approved main. Keep the provider firewall private.
 
-Run from the root of the approved main checkout. Supply the numeric delivery-only run ID, the full approved SHA and the appropriate receipt. Keep the artifact in a private directory. For an update, download and verify the release before pausing writes, then repeat the checks with the fresh receipt. This alternative uses the same server gateway.
+### Prerequisites
+
+- The signed-in owner needs GitHub CLI access to read private workflow artifacts and checks and to post commit statuses. Use Homebrew gh, GnuPG and PostgreSQL 18 tools plus macOS jq, Bash, Keychain and OpenSSH. Configure the private backup directory, recovery key and operator helper at ~/.darkvessels-prod/verified-backup. Its check mode must succeed without interaction, and prepare must call [backup-mac.sh](../../deploy/backup-mac.sh) and retain the verified archive in ~/DarkVessels-backups.
+- Pin all three SSH aliases. Use dv-release for the forced release command, dv-backup for backup and recovery, and dv-preview for the existing operator connection with forwarding disabled during checks. The last connection needs noninteractive sudo as dvdeploy for temporary registry access and independent verification. Restrict access to the Mac and that administrator key. The login service does not provision these accounts.
+- Store a classic GitHub token with only read:packages in the dedicated DarkVessels GHCR read Keychain entry for the repository owner. Renew it before expiration. Keep the VM deployment account's default Docker login empty. The private service lends the gateway a short-lived link to a RAM-backed configuration and removes it on exit. Check for a stale link after an interrupted session. No registry write token belongs on the VM.
+
+### Install and operate
+
+Run the following from the reviewed checkout. Installation refuses to overwrite a service. The LaunchAgent checks this repository once per minute while the user is signed in. It suppresses idle sleep during a check and upgrade. Sleep between checks, loss of network, a locked Keychain or an expired credential can prevent completion.
 
 ```bash
-set -euo pipefail
-umask 077
-export GITHUB_REPOSITORY=mitanuriel/DarkVessels GITHUB_REF=refs/heads/main
-export GITHUB_SHA="${REVISION:?}"
-[[ ${RUN:?} =~ ^[0-9]+$ ]]
-bash deploy/check-release.sh inputs "$GITHUB_SHA" "$(git rev-parse HEAD)" true "${RECEIPT:?}"
-attempt=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" |
-  jq -er --arg sha "$GITHUB_SHA" 'select(.head_sha==$sha and .head_branch=="main" and
-    .event=="workflow_dispatch" and .path==".github/workflows/cd.yml" and
-    .conclusion=="success") | .run_attempt')
-artifact="release-$RUN-$attempt"
-folder=$(mktemp -d "$HOME/$artifact.XXXXXXXX")
-gh run download "$RUN" -R "$GITHUB_REPOSITORY" --name "$artifact" --dir "$folder"
-bash deploy/check-release.sh manifest "$GITHUB_SHA" "$folder/images.env"
-bash deploy/check-release.sh main
-ssh -T -o BatchMode=yes -o StrictHostKeyChecking=yes dv-release \
-  "deploy $GITHUB_SHA $RECEIPT" < "$folder/images.env"
+bash deploy/mac/install.sh
+launchctl print "gui/$(id -u)/com.darkvessels.private-deploy"
 ```
+
+Check the Actions run and the private service logs in ~/.darkvessels-prod/service. A successful response must come from the owner under the matching darkvessels/hetzner/run/attempt status. GitHub-hosted wait time uses Actions minutes. Each run attempt has a single local claim directory. For a missed request or a failure, first inspect the server's current revision, pending backup and failed marker. If preparation failed, follow the backup and recovery procedures below. If the gateway acknowledgement was lost, verify the installed revision before taking any action. Never assume that a timeout cancelled a remote change. Once safe, start a new main CI run. Rerunning only the deploy job cannot reuse an earlier attempt's artifact.
+
+To stop the service when idle, run `launchctl bootout "gui/$(id -u)/com.darkvessels.private-deploy"`. Move its plist from ~/Library/LaunchAgents and the service directory to a private archive to disable it across logins. Review changes and reinstall explicitly. New commits never update the installed service themselves. Keep backup archives and receipts.
 
 ## Temporary IP-only HTTPS
 
@@ -89,7 +86,7 @@ For a private preview before DNS, use the approved IPv4 address as `DV_HOST` and
 
 ## Encrypted backups to the operator Mac
 
-Run from the repository root with GnuPG and SSH installed. Choose a private, encrypted directory outside Git and cloud sync. There is no timer. Run either command as appropriate.
+Run from the repository root with GnuPG and SSH installed. Choose a private, encrypted directory outside Git and cloud sync. For a separate manual backup, first ensure the automated service is idle. Use prepare only for a coordinated update or rollback.
 
 ```bash
 # On demand. Services restart after the archive is created.

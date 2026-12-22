@@ -60,7 +60,10 @@ chmod +x "$temp/bin/gh"
     reject env MAIN_TIP="$(printf '%040d' 3)" bash deploy/check-release.sh main
     reject env TEST_CHECKS="$temp/bad" bash deploy/check-release.sh main
 )
+for file in deploy/mac/*.sh; do bash -n "$file"; done
 ruby tests/cd-contract.rb
+bash tests/private-cd.sh "$temp"
+bash tests/mac-upgrade.sh "$temp"
 bash tests/cd-publish.sh
 bash deploy/check-release.sh inputs "$sha" "$sha" false ""
 bash deploy/check-release.sh inputs "$sha" "$sha" true INITIAL

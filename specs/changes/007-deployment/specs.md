@@ -22,12 +22,12 @@ payments are outside this change.
 
 1. Reproducible release. A second operator can follow the documented steps on
    a clean host, identify the exact tested images and start the application
-   without building source on the VM. One manually triggered workflow handles
-   private delivery and optional deployment. The operator can start delivery on
-   main without typing a revision or any other value. The workflow verifies the
-   checked-out commit against the dispatch and current main. A later push makes
-   the earlier revision ineligible. Publishing alone never accesses
-   production credentials. A failed check or push blocks deployment.
+   without building source on the VM. Successful push or manual CI on the current main
+   revision triggers publication after all six checks pass. The private Mac
+   service verifies the artifact and a fresh encrypted backup before deploying
+   through the existing gateway. It confirms the installed images and health.
+   Missing confirmation fails the workflow. A failed gate, stale revision,
+   failed publication or missing backup blocks the update. Keep SSH private.
 
 2. Database initialization. An explicit maintenance step prepares the
    operational and Identity schemas on fresh storage. Running it twice
