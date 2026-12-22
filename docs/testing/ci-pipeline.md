@@ -8,6 +8,8 @@
 
 ## Trigger and branch policy
 
+**Choose the branch deliberately.** A pull request or manual CI run on `develop` verifies without deploying. Once [CD](../../.github/workflows/cd.yml) is on `main`, successful CI on the current `main` push or manual dispatch triggers a separate workflow that can publish images and upgrade the VM. Follow the [release procedure](../deployment/release.md#release-procedure) before starting or repeating a main run.
+
 Run [`ci.yml`](../../.github/workflows/ci.yml) for pull requests targeting `develop` or `main`, pushes to `main` and manual dispatches. A push to `develop` must skip Verify, Hadolint and Containerize while retaining SonarQube Cloud branch analysis. If a release PR is open, updating its head can still trigger a separate PR run. The job has read-only repository permission, serialises superseded runs for the same pull request or branch, and publishes its TRX and OpenCover files for 14 days.
 
 The first hosted push and pull-request CI runs passed on 11 November 2026; the SonarQube Cloud scanner and its `SonarCloud Code Analysis` quality gate also passed. Configure `Continuous Integration / Verify` and `SonarCloud Code Analysis` as required status checks for both protected branches before treating the process as enforced. Feature branches target `develop`; only a release pull request may move verified `develop` to `main`. See the [delivery routine](../requirements/delivery-routine.md).
@@ -38,7 +40,7 @@ The PostGIS password is the existing, committed disposable test-harness value. I
 
 ## Explicit exclusions
 
-This workflow deliberately does **not** run browser tests (no meaningful fixture browser suite exists yet), live Copernicus checks, registry/image publishing, remote deployment, Hetzner actions, backup/restore, or performance measurements. The local Compose smoke is predeployment evidence only. The Node client-map unit test executes scripts against fakes; it is not browser rendering, tile availability, keyboard, assistive-technology, or end-to-end evidence. The missing acceptance artefacts and explicit controlled triggers must be added before those activities become CI/CD gates. A passing run therefore validates the implemented test layers and local container contract, not Phase 2 completion, Phase 3 completion, a deployed environment, or production readiness.
+The CI jobs exclude browser tests, live Copernicus checks, image publication, remote deployment, backup and restore, and performance measurements. Check the separate CD run for delivery and deployment results. The local Compose smoke is predeployment evidence only. The Node client-map unit test executes scripts against fakes; it is not browser rendering, tile availability, keyboard, assistive-technology, or end-to-end evidence. The missing acceptance artefacts and explicit controlled triggers must be added before those activities become CI/CD gates. A passing run therefore validates the implemented test layers and local container contract, not Phase 2 completion, Phase 3 completion, a deployed environment, or production readiness.
 
 ## SonarQube Cloud analysis
 
