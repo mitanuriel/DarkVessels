@@ -33,4 +33,10 @@ For each implementation task, write the failing scenario first, record the failu
 - [x] DEP-01/04/06. Combine publication and optional deployment, preserve the two permission boundaries and test fail-closed delivery and IP-only TLS.
 - [ ] Verify private publication and promotion on the next approved main revision. [Checks and remaining limits](../../../docs/thesis/logbook.md#unified-cd-workflow-verification).
 - [x] DEP-01. Remove typed revision input and test stale dispatch rejection, explicit deployment and backup checks [locally](../../../docs/thesis/logbook.md#manual-delivery-from-main).
-- [ ] Run delivery with the defaults after promotion to main. Verify that the published manifest matches the dispatch.
+- [x] Run delivery with the defaults after promotion to main. Verify that the published manifest matches the dispatch.
+
+## Automatic main deployment
+
+- [x] DEP-01/04/06. Test trusted triggers, archive verification, stale main, failed backup and per-attempt health confirmation. See [evidence](../../../docs/thesis/logbook.md#automatic-main-deployment).
+- [ ] Verify the first automatic main run from CI completion through a fresh Mac backup to a healthy fixture upgrade. Check the original orders, status and registry cleanup.
+- [ ] Test cross-release recovery separately. A changed PostgreSQL image digest prevents one-command rollback.
