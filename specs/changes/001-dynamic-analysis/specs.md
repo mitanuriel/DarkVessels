@@ -39,6 +39,10 @@ Pilot exclusions include active scanning, attack reproduction, exploit developme
 
 **DA-11 (QR-16)** Fail the passive job on incomplete evidence or a response regression. After publishing validated counts, fail on any high finding. A maintainer reviews every lower severity by rule and route in the PR and records follow-up. No automatic exceptions. A clean outcome covers only the five observed responses.
 
+## Response hardening · 23 December 2026
+
+**DA-12 (QR-07, QR-16)** Supersede the pilot exclusion on application changes only for defensive response headers. Prevent MIME sniffing on all five responses. Deny framing on the three HTML pages and enforce a content security policy restricting forms to this origin, disabling objects and base URL overrides, and preserving local scripts, styles, the existing pinned Leaflet assets and map images. No inline script or evaluation exemption. Preserve API bodies and account behaviour. Require regression tests and review fresh passive findings without exclusions.
+
 ## Future acceptance criteria · Planned expansion
 
 **DA-07 · Deployment verification.** After a successful Hetzner deployment and readiness confirmation, the delivery pipeline should request a separate HTTPS check for the approved release. Record the environment, deployed commit, image digest and deployment ID. Require the configured domain to match the approved deployment address and its certificate to be trusted, current and valid for that hostname. Verify HTTPS enforcement and review security headers on representative public pages using passive ZAP analysis. An unexpected address, invalid certificate, redirect outside scope or unavailable host yields no successful verification. Never substitute a raw IP for the hostname or disable certificate checks.
