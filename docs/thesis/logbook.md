@@ -3564,3 +3564,31 @@ Local verification passed with `bash tests/release.sh`, `bash tests/release-gate
 **Installation.** The trusted Mac verified an encrypted backup and submitted its receipt and the matching image manifest separately through the existing gateway. The VM moved from `ab51ee9` to `369a16c`. The installed manifest matched the delivery artifact. Web, Worker, PostGIS and the proxy ran the expected images. Liveness, readiness and login returned HTTP 200 over private HTTPS. The schema and checksums for two orders, two investigations and one saved result matched after the upgrade. The VM remained fixture-only.
 
 **Limits.** Both database dumps restored in isolation using the candidate PostGIS image. The changed image digest blocks one-command rollback to the prior release. A full encrypted archive restore, cross-version rollback, public TLS and the first end-to-end automated deployment remain unverified. [PR 100](https://github.com/mitanuriel/DarkVessels/pull/100) introduced the automatic path after this upgrade. Documentation checks cover the main trigger, evidence links and deployment contracts.
+
+## 23 December 2026 · Five anonymous responses for passive analysis
+
+[DA-T9](../../specs/changes/001-dynamic-analysis/tasks.md) extends the passive pilot from `92cdbb2`. The two JSON health APIs are the only anonymous JSON handlers in Web. Include the home, login and fixture registration HTML without submitting forms. AI-assisted test-first development exposed the two-response limit. All 24 Python tests passed after implementation, including synthetic severity decisions. Hosted verification is separate. This does not measure authenticated or deployed behaviour.
+
+## 23 December 2026 · Passive findings and response headers
+
+[DA-T10](../../specs/changes/001-dynamic-analysis/tasks.md) follows the [manual baseline](https://github.com/mitanuriel/DarkVessels/actions/runs/51338812874). ZAP reported rules 10038, 10020 and 10021. Eight failing HTTP cases drove the browser header policy. All eight passed after the change, with 577 default tests green and zero build warnings. The unchanged CI scanner provides the comparison. Offline tests do not establish browser rendering or deployed header behaviour.
+
+## 23 December 2026 · Production scanning decision
+
+The project retained passive dynamic application security testing in CI and excluded active scanning from the shared Hetzner deployment. A simulated checkout can still create a persistent order and queue work. Protecting those records and service availability matters even when no money changes hands.
+
+The [OWASP Developer Guide](https://devguide.owasp.org/en/06-verification/02-tools/01-dast/) explains why automated tests provide partial coverage. [ZAP](https://www.zaproxy.org/getting-started/) warns of possible damage from active scanning, and [GitLab](https://docs.gitlab.com/user/application_security/dast/browser/set_up_dast_tutorial/) recommends a test server because automated actions can change production data. [NIST SP 800-115, executive summary](https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-115.pdf#page=9) describes testing a duplicate system as a risk mitigation option. The decision reflects the risks of this deployment.
+
+The [baseline](https://github.com/mitanuriel/DarkVessels/actions/runs/51338812874) and [header fix verification](https://github.com/mitanuriel/DarkVessels/actions/runs/51339987292) each covered five anonymous responses. Medium and low alert counts each fell from four to zero. Four informational observations remained. This comparison supports the header changes only. It cannot establish the security of authenticated journeys, business rules or production.
+
+[DA-08](../../specs/changes/001-dynamic-analysis/specs.md#production-scanning-decision) remains a future improvement requiring separate approval and an isolated, disposable copy with synthetic data. The documentation review covered the cited guidance, local links and DA-T7. All 14 passive workflow tests passed on the documentation branch based on `6f34bec`. No active assessment took place.
+
+## 23 December 2026 · Browser verification of DA-12
+
+The [DA-T10 comparison](../../specs/changes/001-dynamic-analysis/tasks.md#da-t10--da-12) was already recorded in PR #104. This review closed the outstanding checkbox and tested the browser behaviour separately on `develop` at `4b7dd45`.
+
+The Release Web build passed with zero warnings. Docker was unavailable, so the test used Kestrel on loopback in fixture mode with a fresh SQLite identity database per run, synthetic accounts and live access disabled. A temporary Playwright check used headless Chromium 156.0.8078.4 at 1440 × 960 with CSP enforcement enabled. Following the [asset verification procedure](../deployment/rehearsal.md), the browser received local copies of Leaflet 1.9.4 JS and CSS at the URLs referenced by the pages. Both SHA-256 hashes matched the Razor integrity attributes. Local PNG responses replaced external map tiles. All other external browser requests were blocked.
+
+Two complete runs passed. Each rendered the public map, opened registration through navigation, registered a demo account and reached the selection map. After clearing cookies, the test signed in as a seeded buyer, zoomed and panned the map, drew and cleared a polygon, rectangle and square, and opened the demo draft review. The check verified rendered vector paths and closed GeoJSON rings. All seven HTML responses per run carried the enforcing policy. No CSP violation events, page exceptions or console errors were observed.
+
+No selection was saved or order placed. This check covers the browser paths above. Live tile availability, the deployed HTTPS proxy, saved result maps and other browsers remain unverified.

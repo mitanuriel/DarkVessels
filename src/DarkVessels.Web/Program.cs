@@ -202,6 +202,27 @@ if (deployed)
     app.UseForwardedHeaders();
 }
 
+app.Use(async (context, next) =>
+{
+    var response = context.Response;
+    response.Headers.XContentTypeOptions = "nosniff";
+    response.OnStarting(() =>
+    {
+        if (response.ContentType?.StartsWith("text/html", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            response.Headers.XFrameOptions = "DENY";
+            response.Headers.ContentSecurityPolicy =
+                "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; " +
+                "script-src 'self' https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js; " +
+                "style-src 'self' https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css; " +
+                "img-src 'self' data: https://tile.openstreetmap.org https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/";
+        }
+
+        return Task.CompletedTask;
+    });
+    await next(context);
+});
+
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();

@@ -4,7 +4,7 @@
 
 ## Review boundary
 
-The owner authorised the standalone passive workflow and implementation PR. The owner selected automatic execution alongside CI with optional manual dispatch. Retain the two-probe scope, offline analysis, seven-day maximum retention and advisory findings. Hosted checks remain open until observed.
+The owner authorised the standalone passive workflow and implementation PR. The owner selected automatic execution alongside CI with optional manual dispatch. DA-T9 supersedes the original two-probe scope and advisory policy. Retain offline analysis and seven-day maximum retention. Hosted checks remain open until observed.
 
 ## Implementation checks
 
@@ -37,3 +37,24 @@ The first run of `python3 -B scripts/dynamic-analysis/test_fixture.py` failed wi
 PR #76 · [Hosted run 50304112098](https://github.com/mitanuriel/DarkVessels/actions/runs/50304112098) at `7d15638` passed in 2m49s with Web namespace loopback. ZAP 2.17.1 processed two fixture responses. Rule 10021 flagged the missing X-Content-Type-Options header on liveness at low risk. Readiness had no reported alert. Cleanup passed. Artifact 17229853614 contained only the sanitised JSON summary with a seven-day expiry. This is passive fixture evidence only.
 
 Sonar reported 0% new coverage because the initial tests lived outside its discovery directory. Moved them to `tests/python/test_dynamic_analysis.py` and added independent positive and rejection cases. The focused run passed 13 tests. With coverage 7.13.4, `python -B -m coverage run --branch -m unittest discover -s tests/python` passed 23 tests and measured 95% for the helper. No threshold or exclusions changed. Recheck hosted results at the PR head.
+
+
+## DA-T9 · DA-10 and DA-11 · Passive pages and API regressions
+
+- [x] Prove the old two-response collector misses the required coverage. Test wrong content, unsafe API responses, form regressions, high findings and publication order.
+- [x] Extend the existing offline job. Verify five imports, cleanup, sanitised counts and review status on the PR.
+
+23 December 2026 · Base `92cdbb2`. Original focused suite passed 13 tests. Revised tests failed on the two-message collector, import count and missing response and gate checks. After implementation, `python3 -B tests/python/test_dynamic_analysis.py` passed 14 tests and `python3 -B -m unittest discover -s tests/python` passed 24. Synthetic high findings blocked, low findings required review and zero findings passed. Bash syntax and whitespace checks passed. Hosted runtime, artifact and Sonar results belong in the PR. No live or authenticated checks.
+
+[PR 103](https://github.com/mitanuriel/DarkVessels/pull/103) and [manual dispatch](https://github.com/mitanuriel/DarkVessels/actions/runs/51338812874) at `aa9013b` confirmed five responses, cleanup and one sanitised summary. Both reported four medium, four low, five informational and zero high instances.
+
+## DA-T10 · DA-12
+
+- [x] Demonstrate missing headers, implement the response policy and run offline regression tests.
+- [x] Compare the unchanged passive workflow with the DA-T9 baseline and record remaining findings in the PR.
+
+23 December 2026 · At `aa9013b` all eight ResponseHeaderTests failed before implementation and passed afterwards. SDK 10.0.402 restore, format verification, Release build with warnings as errors and default offline tests passed (100 Domain, 301 Infrastructure and 176 Web). PostGIS verification and passive analysis run in CI. External assets, live providers and deployment were not exercised locally.
+
+23 December 2026 · [PR #104](https://github.com/mitanuriel/DarkVessels/pull/104) compared the [DA-T9 baseline](https://github.com/mitanuriel/DarkVessels/actions/runs/51338812874) with the [header fix](https://github.com/mitanuriel/DarkVessels/actions/runs/51339987292). Both used the same ZAP 2.17.1 image and five responses. High remained zero. Medium and low each fell from four to zero. Four informational instances remained across login and registration (10109 and 10112). The outcome remained `review`.
+
+[Browser verification](../../../docs/thesis/logbook.md#23-december-2026--browser-verification-of-da-12) on `4b7dd45` confirmed CSP compatibility for the public map, account forms and interactive selection map with local assets and simulated tiles.
