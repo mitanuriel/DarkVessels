@@ -51,6 +51,10 @@ Sonar reported 0% new coverage because the initial tests lived outside its disco
 ## DA-T10 · DA-12
 
 - [x] Demonstrate missing headers, implement the response policy and run offline regression tests.
-- [ ] Compare the unchanged passive workflow with the DA-T9 baseline and record remaining findings in the PR.
+- [x] Compare the unchanged passive workflow with the DA-T9 baseline and record remaining findings in the PR.
 
 23 December 2026 · At `aa9013b` all eight ResponseHeaderTests failed before implementation and passed afterwards. SDK 10.0.402 restore, format verification, Release build with warnings as errors and default offline tests passed (100 Domain, 301 Infrastructure and 176 Web). PostGIS verification and passive analysis run in CI. External assets, live providers and deployment were not exercised locally.
+
+23 December 2026 · [PR #104](https://github.com/mitanuriel/DarkVessels/pull/104) compared the [DA-T9 baseline](https://github.com/mitanuriel/DarkVessels/actions/runs/51338812874) with the [header fix](https://github.com/mitanuriel/DarkVessels/actions/runs/51339987292). Both used the same ZAP 2.17.1 image and five responses. High remained zero. Medium and low each fell from four to zero. Four informational instances remained across login and registration (10109 and 10112). The outcome remained `review`.
+
+[Browser verification](../../../docs/thesis/logbook.md#23-december-2026--browser-verification-of-da-12) on `4b7dd45` confirmed CSP compatibility for the public map, account forms and interactive selection map with local assets and simulated tiles.

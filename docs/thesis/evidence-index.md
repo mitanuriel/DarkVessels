@@ -115,3 +115,5 @@ The final thesis/report will be drafted from the logbook and evidence index afte
 [DA-T9 and test evidence](../../specs/changes/001-dynamic-analysis/tasks.md) covers the fixture homepage, account forms and operational APIs. [Workflow](../../.github/workflows/dynamic-analysis.yml) artifacts retain sanitised counts for seven days.
 
 [DA-T10 response tests](../../tests/DarkVessels.Web.IntegrationTests/Presentation/ResponseHeaderTests.cs) verify MIME, framing and content policy headers against the Web test host. Compare with the [pre-fix fixture run](https://github.com/mitanuriel/DarkVessels/actions/runs/51338812874).
+
+[DA-12 browser verification](logbook.md#23-december-2026--browser-verification-of-da-12) covers registration, sign-in and interactive selection under the enforced CSP in Chromium with local Leaflet assets and simulated tiles.
