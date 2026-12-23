@@ -3582,3 +3582,13 @@ The [OWASP Developer Guide](https://devguide.owasp.org/en/06-verification/02-too
 The [baseline](https://github.com/mitanuriel/DarkVessels/actions/runs/51338812874) and [header fix verification](https://github.com/mitanuriel/DarkVessels/actions/runs/51339987292) each covered five anonymous responses. Medium and low alert counts each fell from four to zero. Four informational observations remained. This comparison supports the header changes only. It cannot establish the security of authenticated journeys, business rules or production.
 
 [DA-08](../../specs/changes/001-dynamic-analysis/specs.md#production-scanning-decision) remains a future improvement requiring separate approval and an isolated, disposable copy with synthetic data. The documentation review covered the cited guidance, local links and DA-T7. All 14 passive workflow tests passed on the documentation branch based on `6f34bec`. No active assessment took place.
+
+## 23 December 2026 · Browser verification of DA-12
+
+The [DA-T10 comparison](../../specs/changes/001-dynamic-analysis/tasks.md#da-t10--da-12) was already recorded in PR #104. This review closed the outstanding checkbox and tested the browser behaviour separately on `develop` at `4b7dd45`.
+
+The Release Web build passed with zero warnings. Docker was unavailable, so the test used Kestrel on loopback in fixture mode with a fresh SQLite identity database per run, synthetic accounts and live access disabled. A temporary Playwright check used headless Chromium 156.0.8078.4 at 1440 × 960 with CSP enforcement enabled. Following the [asset verification procedure](../deployment/rehearsal.md), the browser received local copies of Leaflet 1.9.4 JS and CSS at the URLs referenced by the pages. Both SHA-256 hashes matched the Razor integrity attributes. Local PNG responses replaced external map tiles. All other external browser requests were blocked.
+
+Two complete runs passed. Each rendered the public map, opened registration through navigation, registered a demo account and reached the selection map. After clearing cookies, the test signed in as a seeded buyer, zoomed and panned the map, drew and cleared a polygon, rectangle and square, and opened the demo draft review. The check verified rendered vector paths and closed GeoJSON rings. All seven HTML responses per run carried the enforcing policy. No CSP violation events, page exceptions or console errors were observed.
+
+No selection was saved or order placed. This check covers the browser paths above. Live tile availability, the deployed HTTPS proxy, saved result maps and other browsers remain unverified.
