@@ -37,3 +37,11 @@ The first run of `python3 -B scripts/dynamic-analysis/test_fixture.py` failed wi
 PR #76 · [Hosted run 50304112098](https://github.com/mitanuriel/DarkVessels/actions/runs/50304112098) at `7d15638` passed in 2m49s with Web namespace loopback. ZAP 2.17.1 processed two fixture responses. Rule 10021 flagged the missing X-Content-Type-Options header on liveness at low risk. Readiness had no reported alert. Cleanup passed. Artifact 17229853614 contained only the sanitised JSON summary with a seven-day expiry. This is passive fixture evidence only.
 
 Sonar reported 0% new coverage because the initial tests lived outside its discovery directory. Moved them to `tests/python/test_dynamic_analysis.py` and added independent positive and rejection cases. The focused run passed 13 tests. With coverage 7.13.4, `python -B -m coverage run --branch -m unittest discover -s tests/python` passed 23 tests and measured 95% for the helper. No threshold or exclusions changed. Recheck hosted results at the PR head.
+
+
+## DA-T9 · DA-10 and DA-11 · Passive pages and API regressions
+
+- [x] Prove the old two-response collector misses the required coverage. Test wrong content, unsafe API responses, form regressions, high findings and publication order.
+- [ ] Extend the existing offline job. Verify five imports, cleanup, sanitised counts and review status on the PR.
+
+23 December 2026 · Base `92cdbb2`. Original focused suite passed 13 tests. Revised tests failed on the two-message collector, import count and missing response and gate checks. After implementation, `python3 -B tests/python/test_dynamic_analysis.py` passed 14 tests and `python3 -B -m unittest discover -s tests/python` passed 24. Synthetic high findings blocked, low findings required review and zero findings passed. Bash syntax and whitespace checks passed. Hosted runtime, artifact and Sonar results belong in the PR. No live or authenticated checks.

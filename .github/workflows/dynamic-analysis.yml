@@ -28,7 +28,7 @@ jobs:
       - name: Verify fixture and workflow policies
         run: python3 -B tests/python/test_dynamic_analysis.py
 
-      - name: Capture local probes and analyse offline
+      - name: Capture local pages and APIs and analyse offline
         timeout-minutes: 21
         run: bash scripts/dynamic-analysis/run.sh
 
@@ -44,3 +44,6 @@ jobs:
           path: ${{ runner.temp }}/passive-summary.json
           if-no-files-found: error
           retention-days: 7
+
+      - name: Require complete coverage and no high findings
+        run: python3 -B scripts/dynamic-analysis/fixture.py gate "$RUNNER_TEMP/passive-summary.json"

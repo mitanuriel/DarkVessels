@@ -109,3 +109,7 @@ The final thesis/report will be drafted from the logbook and evidence index afte
 [Clean VM delivery and recovery](logbook.md#clean-vm-delivery-and-recovery) · [DEP-01–07 local procedure](../deployment/rehearsal.md) · [Database interruption](../deployment/release.md#database-interruption)
 
 [Unified CD workflow verification](logbook.md#unified-cd-workflow-verification) · [Manual delivery and optional deployment](../deployment/release.md) · DEP-01/04/06.
+
+## Passive response coverage
+
+[DA-T9 and test evidence](../../specs/changes/001-dynamic-analysis/tasks.md) covers the fixture homepage, account forms and operational APIs. [Workflow](../../.github/workflows/dynamic-analysis.yml) artifacts retain sanitised counts for seven days.
