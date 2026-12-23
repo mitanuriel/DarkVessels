@@ -3568,3 +3568,7 @@ Local verification passed with `bash tests/release.sh`, `bash tests/release-gate
 ## 23 December 2026 · Five anonymous responses for passive analysis
 
 [DA-T9](../../specs/changes/001-dynamic-analysis/tasks.md) extends the passive pilot from `92cdbb2`. The two JSON health APIs are the only anonymous JSON handlers in Web. Include the home, login and fixture registration HTML without submitting forms. AI-assisted test-first development exposed the two-response limit. All 24 Python tests passed after implementation, including synthetic severity decisions. Hosted verification is separate. This does not measure authenticated or deployed behaviour.
+
+## 23 December 2026 · Passive findings and response headers
+
+[DA-T10](../../specs/changes/001-dynamic-analysis/tasks.md) follows the [manual baseline](https://github.com/mitanuriel/DarkVessels/actions/runs/51338812874). ZAP reported rules 10038, 10020 and 10021. Eight failing HTTP cases drove the browser header policy. All eight passed after the change, with 577 default tests green and zero build warnings. The unchanged CI scanner provides the comparison. Offline tests do not establish browser rendering or deployed header behaviour.

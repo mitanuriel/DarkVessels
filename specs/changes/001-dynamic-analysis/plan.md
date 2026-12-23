@@ -42,3 +42,8 @@ Keep deployment checks separate from the automatic fixture pilot. For DA-07 and 
 For DA-08, reserve a separate pre-promotion review for an isolated HTTPS deployment of the candidate image. [ZAP describes active scanning](https://www.zaproxy.org/docs/desktop/start/features/ascan/) as an attack on the selected target. Require explicit permission, disposable synthetic state, a named reviewer and recovery evidence. Keep it outside routine production verification. No active payloads or attack procedures are specified here.
 
 The proposed order is candidate build, isolated assessment review, approved promotion, Hetzner deployment, readiness, then HTTPS verification. Keep each result independently visible. A redeployment invalidates prior deployment evidence.
+
+
+## DA-12 · Browser response policy
+
+Set nosniff before static files and endpoints. Apply DENY and an enforcing CSP when HTML responses start, replacing the antiforgery fallback frame header. Restrict Leaflet scripts and styles to the existing versioned file URLs and allow tile images only as images. Test actual HTTP headers through WebApplicationFactory and recheck all five routes in the unchanged offline workflow. Neither test establishes browser rendering or the deployed proxy configuration.
