@@ -3572,3 +3572,13 @@ Local verification passed with `bash tests/release.sh`, `bash tests/release-gate
 ## 23 December 2026 · Passive findings and response headers
 
 [DA-T10](../../specs/changes/001-dynamic-analysis/tasks.md) follows the [manual baseline](https://github.com/mitanuriel/DarkVessels/actions/runs/51338812874). ZAP reported rules 10038, 10020 and 10021. Eight failing HTTP cases drove the browser header policy. All eight passed after the change, with 577 default tests green and zero build warnings. The unchanged CI scanner provides the comparison. Offline tests do not establish browser rendering or deployed header behaviour.
+
+## 23 December 2026 · Production scanning decision
+
+The project retained passive dynamic application security testing in CI and excluded active scanning from the shared Hetzner deployment. A simulated checkout can still create a persistent order and queue work. Protecting those records and service availability matters even when no money changes hands.
+
+The [OWASP Developer Guide](https://devguide.owasp.org/en/06-verification/02-tools/01-dast/) explains why automated tests provide partial coverage. [ZAP](https://www.zaproxy.org/getting-started/) warns of possible damage from active scanning, and [GitLab](https://docs.gitlab.com/user/application_security/dast/browser/set_up_dast_tutorial/) recommends a test server because automated actions can change production data. [NIST SP 800-115, executive summary](https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-115.pdf#page=9) describes testing a duplicate system as a risk mitigation option. The decision reflects the risks of this deployment.
+
+The [baseline](https://github.com/mitanuriel/DarkVessels/actions/runs/51338812874) and [header fix verification](https://github.com/mitanuriel/DarkVessels/actions/runs/51339987292) each covered five anonymous responses. Medium and low alert counts each fell from four to zero. Four informational observations remained. This comparison supports the header changes only. It cannot establish the security of authenticated journeys, business rules or production.
+
+[DA-08](../../specs/changes/001-dynamic-analysis/specs.md#production-scanning-decision) remains a future improvement requiring separate approval and an isolated, disposable copy with synthetic data. The documentation review covered the cited guidance, local links and DA-T7. All 14 passive workflow tests passed on the documentation branch based on `6f34bec`. No active assessment took place.
