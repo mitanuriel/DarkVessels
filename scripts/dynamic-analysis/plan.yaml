@@ -15,7 +15,7 @@ jobs:
       - type: stats
         statistic: stats.exim.import.automation.message
         operator: "=="
-        value: 2
+        value: 5
         onFail: error
   - type: passiveScan-wait
     parameters:

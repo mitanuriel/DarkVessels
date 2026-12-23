@@ -2,15 +2,15 @@
 
 Created: 2026-12-18
 
-**Fixture pilot in review · P1 quality improvement** · [Plan](plan.md) · [Tasks](tasks.md)
+**Expanded passive checks · P1 quality improvement** · [Plan](plan.md) · [Tasks](tasks.md)
 
-A maintainer needs a repeatable way to inspect the HTTP responses of a running DarkVessels fixture and distinguish a passive alert from an incomplete check. The first release covers only the two anonymous operational probes. A clean run says nothing about authenticated pages, access control, browser behaviour, provider integration or deployment security.
+A maintainer needs a repeatable way to inspect the HTTP responses of a running DarkVessels fixture and distinguish a passive alert from an incomplete check. DA-10 extends the original two operational probes to five anonymous responses. A clean run says nothing about authenticated pages, access control, browser behaviour, provider integration or deployment security.
 
 The roadmap extends the local demo to a Hetzner deployment with a real domain, public IP address and HTTPS. The planned continuous integration, delivery and deployment pipeline will need evidence tied to the deployed release. The pilot remains independently runnable. Future stages require their own approval and do not inherit permission from the pilot.
 
 ## Phase 1 · Automatic fixture analysis alongside CI
 
-Dynamic Analysis runs independently on the same automatic events as Continuous Integration. It does not wait for CI to finish. Only the passive fixture checks run on these events. Findings are advisory during the pilot and the workflow is not a required merge check.
+Dynamic Analysis runs independently on the same automatic events as Continuous Integration. It does not wait for CI to finish. Only the passive fixture checks run on these events. DA-11 governs job failure. Repository branch protection remains unchanged.
 
 | Event | Expected behaviour |
 | --- | --- |
@@ -27,11 +27,17 @@ Once the workflow is available on main, a maintainer with write access opens **A
 | DA-01 | An event matches the table above | Dynamic Analysis follows the event rules and records the trigger and tested SHA for each run. A feature push updating an eligible PR produces one PR run. The job needs only read access to repository contents. No target input, repository secrets, issue creation or PR comments. Existing CI, Sonar and merge rules stay unchanged. |
 | DA-02 | The job prepares a fresh fixture stack | Only synthetic local data and disposable volumes are present. Both application processes select Fixture with live access disabled. Missing configuration, a non-local binding or unverified network isolation stops collection. No real credentials or persistent data are used. |
 | DA-03 | Web starts while the worker heartbeat is missing | Liveness alone cannot start collection. Readiness 503 may recover within the [plan](plan.md) deadline. Require both probes to return contract-valid 200 responses with healthy database and worker. Expiry or malformed success fails without invoking ZAP. |
-| DA-04 | The stack is ready | Collect one fresh anonymous GET response per approved path. Reject redirects, extra entries, query strings, unexpected methods, origins or paths. No follow-up request to a rejected destination. ZAP processes both saved exchanges passively with networking disabled. Missing coverage or unfinished processing fails even with zero alerts. |
-| DA-05 | A complete run has zero alerts or one or more alerts | Publish a sanitised summary for seven days at most. Show counts by risk and rule for each probe, including explicit zero totals. During the pilot, flag findings for review without failing on severity. A missing, unsafe or unpublishable report fails the run. |
+| DA-04 | The stack is ready | Collect one fresh anonymous GET response per approved path. Reject redirects, extra entries, query strings, unexpected methods, origins or paths. No follow-up request to a rejected destination. ZAP processes all five saved exchanges passively with networking disabled. Missing coverage or unfinished processing fails even with zero alerts. |
+| DA-05 | A complete run has zero alerts or one or more alerts | Publish a sanitised summary for seven days at most. Show counts by risk and rule for each probe, including explicit zero totals. Apply DA-11 after publication. A missing, unsafe or unpublishable report fails the run. |
 | DA-06 | Setup, collection, analysis or publishing fails, or the run is cancelled | Preserve failure or cancellation, never report a clean result. Show only a fixed safe stage and reason where possible. Attempt cleanup on every exit. Verify no project containers, networks, volumes or raw files remain on normal or handled exits. |
 
-Pilot exclusions include active scanning, attack reproduction, exploit development, spidering, form submission, login or discovery. No staging, production, live Copernicus, map tiles or external analysis targets. No change to HTTP contracts, application behaviour or the existing quality gate.
+Pilot exclusions include active scanning, attack reproduction, exploit development, spidering, form submission, login or discovery. No staging, production, live Copernicus, map tiles or external analysis targets. No change to HTTP contracts, application behaviour or existing CI and Sonar gates.
+
+## Passive expansion · 2026-12-23
+
+**DA-10 (QR-07, AT-OPS-03)** After readiness, capture exactly one anonymous GET each for `/health/live`, `/health/ready`, `/`, `/account/login` and `/account/register`. The two JSON APIs must retain their exact safe schema and set no cookies. Require the home map and the correct account forms with a hidden antiforgery token, POST method and no-store caching. Fail on missing, oversized or substituted content. Never execute scripts, load assets, submit credentials or reuse cookies.
+
+**DA-11 (QR-16)** Fail the passive job on incomplete evidence or a response regression. After publishing validated counts, fail on any high finding. A maintainer reviews every lower severity by rule and route in the PR and records follow-up. No automatic exceptions. A clean outcome covers only the five observed responses.
 
 ## Future acceptance criteria · Planned expansion
 

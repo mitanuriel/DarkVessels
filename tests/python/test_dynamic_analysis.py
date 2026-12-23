@@ -13,6 +13,13 @@ finally:
     sys.path.pop(0)
 
 
+ROUTES = ("/health/live", "/health/ready", "/", "/account/login", "/account/register")
+HTML = [("Content-Type", "text/html"), ("Cache-Control", "no-cache, no-store")]
+FORM = ('<form method="post"><input type="password" autocomplete="current-password">'
+        '<input type="hidden" name="__RequestVerificationToken" value="private"></form>')
+PAGES = ['<section id="home-map"></section>', FORM, FORM.replace("current-", "new-")]
+
+
 class FixtureTests(unittest.TestCase):
     def setUp(self):
         self.live = {"status": "healthy", "components": {}}
@@ -45,7 +52,8 @@ class FixtureTests(unittest.TestCase):
         connection.assert_called_once_with("127.0.0.1", 8080, timeout=3)
 
     def test_scope(self):
-        entries = [f.entry(path, [], json.dumps(body)) for path, body in zip(f.PATHS, [self.live, self.ready])]
+        entries = [f.entry(path, [("Content-Type", "application/json")], json.dumps(body)) for path, body in zip(f.PATHS, [self.live, self.ready])]
+        entries.extend(f.entry(path, HTML, page) for path, page in zip(ROUTES[2:], PAGES))
         f.validate(entries)
         for invalid in [[], entries[:1], entries * 2, [entries[0]] * 2]:
             with self.assertRaises(ValueError):
@@ -54,6 +62,21 @@ class FixtureTests(unittest.TestCase):
                            ("url", "https://example.invalid/health/live"), ("url", f.ORIGIN + "/other")]:
             with self.assertRaises(ValueError), patch.dict(entries[0]["request"], {key: value}):
                 f.validate(entries)
+
+    def test_page_and_api_boundaries(self):
+        for path, headers, body in [
+            ("/account/login", HTML, FORM.replace("hidden", "text")),
+            ("/account/login", HTML, FORM.replace("private", "")),
+            ("/account/login", HTML, FORM.replace("post", "get")),
+            ("/account/login", HTML[:1], FORM),
+            ("/account/register", HTML, FORM),
+            ("/", HTML, FORM),
+            ("/", HTML, PAGES[0] + " " * 65536),
+            ("/", [("Content-Type", "application/json")], PAGES[0]),
+            ("/health/live", [("Content-Type", "application/json"), ("Set-Cookie", "private")], json.dumps(self.live)),
+        ]:
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                f.check_response(path, headers, body)
 
     def test_summary(self):
         instance = {"uri": f.ORIGIN + "/health/live", "method": "GET", "evidence": "dummy"}
@@ -97,6 +120,7 @@ class FixtureTests(unittest.TestCase):
         plan = Path("scripts/dynamic-analysis/plan.yaml").read_text()
         self.assertEqual(re.findall(r"^  - type: (.+)$", plan, re.M), ["import", "passiveScan-wait", "report"])
         self.assertIn("type: har", plan)
+        self.assertIn("value: 5", plan)
         self.assertNotIn("sendRequests: true", plan)
         self.assertIn("maxDuration: 2", plan)
         self.assertIn("stats.exim.import.automation.message", plan)
@@ -111,20 +135,24 @@ class FixtureTests(unittest.TestCase):
         responses = []
         for body in [self.live, self.ready] * 2:
             response = Mock(status=200)
-            response.headers.get_content_type.return_value = "application/json"
             response.getheaders.return_value = [("Content-Type", "application/json")]
             response.read.return_value = json.dumps(body).encode()
+            responses.append(response)
+        for page in PAGES:
+            response = Mock(status=200)
+            response.getheaders.return_value = HTML
+            response.read.return_value = page.encode()
             responses.append(response)
         client.getresponse.side_effect = responses
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp)
             f.capture(path)
-            self.assertEqual(client.request.call_count, 4)
-            self.assertEqual(client.close.call_count, 4)
+            self.assertEqual(client.request.call_count, 7)
+            self.assertEqual(client.close.call_count, 7)
             for name in ("fixture", "control"):
                 entries = json.loads((path / (name + ".har")).read_text())["log"]["entries"]
                 self.assertEqual([x["request"]["url"] for x in entries],
-                                 ["http://127.0.0.1:8080/health/live", "http://127.0.0.1:8080/health/ready"])
+                                 [f.ORIGIN + route for route in ROUTES])
                 self.assertEqual("Apache/" in json.dumps(entries), name == "control")
 
     @patch("fixture.HTTPConnection")
@@ -135,7 +163,7 @@ class FixtureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             f.fetch("/health/live")
         response.status = 200
-        response.headers.get_content_type.return_value = "application/json"
+        response.getheaders.return_value = [("Content-Type", "application/json")]
         for body in [b"invalid", b"a" * 4097, b"{}"]:
             response.read.return_value = body
             with self.assertRaises(ValueError):
@@ -151,13 +179,24 @@ class FixtureTests(unittest.TestCase):
             alert = {"instances": [instance], "pluginid": "10036", "riskcode": "1"}
             data = {"@version": "2.17.1", "site": [{"@name": f.ORIGIN, "alerts": [alert]}]}
             (directory / "control.json").write_text(json.dumps(data))
-            for alerts, outcome in [([alert], "review"), ([], "clean")]:
+            high = dict(alert, riskcode="3", instances=[dict(instance, uri=f.ORIGIN + "/account/login")])
+            for alerts, outcome in [([alert], "review"), ([], "clean"), ([high], "blocked")]:
                 data["site"][0]["alerts"] = alerts
                 (directory / "fixture.json").write_text(json.dumps(data))
                 f.publish(directory, output)
                 result = json.loads(output.read_text())
                 self.assertEqual(result["outcome"], outcome)
-                self.assertEqual(result["processed"], 2)
+                self.assertEqual(tuple(result["probes"]), ROUTES)
+                if outcome == "blocked":
+                    with self.assertRaises(ValueError):
+                        f.gate(output)
+                else:
+                    f.gate(output)
+                self.assertEqual(result["processed"], 5)
+                result["probes"].pop("/")
+                output.write_text(json.dumps(result))
+                with self.assertRaises(ValueError):
+                    f.gate(output)
                 self.assertNotIn("dummy", output.read_text())
                 self.assertNotIn("http:", output.read_text())
 
@@ -184,6 +223,7 @@ class FixtureTests(unittest.TestCase):
         self.assertIn("if: always()", workflow)
         self.assertIn("retention-days: 7", workflow)
         self.assertIn("if-no-files-found: error", workflow)
+        self.assertLess(workflow.index("actions/upload-artifact"), workflow.index("fixture.py gate"))
 
 
 if __name__ == "__main__":
