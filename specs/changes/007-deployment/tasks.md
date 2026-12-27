@@ -42,3 +42,11 @@ For each implementation task, write the failing scenario first, record the failu
 - [x] DEP-01/04/06. Test trusted triggers, archive verification, stale main, failed backup and per-attempt health confirmation. See [evidence](../../../docs/thesis/logbook.md#automatic-main-deployment).
 - [ ] Check original order continuity and registry cleanup against the first automatic upgrade separately from the workflow status.
 - [ ] Test cross-release recovery separately. A changed PostgreSQL image digest prevents one-command rollback.
+
+## Registry job credentials
+
+27 December 2026 · DEP-01 · QR-06/13/16 · develop `ff6c52c`
+
+- [x] Replace the publisher's file-backed Docker login with a registry-specific helper. Use the existing job identity only for ghcr.io. Keep authentication data out of Docker configuration, logs and release artifacts. Preserve private image and digest checks.
+- [x] Verify push and Buildx lookup with synthetic credentials, rejection of other hosts and operations, missing credentials, and cleanup after success and failure. Run the existing release safeguards offline. [Local results and limitations](../../../docs/thesis/logbook.md#ghcr-publisher-verification) cover the failing baseline, four simulated pushes and all 577 default tests.
+- [ ] On the next owner-approved main release, confirm private publication without a Docker storage warning and verify the deployment receipt.

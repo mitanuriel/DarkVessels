@@ -3630,3 +3630,17 @@ Baseline Python pathlib and regular-expression checks found six missing evidence
 Pass · Repeated the Python check across README, docs and specs Markdown excluding the Danish report. All 883 local links including fragments resolved, with 54 in the repository map. All six evidence references, change IDs 001–007 and the original logbook prefix passed. Followed README → repository map → Web/Worker, optical checkout test, production Compose and CD sources. Verified Markdown-only scope and `git diff --check`. External run results were checked separately through GitHub.
 
 Follow-up · The first documentation draft applied the radar launcher description to both trials. Rechecking the 19 December process invocation and both Chromium outputs showed separate local processes and matching PNG bytes. Corrected the map, task and evidence summary. The rendered README and map also exposed the intended GitHub routes.
+
+## GHCR publisher verification
+
+27 December 2026 · [DEP-01](../../specs/changes/007-deployment/tasks.md#registry-job-credentials) · QR-06/13/16 · develop `ff6c52c`
+
+**Observed baseline.** [PR #109](https://github.com/mitanuriel/DarkVessels/pull/109) merged as `9ceb4bf`. [Main CI](https://github.com/mitanuriel/DarkVessels/actions/runs/52047664200) and [CD attempt 1](https://github.com/mitanuriel/DarkVessels/actions/runs/52048127176/attempts/1) passed. Docker warned about unencrypted storage of the short-lived job token on the hosted publisher and logged credential removal on exit. The private deployment receipt confirmed the release, running images and service health. No independent probe was made during this review.
+
+**Red.** The previous offline checks passed. The extended `ruby tests/cd-contract.rb` rejected Docker login and `bash tests/cd-publish.sh` failed because the publisher reused the existing Docker configuration. A first change used the default temporary path on macOS. Explicit use of the runner temporary directory fixed the isolation check.
+
+**Green.** The owner approved the workflow change. The AI-assisted [publisher](../../deploy/publish.sh) now requests credentials only for ghcr.io through Docker's [helper protocol](https://docs.docker.com/reference/cli/docker/login/#credential-helper-protocol). Tests use synthetic values and check configuration contents, lookup for push and inspection, refused operations and hosts, missing identity, output and cleanup after success or failure.
+
+- Passed both focused tests, Bash syntax, `bash tests/release.sh`, `bash tests/release-gateway.sh`, `python3 tests/check-deployment.py`, actionlint 1.7.9 and `git diff --check`. SDK 10.0.402 restore, format verification, Release build with warnings as errors and 577 default offline tests passed.
+- Independently exercised the YAML publication step in a temporary local harness with Docker CLI 28.1.1 and Buildx 0.23.0. A simulated engine on a Unix socket verified synthetic credentials for four pushes. A loopback registry and a test-only hostname adapter exercised authenticated Buildx inspection. GitHub responses, images and tags were simulated. The five-line manifest matched the step summary. No token or storage warning appeared in captured output and the temporary configuration was removed.
+- No local PostGIS run, live provider request, real GHCR push or Hetzner deployment for this change. Check the hosted publisher on the next owner-approved main release. The Mac and VM pull path is unchanged.

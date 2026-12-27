@@ -28,6 +28,9 @@ require_contract(!workflow.to_s.include?('inputs.') && !workflow.to_s.include?('
 scripts = publish.fetch('steps').map { |step| step['run'] }.compact
 require_contract(scripts.any? { |s| s.include?('git rev-parse HEAD') && s.include?('wait-main') }, 'Check actual checkout and wait for independent checks')
 require_contract(scripts.any? { |s| s.include?('check-release.sh main') && s.include?('bash deploy/publish.sh') }, 'Check current main before push')
+require_contract(scripts.none? { |s| s.match?(/\bdocker\s+(?:login|logout)\b/) }, 'Do not persist registry credentials through Docker login')
+publication = publish.fetch('steps').find { |step| step['run'].to_s.include?('bash deploy/publish.sh') }
+require_contract(publication.dig('env', 'GH_TOKEN') == '${{ github.token }}', 'Publish with the current job token')
 require_contract(deploy['needs'] == 'publish' && !deploy.key?('if'), 'Every successful publication must begin deployment')
 require_contract(deploy.to_s.include?('needs.publish.outputs.artifact') && deploy.to_s.include?('check-release.sh manifest'), 'Verify the artifact from this run')
 require_contract(deploy.to_s.include?('check-release.sh main') && deploy.to_s.include?('wait-hetzner.sh'), 'Require current main and live deployment confirmation')
