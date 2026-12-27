@@ -4,9 +4,11 @@ DarkVessels is a controlled mock/test platform for the final Datamatiker project
 
 ## Current status
 
-Gate A and the .NET foundation safety gate have passed. The fixture-mode MVP is in Phase 2: PostgreSQL-backed accounts and orders, explicit session or bounded persistent login, safe sign-out, selection, offers, simulated checkout, fixture fulfilment/results, redacted operations diagnostics, and a local worker-heartbeat/readiness boundary are implemented and evidenced. Separate lightweight Web, Worker, PostGIS, and one-shot Migrator containers now provide a locally and CI-verified predeployment foundation. A [private fixture upgrade](docs/thesis/logbook.md#private-fixture-upgrade) on Hetzner preserved saved orders. Public access, full archive recovery, cross-version rollback and performance measurements remain open.
+Fixture mode is the default for accounts, selection, simulated checkout, background fulfilment and results. [Local live checkout](docs/thesis/evidence-index.md#live-checkout-verification) also supports Sentinel-1 GRD radar and opt-in Sentinel-2 L2A natural-colour previews. Payments remain simulated in both modes.
 
-**Before merging to main or starting CI on main**, read the [release procedure](docs/deployment/release.md#release-procedure). Once the automatic workflow is on main, either action can publish new images and update the private VM. Use a pull request or a manual CI run on develop for verification without deployment.
+[Automatic private Hetzner upgrades](docs/thesis/logbook.md#private-automatic-upgrades) run the fixture stack. Public DNS and HTTPS, full production archive recovery, cross-version rollback and a complete browser checkout in CI remain open.
+
+**Before merging to main or starting CI on main**, read the [release procedure](docs/deployment/release.md#release-procedure). Either action can publish new images and update the private VM. Use a pull request or a manual CI run on develop for verification without deployment.
 
 ## Specifications
 

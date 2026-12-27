@@ -17,7 +17,7 @@ For each implementation task, write the failing scenario first, record the failu
 - [x] DEP-04. Verify the production containers on loopback with Caddy, a local certificate and a disposable PostgreSQL 17 volume. Repeat after recreating all containers. See [local verification](../../../docs/thesis/logbook.md#production-compose-rehearsal).
 - [ ] DEP-04. Verify public DNS, firewall, external port exposure and public TLS on the target network.
 - [x] DEP-01/06. Prepare [manual delivery, provisioning, encrypted backup, restore and rollback](../../../docs/deployment/release.md). Pass offline gateway failure tests and isolated database and key recovery. See [local evidence and limitations](../../../docs/thesis/logbook.md#release-and-recovery-rehearsal).
-- [ ] DEP-01/06. Verify actual private publication, restricted SSH, missing remote image, saved result and rollback with two genuine releases on the approved host.
+- [ ] DEP-01/06. Complete restricted SSH, missing remote image and two-release rollback checks on the approved host. Publication and saved-result preservation are recorded below.
 - [x] DEP-01–07. Complete the [isolated rehearsal](../../../docs/deployment/rehearsal.md) with PostgreSQL 17. [Evidence and decision](../../../docs/thesis/logbook.md#clean-vm-delivery-and-recovery) cover the clean VM, Chromium order, service failures, restart, repeated migrations and encrypted restoration. Proceed to host preparation only.
 - [ ] Verify recovery after a database interruption on the target, including an actual new selection after Web and Worker restart. Verify external map assets and the alternative input. Keep public release pending remote checks.
 
@@ -37,6 +37,8 @@ For each implementation task, write the failing scenario first, record the failu
 
 ## Automatic main deployment
 
+- [x] Verify automatic publication and healthy private fixture deployment after main CI. [First run](https://github.com/mitanuriel/DarkVessels/actions/runs/50973236169) at `060aa06` and [repeat](https://github.com/mitanuriel/DarkVessels/actions/runs/51387080170) at `6a7400a` passed. See [release evidence and limits](../../../docs/thesis/logbook.md#private-automatic-upgrades).
+
 - [x] DEP-01/04/06. Test trusted triggers, archive verification, stale main, failed backup and per-attempt health confirmation. See [evidence](../../../docs/thesis/logbook.md#automatic-main-deployment).
-- [ ] Verify the first automatic main run from CI completion through a fresh Mac backup to a healthy fixture upgrade. Check the original orders, status and registry cleanup.
+- [ ] Check original order continuity and registry cleanup against the first automatic upgrade separately from the workflow status.
 - [ ] Test cross-release recovery separately. A changed PostgreSQL image digest prevents one-command rollback.

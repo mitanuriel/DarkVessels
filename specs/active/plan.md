@@ -6,6 +6,10 @@
 
 **Related documents:** [validated product specification](specs.md) · [task backlog](tasks.md) · [thesis evidence logbook](../../docs/thesis/logbook.md) · [thesis evidence index](../../docs/thesis/evidence-index.md)
 
+## Implementation status · 27 December 2026
+
+The phases below preserve the original sequence. Changes [002](../changes/002-live-preview-checkout/tasks.md) and [005](../changes/005-sentinel-2-preview/tasks.md) connected live checkout for radar and opt-in optical previews. [Change 007](../changes/007-deployment/tasks.md) records automatic private fixture deployments. See the [evidence review](../../docs/thesis/logbook.md#verification-record-review) for environment boundaries and open checks.
+
 ## 1. Decision record
 
 ### Decision
@@ -339,7 +343,7 @@ DarkVessels retains the principles but removes the historical product-specific c
 
 - [Validated product specification](specs.md)
 - [Task backlog](tasks.md)
-- [Historic thesis](/Users/elinakamby/Downloads/docs/Hovedopgave_Elina_Kamby.pdf)
+- Historic thesis (external reference held by the owner)
 - [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)
 - [Razor Pages](https://learn.microsoft.com/en-us/aspnet/core/razor-pages)
 - [Hosted services / Worker Service](https://learn.microsoft.com/en-gb/aspnet/core/fundamentals/host/hosted-services?view=aspnetcore-10.0)

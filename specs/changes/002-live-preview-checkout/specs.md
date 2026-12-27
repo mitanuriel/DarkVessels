@@ -2,7 +2,7 @@
 
 Created: 2026-12-18
 
-Status: Approved 18 December 2026 and incorporated in baseline v1.4. Implementation in progress.
+Status: Approved 18 December 2026 and incorporated in baseline v1.4. Checkout integrated. [Verification remains partial](tasks.md).
 
 A Buyer or Maritime Analyst who confirms a live Sentinel-1 offer should see progress and receive a viewable, downloadable image for the selected place and observation time. The purchase remains simulated. A successful confirmation acknowledges the order. The preview becomes available only after successful acquisition and validation.
 
