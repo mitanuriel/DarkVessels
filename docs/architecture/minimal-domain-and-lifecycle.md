@@ -120,6 +120,8 @@ The completed `DEV-05` slice maps `PurchaseOrder` and its required one-to-one `I
 
 ## Provider boundary
 
+**December integration.** The DEV-09 design notes below describe earlier stages. [Web and Worker](../repository-map.md#live-checkout-and-protected-previews) now support configured live checkout with radar and opt-in optical previews. The [private deployment](../thesis/logbook.md#private-automatic-upgrades) remains fixture-only.
+
 One provider contract exposes two operations:
 
 ```text

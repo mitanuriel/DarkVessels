@@ -2,9 +2,11 @@
 
 **Status:** Explicit local-only `DEV-09D` catalogue and `DEV-09E` preview checks passed on 13 November 2026\
 **Scope:** OAuth client-credentials exchange, one bounded Sentinel-1 GRD IW/DV/HIGH catalogue search, and one fixed 256×256 Process preview stored behind an opaque temporary reference\
-**Excluded:** Customer-order wiring, result/provenance persistence, background fulfilment registration, customer presentation, deployment, native product download, Sentinel-2, and normal CI
+**Excluded from these November checks:** Customer-order wiring, result/provenance persistence, background fulfilment registration, customer presentation, deployment, native product download, Sentinel-2, and normal CI
 
-The check uses the Worker project's .NET User Secrets store because the future acquisition boundary belongs to the server-side worker. Credential values must never be committed, pasted into documentation, placed in a command line, or sent to browser code.
+The check uses the Worker project's .NET User Secrets store because the acquisition boundary belongs to the server-side worker. Credential values must never be committed, pasted into documentation, placed in a command line, or sent to browser code.
+
+For subsequent local checkout evidence, see the [radar trial](../thesis/logbook.md#change-002-live-aarhus-checkout) and [optical trial](../thesis/logbook.md#live-optical-checkout). The commands below test only the bounded adapter.
 
 ## Store the local values without shell-history exposure
 

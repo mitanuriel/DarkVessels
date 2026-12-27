@@ -1,10 +1,10 @@
 # 001 · Delivery tasks
 
-[Specification](specs.md) · [Plan](plan.md) · Fixture pilot in review
+[Specification](specs.md) · [Plan](plan.md) · Passive fixture checks integrated
 
 ## Review boundary
 
-The owner authorised the standalone passive workflow and implementation PR. The owner selected automatic execution alongside CI with optional manual dispatch. DA-T9 supersedes the original two-probe scope and advisory policy. Retain offline analysis and seven-day maximum retention. Hosted checks remain open until observed.
+The owner authorised the standalone passive workflow and implementation PR. The owner selected automatic execution alongside CI with optional manual dispatch. DA-T9 supersedes the original two-probe scope and advisory policy. Retain offline analysis and seven-day maximum retention. Hosted results appear under DA-T9 and DA-T10 below. Active testing remains deferred.
 
 ## Implementation checks
 

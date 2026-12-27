@@ -10,4 +10,6 @@ Baseline develop 9fbd186. Approved for implementation. See the [specification](s
 
 ## Verification
 
-The [logbook](../../../docs/thesis/logbook.md#sentinel-2-offline-verification) records commands, failures and evidence for the implementation on top of 0c3a3d8. The local release run passed 548 offline tests and 23 Web PostGIS tests. On PostgreSQL 18, 58 Infrastructure PostGIS tests passed and two legacy schema checks failed. Keep the PostgreSQL 17 CI result separate. Browser checks used synthetic data. No live verification or deployment.
+The [logbook](../../../docs/thesis/logbook.md#sentinel-2-offline-verification) records commands, failures and evidence for the implementation on top of 0c3a3d8. The local release run passed 548 offline tests and 23 Web PostGIS tests. On PostgreSQL 18, 58 Infrastructure PostGIS tests passed and two legacy schema checks failed. Keep the PostgreSQL 17 CI result separate. Browser checks used synthetic data. That offline run used no live service or deployment.
+
+[PR #84](https://github.com/mitanuriel/DarkVessels/pull/84) at `fdf5412` passed both PostgreSQL 17 PostGIS steps in [CI](https://github.com/mitanuriel/DarkVessels/actions/runs/50484822617) and merged as `42fbf34`. The subsequent [local live trial](../../../docs/thesis/logbook.md#live-optical-checkout) covered two simulated purchases and optical PNG downloads. [Viewer checks](../../../docs/thesis/logbook.md#saved-image-controls-verification) reused those orders.
