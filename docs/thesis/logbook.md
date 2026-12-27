@@ -3592,3 +3592,41 @@ The Release Web build passed with zero warnings. Docker was unavailable, so the 
 Two complete runs passed. Each rendered the public map, opened registration through navigation, registered a demo account and reached the selection map. After clearing cookies, the test signed in as a seeded buyer, zoomed and panned the map, drew and cleared a polygon, rectangle and square, and opened the demo draft review. The check verified rendered vector paths and closed GeoJSON rings. All seven HTML responses per run carried the enforcing policy. No CSP violation events, page exceptions or console errors were observed.
 
 No selection was saved or order placed. This check covers the browser paths above. Live tile availability, the deployed HTTPS proxy, saved result maps and other browsers remain unverified.
+
+## Verification record review
+
+27 December 2026 · DEV-09/10/11 · US-04/07 · QR-13/16 · develop `26b698f`
+
+This retrospective adds later observations to the dated entries above. The AI-assisted review compared the implementation, the original local trial record, GitHub checks and deployment statuses. No runtime or acceptance criteria changed.
+
+### Live optical checkout
+
+On 19 December, after [offline verification](#sentinel-2-offline-verification), the local Chromium session on [PR #84](https://github.com/mitanuriel/DarkVessels/pull/84) head `fdf5412` recorded two successful Sentinel-2 L2A acquisitions and zero retries. The Buyer selected an area and collection, confirmed a simulated purchase, viewed and zoomed the natural-colour preview and downloaded the PNG for each order.
+
+| Area | Scene date | Reported tile cloud cover |
+| --- | --- | --- |
+| Aarhus Harbour | 30 June 2025 | 7.48% |
+| Rotterdam Maasvlakte | 21 June 2025 | 0% |
+
+The scene dates describe the imagery. The original launcher started the Release Worker and Web assemblies in separate local .NET processes with live mode and optical enabled. Both browser checks reported identical inline and downloaded bytes (130,363 and 167,642 bytes). The earlier radar launcher ran the Worker transaction inside Web. Neither trial verifies hosted live operation, real payment, image quality or comparative performance. [PR #85](https://github.com/mitanuriel/DarkVessels/pull/85) merged as `38367ce`. Its [saved-image checks](#saved-image-controls-verification) reused both completed orders without a new acquisition. The [18 December radar checkout](#change-002-live-aarhus-checkout) and [five-area measurements](aarhus-aoi.md) are separate Sentinel-1 observations.
+
+### Private automatic upgrades
+
+The [manual upgrade](#private-fixture-upgrade) at `369a16c` preceded the first automatic upgrade. The [main workflow](../../.github/workflows/cd.yml) follows successful main CI. The [private service](../deployment/release.md#release-procedure) checks the release, takes and verifies a fresh encrypted backup and reports the installed images and health for that run and attempt.
+
+| Date in 2026 | Owner promotion | Main CI | Publication and private deployment |
+| --- | --- | --- | --- |
+| 22 December | [#102](https://github.com/mitanuriel/DarkVessels/pull/102) · `060aa06` · tag `v0.2.0` | [Passed](https://github.com/mitanuriel/DarkVessels/actions/runs/50972620783) | [50973236169](https://github.com/mitanuriel/DarkVessels/actions/runs/50973236169) passed |
+| 23 December | [#107](https://github.com/mitanuriel/DarkVessels/pull/107) · `6a7400a` | [Passed](https://github.com/mitanuriel/DarkVessels/actions/runs/51386125500) | [51387080170](https://github.com/mitanuriel/DarkVessels/actions/runs/51387080170) passed |
+
+Both attempt-1 commit statuses confirmed the release, running images and service health. [Production Compose](../../compose.production.yml) keeps Hetzner in fixture mode with live requests disabled. The 27 December credential renewal was reported separately as maintenance without deployment. Public DNS and public HTTPS, full restoration of the production archive, cross-version rollback and the complete browser business journey in CI remain unverified.
+
+### Documentation checks
+
+Compared `git ls-remote`, `gh pr view`, `gh run view` and GitHub commit statuses against the Web and Worker composition roots and release procedure. Both PostgreSQL 17 PostGIS steps passed for [#83](https://github.com/mitanuriel/DarkVessels/actions/runs/50409394115) and [#84](https://github.com/mitanuriel/DarkVessels/actions/runs/50484822617). The earlier PostgreSQL 18 failures remain in the original entries.
+
+Baseline Python pathlib and regular-expression checks found six missing evidence references, an absolute local reference and a broken catalogue link. All 47 original repository map links resolved despite stale wording. No new local application tests, live requests, scans or deployments were run for this review.
+
+Pass · Repeated the Python check across README, docs and specs Markdown excluding the Danish report. All 883 local links including fragments resolved, with 54 in the repository map. All six evidence references, change IDs 001–007 and the original logbook prefix passed. Followed README → repository map → Web/Worker, optical checkout test, production Compose and CD sources. Verified Markdown-only scope and `git diff --check`. External run results were checked separately through GitHub.
+
+Follow-up · The first documentation draft applied the radar launcher description to both trials. Rechecking the 19 December process invocation and both Chromium outputs showed separate local processes and matching PNG bytes. Corrected the map, task and evidence summary. The rendered README and map also exposed the intended GitHub routes.

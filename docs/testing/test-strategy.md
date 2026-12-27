@@ -27,7 +27,7 @@
 | Client script unit | Safe read-only map bootstrap, narrow marker/AOI handling, and no-render fallback behaviour. | Node VM with deterministic DOM/Leaflet doubles and LCOV. | Yes | No browser or network dependency. |
 | Browser | Map selection, mock checkout, result/marker presentation. | Fixture-mode local stack only. | Separate profile | Small P0 smoke suite. |
 | Live integration | Actual bounded Copernicus adapter contract. | Explicit credentials and live policy. | Never default | Phase 4 only. |
-| Deployment verification | Start/health/stop/restart on Hetzner. | Compose and redacted environment. | Manual/controlled CI | Phase 3. |
+| Deployment verification | Verify release, images and private fixture health on Hetzner. | Compose and redacted environment. | Automatic CD after successful main CI | Target recovery exercises remain separate. |
 
 `DEV-09F-A` deliberately splits live-result evidence across two non-network layers. Fast offline domain/Infrastructure tests prove fixture/live nullability, source-matched terminal success, tracked-order/selection linkage, internal AOI/date/offer reconstruction, and typed terminal outcomes with a synthetic provider. One explicitly tagged PostGIS test then recreates only a dedicated disposable `darkvessels_test` database and round-trips the resulting live order, lifecycle events, provenance, opaque preview reference, fixed non-detection summary, and null fixture fields. It does not load credentials or contact CDSE. This layer is not Worker/Web composition, customer presentation, migration compatibility, or a substitute for the separately gated live checks.
 
@@ -98,11 +98,11 @@ If any condition is absent, the check is skipped or fails with a clear configura
 
 ## Early continuous-integration policy
 
-The owner approved a narrow verification workflow on 11 November 2026 while Phase 2 remains in progress. It is a feedback mechanism for the already-implemented TDD layers, not evidence that the P0 fixture journey, Phase 3, deployment, or live integration is complete.
+The owner approved a narrow verification workflow on 11 November 2026 during Phase 2. It is a feedback mechanism for the already-implemented TDD layers, not evidence that the P0 fixture journey, Phase 3, deployment, or live integration is complete.
 
 The required CI path restores the locked Node client-test tooling and the SDK pinned in `global.json`, runs the deterministic client-map unit contract, verifies formatting, builds Release with warnings as errors, runs every default test project with coverage, starts the existing disposable PostGIS profile, and then runs the tagged Infrastructure and Web categories sequentially. It publishes test/coverage artifacts. It must never enable live mode or accept live credentials.
 
-Browser tests join the required path only when the small fixture journey exists and is stable. Live checks, deployment, image publication, and Hetzner verification remain separate controlled work. Optional SonarQube Cloud analysis collects coverage from the default offline suites, the explicitly started tagged PostGIS suites, and the deterministic Node client-map LCOV report, so its quality gate sees the implemented fixture, spatial-persistence, and client-guard layers rather than treating them as untested. It only begins after its exact project configuration and token are provided as repository settings; the core CI gate does not become optional when SonarQube is unconfigured. See [the CI verification profile](ci-pipeline.md).
+The complete browser business journey remains outside required CI. Live calls require separate approval. Successful main CI triggers [private fixture deployment](../deployment/release.md#release-procedure). Sonar analysis and the published SonarCloud quality gate are required before integration. See the [CI verification profile](ci-pipeline.md).
 
 TDD remains the first feedback loop: developers make the smallest relevant test fail, implement to green, and run the affected tests locally. CI and SonarQube Cloud are the second, independent feedback loop after commits are pushed. They re-run the shared regression/quality contract and must not be used to justify skipping a local red-green-refactor cycle, a PostGIS proof where one is relevant, or the factual evidence required by the [delivery routine](../requirements/delivery-routine.md).
 

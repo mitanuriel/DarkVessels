@@ -552,7 +552,7 @@ The ordinary HTTP proof still complements—not replaces—the durable database 
 
 [Approved acceptance examples and test input](../changes/002-live-preview-checkout/specs.md#acceptance-examples)
 
-Use controlled responses and a deterministic clock in automated tests. The [existing scenarios](../../verification/acceptance-catalogue.md) remain applicable except for the explicit checkout destination change. These examples specify expected outcomes, with no passing implementation claimed.
+Use controlled responses and a deterministic clock in automated tests. The existing scenarios in this catalogue remain applicable except for the explicit checkout destination change. These examples specify expected outcomes, with no passing implementation claimed.
 
 | Scenario | Given and action | Observable result |
 | --- | --- | --- |
