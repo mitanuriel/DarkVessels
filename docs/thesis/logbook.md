@@ -3608,7 +3608,7 @@ On 19 December, after [offline verification](#sentinel-2-offline-verification), 
 | Aarhus Harbour | 30 June 2025 | 7.48% |
 | Rotterdam Maasvlakte | 21 June 2025 | 0% |
 
-The scene dates describe the imagery. The local demonstration used Worker logic inside the Web process. It establishes neither a separately deployed live Worker nor real payment, image quality or comparative performance. [PR #85](https://github.com/mitanuriel/DarkVessels/pull/85) merged as `38367ce`. Its [saved-image checks](#saved-image-controls-verification) reused both completed orders without a new acquisition. The [18 December radar checkout](#change-002-live-aarhus-checkout) and [five-area measurements](aarhus-aoi.md) are separate Sentinel-1 observations.
+The scene dates describe the imagery. The original launcher started the Release Worker and Web assemblies in separate local .NET processes with live mode and optical enabled. Both browser checks reported identical inline and downloaded bytes (130,363 and 167,642 bytes). The earlier radar launcher ran the Worker transaction inside Web. Neither trial verifies hosted live operation, real payment, image quality or comparative performance. [PR #85](https://github.com/mitanuriel/DarkVessels/pull/85) merged as `38367ce`. Its [saved-image checks](#saved-image-controls-verification) reused both completed orders without a new acquisition. The [18 December radar checkout](#change-002-live-aarhus-checkout) and [five-area measurements](aarhus-aoi.md) are separate Sentinel-1 observations.
 
 ### Private automatic upgrades
 
@@ -3628,3 +3628,5 @@ Compared `git ls-remote`, `gh pr view`, `gh run view` and GitHub commit statuses
 Baseline Python pathlib and regular-expression checks found six missing evidence references, an absolute local reference and a broken catalogue link. All 47 original repository map links resolved despite stale wording. No new local application tests, live requests, scans or deployments were run for this review.
 
 Pass · Repeated the Python check across README, docs and specs Markdown excluding the Danish report. All 883 local links including fragments resolved, with 54 in the repository map. All six evidence references, change IDs 001–007 and the original logbook prefix passed. Followed README → repository map → Web/Worker, optical checkout test, production Compose and CD sources. Verified Markdown-only scope and `git diff --check`. External run results were checked separately through GitHub.
+
+Follow-up · The first documentation draft applied the radar launcher description to both trials. Rechecking the 19 December process invocation and both Chromium outputs showed separate local processes and matching PNG bytes. Corrected the map, task and evidence summary. The rendered README and map also exposed the intended GitHub routes.

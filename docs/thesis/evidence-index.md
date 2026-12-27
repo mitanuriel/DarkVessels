@@ -1,6 +1,6 @@
 # DarkVessels — Thesis Evidence Index
 
-**Status:** [Local live checkout](#live-checkout-verification) used simulated payment and in-process Worker logic. [Private Hetzner deployments](logbook.md#private-automatic-upgrades) used fixtures. Neither establishes a deployed live provider or real payment.\
+**Status:** [Local live checkout](#live-checkout-verification) used simulated payment. The radar trial ran Worker logic inside Web. The optical trial used separate local Web and Worker processes. [Private Hetzner deployments](logbook.md#private-automatic-upgrades) used fixtures. Neither establishes a deployed live provider or real payment.\
 **Purpose:** Map the final thesis/report themes to the evidence that must be collected while the isolated mock/test environment is planned, built, tested, deployed, and evaluated.
 
 **Related documents:** [evidence logbook](logbook.md) · [product specification](../../specs/active/specs.md) · [technical plan](../../specs/active/plan.md) · [task backlog](../../specs/active/tasks.md)
