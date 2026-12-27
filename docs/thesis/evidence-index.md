@@ -112,6 +112,8 @@ The final thesis/report will be drafted from the logbook and evidence index afte
 
 ## Private fixture deployment
 
+[PR #109 deployment and GHCR publisher verification](logbook.md#ghcr-publisher-verification) distinguish the original successful deployment with a Docker storage warning from the offline credential helper tests.
+
 [Separate Mac upgrade](logbook.md#private-fixture-upgrade) → [automatic main deployments](logbook.md#private-automatic-upgrades) → [current release procedure](../deployment/release.md#release-procedure). [Outstanding checks](../../specs/changes/007-deployment/tasks.md) include public DNS and HTTPS, full production archive restoration and cross-version rollback.
 
 ## Passive response coverage

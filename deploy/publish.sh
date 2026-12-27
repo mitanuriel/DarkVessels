@@ -3,6 +3,15 @@
 set -euo pipefail
 [[ $GITHUB_REPOSITORY == mitanuriel/DarkVessels && $GITHUB_SHA =~ ^[a-f0-9]{40}$ ]]
 [[ $GITHUB_RUN_ID =~ ^[0-9]+$ && $GITHUB_RUN_ATTEMPT =~ ^[0-9]+$ ]]
+[[ -n ${GITHUB_ACTOR:-} && -n ${GH_TOKEN:-} ]] || { echo "Missing registry job identity" >&2; exit 1; }
+
+# Give push and Buildx the same registry-specific helper. No credentials in config.json.
+docker_dir=$(mktemp -d "${RUNNER_TEMP:?}/dv-ghcr.XXXXXXXXXX")
+trap 'rm -rf -- "$docker_dir"' EXIT
+install -m 700 deploy/ghcr-credential.sh "$docker_dir/docker-credential-dv-ghcr"
+printf '%s\n' '{"credHelpers":{"ghcr.io":"dv-ghcr"}}' > "$docker_dir/config.json"
+export DOCKER_CONFIG="$docker_dir" PATH="$docker_dir:$PATH"
+
 echo "DV_REVISION=$GITHUB_SHA"
 for app in web worker migrator postgis; do
     package="darkvessels-$app"
