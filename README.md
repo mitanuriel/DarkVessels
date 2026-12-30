@@ -1,65 +1,33 @@
 # DarkVessels
 
-DarkVessels is a controlled mock/test platform for the final Datamatiker project. It recreates relevant technical and DevOps principles from a maritime data-acquisition workflow without recreating the former startup's proprietary platform, data, or analytical models.
+DarkVessels is a .NET 10 prototype for ordering satellite imagery of a maritime area. Draw a polygon or rectangle on a map, choose a date range and review the available scenes. After you confirm an order, a background worker prepares the result. You can return to it later under **My orders**.
 
-## Current status
+The local demo uses [fixtures](fixtures/v1) with sample offers for Sentinel-1 radar and Sentinel-2 optical imagery. You can try it without a Copernicus account. Payments and vessel markers are simulated.
 
-Fixture mode is the default for accounts, selection, simulated checkout, background fulfilment and results. [Local live checkout](docs/thesis/evidence-index.md#live-checkout-verification) also supports Sentinel-1 GRD radar and opt-in Sentinel-2 L2A natural-colour previews. Payments remain simulated in both modes.
+## Run the demo locally
 
-[Automatic private Hetzner upgrades](docs/thesis/logbook.md#private-automatic-upgrades) run the fixture stack. Public DNS and HTTPS, full production archive recovery, cross-version rollback and a complete browser checkout in CI remain open.
+You’ll need Docker with Compose v2.
 
-**Before merging to main or starting CI on main**, read the [release procedure](docs/deployment/release.md#release-procedure). Either action can publish new images and update the private VM. Use a pull request or a manual CI run on develop for verification without deployment.
+From the repository root, copy [`.env.example`](.env.example) to `.env`. The example values are sufficient for a local demonstration. Use your own passwords for any persistent or shared environment.
 
-## Specifications
-
-- [Specification map](specs/README.md) and [constitution](specs/constitution.md)
-- [Product specification](specs/active/specs.md)
-- [Progressive .NET technical plan](specs/active/plan.md)
-- [TDD-first task backlog](specs/active/tasks.md)
-- [Map-first web experience](specs/active/map-first-web-experience.md)
-- [P0 acceptance-test catalogue](specs/verification/acceptance-catalogue.md)
-- [Fixture contract v1](specs/verification/fixture-contract.md)
-- [Operational health OpenAPI contract](specs/contracts/operational-health.openapi.json)
-- [Copernicus Sentinel Hub OpenAPI client projection](specs/contracts/copernicus-sentinel-hub.openapi.yaml)
-
-## Project documentation
-
-- [Repository map by task](docs/repository-map.md) — implementation paths, focused tests and evidence
-- [Test-first delivery routine](docs/requirements/delivery-routine.md)
-- [P0 traceability matrix](docs/testing/traceability.md)
-- [Test strategy and source policy](docs/testing/test-strategy.md)
-- [CI verification profile](docs/testing/ci-pipeline.md)
-- [Minimal domain and lifecycle design](docs/architecture/minimal-domain-and-lifecycle.md)
-- [Security, UI flow, and operations design](docs/architecture/security-ui-operations.md)
-- [Containerized runtime topology and local runbook](docs/architecture/containerized-runtime.md)
-- [As-is dependency graph](docs/architecture/as-is-dependency-graph.md)
-- [Repository guide for AI-assisted work](AGENTS.md)
-- [DateRange mutation pilot and feasibility](docs/testing/mutation-testing-feasibility.md)
-- [Gate A review](docs/architecture/gate-a-review.md)
-- [Thesis evidence logbook](docs/thesis/logbook.md)
-- [Thesis evidence index](docs/thesis/evidence-index.md)
-
-## Intended initial platform
-
-- ASP.NET Core Razor Pages with a small Leaflet map component
-- PostgreSQL with PostGIS
-- One .NET Worker Service
-- Fixture-first acquisition, followed by controlled Copernicus integration
-- Docker Compose, CI/CD, and deployable Hetzner environment
-
-The implementation remains intentionally small: no production CV/AIS detection, real payments, microservices, external message broker, or bulk native satellite downloads in the initial release.
-
-## Local container fixture stack
-
-Copy `.env.example` to `.env`, replace both demonstration passwords, then run:
-
-```bash
-docker compose build postgis web worker migrator
+```sh
+docker compose --profile maintenance build postgis web worker migrator
 docker compose up -d --wait postgis
 docker compose --profile maintenance run --rm migrator
 docker compose up -d web worker
-curl --fail http://127.0.0.1:5055/health/live
-curl --fail http://127.0.0.1:5055/health/ready
 ```
 
-The Migrator is an explicit operational-schema maintenance step; Web and Worker never apply those schema changes at startup. PostgreSQL and ASP.NET Core Data Protection use named volumes, so normal service restarts and container replacement preserve accounts, orders, and protected-login keys. `docker compose down -v` deliberately deletes those local volumes. See the [containerized runtime decision](docs/architecture/containerized-runtime.md) for security controls, measured image sizes, cleanup commands, and remaining deployment limitations.
+Open [http://127.0.0.1:5055](http://127.0.0.1:5055) once Web and Worker have started. If you changed `DARKVESSELS_WEB_PORT`, use that port instead.
+
+## Try a sample order
+
+1. Choose **Create a demo account**. If you already have an account, sign in and start a new data request.
+2. Select **Load a demo request** to fill in a known Sentinel-1 example. Other areas or dates may have no matching sample.
+3. Choose **Purchase data**, review the selection and select **Continue to purchase**. **Confirm purchase** creates the order.
+4. Follow the status on the order page. When processing succeeds, choose **Review result and selected area** to see the preview.
+
+The local configuration limits requests to **25 km²** and **31 days**, including both dates. You can also enter a GeoJSON Polygon instead of drawing on the map.
+
+## Stop the demo
+
+Use `docker compose down` to stop the stack. Adding `-v` deletes the volumes holding local accounts, orders and Data Protection keys.
