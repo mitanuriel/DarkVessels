@@ -2,8 +2,6 @@
 
 DarkVessels is a .NET 10 prototype for ordering satellite imagery of a maritime area. Draw a polygon or rectangle on a map, choose a date range and review the available scenes. After you confirm an order, a background worker prepares the result. You can return to it later under **My orders**.
 
-This Datamatiker final project explores how to test and deploy a containerised application. It independently recreates part of a maritime data workflow without using proprietary code or data. **All payments are simulated.** DarkVessels does not detect vessels or match imagery to AIS records.
-
 ## Satellite imagery and demo data
 
 | Mode | Where it runs | What you get |
@@ -33,7 +31,7 @@ Open [http://127.0.0.1:5055](http://127.0.0.1:5055) once Web and Worker have sta
 
 1. Choose **Create a demo account**. If you already have an account, sign in and start a new data request.
 2. Select **Load a demo request** to fill in a known Sentinel-1 example. Other areas or dates may have no matching sample.
-3. Choose **Purchase data**, review the selection and select **Continue to purchase**. Only **Confirm purchase** creates the order.
+3. Choose **Purchase data**, review the selection and select **Continue to purchase**. **Confirm purchase** creates the order. Payment is simulated in both modes.
 4. Follow the status on the order page. When processing succeeds, choose **Review result and selected area** to see the preview.
 
 The local configuration limits requests to **25 km²** and **31 days**, including both dates. You can also enter a GeoJSON Polygon instead of drawing on the map.
