@@ -18,7 +18,7 @@ The [radar trial at Aarhus Harbour](docs/thesis/logbook.md#change-002-live-aarhu
 
 ## Run the demo locally
 
-From the repository root, use Docker with Compose v2. If you do not already have a `.env` file, copy [`.env.example`](.env.example) to `.env`. Set distinct local values for `DARKVESSELS_DB_PASSWORD` and `DARKVESSELS_FIXTURE_PASSWORD`. Keep `.env` out of version control.
+From the repository root, copy [`.env.example`](.env.example) to `.env`. The example values are sufficient for a local demonstration. Use your own passwords for any persistent or shared environment.
 
 ```sh
 docker compose --profile maintenance build postgis web worker migrator
